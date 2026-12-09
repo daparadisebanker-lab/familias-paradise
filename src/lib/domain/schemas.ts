@@ -400,12 +400,19 @@ export const studentSubmissionSchema = z.object({
   id: uuid,
   student_id: uuid,
   week_id: uuid,
-  moment: z.string(),
+  // Null when the student declined to share this week (migration 0700).
+  moment: z.string().nullable(),
   question: z.string().nullable(),
   share_with_family: z.boolean(),
   status: z.enum(SUBMISSION_STATUSES),
   created_at: timestamp,
   updated_at: timestamp,
+  // Student authorship (migration 0700, E9-01).
+  observed_on: isoDate.nullable().optional(),
+  window_id: uuid.nullable().optional(),
+  declined_at: nullableTimestamp.optional(),
+  tutor_may_send_line: z.boolean().optional(),
+  sent_at: nullableTimestamp.optional(),
 });
 export type StudentSubmission = z.infer<typeof studentSubmissionSchema>;
 

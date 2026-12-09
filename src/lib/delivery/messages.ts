@@ -93,6 +93,13 @@ export const WHATSAPP_TEMPLATES = {
     bodyVars: ["count"],
     footer: SCHOOL_LINE,
   },
+  informe_direccion: {
+    name: "informe_direccion",
+    category: "UTILITY",
+    body: "Resumen de la {{1}}. Cobertura: {{2}}. Abiertas antes del lunes: {{3}}. Con respuesta: {{4}}. Estudiantes con dos semanas o más sin ventana: {{5}}.",
+    bodyVars: ["week", "coverage", "opened", "replied", "equity"],
+    footer: SCHOOL_LINE,
+  },
 } as const satisfies Record<string, WhatsAppTemplateSpec>;
 
 export type WhatsAppTemplateKey = keyof typeof WHATSAPP_TEMPLATES;
@@ -114,6 +121,8 @@ export function whatsappTemplateFor(
       return WHATSAPP_TEMPLATES.recordatorio_captura;
     case "respuesta_pendiente":
       return WHATSAPP_TEMPLATES.respuesta_pendiente;
+    case "informe_direccion":
+      return WHATSAPP_TEMPLATES.informe_direccion;
   }
 }
 
@@ -388,6 +397,22 @@ export function renderEmail(
         lines: ["La escuela se compromete a leer cada respuesta en 24 horas."],
         action: { label: "Leer las respuestas", url: safeUrl(v("url")) },
         notes: [NOTE_WHY],
+      });
+    case "informe_direccion":
+      return layout({
+        subject: `Resumen de la ${v("week")}`,
+        preheader: `Cobertura: ${v("coverage")}.`,
+        eyebrow: "Resumen semanal",
+        greeting: "Hola.",
+        headline: `Resumen de la ${v("week")}.`,
+        lines: [
+          `Cobertura: ${v("coverage")}.`,
+          `Abiertas antes del lunes: ${v("opened")}.`,
+          `Con respuesta: ${v("replied")}.`,
+          `Estudiantes con dos semanas o más sin ventana: ${v("equity")}.`,
+        ],
+        action: { label: "Abrir el tablero", url: safeUrl(v("url")) },
+        notes: ["Este resumen contiene solo conteos.", NOTE_WHY],
       });
   }
 }
