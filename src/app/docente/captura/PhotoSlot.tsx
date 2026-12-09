@@ -84,7 +84,7 @@ export function PhotoSlot({
           type="button"
           onClick={() => input.current?.click()}
           disabled={busy}
-          className="absolute inset-0 flex items-end justify-between p-3 text-left font-mono text-12 text-on-night-muted transition-colors hover:bg-night/20"
+          className="absolute inset-0 flex items-end justify-between p-3 text-left font-mono text-12 text-on-night-muted transition-colors hover:bg-night/20 focus-visible:-outline-offset-4"
         >
           <span className={cn(picked && "rounded-sm bg-night px-2 py-1 text-on-night")}>
             {picked ? "Cambiar foto" : label}

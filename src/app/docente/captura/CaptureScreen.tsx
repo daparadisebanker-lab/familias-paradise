@@ -623,7 +623,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
                     </Record>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-1">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <div className="text-20 font-semibold">Toque y hable</div>
                     <div className="text-14 text-on-night-muted">
                       Qué hizo, cuándo y con qué. Sin adjetivos.
