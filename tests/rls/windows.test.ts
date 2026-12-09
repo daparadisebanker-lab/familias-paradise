@@ -289,6 +289,17 @@ describeTable("window_flags", () => {
       DENIED,
     );
   });
+  it("a flag cannot be moved onto a window of another section", async () => {
+    await expectRefused(
+      db.as
+        .staff("lucia")
+        .query("update public.window_flags set window_id = $2 where window_id = $1", [
+          W("samuel", CURRENT_WEEK),
+          W("mateo", CURRENT_WEEK),
+        ]),
+      DENIED,
+    );
+  });
 });
 
 describeTable("draft_runs", () => {

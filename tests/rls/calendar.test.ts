@@ -169,6 +169,69 @@ describeTable("approval_delegations", () => {
         ),
     ).toHaveLength(1);
   });
+  it("a granted delegation cannot be pointed at another section or person", async () => {
+    const [row] = await db.as
+      .staff("lucia")
+      .query<{ id: string }>(
+        "insert into public.approval_delegations (section_id, week_id, delegate_staff_id, granted_by) values ($1, $2, $3, $4) returning id",
+        [SEED.sections["4b"], SEED.week(CURRENT_WEEK + 1), SEED.staff.rosa, SEED.staff.lucia],
+      );
+    // The escalation this blocks: Lucía would read and approve 3.º A as its "delegate".
+    await expectRefused(
+      db.as
+        .staff("lucia")
+        .query(
+          "update public.approval_delegations set section_id = $2, delegate_staff_id = $3 where id = $1",
+          [row!.id, SEED.sections["3a"], SEED.staff.lucia],
+        ),
+      /delegation_immutable/,
+    );
+    await expectRefused(
+      db.as
+        .staff("lucia")
+        .query("update public.approval_delegations set delegate_staff_id = $2 where id = $1", [
+          row!.id,
+          SEED.staff.andres,
+        ]),
+      /delegation_immutable/,
+    );
+    expect(
+      await db.as
+        .staff("lucia")
+        .query("select id from public.windows where student_id = $1", [SEED.students.mateo]),
+    ).toEqual([]);
+  });
+  it("a revoked delegation is re-granted only to an active coordinator", async () => {
+    const [row] = await db.as
+      .staff("lucia")
+      .query<{ id: string }>(
+        "insert into public.approval_delegations (section_id, week_id, delegate_staff_id, granted_by, revoked_at) values ($1, $2, $3, $4, null) returning id",
+        [SEED.sections["4b"], SEED.week(CURRENT_WEEK + 2), SEED.staff.rosa, SEED.staff.lucia],
+      );
+    await db.as
+      .staff("lucia")
+      .query("update public.approval_delegations set revoked_at = now() where id = $1", [row!.id]);
+    await db.system((tx) =>
+      tx.query("update public.staff set active = false where id = $1", [SEED.staff.rosa]),
+    );
+    await expectRefused(
+      db.as
+        .staff("lucia")
+        .query("update public.approval_delegations set revoked_at = null where id = $1", [row!.id]),
+      /active coordinator/,
+    );
+    await db.system((tx) =>
+      tx.query("update public.staff set active = true where id = $1", [SEED.staff.rosa]),
+    );
+    expect(
+      await db.as
+        .staff("lucia")
+        .query(
+          "update public.approval_delegations set revoked_at = null where id = $1 returning id",
+          [row!.id],
+        ),
+    ).toHaveLength(1);
+  });
 });
 
 describeTable("syllabus_units", () => {
