@@ -1,0 +1,57 @@
+import type { ReactNode } from "react";
+
+import { Record } from "./Eyebrow";
+import { cn } from "./cn";
+
+/** 56 px bar: "Paradise" left, the week in mono right. */
+export function TopBar({
+  right,
+  left = "Paradise",
+  className,
+}: {
+  right?: ReactNode;
+  left?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <header className={cn("flex h-[56px] items-center justify-between gap-4 px-6", className)}>
+      <div className="text-16 font-semibold tracking-[-0.01em]">{left}</div>
+      {right ? (
+        <div className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
+          {right}
+        </div>
+      ) : null}
+    </header>
+  );
+}
+
+/** Mono footer: when the next one arrives, who can see this page. */
+export function PageFooter({ record, note }: { record?: ReactNode; note?: ReactNode }) {
+  return (
+    <footer className="mt-auto flex flex-col gap-2 px-6 pt-12 pb-8">
+      {record ? <Record className="border-t border-line pt-4">{record}</Record> : null}
+      {note ? <div className="text-14 text-muted">{note}</div> : null}
+    </footer>
+  );
+}
+
+/**
+ * The family column: 390 px design, holds from 320 px, a centred 560 px column on desktop.
+ * `stage` sets data-stage so every stage token below resolves to the child's colour.
+ */
+export function FamilyScreen({
+  stage,
+  children,
+}: {
+  stage?: "early-years" | "global-primary" | "global-secondary";
+  children: ReactNode;
+}) {
+  return (
+    <div
+      data-stage={stage}
+      className="mx-auto flex min-h-dvh w-full max-w-(--container-column) flex-col bg-ground text-night"
+    >
+      {children}
+    </div>
+  );
+}

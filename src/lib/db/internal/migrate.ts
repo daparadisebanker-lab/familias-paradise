@@ -3,8 +3,19 @@ import path from "node:path";
 
 import type { Driver } from "./driver";
 
-export const MIGRATIONS_DIR = path.join(process.cwd(), "supabase", "migrations");
-export const PGLITE_SHIM = path.join(process.cwd(), "supabase", "local", "pglite-shim.sql");
+// Only the supabase/ folder is read; the ignore comments stop the bundler tracing the whole
+// project into the server output.
+export const MIGRATIONS_DIR = path.join(
+  /*turbopackIgnore: true*/ process.cwd(),
+  "supabase",
+  "migrations",
+);
+export const PGLITE_SHIM = path.join(
+  /*turbopackIgnore: true*/ process.cwd(),
+  "supabase",
+  "local",
+  "pglite-shim.sql",
+);
 
 /** Migration files in apply order: NNNN_area_description.sql, sorted by number. */
 export async function listMigrations(dir = MIGRATIONS_DIR): Promise<string[]> {
@@ -40,7 +51,7 @@ export async function migrate(driver: Driver, dir = MIGRATIONS_DIR): Promise<str
   const applied: string[] = [];
   for (const file of await listMigrations(dir)) {
     if (done.has(file)) continue;
-    const sql = await readFile(path.join(dir, file), "utf8");
+    const sql = await readFile(path.join(/*turbopackIgnore: true*/ dir, file), "utf8");
     try {
       await driver.exec(
         `begin;\n${sql}\n;insert into app.local_migrations (name) values ('${file}');\ncommit;`,

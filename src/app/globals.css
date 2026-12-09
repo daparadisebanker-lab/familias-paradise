@@ -1,0 +1,129 @@
+@import "tailwindcss";
+/* The handoff tokens, unchanged: colours, type, space, motion and the reference classes. */
+@import "../../design/tokens.css" layer(base);
+
+/*
+ * Tailwind theme from design/tokens.css and design/tailwind-theme.ts. Each namespace is reset
+ * first, so only token values exist as utilities: `p-5`, `text-18` or `bg-gray-500` do not
+ * compile. Spacing keys follow tailwind-theme.ts (1 = 4px … 24 = 96px).
+ */
+@theme {
+  --color-*: initial;
+  --color-ground: #f1ece0;
+  --color-paper: #faf7ef;
+  --color-night: #28282b;
+  --color-night-soft: #3a3a3e;
+  --color-muted: #5a5d61;
+  --color-on-night: #f1ece0;
+  --color-on-night-muted: #dad6cb;
+  --color-line: #d8d3c5;
+  --color-alert-bg: #fbe9c8;
+  --color-alert-ink: #4a2f00;
+  --color-danger: #a82a2f;
+  --color-ey: #75bc9c;
+  --color-ey-tint: #a9d6c1;
+  --color-ey-deep: #1f4a38;
+  --color-gp: #e34b50;
+  --color-gp-tint: #f0a9a6;
+  --color-gp-deep: #a82a2f;
+  --color-gs: #f5b560;
+  --color-gs-tint: #fad9a8;
+  --color-gs-deep: #6b4300;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --text-*: initial;
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-14: 14px;
+  --text-16: 16px;
+  --text-20: 20px;
+  --text-24: 24px;
+  --text-30: 30px;
+  --text-38: 38px;
+  --text-48: 48px;
+  --text-60: 60px;
+  --text-76: 76px;
+
+  --spacing-*: initial;
+  --spacing-0: 0px;
+  --spacing-px: 1px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-24: 96px;
+
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --ease-paradise: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Component dimensions that are not spacing (DESIGN_GUIDE §2: touch targets, column). */
+  --container-column: 560px;
+}
+
+/* Values that change per screen (stage) or come from next/font. */
+@theme inline {
+  --color-stage: var(--stage);
+  --color-stage-tint: var(--stage-tint);
+  --color-stage-deep: var(--stage-deep);
+  --font-voice: var(--font-cormorant), Georgia, serif;
+  --font-ui: var(--font-hanken), system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+}
+
+@layer base {
+  /* Point the token font stacks at the self-hosted families. */
+  :root {
+    --font-voice: var(--font-cormorant), Georgia, serif;
+    --font-ui: var(--font-hanken), system-ui, sans-serif;
+    --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  a {
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+/* The window: once opened in this session it stays open (WindowHero sets data-open). */
+@layer components {
+  .fp-window[data-open="true"] .shutter-l {
+    animation: none;
+    transform: translateX(-101%);
+  }
+  .fp-window[data-open="true"] .shutter-r {
+    animation: none;
+    transform: translateX(101%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rise-1 {
+      animation-delay: 1s;
+    }
+    .rise-2 {
+      animation-delay: 1.08s;
+    }
+    .rise-3 {
+      animation-delay: 1.16s;
+    }
+  }
+  .fp-window[data-open="true"] ~ * .rise,
+  .fp-rise-done .rise {
+    animation: none;
+  }
+}

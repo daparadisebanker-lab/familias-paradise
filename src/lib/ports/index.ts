@@ -1,4 +1,4 @@
-import { env } from "@/lib/env";
+import { env, isDemo } from "@/lib/env";
 
 import { systemClock, offsetClock, type Clock } from "./clock";
 import { createFixtureDrafter, type Drafter } from "./drafter";
@@ -34,7 +34,7 @@ function build(): Ports {
   const e = env();
   const media = createLocalMediaStore(e.MEDIA_DIR);
   return {
-    clock: e.FAMILIAS_DEMO && e.FAMILIAS_DEMO_NOW ? offsetClock(e.FAMILIAS_DEMO_NOW) : systemClock,
+    clock: isDemo(e) && e.FAMILIAS_DEMO_NOW ? offsetClock(e.FAMILIAS_DEMO_NOW) : systemClock,
     media,
     transcriber: createFixtureTranscriber(media),
     drafter: createFixtureDrafter(),
