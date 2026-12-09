@@ -61,43 +61,29 @@ async function mySections(tx: Tx): Promise<CaptureSection[]> {
   );
 }
 
+/**
+ * Students of this section with two or more school weeks in a row without a delivered window
+ * (app.equity_gaps: the one definition, shared with the tutor panel and the dashboard). Only
+ * weeks already sent at `now` count, so the week in progress is never a gap.
+ */
 async function equity(
   tx: Tx,
-  actor: StaffActor,
   weekId: string,
   section: CaptureSection,
+  now: Date,
 ): Promise<Map<string, number>> {
-  // The foundation's definer function is open to tutors and school-wide roles. Other staff
-  // who capture (specialist teachers) get the same rule computed under their own RLS.
-  const rows =
-    actor.role === "tutor" || actor.role === "coordinator"
-      ? await tx.query<{ student_id: string; weeks_without: number; section_name: string }>(
-          "select student_id, weeks_without, section_name from app.equity_gaps($1, 2)",
-          [weekId],
-        )
-      : await tx.query<{ student_id: string; weeks_without: number; section_name: string }>(
-          `with target as (select school_year, number from public.weeks where id = $1),
-           past as (
-             select wk.id, wk.number from public.weeks wk, target t
-              where wk.school_year = t.school_year and wk.number < t.number and not wk.is_holiday),
-           last_seen as (
-             select st.id as sid, max(p.number) as last_number
-               from public.students st
-               left join public.windows w on w.student_id = st.id
-                 and w.status in ('entregado', 'abierto', 'respondido')
-               left join past p on p.id = w.week_id
-              where st.section_id = $2
-              group by st.id)
-           select ls.sid as student_id, $3::text as section_name,
-                  (select count(*) from past p where p.number > coalesce(ls.last_number, 0))::int
-                    as weeks_without
-             from last_seen ls`,
-          [weekId, section.id, section.name],
-        );
+  const rows = await tx.query<{
+    student_id: string | null;
+    weeks_without: number;
+    section_name: string;
+  }>("select student_id, weeks_without, section_name from app.equity_gaps($1, 2, $2)", [
+    weekId,
+    now,
+  ]);
   return new Map(
     rows
-      .filter((r) => r.section_name === section.name && r.weeks_without >= 2)
-      .map((r) => [r.student_id, r.weeks_without]),
+      .filter((r) => r.student_id && r.section_name === section.name)
+      .map((r) => [r.student_id!, Number(r.weeks_without)]),
   );
 }
 
@@ -176,7 +162,7 @@ export async function loadCaptureScreen(
     );
     const sectionOff = markers.some((m) => m.kind === "sin_clases_seccion");
     const absent = new Set(markers.filter((m) => m.kind === "ausente").map((m) => m.student_id));
-    const gaps = await equity(tx, actor, weekRow.id, section);
+    const gaps = await equity(tx, weekRow.id, section, now);
 
     const students: CaptureStudent[] = roster.map((r) => {
       const status = windows.get(r.id) ?? null;

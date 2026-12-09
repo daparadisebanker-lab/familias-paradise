@@ -7,8 +7,8 @@ import { isPastSend, reviewWeek } from "./schedule";
 
 /**
  * The tutor's panel (E12-01, D03): my section this week. Read under the tutor's identity:
- * coverage and gaps come from the security-definer reports in 0006 (which scope to the
- * caller's sections), the rest from tables RLS already limits to their sections.
+ * coverage (0006) and equity gaps (0800, app.equity_gaps) come from security-definer reports
+ * scoped to the caller's sections; the rest from tables RLS already limits to their sections.
  */
 type StaffActor = Extract<Actor, { kind: "staff" }>;
 
@@ -179,15 +179,20 @@ export async function loadPanel(
       overdue: dues.filter((d) => d.getTime() < now.getTime()).length,
     };
 
-    if (actor.role === "tutor" || actor.role === "coordinator") {
+    if (actor.role === "tutor" || actor.role === "teacher" || actor.role === "coordinator") {
+      // app.equity_gaps: the same definition as the capture screen and the dashboard; names
+      // only where SECURITY_MODEL allows (own sections; a coordinator's stages).
       const gaps = await tx.query<{
-        student_id: string;
-        display_name: string;
+        student_id: string | null;
+        display_name: string | null;
         section_name: string;
         weeks_without: number;
-      }>("select * from app.equity_gaps($1, 2)", [week.id]);
+      }>("select * from app.equity_gaps($1, 2, $2)", [week.id, now]);
       base.gaps = gaps
-        .filter((g) => g.section_name === section.name)
+        .filter(
+          (g): g is typeof g & { student_id: string; display_name: string } =>
+            g.section_name === section.name && g.student_id !== null && g.display_name !== null,
+        )
         .map((g) => ({
           studentId: g.student_id,
           name: g.display_name,

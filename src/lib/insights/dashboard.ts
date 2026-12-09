@@ -188,15 +188,15 @@ export async function loadDashboard(
 
     const equity = (
       await tx.query<Dashboard["equity"][number] & Record<string, unknown>>(
-        "select section_id, section_name, stage::text as stage, students from app.insights_equity($1)",
-        [week.id],
+        "select section_id, section_name, stage::text as stage, students from app.insights_equity($1, 2, $2)",
+        [week.id, now],
       )
     ).map((r) => ({ ...r, students: Number(r.students) }));
     const equityNames =
       actor.role === "coordinator"
         ? await tx.query<EquityName & Record<string, unknown>>(
-            "select student_id, display_name, section_name, weeks_without from app.insights_equity_names($1)",
-            [week.id],
+            "select student_id, display_name, section_name, weeks_without from app.insights_equity_names($1, 2, $2)",
+            [week.id, now],
           )
         : null;
 

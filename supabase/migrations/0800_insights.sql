@@ -182,9 +182,17 @@ end
 $$;
 
 -- ── Equity (spec §13, §14): consecutive school weeks without a delivered window ───────
+-- The ONE definition of the equity gap, used by the capture screen, the tutor panel, the
+-- leadership dashboard and the Monday report:
+--   * a school week counts once its windows have been sent: weeks of the same school year up
+--     to and including p_week whose send_at <= p_as_of (null p_as_of: through p_week, for a
+--     week already reported on);
+--   * holiday weeks, weeks the student was marked absent and weeks the section had no classes
+--     never count;
+--   * the count is the run of such weeks since the student's last delivered window.
 -- Internal: returns student ids. Callable only by the definer functions below (and the
 -- system), never by a signed-in person.
-create function app.insights_gaps(p_week uuid, p_min_weeks integer)
+create function app.insights_gaps(p_week uuid, p_min_weeks integer, p_as_of timestamptz default null)
 returns table (student_id uuid, display_name text, section_id uuid, section_name text,
                stage public.stage, weeks_without integer)
 language sql stable security definer set search_path = ''
@@ -193,6 +201,7 @@ as $$
   countable as (
     select wk.id, wk.number from public.weeks wk, target t
      where wk.school_year = t.school_year and wk.number <= t.number and not wk.is_holiday
+       and (p_as_of is null or wk.send_at <= p_as_of)
   ),
   last_seen as (
     select st.id as sid, st.section_id, max(c.number) as last_number
@@ -220,7 +229,8 @@ as $$
 $$;
 
 -- Counts per section, for leadership and coordination within their stages.
-create function app.insights_equity(p_week uuid, p_min_weeks integer default 2)
+create function app.insights_equity(p_week uuid, p_min_weeks integer default 2,
+                                    p_as_of timestamptz default null)
 returns table (section_id uuid, section_name text, stage public.stage, students integer)
 language plpgsql stable security definer set search_path = ''
 as $$
@@ -232,7 +242,7 @@ begin
   return query
   select s.id, s.name, s.stage, count(g.student_id)::int
     from public.sections s
-    left join app.insights_gaps(p_week, p_min_weeks) g on g.section_id = s.id
+    left join app.insights_gaps(p_week, p_min_weeks, p_as_of) g on g.section_id = s.id
    where s.stage in (select app.insights_stages())
    group by s.id, s.name, s.stage
    order by s.stage, s.name;
@@ -240,7 +250,8 @@ end
 $$;
 
 -- Names (first name and initial), only for a coordinator, only for their stages.
-create function app.insights_equity_names(p_week uuid, p_min_weeks integer default 2)
+create function app.insights_equity_names(p_week uuid, p_min_weeks integer default 2,
+                                          p_as_of timestamptz default null)
 returns table (student_id uuid, display_name text, section_name text, stage public.stage,
                weeks_without integer)
 language plpgsql stable security definer set search_path = ''
@@ -252,23 +263,29 @@ begin
   end if;
   return query
   select g.student_id, g.display_name, g.section_name, g.stage, g.weeks_without
-    from app.insights_gaps(p_week, p_min_weeks) g
+    from app.insights_gaps(p_week, p_min_weeks, p_as_of) g
    where g.stage in (select cs.stage from public.coordinator_stages cs
                       where cs.staff_id = auth.uid() and cs.ended_at is null)
    order by g.weeks_without desc, g.section_name, g.display_name;
 end
 $$;
 
--- The foundation function returned names to leadership. From here: tutors see names for
--- their own sections, coordinators for their stages; everyone else gets counts only
--- (student_id and display_name are null).
-create or replace function app.equity_gaps(p_week uuid, p_min_weeks integer default 2)
+-- Replaces the foundation's app.equity_gaps (0006), which counted only weeks before p_week,
+-- ignored absences, refused teachers and returned names to leadership. Same rule as the
+-- insights now (app.insights_gaps). Who gets what:
+--   tutors and teachers: their own sections (app.my_section_ids()), with names;
+--   coordinators: every section, names only within their coordinator_stages;
+--   leadership: every section, counts only (student_id and display_name are null);
+--   anyone else: forbidden.
+drop function app.equity_gaps(uuid, integer);
+create function app.equity_gaps(p_week uuid, p_min_weeks integer default 2,
+                                p_as_of timestamptz default null)
 returns table (student_id uuid, display_name text, section_name text, weeks_without integer)
 language plpgsql stable security definer set search_path = ''
 as $$
 #variable_conflict use_column
 begin
-  if not (app.is_school_wide_staff() or app.has_staff_role('tutor')) then
+  if not app.has_staff_role('tutor', 'teacher', 'coordinator', 'leadership') then
     raise exception 'forbidden';
   end if;
   return query
@@ -278,13 +295,14 @@ begin
             or x.stage in (select cs.stage from public.coordinator_stages cs
                             where app.has_staff_role('coordinator') and cs.staff_id = auth.uid()
                               and cs.ended_at is null)) as named
-      from app.insights_gaps(p_week, p_min_weeks) x
+      from app.insights_gaps(p_week, p_min_weeks, p_as_of) x
   )
   select case when g.named then g.student_id end,
          case when g.named then g.display_name end,
          g.section_name, g.weeks_without
     from g
-   where app.is_school_wide_staff() or g.section_id in (select app.my_section_ids())
+   where app.has_staff_role('coordinator', 'leadership')
+      or g.section_id in (select app.my_section_ids())
    order by g.weeks_without desc, g.section_name, g.display_name;
 end
 $$;
@@ -317,14 +335,16 @@ $$;
 revoke all on function app.insights_stages() from public;
 revoke all on function app.insights_rows(uuid[]) from public;
 revoke all on function app.insights_trend(uuid, integer) from public;
-revoke all on function app.insights_gaps(uuid, integer) from public, authenticated;
-revoke all on function app.insights_equity(uuid, integer) from public;
-revoke all on function app.insights_equity_names(uuid, integer) from public;
+revoke all on function app.insights_gaps(uuid, integer, timestamptz) from public, authenticated;
+revoke all on function app.insights_equity(uuid, integer, timestamptz) from public;
+revoke all on function app.insights_equity_names(uuid, integer, timestamptz) from public;
+revoke all on function app.equity_gaps(uuid, integer, timestamptz) from public, anon;
 revoke all on function app.insights_cost(timestamptz, timestamptz) from public;
 grant execute on function app.insights_stages() to authenticated, service_role;
 grant execute on function app.insights_rows(uuid[]) to authenticated, service_role;
 grant execute on function app.insights_trend(uuid, integer) to authenticated, service_role;
-grant execute on function app.insights_gaps(uuid, integer) to service_role;
-grant execute on function app.insights_equity(uuid, integer) to authenticated, service_role;
-grant execute on function app.insights_equity_names(uuid, integer) to authenticated, service_role;
+grant execute on function app.insights_gaps(uuid, integer, timestamptz) to service_role;
+grant execute on function app.insights_equity(uuid, integer, timestamptz) to authenticated, service_role;
+grant execute on function app.insights_equity_names(uuid, integer, timestamptz) to authenticated, service_role;
+grant execute on function app.equity_gaps(uuid, integer, timestamptz) to authenticated, service_role;
 grant execute on function app.insights_cost(timestamptz, timestamptz) to authenticated, service_role;
