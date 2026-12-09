@@ -93,6 +93,46 @@ describe("E12-02 · the dashboard", () => {
       "Sala de 4 años",
     ]);
   });
+  it("before 4:00 p. m. it shows each section's review, counts only, for the person's stages", async () => {
+    const d = (await loadDashboard(leader("teresa"), now, 13))!;
+    expect(d.reviewStatus.map((r) => r.section_name).sort()).toEqual([
+      "3.º A",
+      "4.º B",
+      "Sala de 4 años",
+    ]);
+    const b = d.reviewStatus.find((r) => r.section_name === "4.º B")!;
+    expect(b.pending).toBeGreaterThan(0);
+    const coord = (await loadDashboard(leader("rosa"), now, 13))!;
+    expect(coord.reviewStatus.map((r) => r.section_name).sort()).toEqual(["3.º A", "4.º B"]);
+    const after = (await loadDashboard(
+      leader("teresa"),
+      new Date("2027-05-28T16:30:00-05:00"),
+      13,
+    ))!;
+    expect(after.reviewStatus).toEqual([]);
+  });
+  it("delivery problems are counts by kind, never a family or a student", async () => {
+    const d = (await loadDashboard(leader("teresa"), now))!;
+    for (const i of d.deliveryIssues) expect(Object.keys(i).sort()).toEqual(["issue", "n"]);
+    const json = JSON.stringify(d);
+    const names = await db.system((tx) =>
+      tx.query<{ full_name: string }>("select full_name from public.guardians"),
+    );
+    for (const n of names) expect(json).not.toContain(n.full_name);
+    // The count function is for school-wide staff only; the internal one for nobody.
+    const week = d.week.id;
+    for (const who of ["lucia", "andres", "mariela"]) {
+      await expect(
+        db.as.staff(who).query("select * from app.delivery_issue_counts($1)", [week]),
+      ).rejects.toThrow(/forbidden|permission denied/);
+    }
+    await expect(
+      db.as.staff("teresa").query("select * from app.delivery_issues($1)", [week]),
+    ).rejects.toThrow(/forbidden/);
+    await expect(
+      db.as.staff("karen").query("select * from app.delivery_issues_in($1, true)", [week]),
+    ).rejects.toThrow(/permission denied/);
+  });
   it("a tutor cannot load it", async () => {
     await expect(loadDashboard(leader("lucia"), now)).rejects.toThrow(/forbidden/);
   });

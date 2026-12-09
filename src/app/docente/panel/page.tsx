@@ -2,11 +2,13 @@ import Link from "next/link";
 
 import { Button, ButtonLink, EmptyState, Eyebrow, Record, TextLink, cn } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
+import { DELIVERY_ISSUE_COPY } from "@/lib/delivery/issues";
 import { formatDateTime, formatLongDate, formatTime, numberWord } from "@/lib/format";
 import { loadPanel, type CoverageMark, type PanelData } from "@/lib/review/panel";
+import { loadPatterns, type PanelPattern } from "@/lib/review/patterns";
 import { requestClock } from "@/lib/request-clock";
 
-import { delegateAction, revokeDelegationAction } from "./actions";
+import { delegateAction, reviewPatternAction, revokeDelegationAction } from "./actions";
 
 export const metadata = { title: "Mi sección" };
 
@@ -47,10 +49,11 @@ export default async function Page({
       </main>
     );
   }
-  return <Panel data={data} />;
+  const patterns = await loadPatterns(actor, data.section.id, data.week.schoolYear);
+  return <Panel data={data} patterns={patterns} />;
 }
 
-function Panel({ data }: { data: PanelData }) {
+function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }) {
   const section = data.section!;
   const cov = data.coverage;
   const missing = data.students.filter((s) => s.mark === "falta");
@@ -219,28 +222,39 @@ function Panel({ data }: { data: PanelData }) {
           )}
         </section>
 
-        {/* Delivery failures */}
+        {/* Delivery issues (app.delivery_issues): the same list the office works from */}
         <section aria-labelledby="fail" className="flex flex-col gap-4">
           <Eyebrow as="h2">
             <span id="fail">Envíos que no llegaron</span>
           </Eyebrow>
-          {data.failures.length === 0 ? (
+          {data.deliveryIssues.length === 0 ? (
             <p className="m-0 text-[15px] text-muted">
-              Todas las ventanas de las dos últimas semanas llegaron.
+              Todas las ventanas aprobadas de esta semana y la anterior llegaron.
             </p>
           ) : (
             <>
               <ul className="m-0 list-none border-b border-line p-0">
-                {data.failures.map((f) => (
+                {data.deliveryIssues.map((f) => (
                   <li
-                    key={`${f.windowId}:${f.channel}`}
-                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-line py-3"
+                    key={`${f.windowId}:${f.guardianName}`}
+                    className="flex flex-col gap-1 border-t border-line py-3"
                   >
-                    <span className="font-semibold">{f.studentName}</span>
-                    <Record>
-                      {f.channel === "whatsapp" ? "WhatsApp" : "Correo"} · semana {f.weekNumber} ·{" "}
-                      {formatDateTime(f.at)}
-                    </Record>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <span className="font-semibold">
+                        {f.studentName}{" "}
+                        <span className="font-normal text-muted">· {f.guardianName}</span>
+                      </span>
+                      <Record>
+                        {f.channel === "whatsapp"
+                          ? "WhatsApp"
+                          : f.channel === "email"
+                            ? "Correo"
+                            : "Sin canal"}{" "}
+                        · semana {f.weekNumber}
+                        {f.since ? ` · ${formatDateTime(f.since)}` : ""}
+                      </Record>
+                    </div>
+                    <p className="m-0 text-14">{DELIVERY_ISSUE_COPY[f.issue]}</p>
                   </li>
                 ))}
               </ul>
@@ -252,6 +266,8 @@ function Panel({ data }: { data: PanelData }) {
           )}
         </section>
       </div>
+
+      <Patterns patterns={patterns} />
 
       {data.canDelegate && !data.week.isHoliday ? <Delegation data={data} /> : null}
     </main>
@@ -325,6 +341,61 @@ function Delegation({ data }: { data: PanelData }) {
         <p className="m-0 text-14 text-muted">
           No hay personas de coordinación activas para delegar.
         </p>
+      )}
+    </section>
+  );
+}
+
+/**
+ * E8-02: what repeats across a student's year. A proposal reaches the family's thread only
+ * once a person of the section approves it; an approved one can be withdrawn.
+ */
+function Patterns({ patterns }: { patterns: PanelPattern[] }) {
+  const proposed = patterns.filter((p) => p.status === "propuesto");
+  const approved = patterns.filter((p) => p.status === "aprobado");
+  return (
+    <section aria-labelledby="pat" className="flex flex-col gap-4 lg:max-w-[880px]">
+      <Eyebrow as="h2">
+        <span id="pat">Lo que se repite</span>
+      </Eyebrow>
+      {patterns.length === 0 ? (
+        <p className="m-0 text-[15px] text-muted">
+          Todavía no hay patrones propuestos para su sección.
+        </p>
+      ) : (
+        <>
+          <p className="m-0 max-w-[60ch] text-[15px] text-muted">
+            La familia lo lee en el hilo del año solo si usted lo aprueba. Puede retirarlo cuando
+            quiera.
+          </p>
+          <ul className="m-0 list-none border-b border-line p-0">
+            {[...proposed, ...approved].map((p) => (
+              <li key={p.id} className="flex flex-col gap-2 border-t border-line py-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <span className="font-semibold">{p.studentName}</span>
+                  <Record>
+                    {p.status === "propuesto"
+                      ? `Propuesto · en ${numberWord(p.evidence)} ${p.evidence === 1 ? "ventana" : "ventanas"}`
+                      : `En su hilo · aprobado ${p.reviewedAt ? formatDateTime(p.reviewedAt) : ""}${p.reviewedBy ? ` · ${p.reviewedBy}` : ""}`}
+                  </Record>
+                </div>
+                <p className="m-0 font-voice text-20 leading-[1.3]">{p.statement}</p>
+                {p.detail ? <p className="m-0 text-14 text-muted">{p.detail}</p> : null}
+                <form action={reviewPatternAction} className="flex flex-wrap gap-3 pt-1">
+                  <input type="hidden" name="patternId" value={p.id} />
+                  {p.status === "propuesto" ? (
+                    <Button type="submit" name="decision" value="aprobado" variant="secondary">
+                      Aprobar para su hilo
+                    </Button>
+                  ) : null}
+                  <Button type="submit" name="decision" value="descartado" variant="text">
+                    {p.status === "propuesto" ? "Descartar" : "Retirar del hilo"}
+                  </Button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );

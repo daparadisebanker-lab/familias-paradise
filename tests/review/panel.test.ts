@@ -1,8 +1,14 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 
 import type { Actor } from "@/lib/db";
+import { MessengerError } from "@/lib/delivery/errors";
+import { loadThread } from "@/lib/family/queries";
 import { loadPanel, markOf } from "@/lib/review/panel";
+import { loadPatterns, reviewPattern } from "@/lib/review/patterns";
 
+import { approveAs, FRIDAY_4PM, makeReady, run, scriptedMessenger } from "../delivery/helpers";
 import { freshDb, SEED, type TestDb } from "../helpers/db";
 
 let db: TestDb;
@@ -63,31 +69,60 @@ describe("tutor panel (E12-01)", () => {
   });
 
   it("shows a failed delivery to its section only, without contact details", async () => {
+    // The real path: approve, then the 4:00 p. m. job, with every provider call refused.
     const windowId = SEED.window("joaquin", 13);
-    await db.system(async (tx) => {
-      await tx.query(
-        "update public.windows set status = 'programado', scheduled_for = $2 where id = $1",
-        [windowId, THURSDAY],
-      );
-      const g = await tx.one<{ guardian_id: string; approval_id: string }>(
-        `select gs.guardian_id, a.id as approval_id
-           from public.windows w
-           join public.guardian_students gs on gs.student_id = w.student_id
-           join public.approvals a on a.window_id = w.id
-          where w.id = $1 limit 1`,
-        [windowId],
-      );
-      await tx.query(
-        `insert into public.deliveries (window_id, guardian_id, approval_id, channel, status, error)
-         values ($1, $2, $3, 'whatsapp', 'fallido', 'fixture: number not on WhatsApp')`,
-        [windowId, g.guardian_id, g.approval_id],
-      );
-    });
+    const { status } = await db.system((tx) =>
+      tx.one<{ status: string }>("select status from public.windows where id = $1", [windowId]),
+    );
+    if (status !== "aprobado") {
+      await makeReady(db, "joaquin");
+      db.clock.set("2027-05-28T14:40:00-05:00");
+      await approveAs(db, "lucia", windowId);
+    }
+    db.clock.set(FRIDAY_4PM);
+    const { messenger } = scriptedMessenger(() => new MessengerError("whatsapp_131026", false));
+    await run(db, messenger);
     const lucia = await loadPanel(staff("lucia"), { now: THURSDAY });
-    expect(lucia!.failures).toHaveLength(1);
-    expect(lucia!.failures[0]).toMatchObject({ studentName: "Joaquín P.", channel: "whatsapp" });
-    expect(JSON.stringify(lucia!.failures)).not.toMatch(/number|fixture|\+51/);
+    const failed = lucia!.deliveryIssues.filter((i) => i.windowId === windowId);
+    expect(failed).toHaveLength(1);
+    expect(failed[0]!.studentName).toBe("Joaquín");
+    expect(["fallido", "reintentando"]).toContain(failed[0]!.issue);
+    expect(JSON.stringify(lucia!.deliveryIssues)).not.toMatch(/number|fixture|\+51/);
     const diego = await loadPanel(staff("diego"), { now: THURSDAY });
-    expect(diego!.failures).toHaveLength(0);
+    expect(diego!.deliveryIssues.some((i) => i.windowId === windowId)).toBe(false);
+  });
+});
+
+describe("Lo que se repite in the tutor panel (E8-02)", () => {
+  it("the section's tutor approves a proposal for the family's thread, then withdraws it", async () => {
+    const year = 2027;
+    const mine = await loadPatterns(staff("diego"), SEED.sections["3a"]!, year);
+    const proposal = mine.find((p) => p.status === "propuesto");
+    expect(proposal?.studentName).toMatch(/^Mateo/);
+    // Another section's tutor neither sees nor reviews it.
+    const other = await loadPatterns(staff("lucia"), SEED.sections["3a"]!, year);
+    expect(other).toEqual([]);
+    await expect(
+      reviewPattern(staff("lucia"), { patternId: proposal!.id, decision: "aprobado" }),
+    ).rejects.toThrow(/not_found/);
+
+    const family = db.actors.guardian("rosa_torres");
+    const before = await loadThread(family, SEED.students.mateo!, null, THURSDAY);
+    expect(before?.pattern).toBeNull();
+
+    expect(
+      await reviewPattern(staff("diego"), { patternId: proposal!.id, decision: "aprobado" }),
+    ).toEqual({ changed: true });
+    const shown = await loadThread(family, SEED.students.mateo!, null, THURSDAY);
+    expect(shown?.pattern?.statement).toBe(proposal!.statement);
+
+    expect(
+      await reviewPattern(staff("diego"), { patternId: proposal!.id, decision: "descartado" }),
+    ).toEqual({ changed: true });
+    expect((await loadThread(family, SEED.students.mateo!, null, THURSDAY))?.pattern).toBeNull();
+    // A withdrawn pattern never comes back.
+    expect(
+      await reviewPattern(staff("diego"), { patternId: proposal!.id, decision: "aprobado" }),
+    ).toEqual({ changed: false });
   });
 });

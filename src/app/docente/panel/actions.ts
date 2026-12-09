@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { errorCode, log } from "@/lib/log";
 import { requestClock } from "@/lib/request-clock";
+import { reviewPattern } from "@/lib/review/patterns";
 import { delegateWeek, revokeDelegation } from "@/lib/review/service";
 
 /**
@@ -38,6 +39,20 @@ export async function revokeDelegationAction(form: FormData): Promise<void> {
     await revokeDelegation(actor, { delegationId: String(form.get("delegationId") ?? "") }, now);
   } catch (error) {
     log.warn("review.revoke_delegation_failed", { errorCode: errorCode(error) });
+  }
+  refresh();
+}
+
+/** "Lo que se repite" (E8-02): approve a proposed pattern for the family's thread, or withdraw one. */
+export async function reviewPatternAction(form: FormData): Promise<void> {
+  const actor = await requireStaff(AREA_ROLES.docente);
+  try {
+    await reviewPattern(actor, {
+      patternId: String(form.get("patternId") ?? ""),
+      decision: String(form.get("decision") ?? ""),
+    });
+  } catch (error) {
+    log.warn("patterns.review_failed", { errorCode: errorCode(error) });
   }
   refresh();
 }

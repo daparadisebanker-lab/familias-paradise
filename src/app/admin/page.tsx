@@ -7,6 +7,7 @@ import { getRetention } from "@/lib/admin/retention";
 import { listImports } from "@/lib/admin/roster/import";
 import { listTextVersions } from "@/lib/admin/texts";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
+import { recentDeliveryIssues } from "@/lib/delivery/issues";
 import { requestClock } from "@/lib/request-clock";
 
 import { AdminPage, Line } from "./ui";
@@ -17,12 +18,13 @@ export const metadata = { title: "Administración" };
 export default async function AdminHome() {
   const actor = await requireStaff(AREA_ROLES.admin);
   const now = (await requestClock()).now();
-  const [links, requests, texts, imports, retention] = await Promise.all([
+  const [links, requests, texts, imports, retention, issues] = await Promise.all([
     listPendingLinks(actor),
     listRequests(actor, { open: true }),
     listTextVersions(actor),
     listImports(actor),
     getRetention(actor, now),
+    recentDeliveryIssues(actor, now),
   ]);
   const deletions = requests.filter((r) => r.kind === "eliminacion");
   const pendingLegal = texts.filter((t) => t.legalStatus === "pendiente_revision_legal");
@@ -34,6 +36,12 @@ export default async function AdminHome() {
       n: links.length,
       what: "vínculos por verificar",
       help: "Un apoderado no ve a su hijo hasta que la oficina confirma el vínculo.",
+    },
+    {
+      href: "/admin/envios",
+      n: issues.length,
+      what: "envíos con problemas",
+      help: "Una ventana aprobada no llegó a un apoderado: falta un dato, una autorización o falló el envío.",
     },
     {
       href: "/admin/solicitudes",

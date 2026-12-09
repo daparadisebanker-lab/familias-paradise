@@ -116,7 +116,9 @@ grant execute on function app.delivery_channels(uuid, uuid) to service_role;
 --   incierto      the provider may or may not have sent it (never re-sent automatically)
 --   reintentando  a retry or the e-mail fallback is waiting
 -- Tutors see their sections; coordinators and the office (admin) see the school.
-create function app.delivery_issues(p_week uuid)
+-- Leadership sees counts only (app.delivery_issue_counts): no student, no family.
+-- The one definition: app.delivery_issues_in (internal; callers go through the two below).
+create function app.delivery_issues_in(p_week uuid, p_whole_school boolean)
 returns table (
   window_id uuid, student_id uuid, student_first_name text, section_name text,
   guardian_id uuid, guardian_name text, issue text, channel public.channel,
@@ -125,9 +127,6 @@ returns table (
 language plpgsql stable security definer set search_path = ''
 as $$
 begin
-  if not (app.has_staff_role('coordinator', 'admin') or app.has_staff_role('tutor', 'teacher')) then
-    raise exception 'forbidden: delivery issues are for tutors, coordination and the office';
-  end if;
   return query
   with scope as (
     select w.id as wid, w.student_id as sid, st.first_name, s.name as sname, w.status, w.scheduled_for
@@ -136,7 +135,7 @@ begin
     join public.sections s on s.id = st.section_id
     where w.week_id = p_week
       and w.status in ('aprobado', 'programado', 'fallido', 'entregado', 'abierto', 'respondido')
-      and (app.has_staff_role('coordinator', 'admin') or s.id in (select app.my_section_ids()))
+      and (p_whole_school or s.id in (select app.my_section_ids()))
   ),
   pairs as (
     select sc.*, gs.guardian_id as gid, g.full_name as gname
@@ -187,5 +186,41 @@ begin
   order by p.sname, p.first_name, p.gname;
 end
 $$;
+revoke all on function app.delivery_issues_in(uuid, boolean) from public, anon, authenticated;
+
+create function app.delivery_issues(p_week uuid)
+returns table (
+  window_id uuid, student_id uuid, student_first_name text, section_name text,
+  guardian_id uuid, guardian_name text, issue text, channel public.channel,
+  attempts integer, error_code text, since timestamptz
+)
+language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  if not (app.has_staff_role('coordinator', 'admin') or app.has_staff_role('tutor', 'teacher')) then
+    raise exception 'forbidden: delivery issues are for tutors, coordination and the office';
+  end if;
+  return query select * from app.delivery_issues_in(p_week, app.has_staff_role('coordinator', 'admin'));
+end
+$$;
 revoke all on function app.delivery_issues(uuid) from public, anon;
 grant execute on function app.delivery_issues(uuid) to authenticated, service_role;
+
+-- Counts per section and kind, for the leadership dashboard: no names, no ids of people.
+create function app.delivery_issue_counts(p_week uuid)
+returns table (section_name text, issue text, n integer)
+language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  if not app.is_school_wide_staff() then
+    raise exception 'forbidden: delivery counts are for coordination, leadership and the office';
+  end if;
+  return query
+  select i.section_name, i.issue, count(*)::int
+    from app.delivery_issues_in(p_week, true) i
+   group by i.section_name, i.issue
+   order by i.section_name, i.issue;
+end
+$$;
+revoke all on function app.delivery_issue_counts(uuid) from public, anon;
+grant execute on function app.delivery_issue_counts(uuid) to authenticated, service_role;

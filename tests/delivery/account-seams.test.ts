@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 
 import { savePreferences } from "@/lib/consent/account";
 import { revokeConsent, type GuardianActor } from "@/lib/consent/service";
-import { deliveryIssues } from "@/lib/delivery/issues";
+import { deliveryIssues, recentDeliveryIssues } from "@/lib/delivery/issues";
 
 import { freshDb, SEED, type TestDb } from "../helpers/db";
 import { FRIDAY_4PM, outbox, readyAndApprove, run, windowStatus } from "./helpers";
@@ -79,5 +79,10 @@ describe("/cuenta drives the delivery job", () => {
     expect(issues.filter((i) => i.windowId === id).map((i) => [i.guardianName, i.issue])).toEqual([
       ["Rosa Torres Mamani", "sin_autorizacion"],
     ]);
+    // The office's Envíos page and Pendientes read the same list.
+    const office = await recentDeliveryIssues(db.actors.staff("karen"), db.clock.now());
+    expect(
+      office.filter((i) => i.windowId === id).map((i) => [i.guardianName, i.issue, i.weekNumber]),
+    ).toEqual([["Rosa Torres Mamani", "sin_autorizacion", 13]]);
   });
 });

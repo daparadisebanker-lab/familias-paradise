@@ -6,6 +6,7 @@ import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 const NAV = [
   { href: "/admin", label: "Pendientes" },
   { href: "/admin/vinculos", label: "Vínculos" },
+  { href: "/admin/envios", label: "Envíos" },
   { href: "/admin/nomina", label: "Nómina" },
   { href: "/admin/secciones", label: "Secciones y personal" },
   { href: "/admin/calendario", label: "Calendario" },

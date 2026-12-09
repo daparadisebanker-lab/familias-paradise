@@ -1,4 +1,5 @@
 import { withActor, type Actor, type Tx } from "@/lib/db";
+import { DELIVERY_ISSUE_KINDS, type DeliveryIssueKind } from "@/lib/delivery/issues";
 import { env } from "@/lib/env";
 import { addDays, limaDateKey, limaInstant } from "@/lib/format";
 import { lastDeliveredWeek, weekAt, weekByNumber, type WeekInfo } from "@/lib/student/week";
@@ -69,6 +70,20 @@ export interface Dashboard {
   equityTotal: number;
   equityNames: EquityName[] | null;
   notApprovedByFour: { section_name: string; pending: number }[];
+  /**
+   * Before the 4:00 p. m. send: where each section's review stands (app.review_late_sections,
+   * the Review area's own definition). Counts only. Empty once the deadline has passed.
+   */
+  reviewStatus: {
+    section_name: string;
+    pending: number;
+    flagged: number;
+    hard: number;
+    approved: number;
+    delegated: boolean;
+  }[];
+  /** What did not reach a family, by kind (app.delivery_issue_counts): counts, no names. */
+  deliveryIssues: { issue: DeliveryIssueKind; n: number }[];
   trend: TrendRow[];
   weeksWithData: number;
   targetsPending: boolean;
@@ -220,6 +235,33 @@ export async function loadDashboard(
     const current = await weekAt(tx, now);
 
     const deadlinePassed = now >= week.send_at;
+    // Both lists are school-wide in the database; the dashboard shows the person's stages.
+    const mine = new Set(rows.map((r) => r.section_name));
+    const reviewStatus = deadlinePassed
+      ? []
+      : (
+          await tx.query<Record<string, unknown>>(
+            "select * from app.review_late_sections($1) order by section_name",
+            [week.id],
+          )
+        )
+          .filter((r) => mine.has(String(r.section_name)))
+          .map((r) => ({
+            section_name: String(r.section_name),
+            pending: Number(r.pending),
+            flagged: Number(r.flagged),
+            hard: Number(r.hard),
+            approved: Number(r.approved),
+            delegated: Boolean(r.delegated),
+          }));
+    const issueCounts = new Map<DeliveryIssueKind, number>();
+    for (const r of await tx.query<{ section_name: string; issue: DeliveryIssueKind; n: number }>(
+      "select section_name, issue, n from app.delivery_issue_counts($1)",
+      [week.id],
+    )) {
+      if (!mine.has(r.section_name)) continue;
+      issueCounts.set(r.issue, (issueCounts.get(r.issue) ?? 0) + Number(r.n));
+    }
     const withData = weeksWithData(trend, now);
     return {
       week,
@@ -243,6 +285,11 @@ export async function loadDashboard(
             .filter((r) => r.pending_at_deadline > 0)
             .map((r) => ({ section_name: r.section_name, pending: r.pending_at_deadline }))
         : [],
+      reviewStatus,
+      deliveryIssues: DELIVERY_ISSUE_KINDS.filter((k) => issueCounts.has(k)).map((k) => ({
+        issue: k,
+        n: issueCounts.get(k)!,
+      })),
       trend,
       weeksWithData: withData,
       targetsPending: withData < WEEKS_BEFORE_TARGETS,

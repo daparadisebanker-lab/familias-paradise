@@ -2,6 +2,7 @@ import { withActor, type Actor, type Tx } from "@/lib/db";
 import type { Stage } from "@/lib/domain/enums";
 import { studentShortName } from "@/lib/format";
 import { dueAt } from "@/lib/replies/promise";
+import { recentDeliveryIssuesTx, type DeliveryIssueKind } from "@/lib/delivery/issues";
 
 import { isPastSend, reviewWeek } from "./schedule";
 
@@ -27,6 +28,7 @@ export interface PanelData {
   week: {
     id: string;
     number: number;
+    schoolYear: number;
     captureClosesAt: string;
     sendAt: string;
     captureOpen: boolean;
@@ -45,11 +47,17 @@ export interface PanelData {
   students: PanelStudent[];
   replies: { waiting: number; firstDueAt: string | null; overdue: number };
   gaps: { studentId: string; name: string; weeksWithout: number }[];
-  failures: {
+  /**
+   * What did not reach a family this week and last (app.delivery_issues, the same list the
+   * office sees in Pendientes): student, guardian, the kind of problem. Never a number.
+   */
+  deliveryIssues: {
     windowId: string;
     studentName: string;
-    channel: "whatsapp" | "email";
-    at: string;
+    guardianName: string;
+    issue: DeliveryIssueKind;
+    channel: "whatsapp" | "email" | null;
+    since: string | null;
     weekNumber: number;
   }[];
   delegations: { id: string; delegateName: string; grantedAt: string; mine: boolean }[];
@@ -106,6 +114,7 @@ export async function loadPanel(
       week: {
         id: week.id,
         number: week.number,
+        schoolYear: week.school_year,
         captureClosesAt: week.capture_closes_at.toISOString(),
         sendAt: week.send_at.toISOString(),
         captureOpen: now.getTime() < week.capture_closes_at.getTime(),
@@ -118,7 +127,7 @@ export async function loadPanel(
       students: [],
       replies: { waiting: 0, firstDueAt: null, overdue: 0 },
       gaps: [],
-      failures: [],
+      deliveryIssues: [],
       delegations: [],
       coordinators: [],
       canDelegate: false,
@@ -200,26 +209,18 @@ export async function loadPanel(
         }));
     }
 
-    // Failed deliveries of the last two weeks. Only the student and channel: never a number.
-    const failures = await tx.query<Record<string, unknown>>(
-      `select distinct on (d.window_id, d.channel) d.window_id, d.channel, d.updated_at, d.status,
-              st.first_name, st.last_name, wk.number
-         from public.deliveries d
-         join public.windows w on w.id = d.window_id
-         join public.weeks wk on wk.id = w.week_id
-         join public.students st on st.id = w.student_id
-        where st.section_id = $1 and wk.starts_on >= ($2::date - 7)
-        order by d.window_id, d.channel, d.attempt desc`,
-      [section.id, week.starts_on],
-    );
-    base.failures = failures
-      .filter((f) => f.status === "fallido")
-      .map((f) => ({
-        windowId: String(f.window_id),
-        studentName: studentShortName(String(f.first_name), String(f.last_name)),
-        channel: f.channel as "whatsapp" | "email",
-        at: iso(f.updated_at),
-        weekNumber: Number(f.number),
+    // Delivery problems of this week and the one before, from app.delivery_issues (one
+    // definition for the panel, the office and leadership).
+    base.deliveryIssues = (await recentDeliveryIssuesTx(tx, now))
+      .filter((i) => i.sectionName === section.name)
+      .map((i) => ({
+        windowId: i.windowId,
+        studentName: i.studentFirstName,
+        guardianName: i.guardianName,
+        issue: i.issue,
+        channel: i.channel,
+        since: i.since ? i.since.toISOString() : null,
+        weekNumber: i.weekNumber,
       }));
 
     const delegations = await tx.query<Record<string, unknown>>(

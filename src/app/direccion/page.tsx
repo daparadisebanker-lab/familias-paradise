@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { BigFigure, cn, EmptyState, Eyebrow, FlagBlock, Record } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { STAGE_LABEL, type Stage } from "@/lib/domain/enums";
-import { formatDateTime, formatDayRange, formatWeekLabel } from "@/lib/format";
+import type { DeliveryIssueKind } from "@/lib/delivery/issues";
+import { formatDateTime, formatDayRange, formatTime, formatWeekLabel } from "@/lib/format";
 import { loadDashboard, type Dashboard } from "@/lib/insights/dashboard";
 import {
   formatPct,
@@ -40,6 +41,14 @@ function stagesLabel(stages: Stage[]): string {
   if (names.length === 3) return "Las tres etapas";
   return names.join(" y ");
 }
+
+const ISSUE_SHORT: Record<DeliveryIssueKind, string> = {
+  sin_autorizacion: "la familia aún no autoriza el uso de sus datos",
+  sin_canal: "una familia sin WhatsApp autorizado ni correo",
+  fallido: "fallaron todos los intentos",
+  incierto: "sin confirmar si llegó",
+  reintentando: "reintentando",
+};
 
 const num = "text-right font-medium [font-variant-numeric:tabular-nums]";
 
@@ -377,16 +386,10 @@ export default async function Page({
       (s) =>
         `${s.section_name}: ${s.pending} ${s.pending === 1 ? "ventana quedó" : "ventanas quedaron"} sin aprobar a las 4:00 p. m.`,
     ),
-    ...(delivered && d.totals.failed_deliveries > 0
-      ? [
-          `${d.totals.failed_deliveries} ${d.totals.failed_deliveries === 1 ? "ventana tuvo" : "ventanas tuvieron"} un envío fallido.`,
-        ]
-      : []),
-    ...(d.totals.without_channel > 0
-      ? [
-          `${d.totals.without_channel} ${d.totals.without_channel === 1 ? "estudiante tiene" : "estudiantes tienen"} una familia sin canal de contacto.`,
-        ]
-      : []),
+    // app.delivery_issue_counts: the same definition as the tutor panel and the office.
+    ...d.deliveryIssues.map(
+      (i) => `${i.n} ${i.n === 1 ? "envío" : "envíos"} · ${ISSUE_SHORT[i.issue]}`,
+    ),
   ];
 
   const lastSeconds =
@@ -477,6 +480,36 @@ export default async function Page({
             La coordinación de cada etapa sigue estos casos con los tutores.
           </p>
         </FlagBlock>
+      ) : null}
+
+      {d.reviewStatus.length > 0 ? (
+        <Section eyebrow="Revisión de esta semana" id="revision">
+          <p className="m-0 text-muted">
+            Ventanas por aprobar antes del envío de las {formatTime(d.week.send_at)}. Cuando el
+            tutor no está, la coordinación aprueba por delegación.
+          </p>
+          <div className="flex flex-col">
+            {d.reviewStatus.map((r) => (
+              <div
+                key={r.section_name}
+                className="grid grid-cols-[1fr_auto] gap-4 border-t border-line py-3"
+              >
+                <div className="flex flex-col gap-1">
+                  <span className="font-semibold">{r.section_name}</span>
+                  <Record>
+                    {r.flagged} con observación · {r.hard} semana difícil
+                    {r.delegated ? " · aprobación delegada" : ""}
+                  </Record>
+                </div>
+                <span className={num}>
+                  {r.pending === 0
+                    ? "Todo aprobado"
+                    : `${r.pending} por aprobar · ${r.approved} aprobadas`}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Section>
       ) : null}
 
       <Section eyebrow="Por etapa y sección" id="secciones">

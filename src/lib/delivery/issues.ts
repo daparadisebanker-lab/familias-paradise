@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { withActor, type Actor } from "@/lib/db";
+import { withActor, type Actor, type Tx } from "@/lib/db";
+import { limaDateKey } from "@/lib/format";
 import type { Channel } from "@/lib/domain/enums";
 
 /**
@@ -46,24 +47,22 @@ export const DELIVERY_ISSUE_COPY: Record<DeliveryIssueKind, string> = {
   reintentando: "Reintentando: el siguiente intento o el correo está en camino.",
 };
 
-export async function deliveryIssues(actor: Actor, weekId: string): Promise<DeliveryIssue[]> {
-  const week = z.uuid().parse(weekId);
-  const rows = await withActor(actor, (tx) =>
-    tx.query<{
-      window_id: string;
-      student_id: string;
-      student_first_name: string;
-      section_name: string;
-      guardian_id: string;
-      guardian_name: string;
-      issue: DeliveryIssueKind;
-      channel: Channel | null;
-      attempts: number;
-      error_code: string | null;
-      since: Date | null;
-    }>("select * from app.delivery_issues($1)", [week]),
-  );
-  return rows.map((r) => ({
+type IssueRow = {
+  window_id: string;
+  student_id: string;
+  student_first_name: string;
+  section_name: string;
+  guardian_id: string;
+  guardian_name: string;
+  issue: DeliveryIssueKind;
+  channel: Channel | null;
+  attempts: number;
+  error_code: string | null;
+  since: Date | null;
+};
+
+function toIssue(r: IssueRow): DeliveryIssue {
+  return {
     windowId: r.window_id,
     studentId: r.student_id,
     studentFirstName: r.student_first_name,
@@ -74,6 +73,40 @@ export async function deliveryIssues(actor: Actor, weekId: string): Promise<Deli
     channel: r.channel,
     attempts: r.attempts,
     errorCode: r.error_code,
-    since: r.since,
-  }));
+    since: r.since ? new Date(r.since) : null,
+  };
+}
+
+/**
+ * The issues of the school week under way (the latest week that has started, in Lima) and
+ * the one before, newest first: what the tutor panel, the office's Pendientes and the
+ * leadership dashboard show. Runs in the caller's transaction, under their rights.
+ */
+export async function recentDeliveryIssuesTx(
+  tx: Tx,
+  now: Date,
+): Promise<(DeliveryIssue & { weekNumber: number })[]> {
+  const weeks = await tx.query<{ id: string; number: number }>(
+    `select id, number from public.weeks
+      where starts_on <= $1::date order by starts_on desc limit 2`,
+    [limaDateKey(now)],
+  );
+  const out: (DeliveryIssue & { weekNumber: number })[] = [];
+  for (const w of weeks) {
+    const rows = await tx.query<IssueRow>("select * from app.delivery_issues($1)", [w.id]);
+    for (const r of rows) out.push({ ...toIssue(r), weekNumber: Number(w.number) });
+  }
+  return out;
+}
+
+export async function recentDeliveryIssues(actor: Actor, now: Date) {
+  return withActor(actor, (tx) => recentDeliveryIssuesTx(tx, now));
+}
+
+export async function deliveryIssues(actor: Actor, weekId: string): Promise<DeliveryIssue[]> {
+  const week = z.uuid().parse(weekId);
+  const rows = await withActor(actor, (tx) =>
+    tx.query<IssueRow>("select * from app.delivery_issues($1)", [week]),
+  );
+  return rows.map(toIssue);
 }
