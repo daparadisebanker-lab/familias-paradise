@@ -102,9 +102,15 @@ export function isProductionRuntime(e: Env = env()): boolean {
   return e.NODE_ENV === "production" || e.VERCEL_ENV === "production";
 }
 
+/**
+ * The development fallback is public (it is in this file), so anything signed with it can
+ * be forged: sessions, media URLs. It is allowed only for a production build run locally
+ * on PGlite (`pnpm start`, the e2e suite); any hosted deployment (VERCEL_ENV set) or any
+ * real database needs AUTH_SECRET, demo or not.
+ */
 export function authSecret(e: Env = env()): string {
   if (e.AUTH_SECRET) return e.AUTH_SECRET;
-  if (isProductionRuntime(e) && e.DATABASE_URL) {
+  if (isProductionRuntime(e) && (e.DATABASE_URL || e.VERCEL_ENV)) {
     throw new Error("AUTH_SECRET is required in production.");
   }
   return DEV_ONLY_SECRET;

@@ -107,6 +107,8 @@ export async function issueSignInCode(
 
   await asSystem("auth.code.issue", async (tx) => {
     const { burst, daily } = AUTH_POLICY.code;
+    // One issue at a time per destination, so parallel requests cannot all pass the count.
+    await tx.query("select pg_advisory_xact_lock(hashtext($1))", [`auth-code:${destinationHash}`]);
     const counts = await tx.one<{ burst: number; daily: number }>(
       `select count(*) filter (where created_at > $2::timestamptz - make_interval(mins => $3))::int as burst,
               count(*) filter (where created_at > $2::timestamptz - make_interval(mins => $4))::int as daily

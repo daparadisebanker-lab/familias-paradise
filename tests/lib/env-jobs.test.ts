@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { demoStatus, env, resetEnvCache, type Env } from "@/lib/env";
+import { authSecret, demoStatus, env, resetEnvCache, type Env } from "@/lib/env";
 import { runJob } from "@/lib/jobs/run";
 
 import { freshDb, type TestDb } from "../helpers/db";
@@ -23,6 +23,16 @@ describe("demo mode gate", () => {
     } as Env;
     expect(demoStatus(prod).enabled).toBe(false);
     expect(demoStatus({ ...prod, FAMILIAS_DEMO_ALLOW_REAL_DATABASE: true }).enabled).toBe(true);
+  });
+  it("never signs with the public development secret on a hosted deployment", () => {
+    const hosted = { ...base, AUTH_SECRET: undefined, NODE_ENV: "production" } as Env;
+    expect(() => authSecret({ ...hosted, VERCEL_ENV: "preview" })).toThrow(/AUTH_SECRET/);
+    expect(() => authSecret({ ...hosted, VERCEL_ENV: "production" })).toThrow(/AUTH_SECRET/);
+    expect(() => authSecret({ ...hosted, DATABASE_URL: "postgres://x" })).toThrow(/AUTH_SECRET/);
+    // A production build run locally on PGlite (pnpm start) keeps the fallback.
+    expect(authSecret({ ...hosted, VERCEL_ENV: undefined, DATABASE_URL: undefined })).toMatch(
+      /^dev-only/,
+    );
   });
   it("treats empty variables as unset", () => {
     const before = { ...process.env };
