@@ -71,9 +71,14 @@ export function createLocalMediaStore(dir: string): MediaStore {
       try {
         const [bytes, meta] = await Promise.all([
           readFile(full),
-          readFile(`${full}.meta.json`, "utf8").catch(() => '{"contentType":"application/octet-stream"}'),
+          readFile(`${full}.meta.json`, "utf8").catch(
+            () => '{"contentType":"application/octet-stream"}',
+          ),
         ]);
-        return { bytes: new Uint8Array(bytes), contentType: (JSON.parse(meta) as StoredObject).contentType };
+        return {
+          bytes: new Uint8Array(bytes),
+          contentType: (JSON.parse(meta) as StoredObject).contentType,
+        };
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
         throw error;

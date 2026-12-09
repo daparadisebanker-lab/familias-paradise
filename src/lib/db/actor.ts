@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-export const STAFF_ROLES = ["teacher", "tutor", "coordinator", "psychology", "leadership", "admin"] as const;
+export const STAFF_ROLES = [
+  "teacher",
+  "tutor",
+  "coordinator",
+  "psychology",
+  "leadership",
+  "admin",
+] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 /** Who is asking. Every request-scoped query runs as one of these (see withActor). */

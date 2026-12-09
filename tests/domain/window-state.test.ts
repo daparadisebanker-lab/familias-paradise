@@ -1,7 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import * as E from "@/lib/domain/enums";
-import { APPROVAL_REQUIRED, DELIVERED, guardTransition, statusAfterEdit, WINDOW_TRANSITIONS, type TransitionContext } from "@/lib/domain/window-state";
+import {
+  APPROVAL_REQUIRED,
+  DELIVERED,
+  guardTransition,
+  statusAfterEdit,
+  WINDOW_TRANSITIONS,
+  type TransitionContext,
+} from "@/lib/domain/window-state";
 import { LIMITS, windowContentInput } from "@/lib/domain/schemas";
 
 import { freshDb, type TestDb } from "../helpers/db";
@@ -23,9 +30,15 @@ const ctx = (over: Partial<TransitionContext> = {}): TransitionContext => ({
 
 describe("TypeScript and database agree", () => {
   it("on the transition table", async () => {
-    const rows = await db.system((tx) => tx.query<{ from_status: string; to_status: string }>("select from_status::text, to_status::text from app.window_transitions"));
+    const rows = await db.system((tx) =>
+      tx.query<{ from_status: string; to_status: string }>(
+        "select from_status::text, to_status::text from app.window_transitions",
+      ),
+    );
     const db_ = rows.map((r) => `${r.from_status}>${r.to_status}`).sort();
-    const ts = Object.entries(WINDOW_TRANSITIONS).flatMap(([f, tos]) => tos.map((t) => `${f}>${t}`)).sort();
+    const ts = Object.entries(WINDOW_TRANSITIONS)
+      .flatMap(([f, tos]) => tos.map((t) => `${f}>${t}`))
+      .sort();
     expect(ts).toEqual(db_);
   });
   it("on which states need an approval and which are delivered", async () => {
@@ -68,10 +81,14 @@ describe("TypeScript and database agree", () => {
   });
   it("on the content limits", async () => {
     const rows = await db.system((tx) =>
-      tx.query<{ def: string }>("select pg_get_constraintdef(c.oid) as def from pg_constraint c where c.conrelid = 'public.windows'::regclass and c.contype = 'c'"),
+      tx.query<{ def: string }>(
+        "select pg_get_constraintdef(c.oid) as def from pg_constraint c where c.conrelid = 'public.windows'::regclass and c.contype = 'c'",
+      ),
     );
     const max = (col: string) => {
-      const m = rows.map((r) => new RegExp(`char_length\\(${col}\\) <= (\\d+)`).exec(r.def)).find(Boolean);
+      const m = rows
+        .map((r) => new RegExp(`char_length\\(${col}\\) <= (\\d+)`).exec(r.def))
+        .find(Boolean);
       return m ? Number(m[1]) : null;
     };
     expect(max("moment")).toBe(LIMITS.moment);
@@ -86,36 +103,76 @@ describe("TypeScript and database agree", () => {
 
 describe("guardTransition", () => {
   it("allows the normal path with an approval", () => {
-    expect(guardTransition("listo", "aprobado", ctx({ hasValidApproval: true }))).toEqual({ ok: true });
-    expect(guardTransition("aprobado", "programado", ctx({ hasValidApproval: true, by: "system" }))).toEqual({ ok: true });
+    expect(guardTransition("listo", "aprobado", ctx({ hasValidApproval: true }))).toEqual({
+      ok: true,
+    });
+    expect(
+      guardTransition("aprobado", "programado", ctx({ hasValidApproval: true, by: "system" })),
+    ).toEqual({ ok: true });
   });
   it("refuses transitions not in the table", () => {
-    expect(guardTransition("borrador", "entregado", ctx())).toMatchObject({ ok: false, code: "invalid_transition" });
-    expect(guardTransition("descartado", "borrador", ctx())).toMatchObject({ ok: false, code: "invalid_transition" });
+    expect(guardTransition("borrador", "entregado", ctx())).toMatchObject({
+      ok: false,
+      code: "invalid_transition",
+    });
+    expect(guardTransition("descartado", "borrador", ctx())).toMatchObject({
+      ok: false,
+      code: "invalid_transition",
+    });
   });
   it("refuses approval without a matching approval record", () => {
-    expect(guardTransition("listo", "aprobado", ctx())).toMatchObject({ ok: false, code: "approval_required" });
-    expect(guardTransition("aprobado", "programado", ctx({ by: "system" }))).toMatchObject({ ok: false, code: "approval_required" });
+    expect(guardTransition("listo", "aprobado", ctx())).toMatchObject({
+      ok: false,
+      code: "approval_required",
+    });
+    expect(guardTransition("aprobado", "programado", ctx({ by: "system" }))).toMatchObject({
+      ok: false,
+      code: "approval_required",
+    });
   });
   it("only staff approve", () => {
-    expect(guardTransition("listo", "aprobado", ctx({ hasValidApproval: true, by: "pipeline" }))).toMatchObject({ code: "not_allowed_for_actor" });
-    expect(guardTransition("listo", "aprobado", ctx({ hasValidApproval: true, by: "student" }))).toMatchObject({ code: "not_allowed_for_actor" });
+    expect(
+      guardTransition("listo", "aprobado", ctx({ hasValidApproval: true, by: "pipeline" })),
+    ).toMatchObject({ code: "not_allowed_for_actor" });
+    expect(
+      guardTransition("listo", "aprobado", ctx({ hasValidApproval: true, by: "student" })),
+    ).toMatchObject({ code: "not_allowed_for_actor" });
   });
   it("refuses approval with open flags", () => {
-    expect(guardTransition("listo", "aprobado", ctx({ hasValidApproval: true, openFlags: 1 }))).toMatchObject({ code: "open_flags" });
+    expect(
+      guardTransition("listo", "aprobado", ctx({ hasValidApproval: true, openFlags: 1 })),
+    ).toMatchObject({ code: "open_flags" });
   });
   it("never lets the pipeline draft a hard week", () => {
-    expect(guardTransition("dificil", "aprobado", ctx({ stageVariant: "dificil", by: "pipeline", hasValidApproval: true }))).toMatchObject({ code: "dificil_no_automatic_draft" });
-    expect(guardTransition("transcrito", "borrador", ctx({ stageVariant: "dificil", by: "pipeline" }))).toMatchObject({ code: "dificil_no_automatic_draft" });
-    expect(guardTransition("listo", "dificil", ctx({ draftedBy: "pipeline" }))).toMatchObject({ code: "dificil_no_automatic_draft" });
+    expect(
+      guardTransition(
+        "dificil",
+        "aprobado",
+        ctx({ stageVariant: "dificil", by: "pipeline", hasValidApproval: true }),
+      ),
+    ).toMatchObject({ code: "dificil_no_automatic_draft" });
+    expect(
+      guardTransition("transcrito", "borrador", ctx({ stageVariant: "dificil", by: "pipeline" })),
+    ).toMatchObject({ code: "dificil_no_automatic_draft" });
+    expect(guardTransition("listo", "dificil", ctx({ draftedBy: "pipeline" }))).toMatchObject({
+      code: "dificil_no_automatic_draft",
+    });
     expect(guardTransition("listo", "dificil", ctx({ draftedBy: "staff" }))).toEqual({ ok: true });
     // The pipeline may route a sensitive capture to the hard-week path.
-    expect(guardTransition("transcrito", "dificil", ctx({ by: "pipeline", draftedBy: null }))).toEqual({ ok: true });
+    expect(
+      guardTransition("transcrito", "dificil", ctx({ by: "pipeline", draftedBy: null })),
+    ).toEqual({ ok: true });
   });
   it("needs a reason to withdraw a delivered window", () => {
-    expect(guardTransition("entregado", "descartado", ctx())).toMatchObject({ code: "reason_required" });
-    expect(guardTransition("entregado", "descartado", ctx({ reason: "  " }))).toMatchObject({ code: "reason_required" });
-    expect(guardTransition("entregado", "descartado", ctx({ reason: "Pedido de la familia" }))).toEqual({ ok: true });
+    expect(guardTransition("entregado", "descartado", ctx())).toMatchObject({
+      code: "reason_required",
+    });
+    expect(guardTransition("entregado", "descartado", ctx({ reason: "  " }))).toMatchObject({
+      code: "reason_required",
+    });
+    expect(
+      guardTransition("entregado", "descartado", ctx({ reason: "Pedido de la familia" })),
+    ).toEqual({ ok: true });
   });
   it("messages are Spanish without exclamation marks", () => {
     const r = guardTransition("listo", "aprobado", ctx());
@@ -137,14 +194,25 @@ describe("statusAfterEdit", () => {
 });
 
 describe("windowContentInput", () => {
-  const base = { stage_variant: "global_primary", moment: "Midió la sombra del poste tres veces.", question: "¿Por qué tres veces?", behind: [] };
+  const base = {
+    stage_variant: "global_primary",
+    moment: "Midió la sombra del poste tres veces.",
+    question: "¿Por qué tres veces?",
+    behind: [],
+  };
   it("accepts a valid window", () => {
     expect(windowContentInput.safeParse(base).success).toBe(true);
   });
   it("refuses content over the limits", () => {
-    expect(windowContentInput.safeParse({ ...base, moment: "a".repeat(LIMITS.moment + 1) }).success).toBe(false);
-    expect(windowContentInput.safeParse({ ...base, question: "a".repeat(LIMITS.question + 1) }).success).toBe(false);
+    expect(
+      windowContentInput.safeParse({ ...base, moment: "a".repeat(LIMITS.moment + 1) }).success,
+    ).toBe(false);
+    expect(
+      windowContentInput.safeParse({ ...base, question: "a".repeat(LIMITS.question + 1) }).success,
+    ).toBe(false);
     const row = { kind: "aprendizaje", label: "Lo que aprendió", text: "Medir." };
-    expect(windowContentInput.safeParse({ ...base, behind: [row, row, row, row] }).success).toBe(false);
+    expect(windowContentInput.safeParse({ ...base, behind: [row, row, row, row] }).success).toBe(
+      false,
+    );
   });
 });

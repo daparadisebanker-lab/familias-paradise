@@ -164,7 +164,11 @@ export async function verifySignInCode(
   deps: { clock: Clock },
 ): Promise<Subject> {
   const challengeId = z.uuid().safeParse(input.challengeId);
-  const code = z.string().trim().regex(/^\d{6}$/).safeParse(input.code);
+  const code = z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/)
+    .safeParse(input.code);
   if (!challengeId.success || !code.success) throw new AuthError("code_invalid");
   const now = deps.clock.now();
 
@@ -186,15 +190,24 @@ export async function verifySignInCode(
     if (row.consumed_at) return { error: "code_used" as const };
     if (row.attempts >= row.max_attempts) return { error: "code_locked" as const };
     if (row.expires_at <= now) return { error: "code_expired" as const };
-    if (!row.subject_kind || !row.subject_id || !safeEqualHex(row.code_hash, codeDigest(challengeId.data, code.data))) {
+    if (
+      !row.subject_kind ||
+      !row.subject_id ||
+      !safeEqualHex(row.code_hash, codeDigest(challengeId.data, code.data))
+    ) {
       const next = row.attempts + 1;
-      await tx.query("update public.auth_codes set attempts = $2 where id = $1", [challengeId.data, next]);
-      return { error: next >= row.max_attempts ? ("code_locked" as const) : ("code_invalid" as const) };
+      await tx.query("update public.auth_codes set attempts = $2 where id = $1", [
+        challengeId.data,
+        next,
+      ]);
+      return {
+        error: next >= row.max_attempts ? ("code_locked" as const) : ("code_invalid" as const),
+      };
     }
-    await tx.query("update public.auth_codes set consumed_at = $2, attempts = attempts + 1 where id = $1", [
-      challengeId.data,
-      now,
-    ]);
+    await tx.query(
+      "update public.auth_codes set consumed_at = $2, attempts = attempts + 1 where id = $1",
+      [challengeId.data, now],
+    );
     return { subject: { kind: row.subject_kind, id: row.subject_id } satisfies Subject };
   });
   if ("error" in outcome && outcome.error) throw new AuthError(outcome.error);

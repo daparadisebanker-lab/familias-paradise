@@ -29,7 +29,8 @@ const nextConfig: NextConfig = {
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()",
+            value:
+              "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()",
           },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],

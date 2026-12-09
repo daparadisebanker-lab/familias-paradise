@@ -101,8 +101,15 @@ export async function freshDb(options: { seeded?: boolean } = {}): Promise<TestD
   });
 
   const actors = {
-    guardian: (key: string): Actor => ({ kind: "guardian", id: id(SEED.guardians, key, "guardian") }),
-    staff: (key: string): Actor => ({ kind: "staff", id: id(SEED.staff, key, "staff"), role: staffRole(key) }),
+    guardian: (key: string): Actor => ({
+      kind: "guardian",
+      id: id(SEED.guardians, key, "guardian"),
+    }),
+    staff: (key: string): Actor => ({
+      kind: "staff",
+      id: id(SEED.staff, key, "staff"),
+      role: staffRole(key),
+    }),
     student: (key: string): Actor => ({ kind: "student", id: id(SEED.students, key, "student") }),
     anon: { kind: "anonymous" } as Actor,
   };

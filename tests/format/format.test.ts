@@ -26,7 +26,9 @@ describe("es-PE formatting in America/Lima", () => {
     expect(F.formatDateTime(FRI_4PM)).toBe("Vie 21 may · 4:00 p. m.");
   });
   it("week labels and ranges", () => {
-    expect(F.formatWeekLabel({ number: 12, starts_on: "2027-05-17", ends_on: "2027-05-21" })).toBe("Sem 12 · 17–21 may");
+    expect(F.formatWeekLabel({ number: 12, starts_on: "2027-05-17", ends_on: "2027-05-21" })).toBe(
+      "Sem 12 · 17–21 may",
+    );
     expect(F.formatDayRange("2027-04-26", "2027-04-30")).toBe("26–30 abr");
     expect(F.formatDayRange("2027-03-29", "2027-04-02")).toBe("29 mar–2 abr");
     expect(F.formatThreadLabel({ number: 12, ends_on: "2027-05-21" })).toBe("Sem 12 · 21 may");
@@ -35,7 +37,9 @@ describe("es-PE formatting in America/Lima", () => {
     expect(F.formatShortDate("2027-05-21")).toBe("Vie 21 may");
   });
   it("names as families and staff read them", () => {
-    expect(F.staffDisplayName({ honorific: "Prof.", firstName: "Lucía", lastName: "medina Arce" })).toBe("Prof. Lucía M.");
+    expect(
+      F.staffDisplayName({ honorific: "Prof.", firstName: "Lucía", lastName: "medina Arce" }),
+    ).toBe("Prof. Lucía M.");
     expect(F.staffSignature("Prof. Lucía M.", "su tutora")).toBe("Prof. Lucía M., su tutora");
     expect(F.studentShortName("Valentina", "Quispe Torres")).toBe("Valentina Q.");
   });

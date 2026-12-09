@@ -42,7 +42,10 @@ describeTable("access_links", () => {
     for (const s of everyone()) {
       await expectRefused(s.query("select id from public.access_links"), DENIED);
       await expectRefused(
-        s.query("insert into public.access_links (guardian_id, token_hash, expires_at) values ($1, $2, now() + interval '1 day')", [SEED.guardians.rosa_torres, H]),
+        s.query(
+          "insert into public.access_links (guardian_id, token_hash, expires_at) values ($1, $2, now() + interval '1 day')",
+          [SEED.guardians.rosa_torres, H],
+        ),
         DENIED,
       );
     }
@@ -62,18 +65,34 @@ describeTable("sessions", () => {
       );
       return [a.id, b.id];
     });
-    const rosa = db.as.actor({ kind: "guardian", id: SEED.guardians.rosa_torres!, sessionId: mine });
-    expect((await rosa.query<{ id: string }>("select id from public.sessions")).map((r) => r.id)).toEqual([mine]);
+    const rosa = db.as.actor({
+      kind: "guardian",
+      id: SEED.guardians.rosa_torres!,
+      sessionId: mine,
+    });
+    expect(
+      (await rosa.query<{ id: string }>("select id from public.sessions")).map((r) => r.id),
+    ).toEqual([mine]);
     // Claiming someone else's session id shows nothing.
-    const forged = db.as.actor({ kind: "guardian", id: SEED.guardians.rosa_torres!, sessionId: other });
+    const forged = db.as.actor({
+      kind: "guardian",
+      id: SEED.guardians.rosa_torres!,
+      sessionId: other,
+    });
     expect(await forged.query("select id from public.sessions")).toEqual([]);
   });
   it("nobody signed in can create, extend or revoke sessions directly", async () => {
     for (const s of everyone()) {
       expect(await s.query("select id from public.sessions where false")).toEqual([]);
-      await expectRefused(s.query("update public.sessions set expires_at = expires_at + interval '1 year'"), DENIED);
       await expectRefused(
-        s.query("insert into public.sessions (subject_kind, subject_id, created_via, expires_at) values ('staff', $1, 'code', now() + interval '1 day')", [SEED.staff.karen]),
+        s.query("update public.sessions set expires_at = expires_at + interval '1 year'"),
+        DENIED,
+      );
+      await expectRefused(
+        s.query(
+          "insert into public.sessions (subject_kind, subject_id, created_via, expires_at) values ('staff', $1, 'code', now() + interval '1 day')",
+          [SEED.staff.karen],
+        ),
         DENIED,
       );
     }
@@ -84,55 +103,111 @@ describeTable("outbox", () => {
   it("no signed-in role can read or write the outbox", async () => {
     for (const s of everyone()) {
       await expectRefused(s.query("select id from public.outbox"), DENIED);
-      await expectRefused(s.query("insert into public.outbox (channel, to_address, template, adapter) values ('email', 'x@example.com', 't', 'fixture')"), DENIED);
+      await expectRefused(
+        s.query(
+          "insert into public.outbox (channel, to_address, template, adapter) values ('email', 'x@example.com', 't', 'fixture')",
+        ),
+        DENIED,
+      );
     }
   });
 });
 
 describeTable("job_runs", () => {
   it("only admin reads job runs; nobody signed in writes them", async () => {
-    await db.system((tx) => tx.query("insert into public.job_runs (job, idempotency_key) values ('test.job', 'k1')"));
-    expect((await db.as.staff("karen").query("select id from public.job_runs")).length).toBeGreaterThan(0);
+    await db.system((tx) =>
+      tx.query("insert into public.job_runs (job, idempotency_key) values ('test.job', 'k1')"),
+    );
+    expect(
+      (await db.as.staff("karen").query("select id from public.job_runs")).length,
+    ).toBeGreaterThan(0);
     expect(await db.as.staff("teresa").query("select id from public.job_runs")).toEqual([]);
     expect(await db.as.guardian("rosa_torres").query("select id from public.job_runs")).toEqual([]);
-    await expectRefused(db.as.staff("karen").query("insert into public.job_runs (job, idempotency_key) values ('test.job', 'k2')"), DENIED);
+    await expectRefused(
+      db.as
+        .staff("karen")
+        .query("insert into public.job_runs (job, idempotency_key) values ('test.job', 'k2')"),
+      DENIED,
+    );
   });
   it("a job runs once per idempotency key", async () => {
-    await expectRefused(db.system((tx) => tx.query("insert into public.job_runs (job, idempotency_key) values ('test.job', 'k1')")), /duplicate key/);
+    await expectRefused(
+      db.system((tx) =>
+        tx.query("insert into public.job_runs (job, idempotency_key) values ('test.job', 'k1')"),
+      ),
+      /duplicate key/,
+    );
   });
 });
 
 describeTable("audit_log", () => {
   it("only admin reads the audit log", async () => {
-    expect((await db.as.staff("karen").query("select id from public.audit_log")).length).toBeGreaterThan(0);
-    for (const s of [db.as.guardian("rosa_torres"), db.as.student("mateo"), db.as.staff("lucia"), db.as.staff("teresa")]) {
+    expect(
+      (await db.as.staff("karen").query("select id from public.audit_log")).length,
+    ).toBeGreaterThan(0);
+    for (const s of [
+      db.as.guardian("rosa_torres"),
+      db.as.student("mateo"),
+      db.as.staff("lucia"),
+      db.as.staff("teresa"),
+    ]) {
       expect(await s.query("select id from public.audit_log")).toEqual([]);
     }
   });
   it("anyone signed in may append an entry about themselves, never about someone else", async () => {
     const rosa = db.as.guardian("rosa_torres");
-    await rosa.query("insert into public.audit_log (actor_kind, actor_id, action) values ('guardian', $1, 'window.viewed')", [SEED.guardians.rosa_torres]);
+    await rosa.query(
+      "insert into public.audit_log (actor_kind, actor_id, action) values ('guardian', $1, 'window.viewed')",
+      [SEED.guardians.rosa_torres],
+    );
     await expectRefused(
-      rosa.query("insert into public.audit_log (actor_kind, actor_id, action) values ('guardian', $1, 'window.viewed')", [SEED.guardians.jorge_quispe]),
+      rosa.query(
+        "insert into public.audit_log (actor_kind, actor_id, action) values ('guardian', $1, 'window.viewed')",
+        [SEED.guardians.jorge_quispe],
+      ),
       DENIED,
     );
-    await expectRefused(rosa.query("insert into public.audit_log (actor_kind, actor_id, action) values ('system', null, 'system.run')"), DENIED);
     await expectRefused(
-      db.as.staff("lucia").query("insert into public.audit_log (actor_kind, actor_id, actor_role, action) values ('staff', $1, 'admin', 'x.y')", [SEED.staff.lucia]),
+      rosa.query(
+        "insert into public.audit_log (actor_kind, actor_id, action) values ('system', null, 'system.run')",
+      ),
+      DENIED,
+    );
+    await expectRefused(
+      db.as
+        .staff("lucia")
+        .query(
+          "insert into public.audit_log (actor_kind, actor_id, actor_role, action) values ('staff', $1, 'admin', 'x.y')",
+          [SEED.staff.lucia],
+        ),
       DENIED,
     );
   });
   it("is append-only for everyone, the system included", async () => {
-    await expectRefused(db.as.staff("karen").query("update public.audit_log set action = 'x.y'"), DENIED);
+    await expectRefused(
+      db.as.staff("karen").query("update public.audit_log set action = 'x.y'"),
+      DENIED,
+    );
     await expectRefused(db.as.staff("karen").query("delete from public.audit_log"), DENIED);
-    await expectRefused(db.system((tx) => tx.query("update public.audit_log set action = 'x.y'")), /append_only/);
-    await expectRefused(db.system((tx) => tx.query("delete from public.audit_log")), /append_only/);
-    await expectRefused(db.system((tx) => tx.query("truncate public.audit_log")), /append_only|permission denied/);
+    await expectRefused(
+      db.system((tx) => tx.query("update public.audit_log set action = 'x.y'")),
+      /append_only/,
+    );
+    await expectRefused(
+      db.system((tx) => tx.query("delete from public.audit_log")),
+      /append_only/,
+    );
+    await expectRefused(
+      db.system((tx) => tx.query("truncate public.audit_log")),
+      /append_only|permission denied/,
+    );
   });
   it("every asSystem call leaves a reason in the log", async () => {
     await db.system(async () => undefined, "test.audit_reason");
     const row = await db.system((tx) =>
-      tx.maybeOne("select 1 from public.audit_log where action = 'system.run' and detail ->> 'reason' = 'test.audit_reason'"),
+      tx.maybeOne(
+        "select 1 from public.audit_log where action = 'system.run' and detail ->> 'reason' = 'test.audit_reason'",
+      ),
     );
     expect(row).toBeTruthy();
   });

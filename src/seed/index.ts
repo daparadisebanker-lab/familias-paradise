@@ -35,8 +35,14 @@ export { seedId } from "./ids";
 
 /** Stable ids for tests and the persona switcher: SEED.students.valentina, … */
 export const SEED = {
-  staff: Object.fromEntries(STAFF.map((s) => [s.key, seedId(`staff:${s.key}`)])) as Record<string, string>,
-  sections: Object.fromEntries(SECTIONS.map((s) => [s.key, seedId(`section:${s.key}`)])) as Record<string, string>,
+  staff: Object.fromEntries(STAFF.map((s) => [s.key, seedId(`staff:${s.key}`)])) as Record<
+    string,
+    string
+  >,
+  sections: Object.fromEntries(SECTIONS.map((s) => [s.key, seedId(`section:${s.key}`)])) as Record<
+    string,
+    string
+  >,
   students: Object.fromEntries(
     SECTIONS.flatMap((s) => s.students.map((st) => [st.key, seedId(`student:${st.key}`)])),
   ) as Record<string, string>,
@@ -63,7 +69,9 @@ export interface SeedOptions {
 export async function seed(options: SeedOptions): Promise<{ seeded: boolean }> {
   await writeSeedMedia(options.media, { render: options.renderMedia });
   return runAsSystem(options.driver, "seed.demo", async (tx) => {
-    const exists = await tx.maybeOne("select 1 from public.staff where id = $1", [SEED.staff.lucia]);
+    const exists = await tx.maybeOne("select 1 from public.staff where id = $1", [
+      SEED.staff.lucia,
+    ]);
     if (exists) return { seeded: false };
     await new Seeder(tx).run();
     return { seeded: true };
@@ -88,7 +96,14 @@ function allGuardians(): GuardianSeed[] {
         phone: `+519001${String(i).padStart(5, "0")}`,
         email: `familia.${st.key}@familias.example.com`,
         whatsapp: true,
-        children: [{ student: st.key, relationship: i % 2 === 0 ? "madre" : "padre", household: 1, verified: true }],
+        children: [
+          {
+            student: st.key,
+            relationship: i % 2 === 0 ? "madre" : "padre",
+            household: 1,
+            verified: true,
+          },
+        ],
       });
       i += 1;
     }
@@ -118,7 +133,13 @@ class Seeder {
   constructor(private readonly tx: Tx) {
     for (const section of SECTIONS) {
       section.students.forEach((st, index) =>
-        this.students.set(st.key, { key: st.key, id: SEED.students[st.key]!, first: st.first, section, index }),
+        this.students.set(st.key, {
+          key: st.key,
+          id: SEED.students[st.key]!,
+          first: st.first,
+          section,
+          index,
+        }),
       );
     }
   }
@@ -140,8 +161,15 @@ class Seeder {
   private async staff() {
     for (const s of STAFF) {
       const id = SEED.staff[s.key]!;
-      await this.q("insert into public.staff (id, display_name, role) values ($1, $2, $3)", [id, s.displayName, s.role]);
-      await this.q("insert into public.staff_private (staff_id, full_name, email) values ($1, $2, $3)", [id, s.fullName, s.email]);
+      await this.q("insert into public.staff (id, display_name, role) values ($1, $2, $3)", [
+        id,
+        s.displayName,
+        s.role,
+      ]);
+      await this.q(
+        "insert into public.staff_private (staff_id, full_name, email) values ($1, $2, $3)",
+        [id, s.fullName, s.email],
+      );
     }
   }
 
@@ -151,14 +179,20 @@ class Seeder {
       await this.q(
         `insert into public.sections (id, school_year, stage, name, grade_label, tutor_staff_id)
          values ($1, $2, $3, $4, $5, $6)`,
-        [sid, SCHOOL_YEAR, section.stage, section.name, section.gradeLabel, SEED.staff[section.tutor]],
+        [
+          sid,
+          SCHOOL_YEAR,
+          section.stage,
+          section.name,
+          section.gradeLabel,
+          SEED.staff[section.tutor],
+        ],
       );
       for (const t of section.teachers) {
-        await this.q("insert into public.staff_sections (staff_id, section_id, area) values ($1, $2, $3)", [
-          SEED.staff[t.staff],
-          sid,
-          t.area,
-        ]);
+        await this.q(
+          "insert into public.staff_sections (staff_id, section_id, area) values ($1, $2, $3)",
+          [SEED.staff[t.staff], sid, t.area],
+        );
       }
       for (const st of section.students) {
         await this.q(
@@ -168,7 +202,10 @@ class Seeder {
       }
     }
     for (const a of STUDENT_ACCOUNTS) {
-      await this.q("insert into public.student_accounts (student_id, email) values ($1, $2)", [SEED.students[a.student], a.email]);
+      await this.q("insert into public.student_accounts (student_id, email) values ($1, $2)", [
+        SEED.students[a.student],
+        a.email,
+      ]);
     }
   }
 
@@ -213,7 +250,10 @@ class Seeder {
     }
     for (const g of this.guardians) {
       const gid = SEED.guardians[g.key]!;
-      await this.q("insert into public.guardians (id, full_name, preferred_name) values ($1, $2, $3)", [gid, g.fullName, g.preferredName]);
+      await this.q(
+        "insert into public.guardians (id, full_name, preferred_name) values ($1, $2, $3)",
+        [gid, g.fullName, g.preferredName],
+      );
       await this.q(
         "insert into public.guardian_contacts (guardian_id, phone_e164, email, whatsapp_opt_in_at) values ($1, $2, $3, $4)",
         [gid, g.phone, g.email, g.whatsapp ? at("2027-02-15", 9) : null],
@@ -223,7 +263,14 @@ class Seeder {
         await this.q(
           `insert into public.guardian_students (guardian_id, student_id, relationship, household, verified_by_staff_id, verified_at)
            values ($1, $2, $3, $4, $5, $6)`,
-          [gid, SEED.students[c.student], c.relationship, c.household, c.verified ? SEED.staff.karen : null, verified],
+          [
+            gid,
+            SEED.students[c.student],
+            c.relationship,
+            c.household,
+            c.verified ? SEED.staff.karen : null,
+            verified,
+          ],
         );
         if (!c.verified) continue;
         for (const kind of kinds) {
@@ -263,7 +310,12 @@ class Seeder {
             u.bimester,
             u.unit,
             u.title,
-            JSON.stringify(u.outcomes.map((text, i) => ({ code: `${section.key.toUpperCase()}-${u.unit}-${i + 1}`, text }))),
+            JSON.stringify(
+              u.outcomes.map((text, i) => ({
+                code: `${section.key.toUpperCase()}-${u.unit}-${i + 1}`,
+                text,
+              })),
+            ),
           ],
         );
         units.push({ id, area: u.area });
@@ -277,13 +329,21 @@ class Seeder {
          values ($1, $2, $3, $4, $5, 2, $6)`,
         [id, SEED.students[g.student], g.question, g.text, g.progress, g.shared],
       );
-      this.goals.set(g.student, [...(this.goals.get(g.student) ?? []), { id, question: g.question }]);
+      this.goals.set(g.student, [
+        ...(this.goals.get(g.student) ?? []),
+        { id, question: g.question },
+      ]);
     }
   }
 
   // ── Windows ────────────────────────────────────────────────────────────────────────
 
-  private sourceRef(student: StudentInfo, kind: string, text: string, label: string): string | null {
+  private sourceRef(
+    student: StudentInfo,
+    kind: string,
+    text: string,
+    label: string,
+  ): string | null {
     if (kind === "aprendizaje" || kind === "ascend") {
       const units = this.syllabusBySection.get(student.section.key) ?? [];
       const unit = units.find((u) => text.startsWith(u.area.split(" · ")[0]!)) ?? units[0];
@@ -291,8 +351,15 @@ class Seeder {
     }
     if (kind === "mapa") {
       const q = /Ser|Oficio|Carácter|Contribución/.exec(label)?.[0];
-      const map: Record<string, string> = { Ser: "ser", Oficio: "oficio", Carácter: "caracter", Contribución: "contribucion" };
-      const goal = (this.goals.get(student.key) ?? []).find((g) => g.question === map[q ?? ""]) ?? this.goals.get(student.key)?.[0];
+      const map: Record<string, string> = {
+        Ser: "ser",
+        Oficio: "oficio",
+        Carácter: "caracter",
+        Contribución: "contribucion",
+      };
+      const goal =
+        (this.goals.get(student.key) ?? []).find((g) => g.question === map[q ?? ""]) ??
+        this.goals.get(student.key)?.[0];
       return goal ? `mapa:${goal.id}` : null;
     }
     return null;
@@ -305,7 +372,11 @@ class Seeder {
   private async insertWindow(
     student: StudentInfo,
     week: number,
-    w: Partial<WindowCopy> & { status: string; draftedBy?: "pipeline" | "staff" | "student" | null; captureId?: string | null },
+    w: Partial<WindowCopy> & {
+      status: string;
+      draftedBy?: "pipeline" | "staff" | "student" | null;
+      captureId?: string | null;
+    },
   ): Promise<string> {
     const id = SEED.window(student.key, week);
     const tutor = SEED.staff[student.section.tutor]!;
@@ -336,7 +407,9 @@ class Seeder {
         audioPath,
         w.childAudioSeconds ?? null,
         photoPath,
-        photoPath ? "Gráfico de barras dibujado a mano con la medida de cuatro plumas de pavo real." : null,
+        photoPath
+          ? "Gráfico de barras dibujado a mano con la medida de cuatro plumas de pavo real."
+          : null,
         drawingPath,
         drawingPath ? "Dibujo de una planta en una maceta, con gotas de agua al lado." : null,
         w.question ?? null,
@@ -357,7 +430,12 @@ class Seeder {
     return id;
   }
 
-  private async approve(windowId: string, approver: string, when: Date, as: "tutor" | "delegate" = "tutor") {
+  private async approve(
+    windowId: string,
+    approver: string,
+    when: Date,
+    as: "tutor" | "delegate" = "tutor",
+  ) {
     const { hash } = await this.tx.one<{ hash: string }>(
       "select app.window_content_hash(w) as hash from public.windows w where w.id = $1",
       [windowId],
@@ -371,7 +449,10 @@ class Seeder {
 
   private async deliver(student: StudentInfo, windowId: string, week: number) {
     const when = sendAt(week);
-    await this.q("update public.windows set status = 'programado', scheduled_for = $2 where id = $1", [windowId, when]);
+    await this.q(
+      "update public.windows set status = 'programado', scheduled_for = $2 where id = $1",
+      [windowId, when],
+    );
     for (const g of this.guardians) {
       const link = g.children.find((c) => c.student === student.key && c.verified);
       if (!link) continue;
@@ -382,10 +463,17 @@ class Seeder {
         [windowId, SEED.guardians[g.key], channel, `seed:${windowId.slice(0, 8)}:${g.key}`, when],
       );
     }
-    await this.q("update public.windows set status = 'entregado', delivered_at = $2 where id = $1", [windowId, when]);
+    await this.q(
+      "update public.windows set status = 'entregado', delivered_at = $2 where id = $1",
+      [windowId, when],
+    );
   }
 
-  private async deliveredWindow(student: StudentInfo, copy: WindowCopy, draftedBy: "pipeline" | "staff" | "student") {
+  private async deliveredWindow(
+    student: StudentInfo,
+    copy: WindowCopy,
+    draftedBy: "pipeline" | "staff" | "student",
+  ) {
     const id = await this.insertWindow(student, copy.week, {
       ...copy,
       status: copy.hard ? "dificil" : "listo",
@@ -422,7 +510,15 @@ class Seeder {
     if (copy.hard) {
       await this.q(
         "insert into public.psychology_referrals (window_id, student_id, referred_by, reason, created_at, acknowledged_by, acknowledged_at) values ($1, $2, $3, $4, $5, $6, $7)",
-        [id, student.id, SEED.staff[student.section.tutor], "Protocolo de semana difícil: informar a Psicología.", at(friday, 12), SEED.staff.mariela, at(addDays(friday, 3), 9)],
+        [
+          id,
+          student.id,
+          SEED.staff[student.section.tutor],
+          "Protocolo de semana difícil: informar a Psicología.",
+          at(friday, 12),
+          SEED.staff.mariela,
+          at(addDays(friday, 3), 9),
+        ],
       );
     }
     return id;
@@ -449,7 +545,16 @@ class Seeder {
             pdp: p.pdp,
             moment: p.moment,
             question: p.question,
-            behind: [{ kind: "aprendizaje", label: student.section.stage === "early_years" ? "Lo que ya sabe hacer solo" : "Lo que aprendió", text: p.learn }],
+            behind: [
+              {
+                kind: "aprendizaje",
+                label:
+                  student.section.stage === "early_years"
+                    ? "Lo que ya sabe hacer solo"
+                    : "Lo que aprendió",
+                text: p.learn,
+              },
+            ],
             opened: student.index % 3 !== 0,
           },
           student.section.stage === "global_secondary" ? "student" : "pipeline",
@@ -458,7 +563,13 @@ class Seeder {
     }
   }
 
-  private async capture(student: StudentInfo, week: number, staffKey: string, transcript: string | null, withAudio: boolean) {
+  private async capture(
+    student: StudentInfo,
+    week: number,
+    staffKey: string,
+    transcript: string | null,
+    withAudio: boolean,
+  ) {
     const id = seedId(`capture:${student.key}:${week}`);
     const audio = withAudio ? `seed/capturas/${student.key}-sem${week}.wav` : null;
     await this.q(
@@ -496,12 +607,10 @@ class Seeder {
     for (const [key, c] of Object.entries(CURRENT_4B)) {
       const student = s(key);
       if (c.status === "ausente") {
-        await this.q("insert into public.week_markers (week_id, kind, student_id, note, created_by) values ($1, 'ausente', $2, $3, $4)", [
-          SEED.week(week),
-          student.id,
-          "Ausente toda la semana.",
-          SEED.staff.lucia,
-        ]);
+        await this.q(
+          "insert into public.week_markers (week_id, kind, student_id, note, created_by) values ($1, 'ausente', $2, $3, $4)",
+          [SEED.week(week), student.id, "Ausente toda la semana.", SEED.staff.lucia],
+        );
         await this.insertWindow(student, week, { status: "sin_momento" });
         continue;
       }
@@ -510,10 +619,20 @@ class Seeder {
         continue;
       }
       if (c.status === "dificil") {
-        const id = await this.insertWindow(student, week, { status: "dificil", hard: true, draftedBy: "staff" });
+        const id = await this.insertWindow(student, week, {
+          status: "dificil",
+          hard: true,
+          draftedBy: "staff",
+        });
         await this.q(
           "insert into public.psychology_referrals (window_id, student_id, referred_by, reason, created_at) values ($1, $2, $3, $4, $5)",
-          [id, student.id, SEED.staff.lucia, "Protocolo de semana difícil: informar a Psicología.", at("2027-05-26", 13)],
+          [
+            id,
+            student.id,
+            SEED.staff.lucia,
+            "Protocolo de semana difícil: informar a Psicología.",
+            at("2027-05-26", 13),
+          ],
         );
         continue;
       }
@@ -541,14 +660,13 @@ class Seeder {
         question: c.question,
         behind: c.learn ? [{ kind: "aprendizaje", label: "Lo que aprendió", text: c.learn }] : [],
       });
-      if (initial !== "borrador") await this.draftRun(id, cap, initial === "marcado" ? "marcado" : "listo");
+      if (initial !== "borrador")
+        await this.draftRun(id, cap, initial === "marcado" ? "marcado" : "listo");
       if (c.flag) {
-        await this.q("insert into public.window_flags (window_id, \"check\", message, suggestion) values ($1, $2, $3, $4)", [
-          id,
-          c.flag.check,
-          c.flag.message,
-          c.flag.suggestion,
-        ]);
+        await this.q(
+          'insert into public.window_flags (window_id, "check", message, suggestion) values ($1, $2, $3, $4)',
+          [id, c.flag.check, c.flag.message, c.flag.suggestion],
+        );
       }
       if (c.status === "aprobado") await this.approve(id, SEED.staff.lucia!, at("2027-05-27", 9));
     }
@@ -556,7 +674,13 @@ class Seeder {
     // 3.º A: Mateo wrote his own moment; the coordinator is delegated to approve this week.
     await this.q(
       "insert into public.approval_delegations (section_id, week_id, delegate_staff_id, granted_by, granted_at) values ($1, $2, $3, $4, $5)",
-      [SEED.sections["3a"], SEED.week(week), SEED.staff.rosa, SEED.staff.diego, at("2027-05-24", 8)],
+      [
+        SEED.sections["3a"],
+        SEED.week(week),
+        SEED.staff.rosa,
+        SEED.staff.diego,
+        at("2027-05-24", 8),
+      ],
     );
     const mateo = s("mateo");
     await this.q(
@@ -570,7 +694,13 @@ class Seeder {
       pdp: "oficio",
       moment: MATEO_SUBMISSION.moment,
       question: MATEO_SUBMISSION.question,
-      behind: [{ kind: "ascend", label: "Paradise Ascend · 3.º, Explora", text: "Preparar un primer CV con lo que sabe hacer." }],
+      behind: [
+        {
+          kind: "ascend",
+          label: "Paradise Ascend · 3.º, Explora",
+          text: "Preparar un primer CV con lo que sabe hacer.",
+        },
+      ],
     });
 
     // Everyone else in 3.º A and the Sala de 4 años: some ready, some without a moment yet.
@@ -585,7 +715,8 @@ class Seeder {
         await this.insertWindow(student, week, { status: "sin_momento" });
         continue;
       }
-      const p = POOL[student.section.stage][(student.index + week) % POOL[student.section.stage].length]!;
+      const p =
+        POOL[student.section.stage][(student.index + week) % POOL[student.section.stage].length]!;
       const cap = await this.capture(student, week, student.section.tutor, p.moment, false);
       const id = await this.insertWindow(student, week, {
         status: "listo",
@@ -595,7 +726,16 @@ class Seeder {
         pdp: p.pdp,
         moment: p.moment,
         question: p.question,
-        behind: [{ kind: "aprendizaje", label: student.section.stage === "early_years" ? "Lo que ya sabe hacer solo" : "Lo que aprendió", text: p.learn }],
+        behind: [
+          {
+            kind: "aprendizaje",
+            label:
+              student.section.stage === "early_years"
+                ? "Lo que ya sabe hacer solo"
+                : "Lo que aprendió",
+            text: p.learn,
+          },
+        ],
       });
       if (student.section.stage !== "global_secondary") await this.draftRun(id, cap, "listo");
     }

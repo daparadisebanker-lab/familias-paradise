@@ -17,7 +17,9 @@ async function main() {
   let driver;
   if (e.DATABASE_URL) {
     if (!e.FAMILIAS_DEMO_ALLOW_REAL_DATABASE) {
-      console.error("Refusing to seed a Postgres DATABASE_URL without FAMILIAS_DEMO_ALLOW_REAL_DATABASE=1 (fictional-data projects only).");
+      console.error(
+        "Refusing to seed a Postgres DATABASE_URL without FAMILIAS_DEMO_ALLOW_REAL_DATABASE=1 (fictional-data projects only).",
+      );
       process.exit(1);
     }
     driver = createPostgresDriver({ url: e.DATABASE_URL, max: 1 });

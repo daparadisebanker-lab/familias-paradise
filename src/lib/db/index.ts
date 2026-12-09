@@ -35,7 +35,9 @@ const IDENTITY_ESCAPE =
 function wrap(q: Queryable): Tx {
   const query: Tx["query"] = (text, params) => {
     if (IDENTITY_ESCAPE.test(text)) {
-      throw new Error("identity_escape: changing role or claims inside a transaction is not allowed");
+      throw new Error(
+        "identity_escape: changing role or claims inside a transaction is not allowed",
+      );
     }
     return q.query(text, params);
   };
@@ -83,7 +85,11 @@ export async function asSystem<T>(reason: string, fn: (tx: Tx) => Promise<T>): P
  * asSystem() on an explicit driver. For the seed and scripts that hold a driver before it
  * is registered as the process driver; application code uses asSystem().
  */
-export async function runAsSystem<T>(driver: Driver, reason: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+export async function runAsSystem<T>(
+  driver: Driver,
+  reason: string,
+  fn: (tx: Tx) => Promise<T>,
+): Promise<T> {
   if (!REASON.test(reason)) {
     throw new Error(`asSystem reason must match ${REASON} (got "${reason}")`);
   }

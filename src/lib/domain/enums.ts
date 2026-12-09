@@ -49,7 +49,14 @@ export type WindowStatus = (typeof WINDOW_STATUSES)[number];
 export const DRAFTED_BY = ["pipeline", "staff", "student"] as const;
 export type DraftedBy = (typeof DRAFTED_BY)[number];
 
-export const BEHIND_KINDS = ["aprendizaje", "mapa", "valor", "ascend", "aula", "propuesta"] as const;
+export const BEHIND_KINDS = [
+  "aprendizaje",
+  "mapa",
+  "valor",
+  "ascend",
+  "aula",
+  "propuesta",
+] as const;
 export type BehindKind = (typeof BEHIND_KINDS)[number];
 
 export const PDP_QUESTIONS = ["ser", "oficio", "caracter", "contribucion"] as const;

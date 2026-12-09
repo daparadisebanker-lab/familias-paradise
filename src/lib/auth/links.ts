@@ -24,7 +24,9 @@ export async function issueAccessLink(
 ): Promise<IssuedLink> {
   const now = deps.clock.now();
   const token = randomToken(32);
-  const expiresAt = new Date(now.getTime() + (input.ttlDays ?? AUTH_POLICY.link.ttlDays) * 86_400_000);
+  const expiresAt = new Date(
+    now.getTime() + (input.ttlDays ?? AUTH_POLICY.link.ttlDays) * 86_400_000,
+  );
   await asSystem("auth.link.issue", async (tx) => {
     await tx.query(
       `insert into public.access_links (guardian_id, token_hash, window_id, created_at, expires_at)
@@ -43,7 +45,10 @@ export interface ExchangedLink {
 
 const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
-export async function exchangeAccessLink(rawToken: string, deps: { clock: Clock }): Promise<ExchangedLink> {
+export async function exchangeAccessLink(
+  rawToken: string,
+  deps: { clock: Clock },
+): Promise<ExchangedLink> {
   const parsed = tokenSchema.safeParse(rawToken);
   if (!parsed.success) throw new AuthError("link_invalid");
   const now = deps.clock.now();

@@ -28,6 +28,7 @@ export const AUTH_ERROR_COPY: Record<AuthErrorCode, string> = {
   link_invalid: "Este enlace no es válido. Pida un código para entrar.",
   link_expired: "Este enlace venció. Pida un código para entrar.",
   link_used: "Este enlace ya se usó. Pida un código para entrar.",
-  not_verified: "La oficina aún no confirma su vínculo con el estudiante. Le avisaremos cuando esté listo.",
+  not_verified:
+    "La oficina aún no confirma su vínculo con el estudiante. Le avisaremos cuando esté listo.",
   session_invalid: "Su sesión terminó. Vuelva a entrar.",
 };

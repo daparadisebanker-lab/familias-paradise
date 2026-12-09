@@ -15,7 +15,9 @@ import { seed } from "@/seed";
 async function main() {
   const e = env();
   if (e.DATABASE_URL) {
-    console.error("DATABASE_URL is set. db:reset only resets the local PGlite database. Use `supabase db reset` for a local Supabase stack.");
+    console.error(
+      "DATABASE_URL is set. db:reset only resets the local PGlite database. Use `supabase db reset` for a local Supabase stack.",
+    );
     process.exit(1);
   }
   if (e.PGLITE_DATA_DIR === "memory") throw new Error("PGLITE_DATA_DIR=memory: nothing to reset.");
@@ -26,7 +28,9 @@ async function main() {
   const applied = await migrate(driver);
   const result = await seed({ driver, media: createLocalMediaStore(e.MEDIA_DIR) });
   await driver.close();
-  console.log(`Reset ${path.relative(process.cwd(), dir)}: ${applied.length} migrations, seed ${result.seeded ? "loaded" : "already present"}.`);
+  console.log(
+    `Reset ${path.relative(process.cwd(), dir)}: ${applied.length} migrations, seed ${result.seeded ? "loaded" : "already present"}.`,
+  );
 }
 
 main().catch((error: unknown) => {

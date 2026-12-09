@@ -8,11 +8,42 @@ export const TIME_ZONE = "America/Lima";
 export const LOCALE = "es-PE";
 
 const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"] as const;
-const WEEKDAYS_LONG = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"] as const;
-const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"] as const;
+const WEEKDAYS_LONG = [
+  "domingo",
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+] as const;
+const MONTHS = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "set",
+  "oct",
+  "nov",
+  "dic",
+] as const;
 const MONTHS_LONG = [
-  "enero", "febrero", "marzo", "abril", "mayo", "junio",
-  "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre",
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "setiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
 ] as const;
 
 export interface LimaParts {
@@ -34,7 +65,15 @@ const partsFormatter = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
   weekday: "short",
 });
-const WEEKDAY_INDEX: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
 
 /** A plain calendar date ("2027-05-21") is a day, not an instant: read it as-is. */
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -103,7 +142,11 @@ export function formatDateTime(input: DateInput): string {
 }
 
 /** Week label for the top bar: "Sem 12 · 17–21 may"; across months "Sem 5 · 29 mar–2 abr". */
-export function formatWeekLabel(week: { number: number; starts_on: string; ends_on: string }): string {
+export function formatWeekLabel(week: {
+  number: number;
+  starts_on: string;
+  ends_on: string;
+}): string {
   return `Sem ${week.number} · ${formatDayRange(week.starts_on, week.ends_on)}`;
 }
 
@@ -124,7 +167,11 @@ export function formatThreadLabel(week: { number: number; ends_on: string }): st
  * Staff display name as families read it: "Prof. Lucía M." from honorific, first name and
  * surname. Never the full surname.
  */
-export function staffDisplayName(input: { honorific: string; firstName: string; lastName: string }): string {
+export function staffDisplayName(input: {
+  honorific: string;
+  firstName: string;
+  lastName: string;
+}): string {
   const initial = input.lastName.trim().charAt(0).toLocaleUpperCase(LOCALE);
   return `${input.honorific.trim()} ${input.firstName.trim()} ${initial}.`;
 }
@@ -160,9 +207,27 @@ export function formatDuration(seconds: number): string {
 
 /** Spanish number words for small counts used in headlines ("Once viernes", "Dieciocho ventanas"). */
 const NUMBER_WORDS = [
-  "cero", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez",
-  "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho",
-  "diecinueve", "veinte",
+  "cero",
+  "una",
+  "dos",
+  "tres",
+  "cuatro",
+  "cinco",
+  "seis",
+  "siete",
+  "ocho",
+  "nueve",
+  "diez",
+  "once",
+  "doce",
+  "trece",
+  "catorce",
+  "quince",
+  "dieciséis",
+  "diecisiete",
+  "dieciocho",
+  "diecinueve",
+  "veinte",
 ] as const;
 
 /** Feminine number word for 0–20 (ventanas, semanas); digits above that. */

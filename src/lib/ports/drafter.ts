@@ -14,7 +14,12 @@ export interface DraftInput {
   student: { firstName: string; stage: Stage; gradeLabel: string };
   /** First names of the other students in the section (for the other-student check). */
   rosterFirstNames: string[];
-  syllabusUnits: { id: string; area: string; title: string; outcomes: { code: string; text: string }[] }[];
+  syllabusUnits: {
+    id: string;
+    area: string;
+    title: string;
+    outcomes: { code: string; text: string }[];
+  }[];
   mapaGoals: { id: string; question: PdpQuestion; text: string }[];
   rutaPractice: { id: string; title: string; practice: string } | null;
 }
@@ -32,7 +37,8 @@ export interface Drafter {
   draft(input: DraftInput): Promise<DraftResult>;
 }
 
-const EMPTY_ADJECTIVES = /\b(muy bien|excelente|genial|bien hecho|buen trabajo|participó activamente)\b/i;
+const EMPTY_ADJECTIVES =
+  /\b(muy bien|excelente|genial|bien hecho|buen trabajo|participó activamente)\b/i;
 const SENSITIVE =
   /\b(salud|enferm|médic|medic|discipl|castig|pelea|conflicto|divorci|separaci|duelo|falleci|seguridad|acoso|llor)/i;
 
@@ -51,13 +57,18 @@ export function createFixtureDrafter(): Drafter {
       const flags: DraftOutput["flags"] = [];
 
       const others = input.rosterFirstNames.filter(
-        (n) => n !== input.student.firstName && new RegExp(`\\b${escape(n)}\\b`, "i").test(input.transcript),
+        (n) =>
+          n !== input.student.firstName &&
+          new RegExp(`\\b${escape(n)}\\b`, "i").test(input.transcript),
       );
       if (others.length > 0) {
         flags.push({
           check: "otro_estudiante",
           message: "Nombra a otro estudiante.",
-          suggestion: others.reduce((t, n) => t.replace(new RegExp(`\\b${escape(n)}\\b`, "gi"), "un compañero"), moment),
+          suggestion: others.reduce(
+            (t, n) => t.replace(new RegExp(`\\b${escape(n)}\\b`, "gi"), "un compañero"),
+            moment,
+          ),
         });
       }
       if (EMPTY_ADJECTIVES.test(input.transcript)) {
@@ -69,14 +80,30 @@ export function createFixtureDrafter(): Drafter {
         });
       }
       if (SENSITIVE.test(input.transcript)) {
-        flags.push({ check: "tema_sensible", message: "Tema sensible: lo escribe su tutor.", suggestion: null });
+        flags.push({
+          check: "tema_sensible",
+          message: "Tema sensible: lo escribe su tutor.",
+          suggestion: null,
+        });
       }
 
       const unit = input.syllabusUnits[0];
       const goal = input.mapaGoals[0];
       const behind: DraftOutput["behind"] = [];
-      if (unit) behind.push({ kind: "aprendizaje", label: "Lo que aprendió", text: clip(`${unit.area}: ${unit.title}.`, 120), source_ref: `syllabus:${unit.id}` });
-      if (goal) behind.push({ kind: "mapa", label: `Su Mapa Personal · ${goal.question}`, text: clip(`Su meta es «${goal.text}».`, 120), source_ref: `mapa:${goal.id}` });
+      if (unit)
+        behind.push({
+          kind: "aprendizaje",
+          label: "Lo que aprendió",
+          text: clip(`${unit.area}: ${unit.title}.`, 120),
+          source_ref: `syllabus:${unit.id}`,
+        });
+      if (goal)
+        behind.push({
+          kind: "mapa",
+          label: `Su Mapa Personal · ${goal.question}`,
+          text: clip(`Su meta es «${goal.text}».`, 120),
+          source_ref: `mapa:${goal.id}`,
+        });
 
       const output = draftOutputSchema.parse({
         moment,

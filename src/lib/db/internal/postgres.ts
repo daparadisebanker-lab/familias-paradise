@@ -21,7 +21,12 @@ export function createPostgresDriver(options: PostgresOptions): Driver {
     onnotice: () => {},
     types: {
       int8: { to: PG_OID.int8, from: [PG_OID.int8], serialize: String, parse: parseInt8 },
-      numeric: { to: PG_OID.numeric, from: [PG_OID.numeric], serialize: String, parse: parseNumeric },
+      numeric: {
+        to: PG_OID.numeric,
+        from: [PG_OID.numeric],
+        serialize: String,
+        parse: parseNumeric,
+      },
       date: { to: PG_OID.date, from: [PG_OID.date], serialize: String, parse: parseDate },
     },
   });

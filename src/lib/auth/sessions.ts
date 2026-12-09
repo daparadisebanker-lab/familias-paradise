@@ -71,7 +71,11 @@ export async function createSession(
     return staffRole;
   });
   const claims = { sid, sub: subject.id, kind: subject.kind, role };
-  return { token: await signSessionToken(claims, expiresAt), expiresAt, actor: actorFromClaims(claims) };
+  return {
+    token: await signSessionToken(claims, expiresAt),
+    expiresAt,
+    actor: actorFromClaims(claims),
+  };
 }
 
 /**
@@ -79,7 +83,10 @@ export async function createSession(
  * row-level security — that the session row is live and the person is still active with
  * the same role.
  */
-export async function resolveSession(token: string | undefined, clock: Clock): Promise<SignedInActor | null> {
+export async function resolveSession(
+  token: string | undefined,
+  clock: Clock,
+): Promise<SignedInActor | null> {
   if (!token) return null;
   const now = clock.now();
   const claims = await verifySessionToken(token, now);

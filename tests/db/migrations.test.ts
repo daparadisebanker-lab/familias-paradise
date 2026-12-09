@@ -28,7 +28,12 @@ describe("migration runner", () => {
   });
 
   it("refuses to run against anything but PGlite", async () => {
-    const fake = { name: "postgres" as const, transaction: async () => undefined as never, exec: async () => {}, close: async () => {} };
+    const fake = {
+      name: "postgres" as const,
+      transaction: async () => undefined as never,
+      exec: async () => {},
+      close: async () => {},
+    };
     await expect(migrate(fake)).rejects.toThrow(/supabase db push/);
   });
 });

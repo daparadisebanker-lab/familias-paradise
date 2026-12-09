@@ -51,7 +51,13 @@ export function createFixtureMessenger(): Messenger {
          values ($1, $2, $3, $4::jsonb, $5, 'fixture')
          on conflict (idempotency_key) do nothing
          returning id`,
-        [input.channel, input.to, input.template, JSON.stringify(input.variables), input.idempotencyKey],
+        [
+          input.channel,
+          input.to,
+          input.template,
+          JSON.stringify(input.variables),
+          input.idempotencyKey,
+        ],
       );
       if (rows[0]) return { providerId: `fixture:${rows[0].id}`, status: "accepted" };
       const existing = await tx.one<{ id: string }>(

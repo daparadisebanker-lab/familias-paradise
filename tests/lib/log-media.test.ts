@@ -1,22 +1,48 @@
 import { describe, expect, it } from "vitest";
 
 import { errorCode, scrub } from "@/lib/log";
-import { assertKey, createMemoryMediaStore, signMediaKey, verifyMediaSignature } from "@/lib/ports/media";
+import {
+  assertKey,
+  createMemoryMediaStore,
+  signMediaKey,
+  verifyMediaSignature,
+} from "@/lib/ports/media";
 
 describe("log scrubbing", () => {
   it("drops fields that could carry personal or child content", () => {
-    const out = scrub({ moment: "Midió la sombra", email: "a@b.pe", phone: "+51900000101", transcript: "x", windowId: "w1", count: 3 });
-    expect(out).toEqual({ moment: "[redacted]", email: "[redacted]", phone: "[redacted]", transcript: "[redacted]", windowId: "w1", count: 3 });
+    const out = scrub({
+      moment: "Midió la sombra",
+      email: "a@b.pe",
+      phone: "+51900000101",
+      transcript: "x",
+      windowId: "w1",
+      count: 3,
+    });
+    expect(out).toEqual({
+      moment: "[redacted]",
+      email: "[redacted]",
+      phone: "[redacted]",
+      transcript: "[redacted]",
+      windowId: "w1",
+      count: 3,
+    });
   });
   it("masks e-mail addresses and phone numbers inside other values", () => {
-    expect(scrub({ detail: "sent to rosa@familias.example.com and +51 900 000 101" }).detail).toBe("sent to [email] and [phone]");
+    expect(scrub({ detail: "sent to rosa@familias.example.com and +51 900 000 101" }).detail).toBe(
+      "sent to [email] and [phone]",
+    );
   });
   it("never logs nested objects", () => {
-    expect(scrub({ payload: { text: "x" }, list: [1, 2] })).toEqual({ payload: "[object]", list: "[array:2]" });
+    expect(scrub({ payload: { text: "x" }, list: [1, 2] })).toEqual({
+      payload: "[object]",
+      list: "[array:2]",
+    });
   });
   it("extracts codes, never messages", () => {
     expect(errorCode(new Error("approval_stale: the window changed"))).toBe("approval_stale");
-    expect(errorCode({ code: "42501", message: "Permission denied for table windows" })).toBe("42501");
+    expect(errorCode({ code: "42501", message: "Permission denied for table windows" })).toBe(
+      "42501",
+    );
     expect(errorCode("x")).toBe("unknown");
   });
 });
@@ -30,7 +56,9 @@ describe("media", () => {
     expect(verifyMediaSignature("ventanas/abc.webp", exp, sig, now)).toBe(true);
     expect(verifyMediaSignature("ventanas/abd.webp", exp, sig, now)).toBe(false);
     expect(verifyMediaSignature("ventanas/abc.webp", exp + 1, sig, now)).toBe(false);
-    expect(verifyMediaSignature("ventanas/abc.webp", exp, sig, new Date((exp + 1) * 1000))).toBe(false);
+    expect(verifyMediaSignature("ventanas/abc.webp", exp, sig, new Date((exp + 1) * 1000))).toBe(
+      false,
+    );
     expect(verifyMediaSignature("ventanas/abc.webp", exp, "zz", now)).toBe(false);
   });
   it("refuses keys that could escape the store", () => {

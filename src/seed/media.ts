@@ -61,12 +61,25 @@ export const SEED_MEDIA = {
   thiagoVoice: "seed/thiago-voz-sem12.wav",
 } as const;
 
-export async function writeSeedMedia(media: MediaStore, options: { render?: boolean } = {}): Promise<void> {
+export async function writeSeedMedia(
+  media: MediaStore,
+  options: { render?: boolean } = {},
+): Promise<void> {
   const render = options.render ?? true;
   const webp = async (svg: string) =>
-    render ? new Uint8Array(await sharp(Buffer.from(svg)).webp({ quality: 80 }).toBuffer()) : new TextEncoder().encode(svg);
-  await media.put(SEED_MEDIA.valentinaGraph, await webp(GRAPH_SVG), render ? "image/webp" : "image/svg+xml");
-  await media.put(SEED_MEDIA.thiagoPlant, await webp(PLANT_SVG), render ? "image/webp" : "image/svg+xml");
+    render
+      ? new Uint8Array(await sharp(Buffer.from(svg)).webp({ quality: 80 }).toBuffer())
+      : new TextEncoder().encode(svg);
+  await media.put(
+    SEED_MEDIA.valentinaGraph,
+    await webp(GRAPH_SVG),
+    render ? "image/webp" : "image/svg+xml",
+  );
+  await media.put(
+    SEED_MEDIA.thiagoPlant,
+    await webp(PLANT_SVG),
+    render ? "image/webp" : "image/svg+xml",
+  );
   await media.put(SEED_MEDIA.thiagoVoice, silentWav(8), "audio/wav");
   await media.put(
     `${SEED_MEDIA.thiagoVoice}.transcript.txt`,

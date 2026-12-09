@@ -49,7 +49,9 @@ describe("RLS meta", () => {
       ),
     );
     expect(grants).toEqual([]);
-    const views = await db.system((tx) => tx.query("select table_name from information_schema.views where table_schema = 'public'"));
+    const views = await db.system((tx) =>
+      tx.query("select table_name from information_schema.views where table_schema = 'public'"),
+    );
     expect(views).toEqual([]);
   });
 
