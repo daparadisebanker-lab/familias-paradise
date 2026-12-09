@@ -113,7 +113,7 @@ async function GuardianAccount({
 
   return (
     <FamilyScreen>
-      <TopBar right="Cuenta" />
+      <TopBar home="/" right="Cuenta" />
       <main className="flex flex-col">
         <header className="flex flex-col gap-4 px-6 pt-8">
           <Eyebrow as="p">Cuenta y privacidad</Eyebrow>
@@ -405,7 +405,7 @@ async function GuardianAccount({
 function StaffAccount() {
   return (
     <FamilyScreen>
-      <TopBar right="Cuenta" />
+      <TopBar home="/" right="Cuenta" />
       <main className="flex flex-col gap-4 px-6 pt-8">
         <Eyebrow as="p">Cuenta</Eyebrow>
         <h1 className="m-0 font-voice text-48 leading-[1.05] font-semibold tracking-[-0.02em]">

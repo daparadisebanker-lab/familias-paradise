@@ -62,7 +62,7 @@ export default async function WindowPage({
   const arrival = note.nextArrival ? formatArrival(note.nextArrival, now) : null;
   return (
     <FamilyScreen stage={STAGE_ATTR[note.student.stage]}>
-      <TopBar right={formatWeekLabel(note.week)} />
+      <TopBar home="/" right={formatWeekLabel(note.week)} />
       <main className="flex flex-1 flex-col">
         {note.state === "retirada" ? (
           <StateScreen

@@ -87,7 +87,7 @@ export function WindowScreen({
       note={whoCanSee(a, { studentSeesIt: stage === "global_secondary", hardWeek: hard })}
     />
   );
-  const top = <TopBar right={formatWeekLabel(view.week)} />;
+  const top = <TopBar home="/" right={formatWeekLabel(view.week)} />;
   const signedBy = view.author
     ? signature(view.author.name, a.tutorTitle, view.author.isSectionTutor)
     : capitalise(tutorRoleLine(a.tutorTitle));

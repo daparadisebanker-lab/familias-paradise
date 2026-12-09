@@ -9,19 +9,48 @@ import { homeFor } from "@/lib/auth/guards";
 import { createSession } from "@/lib/auth/sessions";
 import { resetLocalDemoDatabase } from "@/lib/db/demo";
 import { SUBJECT_KINDS } from "@/lib/domain/enums";
+import { JOBS } from "@/lib/jobs";
+import { runJob } from "@/lib/jobs/run";
 import { encodeTimeTravel, requestClock, TIME_TRAVEL_COOKIE } from "@/lib/request-clock";
 
 import { requireDemo } from "./guard";
 
 const subject = z.object({ kind: z.enum(SUBJECT_KINDS), id: z.uuid() });
+/** Deep link after sign-in: a same-site path only (never "//host" or a scheme). */
+const nextPath = z
+  .string()
+  .regex(/^\/(?![/\\])[\w\-/?=&.%]*$/)
+  .optional()
+  .catch(undefined);
 
-/** Persona switcher: start a demo session as any seeded person. */
+/**
+ * Persona switcher: start a demo session as any seeded person, then open their home or the
+ * area they picked. The area's own guard still decides; a link here grants nothing.
+ */
 export async function signInAs(form: FormData): Promise<void> {
   requireDemo();
   const s = subject.parse({ kind: form.get("kind"), id: form.get("id") });
+  const next = nextPath.parse(form.get("next") ?? undefined);
   const session = await createSession(s, "demo", await requestClock());
   await setSessionCookie(session);
-  redirect(homeFor(session.actor));
+  redirect(next ?? homeFor(session.actor));
+}
+
+const jobName = z.string().refine((name) => Object.hasOwn(JOBS, name));
+
+/**
+ * Run a scheduled job now, at this browser's demo time (so "travel to Friday 4:00 p. m.,
+ * then run entregar-ventanas" walks the weekly loop by hand). Same runJob and idempotency
+ * key as the cron route: a second click at the same moment is skipped, not repeated.
+ */
+export async function runJobNow(form: FormData): Promise<void> {
+  requireDemo();
+  const name = jobName.parse(form.get("job"));
+  const job = JOBS[name]!;
+  const clock = await requestClock();
+  const outcome = await runJob(name, job.key(clock), () => job.run(clock));
+  const params = new URLSearchParams({ trabajo: name, resultado: outcome.status });
+  redirect(`/dev?${params.toString()}#trabajos`);
 }
 
 /** Delete the local database and media; the next request re-creates and re-seeds them. */
@@ -48,5 +77,5 @@ export async function travelTo(form: FormData): Promise<void> {
       path: "/",
     });
   }
-  redirect("/dev");
+  redirect("/dev#reloj");
 }

@@ -45,7 +45,7 @@ export default async function ConsentStepPage({
   if (consent.children.length === 0) {
     return (
       <FamilyScreen>
-        <TopBar right="Autorizaciones" />
+        <TopBar home="/" right="Autorizaciones" />
         <main>
           <NoDataState
             title="Aún no hay un estudiante vinculado a su cuenta."
@@ -62,7 +62,7 @@ export default async function ConsentStepPage({
 
   return (
     <FamilyScreen>
-      <TopBar right="Autorizaciones" />
+      <TopBar home="/" right="Autorizaciones" />
       <main className="flex flex-col">
         <header className="flex flex-col gap-4 px-6 pt-8">
           <Eyebrow as="p">{renewing ? "Un texto cambió" : "Antes de empezar"}</Eyebrow>

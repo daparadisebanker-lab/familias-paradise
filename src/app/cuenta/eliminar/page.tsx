@@ -25,7 +25,7 @@ export default async function DeletionRequestPage({
 
   return (
     <FamilyScreen>
-      <TopBar right="Cuenta" />
+      <TopBar home="/" right="Cuenta" />
       <main className="flex flex-col gap-6 px-6 pt-8 pb-12">
         <Eyebrow as="p">Sus datos</Eyebrow>
         <h1 className="m-0 font-voice text-48 leading-[1.05] font-semibold tracking-[-0.02em]">

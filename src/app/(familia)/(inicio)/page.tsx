@@ -103,7 +103,14 @@ export default async function FamilyHome() {
             ? `La próxima ventana llega ${formatArrival(home.nextArrival, now)}`
             : "No hay más ventanas programadas este año"
         }
-        note="Solo ustedes ven esta página."
+        note={
+          <>
+            Solo ustedes ven esta página.{" "}
+            <TextLink href="/cuenta" prefetch={false}>
+              Su cuenta y privacidad
+            </TextLink>
+          </>
+        }
       />
     </FamilyScreen>
   );

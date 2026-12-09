@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Record } from "./Eyebrow";
@@ -7,15 +8,29 @@ import { cn } from "./cn";
 export function TopBar({
   right,
   left = "Paradise",
+  home,
   className,
 }: {
   right?: ReactNode;
   left?: ReactNode;
+  /** When set, the left word links back to this home (the family area's Inicio). */
+  home?: string;
   className?: string;
 }) {
   return (
     <header className={cn("flex h-[56px] items-center justify-between gap-4 px-6", className)}>
-      <div className="text-16 font-semibold tracking-[-0.01em]">{left}</div>
+      {home ? (
+        <Link
+          href={home}
+          prefetch={false}
+          aria-label="Paradise · Inicio"
+          className="flex min-h-[44px] items-center text-16 font-semibold tracking-[-0.01em] no-underline"
+        >
+          {left}
+        </Link>
+      ) : (
+        <div className="text-16 font-semibold tracking-[-0.01em]">{left}</div>
+      )}
       {right ? (
         <div className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
           {right}
