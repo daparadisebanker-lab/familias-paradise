@@ -62,7 +62,7 @@ One owner per area; touching another area's files means a heads-up to its owner.
 | Drafting | E3 | (none; runs as jobs) | `src/lib/drafting/`, real Transcriber and Drafter adapters | `draft_runs`, `windows` (draft fields), `window_behind`, `window_flags`, `syllabus_units` |
 | Review | E4 | `/docente/revision`, `/direccion` (coordinator view) | `src/lib/review/` | `approvals`, `approval_delegations`, `psychology_referrals`, `windows` (status) |
 | Delivery | E5 | (job `entregar-ventanas`) | `src/lib/delivery/`, real Messenger adapter | `deliveries`, `access_links` (issue) |
-| Family | E6, E7, E8, E11 | `/`, `/ventana/[id]`, `/ventana/[id]/responder`, `/hilo/[studentId]` | `src/lib/family/` | `replies`, `windows.opened_at` (via `app.mark_window_opened`) |
+| Family | E6, E7, E8, E11 | `/`, `/ventana/[id]` (+ `/medio/[kind]`), `/ventana/[id]/responder` (+ `/enviar`), `/hilo/[studentId]` | `src/lib/family/` | `replies` (+ audio under `respuestas/<windowId>/` in the MediaStore), `conversation_requests`, `windows.opened_at` (via `app.mark_window_opened`); schema 0600 adds `thread_patterns`, `students.family_pronoun`, `sections.tutor_title` |
 | Tutor replies | E7-03/04 | `/docente/respuestas` | `src/lib/replies/` | `replies` (acknowledge) |
 | Student | E9 | `/estudiante` | `src/lib/student/` | `student_submissions`, `mapa_goals` |
 | Account and admin | E1-03, E1-07…E1-10, E12 | `/cuenta`, `/admin` | `src/lib/admin/`, `src/lib/consent/` | `consents`, roster tables, `weeks`, `week_markers` |
@@ -235,3 +235,4 @@ The build follows each recommendation until the school decides otherwise.
 - Roster import (E1-03) before any real data, and legal items L-01…L-05 before real families.
 - Error monitoring vendor (E0-07): `Monitor` is console only.
 - Install prompt for the PWA (E0-09): manifest, icons, service worker and offline page exist; the prompt does not.
+- Family seams (migration 0600). **Tutor inbox (E6-10, E7-03):** read `public.conversation_requests` (one row per guardian, window and `kind`: `conversacion` = "Hablar con su tutora esta semana", `acepta_propuesta` = accepts the hard-week «propuesta»); `student_id` is set from the window; acknowledge with `acknowledged_by = <self>, acknowledged_at = now()` (section staff only, nothing else may change). **Pattern proposer (E8-02):** insert into `public.thread_patterns` with `status = 'propuesto'`, `proposed_by = 'system'` as `service_role`; a section tutor approves with `status = 'aprobado', reviewed_by = <self>`. Families see only approved rows. No UI for proposing or reviewing patterns exists yet. **Roster/admin:** `students.family_pronoun` (`el`/`ella`) and `sections.tutor_title` (`tutora`/`tutor`/`maestra`/`maestro`) drive gendered copy; null gives neutral wording.

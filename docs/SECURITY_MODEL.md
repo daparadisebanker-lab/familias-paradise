@@ -56,6 +56,8 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | approvals | — | — | R: section; I as `tutor` of the section | R: section; I as `delegate` (active delegation for that section and week) | — | — | — |
 | deliveries | — | — | R: section | R: section | — | — | — |
 | replies | R: own; I: on kids' delivered windows | — | R: section; U: acknowledge in own name | same, section | — | — | — |
+| conversation_requests | R: own; I: on kids' delivered windows, in own name (`acepta_propuesta` only on a hard week with a proposal) | — | R: section; U: acknowledge in own name | same, section | — | — | — |
+| thread_patterns | R: kids', **approved only** | R: own, approved only | R I U: section (review in own name) | same, section | — | — | — |
 | psychology_referrals | — | — | R: section; I as approver of the window | R all; I | R all; U: acknowledge in own name | — | — |
 | student_submissions | — | R I U: own (draft, sent, withdrawn) | R U: section | R U: section | — | — | — |
 | auth_codes | — | — | — | — | — | — | — |
@@ -65,7 +67,7 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | job_runs | — | — | — | — | — | — | R |
 | audit_log | I: about self | I: about self | I: about self | I: about self | I: about self | I: about self | R; I: about self |
 
-Referrals are accepted only for hard-week windows (trigger, §4). `app.week_coverage` and `app.equity_gaps` are also open to tutors, limited to their sections. `app.mark_window_opened` lets a guardian record the first open of a kid's delivered window.
+Referrals are accepted only for hard-week windows (trigger, §4). `app.week_coverage` and `app.equity_gaps` are also open to tutors, limited to their sections. `app.mark_window_opened` lets a guardian record the first open of a kid's delivered window. `app.family_window_note(window)` and `app.family_week_note(student, week)` (migration 0600) tell a guardian only a *state* of their own kid's window or week (`retirada`, `pendiente`, `ausente`, `sin_clases`, `ninguna`), never content; for anyone else's id they return nothing, exactly as for an id that does not exist.
 
 `anon` has no grants on any table (tested for every table in `tests/rls/anon.test.ts`); functions in schema `app` are executable only by `authenticated` and `service_role` (anon is refused, also tested there). Nobody signed in can delete from any table except `window_behind` (tutor, before delivery).
 
@@ -82,6 +84,9 @@ Referrals are accepted only for hard-week windows (trigger, §4). `app.week_cove
 | Photo needs image consent, recorded voice needs voice consent, from every verified guardian | `windows_guard`, `captures_guard`, `app.student_has_consent` | `consent_required: imagen` / `voz` |
 | A delivery needs a scheduled window, a matching approval (linked by trigger), a verified guardian and, for WhatsApp, opt-in plus WhatsApp consent | `deliveries_guard` | `delivery_not_scheduled`, `approval_required`, `guardian_not_verified`, `consent_required: whatsapp` |
 | Replies only on delivered windows, by verified guardians of the child; words never change | `replies_guard` | `reply_window_not_delivered`, `reply_immutable` |
+| A voice reply needs the replying guardian's active voice consent for that child (text replies do not) | `replies_voice_consent` | `consent_required: voz` |
+| Conversation requests only on kids' delivered windows, by the guardian in their own name; accepting a proposal only on a hard week with a «propuesta» row; only the acknowledgement changes; never deleted | `conversation_requests_guard`, `app.forbid_mutation` | `conversation_request_window_not_delivered`, `conversation_request_no_proposal`, `conversation_request_immutable` |
+| A thread pattern reaches a family only once a section tutor approved it in their own name; text and windows never change; an approved pattern can only be withdrawn; never deleted | `thread_patterns_guard`, RLS, `app.forbid_mutation` | `permission denied: review in your own name` |
 | Approvals, deliveries, replies, windows, consents and the audit log are never deleted; the audit log and approvals are never updated | `app.forbid_mutation`, `consents_guard` | `append_only` |
 | Consents: only `revoked_at` may be set, once; only effective documents can be granted | `consents_guard`, `consents_check_document` | `consent_immutable`, `consent_document_not_effective` |
 | Referrals only for hard-week windows; only the acknowledgement changes | `psychology_referrals_guard` | `referral_requires_hard_week_window`, `referral_immutable` |
@@ -97,6 +102,8 @@ Referrals are accepted only for hard-week windows (trigger, §4). `app.week_cove
 ## 6. Media
 
 Audio and photos are private (E2-07). `MediaStore.signedUrl()` returns `/media/<key>?exp=…&sig=…` valid for 5 minutes; the media route checks the signature and expiry, refuses keys that could escape the store, and answers `Cache-Control: private, no-store` with a sandboxing CSP. Mint a URL only after the caller has read the window under `withActor`. Media bypasses the Next.js image optimiser (`unoptimized`) so private images are never cached by a shared optimiser.
+
+Family window media (E6-06) uses its own route, `/ventana/<id>/medio/<kind>?exp=…&sig=…[&w=…]` (kind `foto`, `dibujo`, `voz`, `respuesta-<replyId>`), signed for 10 minutes over `familia/<id>/<kind>`. The route checks the signature, then reads the window again as the signed-in guardian under `withActor` (delivered states only; a reply's audio only for its author), and answers 404 for every failure, so a leaked URL is useless to anyone else. Images are resized to the requested width and sent as AVIF or WebP, metadata stripped, `Cache-Control: private, no-store`, `X-Robots-Tag: noindex`, inline, sandboxing CSP.
 
 ## 7. Headers and browser policy
 
