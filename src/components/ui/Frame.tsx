@@ -4,6 +4,21 @@ import type { ReactNode } from "react";
 import { Record } from "./Eyebrow";
 import { cn } from "./cn";
 
+/**
+ * "Saltar al contenido": the first stop on screens with a navigation bar (WCAG 2.4.1).
+ * Hidden until it has keyboard focus; the target is the element with id="contenido".
+ */
+export function SkipLink() {
+  return (
+    <a
+      href="#contenido"
+      className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2 focus-visible:z-10 focus-visible:flex focus-visible:min-h-[44px] focus-visible:items-center focus-visible:rounded-sm focus-visible:bg-night focus-visible:px-4 focus-visible:text-14 focus-visible:font-semibold focus-visible:text-on-night"
+    >
+      Saltar al contenido
+    </a>
+  );
+}
+
 /** 56 px bar: "Paradise" left, the week in mono right. */
 export function TopBar({
   right,

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { FamilyScreen, TopBar } from "@/components/ui";
+import { FamilyScreen, SkipLink, TopBar } from "@/components/ui";
 import { requireStudent } from "@/lib/auth/guards";
 
 import { StudentNav } from "./StudentNav";
@@ -13,9 +13,12 @@ export default async function StudentLayout({ children }: { children: ReactNode 
   await requireStudent();
   return (
     <FamilyScreen stage="global-secondary">
+      <SkipLink />
       <TopBar right="Estudiante" />
       <StudentNav mapaLabel="Mapa Personal" />
-      {children}
+      <div id="contenido" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+        {children}
+      </div>
     </FamilyScreen>
   );
 }

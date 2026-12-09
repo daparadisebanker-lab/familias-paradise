@@ -5,7 +5,7 @@ export { Chip } from "./Chip";
 export { cn } from "./cn";
 export { DataRow, DataSection } from "./DataRow";
 export { Eyebrow, Record } from "./Eyebrow";
-export { FamilyScreen, PageFooter, TopBar } from "./Frame";
+export { FamilyScreen, PageFooter, SkipLink, TopBar } from "./Frame";
 export { Moment, SignatureRow } from "./Moment";
 export { NameBlock, StageTag } from "./NameBlock";
 export { NightBlock } from "./NightBlock";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { TopBar } from "@/components/ui";
+import { SkipLink, TopBar } from "@/components/ui";
 
 /** Desktop staff frame on ground: same tokens, density from rows, never cards. */
 export function StaffShell({
@@ -17,6 +17,7 @@ export function StaffShell({
 }) {
   return (
     <div className="flex min-h-dvh flex-col bg-ground text-night">
+      <SkipLink />
       <TopBar left={`Paradise · ${area}`} right={who} />
       <nav
         aria-label={area}
@@ -39,7 +40,13 @@ export function StaffShell({
           Cuenta
         </Link>
       </nav>
-      <div className="mx-auto w-full max-w-[1200px] flex-1">{children}</div>
+      <div
+        id="contenido"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[1200px] flex-1 outline-none"
+      >
+        {children}
+      </div>
     </div>
   );
 }
