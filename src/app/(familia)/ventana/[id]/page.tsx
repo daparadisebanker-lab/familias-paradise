@@ -1,28 +1,92 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
-import { Placeholder } from "@/components/shell/Placeholder";
-import { FamilyScreen, TopBar } from "@/components/ui";
+import {
+  ButtonLink,
+  FamilyScreen,
+  OPENED_WINDOWS_COOKIE,
+  PageFooter,
+  TopBar,
+  wasOpenedThisSession,
+} from "@/components/ui";
 import { requireGuardian } from "@/lib/auth/guards";
-import { withActor } from "@/lib/db";
+import { STAGE_ATTR } from "@/lib/domain/enums";
+import { capitalise, tutorRoleLine } from "@/lib/family/addressing";
+import { loadWindow, loadWindowNote } from "@/lib/family/queries";
+import { formatArrival } from "@/lib/family/week";
+import { formatWeekLabel } from "@/lib/format";
+import { requestClock } from "@/lib/request-clock";
+
+import { StateScreen } from "../../_components/StateScreen";
+import { WindowScreen } from "../../_components/WindowScreen";
 
 export const metadata = { title: "Ventana de la semana" };
 
-/** V01/V04/V05/V06 (skeleton). RLS decides visibility: another family's id is a 404. */
-export default async function WindowPage({ params }: { params: Promise<{ id: string }> }) {
+/**
+ * V01/V04/V05/V06. Row-level security decides visibility: another family's id and an id
+ * that does not exist give the same not-found screen. The guardian's own child's window
+ * that was withdrawn or is not delivered yet gets a plain state (E6-09), never content.
+ */
+export default async function WindowPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ pedido?: string }>;
+}) {
   const actor = await requireGuardian();
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
-  const window = await withActor(actor, (tx) =>
-    tx.maybeOne<{ id: string }>("select id from public.windows where id = $1", [id.data]),
-  );
-  if (!window) notFound();
+  const now = (await requestClock()).now();
+  const view = await loadWindow(actor, id.data, now, { markOpened: true });
+  if (view) {
+    const opened = wasOpenedThisSession(
+      (await cookies()).get(OPENED_WINDOWS_COOKIE)?.value,
+      view.id,
+    );
+    return (
+      <WindowScreen
+        view={view}
+        now={now}
+        initiallyOpen={opened}
+        requestFailed={(await searchParams).pedido === "error"}
+      />
+    );
+  }
+
+  const note = await loadWindowNote(actor, id.data, now);
+  if (!note) notFound();
+  const name = note.student.firstName;
+  const tutor = capitalise(tutorRoleLine(note.student.tutorTitle));
+  const arrival = note.nextArrival ? formatArrival(note.nextArrival, now) : null;
   return (
-    <FamilyScreen>
-      <TopBar />
-      <Placeholder title="La ventana de la semana." tickets="E6-01 · E6-02 · E6-03 · E6-04 · E6-05">
-        Los componentes de esta pantalla están en /dev/galeria.
-      </Placeholder>
+    <FamilyScreen stage={STAGE_ATTR[note.student.stage]}>
+      <TopBar right={formatWeekLabel(note.week)} />
+      <main className="flex flex-1 flex-col">
+        {note.state === "retirada" ? (
+          <StateScreen
+            eyebrow="Ventana retirada"
+            title="Esta ventana ya no está disponible."
+            action={<ButtonLink href="/">Volver al inicio</ButtonLink>}
+          >
+            {tutor} la retiró después de enviarla. Si quiere saber por qué, puede preguntarle.
+          </StateScreen>
+        ) : (
+          <StateScreen
+            eyebrow="Todavía no llega"
+            title={`La ventana de ${name} todavía no ha llegado.`}
+            action={<ButtonLink href="/">Volver al inicio</ButtonLink>}
+          >
+            {arrival
+              ? `Las ventanas llegan ${arrival}, después de que ${tutorRoleLine(note.student.tutorTitle)} las revisa. Le enviaremos el enlace, como cada semana.`
+              : "Le enviaremos el enlace cuando esté lista."}
+          </StateScreen>
+        )}
+        <PageFooter
+          note={`Solo ustedes y ${tutorRoleLine(note.student.tutorTitle)} ven esta página.`}
+        />
+      </main>
     </FamilyScreen>
   );
 }
