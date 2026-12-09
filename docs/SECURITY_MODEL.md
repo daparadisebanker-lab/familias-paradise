@@ -15,6 +15,7 @@ How access to data is decided, where it is enforced and how it is tested. Read t
 |---|---|---|---|
 | Guardian | One-time code (E1-04) or signed access link (E5-04). Needs at least one office-verified link to a student (E1-06). | `authenticated` | `sub` = guardian id, `app_kind = guardian`, `sid` |
 | Student (Global Secondary) | One-time code to the school e-mail; account must be enabled. | `authenticated` | `sub` = student id, `app_kind = student`, `sid` |
+| Student (Global Secondary), in tutor time | Tutor-issued one-time class code at `/clase` (E9-04): 8 characters, 20 minutes, single use; session shortened to 3 hours. Account must be enabled. | `authenticated` | same as above |
 | Staff | One-time code to the school e-mail for now; SSO is open (E1-05). Role checked on every request. | `authenticated` | `sub` = staff id, `app_kind = staff`, `app_staff_role`, `sid` |
 | Anonymous | No session | `anon` | none |
 | System (jobs, sign-in, seed) | `asSystem(reason, fn)` | `service_role` | none; audited |
@@ -58,6 +59,9 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | replies | R: own; I: on kids' delivered windows | — | R: section; U: acknowledge in own name | same, section | — | — | — |
 | psychology_referrals | — | — | R: section; I as approver of the window | R all; I | R all; U: acknowledge in own name | — | — |
 | student_submissions | — | R I U: own (draft, sent, withdrawn) | R U: section | R U: section | — | — | — |
+| student_class_codes | — | — | Tutor: R (no `code_hash`) I U (`revoked_at`): GS students with an account in sections they tutor | same, sections they tutor | — | — | — |
+| student_talk_requests | — | R I: own (no text; one open at a time) | Tutor: R; U (`seen_at`, `seen_by` = self): sections they tutor | same, sections they tutor | — | — | — |
+| coordinator_stages | — | — | R | R | R | R | R I (for a coordinator, in own name); U (`ended_at`) |
 | auth_codes | — | — | — | — | — | — | — |
 | access_links | — | — | — | — | — | — | — |
 | sessions | R: the session in use | same | same | same | same | same | same |
@@ -86,6 +90,11 @@ Referrals are accepted only for hard-week windows (trigger, §4). `app.week_cove
 | Consents: only `revoked_at` may be set, once; only effective documents can be granted | `consents_guard`, `consents_check_document` | `consent_immutable`, `consent_document_not_effective` |
 | Referrals only for hard-week windows; only the acknowledgement changes | `psychology_referrals_guard` | `referral_requires_hard_week_window`, `referral_immutable` |
 | Content limits (moment 220, child's words 160, behind rows 120 and at most 3, question 80, …) | CHECK constraints, mirrored in `LIMITS` (compared by a test) | constraint violation |
+| A student's send produces at most a `borrador` window (`drafted_by = 'student'`) through valid transitions; the student never sets `window_id` or `sent_at`, never touches a hard-week (`dificil`) or delivered window, and only in Global Secondary, in a school week, for a day of that week | `student_submissions_guard` (0700) | `submission_wrong_stage`, `submission_holiday_week`, `submission_day_outside_week`, `submission_locked`, `submission_window_closed`, `submission_already_sent`, `submission_incomplete` |
+| A declined week is never shared and never linked to a window; the tutor's line alone only with the student's `tutor_may_send_line` | CHECK constraints on `student_submissions` | constraint violation |
+| Withdrawing a sent submission discards the student-drafted window unless it was delivered | `student_submissions_guard` | — |
+| A student may share or unshare a Mapa goal but never change its progress | `mapa_goals_student_guard` (0700) | `mapa_progress_staff_only` |
+| Insights (`app.insights_rows`, `insights_trend`, `insights_equity`, `insights_cost`) return counts only, for coordinators (their `coordinator_stages`) and leadership (all stages); no window, reply or family column. Student names only via `app.insights_equity_names`, coordinator only, own stages. `app.equity_gaps` returns names only for the actor's own sections or a coordinator's stages (null for leadership) | 0800 | `forbidden` |
 
 ## 5. Sign-in and links
 
