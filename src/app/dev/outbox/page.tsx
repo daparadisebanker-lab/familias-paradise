@@ -1,43 +1,165 @@
-import { Eyebrow, ListRow, Record } from "@/components/ui";
+import Link from "next/link";
+
+import { Button, Eyebrow, Record } from "@/components/ui";
 import { asSystem } from "@/lib/db";
+import {
+  renderEmail,
+  renderWhatsApp,
+  type RenderedEmail,
+  type RenderedWhatsApp,
+} from "@/lib/delivery/messages";
 import { formatDateTime } from "@/lib/format";
+import { TEMPLATES, type TemplateName } from "@/lib/ports/messenger";
 
 import { requireDemo } from "../guard";
+import { runDeliveryNow } from "./actions";
 
 export const metadata = { title: "Bandeja de prueba" };
 
-/** What the fixture Messenger "sent": sign-in codes, window links. Newest first. */
-export default async function Outbox() {
+type Row = {
+  id: string;
+  channel: string;
+  to_address: string;
+  template: string;
+  payload: Record<string, string>;
+  created_at: Date;
+};
+
+/** Same-origin path of an absolute link, so it works on whatever port the demo runs. */
+function localPath(url: string | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return `${u.pathname}${u.search}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What the fixture Messenger "sent", rendered exactly as the family would see it: the
+ * WhatsApp template bubble and the e-mail (HTML and plain text). Newest first.
+ */
+export default async function Outbox({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   requireDemo();
+  const sp = await searchParams;
   const rows = await asSystem("dev.outbox.read", (tx) =>
-    tx.query<{
-      id: string;
-      channel: string;
-      to_address: string;
-      template: string;
-      payload: Record<string, string>;
-      created_at: Date;
-    }>(
-      "select id, channel, to_address, template, payload, created_at from public.outbox order by created_at desc limit 100",
+    tx.query<Row>(
+      "select id, channel, to_address, template, payload, created_at from public.outbox order by created_at desc limit 50",
     ),
   );
   return (
-    <main className="mx-auto flex max-w-[880px] flex-col gap-6 px-6 py-12">
-      <Eyebrow as="h1">Bandeja de prueba · nada sale de este equipo</Eyebrow>
-      {rows.length === 0 ? <p className="m-0 text-muted">Todavía no hay mensajes.</p> : null}
-      <div>
-        {rows.map((r) => (
-          <ListRow key={r.id} columns="minmax(0,1fr) auto">
-            <div className="flex flex-col gap-1">
-              <Record>
-                {r.channel} · {r.template} · {r.to_address}
-              </Record>
-              <code className="font-mono text-14 break-all">{JSON.stringify(r.payload)}</code>
-            </div>
-            <Record>{formatDateTime(r.created_at)}</Record>
-          </ListRow>
-        ))}
+    <main className="mx-auto flex max-w-[960px] flex-col gap-8 px-6 py-12">
+      <div className="flex flex-col gap-4">
+        <Eyebrow as="h1">Bandeja de prueba · nada sale de este equipo</Eyebrow>
+        <p className="m-0 text-muted">
+          Cada mensaje se muestra como lo vería la familia. Los enlaces abren en este equipo.
+        </p>
+        <form action={runDeliveryNow} className="flex flex-wrap items-center gap-4">
+          <Button type="submit" variant="secondary">
+            Enviar las ventanas aprobadas
+          </Button>
+          <Link href="/dev" className="text-14 underline underline-offset-4">
+            Volver a la demo
+          </Link>
+        </form>
+        {typeof sp.enviados === "string" ? (
+          <Record>
+            Enviados {sp.enviados} · sin canal {String(sp.sin_canal ?? "0")} · pendientes{" "}
+            {String(sp.pendientes ?? "0")}
+          </Record>
+        ) : null}
       </div>
+      {rows.length === 0 ? (
+        <p className="m-0 text-muted">
+          Todavía no hay mensajes. Pida un código en «Entrar» o envíe las ventanas aprobadas.
+        </p>
+      ) : null}
+      {rows.map((r) => (
+        <Message key={r.id} row={r} />
+      ))}
     </main>
+  );
+}
+
+function Message({ row }: { row: Row }) {
+  const known = row.template in TEMPLATES;
+  const template = row.template as TemplateName;
+  const path = localPath(row.payload.url);
+  let rendered:
+    | { kind: "whatsapp"; m: RenderedWhatsApp }
+    | { kind: "email"; e: RenderedEmail }
+    | { kind: "raw" };
+  try {
+    if (!known) throw new Error("unknown_template");
+    rendered =
+      row.channel === "whatsapp"
+        ? { kind: "whatsapp", m: renderWhatsApp(template, row.payload) }
+        : { kind: "email", e: renderEmail(template, row.payload) };
+  } catch {
+    rendered = { kind: "raw" };
+  }
+  return (
+    <section className="flex flex-col gap-3 border-t border-line pt-4">
+      <Record>
+        {row.channel === "whatsapp" ? "WhatsApp" : "Correo"} · {row.template} · {row.to_address} ·{" "}
+        {formatDateTime(row.created_at)}
+      </Record>
+      {rendered.kind === "whatsapp" ? (
+        <WhatsAppBubble m={rendered.m} path={path} />
+      ) : rendered.kind === "email" ? (
+        <EmailPreview e={rendered.e} />
+      ) : (
+        <code className="font-mono text-14 break-all">{JSON.stringify(row.payload)}</code>
+      )}
+      {path ? (
+        <Link href={path} className="self-start text-14 underline underline-offset-4">
+          Abrir el enlace como la familia: {path}
+        </Link>
+      ) : null}
+    </section>
+  );
+}
+
+/** A plain approximation of WhatsApp's template bubble (light theme). */
+function WhatsAppBubble({ m, path }: { m: RenderedWhatsApp; path: string | null }) {
+  return (
+    <div className="w-full max-w-[340px] bg-[#e7f0e4] p-3">
+      <div className="bg-white flex flex-col gap-2 p-3 text-[15px] leading-[1.4] text-[#111b21]">
+        <p className="m-0 whitespace-pre-wrap">{m.body}</p>
+        {m.footer ? <p className="m-0 text-[13px] text-[#667781]">{m.footer}</p> : null}
+        {m.button ? (
+          <div className="border-t border-[#e9edef] pt-2 text-center text-[15px] font-medium text-[#027eb5]">
+            {path ? <Link href={path}>{m.button.text}</Link> : m.button.text}
+          </div>
+        ) : null}
+      </div>
+      <Record className="mt-2 block">Plantilla de Meta: {m.templateName}</Record>
+    </div>
+  );
+}
+
+/** The e-mail as sent: HTML in a sandboxed frame (no scripts), and the plain-text part. */
+function EmailPreview({ e }: { e: RenderedEmail }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <Record>
+        Asunto: {e.subject} · vista previa: {e.preheader}
+      </Record>
+      <iframe
+        title={`Correo: ${e.subject}`}
+        srcDoc={e.html}
+        sandbox="allow-popups allow-popups-to-escape-sandbox"
+        className="bg-white h-[560px] w-full max-w-[640px] border border-line"
+      />
+      <details>
+        <summary className="cursor-pointer text-14">Versión de texto plano</summary>
+        <pre className="m-0 mt-2 font-mono text-12 whitespace-pre-wrap">{e.text}</pre>
+      </details>
+    </div>
   );
 }
