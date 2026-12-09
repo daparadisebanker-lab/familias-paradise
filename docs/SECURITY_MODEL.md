@@ -52,7 +52,7 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | windows | R: kids', **delivered states only** | R: own, delivered only | R I U: section (all states) | R I U: section; one window outside via `app.read_window_for_review` (audited) | R: windows referred by the hard-week protocol | one window via `app.read_window_for_review` (audited); counts via `app.week_coverage`, `app.equity_gaps` | — |
 | window_behind | R: of visible windows | R: of visible windows | R I U D: section (locked once delivered) | same, section | R: referred | — | — |
 | window_flags | — | — | R I U: section (resolve in own name) | same, section | — | — | — |
-| draft_runs | — | — | R: section | R: section | — | — | — |
+| draft_runs (run details, migration 0300: check states, reason, suggestion, sensitive categories; the suggestion can quote the draft, so the readers are the window's) | — | — | R: section | R: section | — | — | — |
 | approvals | — | — | R: section; I as `tutor` of the section | R: section; I as `delegate` (active delegation for that section and week) | — | — | — |
 | deliveries | — | — | R: section | R: section | — | — | — |
 | replies | R: own; I: on kids' delivered windows | — | R: section; U: acknowledge in own name | same, section | — | — | — |

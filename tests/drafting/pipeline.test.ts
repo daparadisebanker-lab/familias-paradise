@@ -11,7 +11,7 @@ import { runJob } from "@/lib/jobs/run";
 import { createFixtureDrafter, type Drafter } from "@/lib/ports/drafter";
 import { setPorts } from "@/lib/ports";
 
-import { freshDb, SEED, type TestDb } from "../helpers/db";
+import { DENIED, expectRefused, freshDb, SEED, type TestDb } from "../helpers/db";
 
 /** A drafter that records every call, so a test can prove it was never called. */
 function spyDrafter(inner: Drafter = createFixtureDrafter()): Drafter & { calls: number } {
@@ -429,5 +429,43 @@ describe("drafting pipeline (E3-02, E3-05, E3-08)", () => {
       JOBS["redactar-capturas"]!.run.bind(null, db.clock),
     );
     expect(res.status).toBe("succeeded");
+  });
+});
+
+describe("draft run details stay inside the section (access)", () => {
+  let db: TestDb;
+  beforeAll(async () => {
+    db = await freshDb();
+    await processCapture(await captureOf(db, "sofia"));
+  });
+  afterAll(() => db.close());
+
+  const SQL = "select checks, reason, suggestion from public.draft_runs where window_id = $1";
+  it("the section tutor reads the run", async () => {
+    expect(await db.as.staff("lucia").query(SQL, [SEED.window("sofia", 13)])).toHaveLength(1);
+  });
+  it("staff of another section, guardians and students read nothing", async () => {
+    expect(await db.as.staff("carla").query(SQL, [SEED.window("sofia", 13)])).toHaveLength(0);
+    const g = await db.as
+      .guardian("rosa_torres")
+      .query(SQL, [SEED.window("sofia", 13)])
+      .catch(() => []);
+    expect(g).toHaveLength(0);
+    const s = await db.as
+      .student("mateo")
+      .query(SQL, [SEED.window("sofia", 13)])
+      .catch(() => []);
+    expect(s).toHaveLength(0);
+  });
+  it("nobody but the system writes runs", async () => {
+    await expectRefused(
+      db.as
+        .staff("lucia")
+        .query(
+          "insert into public.draft_runs (window_id, prompt_version, model, outcome) values ($1, 'x', 'x', 'listo')",
+          [SEED.window("sofia", 13)],
+        ),
+      DENIED,
+    );
   });
 });

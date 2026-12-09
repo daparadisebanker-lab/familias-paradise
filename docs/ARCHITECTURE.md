@@ -106,7 +106,7 @@ Status changes for windows go through `app.window_transitions` and `WINDOW_TRANS
 |---|---|---|---|
 | `Clock` | system clock; demo clock offset to `FAMILIAS_DEMO_NOW` | — | `FAMILIAS_DEMO_NOW` |
 | `Transcriber` | fixture: returns the seed transcript for known audio | speech-to-text provider, after D-09 (Drafting) | `TRANSCRIBER` |
-| `Drafter` | fixture: deterministic draft from the transcript | Claude via `@anthropic-ai/sdk`, structured output (Drafting) | `DRAFTER` |
+| `Drafter` | fixture: deterministic draft from the transcript | Claude via `@anthropic-ai/sdk` (`src/lib/drafting/adapters/claude.ts`, prompts in `/prompts`), built and **off by default**; see `docs/DRAFTING.md` (Drafting) | `DRAFTER`, `ANTHROPIC_API_KEY`, `DRAFTER_MODEL`, `DRAFTER_EFFORT`, `DRAFTER_TIMEOUT_MS` |
 | `Messenger` | fixture: writes to `outbox`, readable at `/dev/outbox` | WhatsApp Business + e-mail (Delivery) | `MESSENGER` |
 | `MediaStore` | local disk (`MEDIA_DIR`) and memory (tests); signed `/media/…` URLs, 5 minutes | Supabase Storage, private bucket (Capture) | `MEDIA_STORE`, `MEDIA_DIR` |
 | `Monitor` | console | error monitoring vendor (Foundations, E0-07) | `MONITOR` |
@@ -117,7 +117,7 @@ To add a real adapter: implement the interface in the port's file (or a sibling)
 
 `src/lib/jobs/run.ts` → `runJob(job, key, fn)` claims a `job_runs` row for `(job, key)`; a second run with the same key returns `skipped` unless the first one failed. Keys are the Lima date or week, so a retry from the scheduler cannot send twice. Jobs run under `asSystem`.
 
-`/api/cron/[job]` checks `Authorization: Bearer $CRON_SECRET` (constant-time) and runs a job from `JOBS` in `src/lib/jobs/index.ts`. Two placeholders are registered: `entregar-ventanas` (E5-02, Friday 16:00 Lima) and `recordatorio-jueves` (E2-08). **Open:** there is no `vercel.json` yet; the Delivery owner adds the cron schedule (in UTC: Lima is UTC−5 all year) when the job is real.
+`/api/cron/[job]` checks `Authorization: Bearer $CRON_SECRET` (constant-time) and runs a job from `JOBS` in `src/lib/jobs/index.ts`. Two placeholders are registered: `entregar-ventanas` (E5-02, Friday 16:00 Lima) and `recordatorio-jueves` (E2-08). `redactar-capturas` (E3, Drafting) drafts every capture waiting and checks student-written windows; its key is the Lima minute, and each capture is claimed separately (`redactar-captura`, key = capture id), so it can run every few minutes (`docs/DRAFTING.md` §2). **Open:** there is no `vercel.json` yet; the Delivery owner adds the cron schedule (in UTC: Lima is UTC−5 all year) when the job is real.
 
 ## 7. Areas, routes and guards
 
@@ -185,6 +185,8 @@ All are validated in `src/lib/env.ts` (server only; never import it from a clien
 | `CRON_SECRET` | 16+ chars, Vercel Cron bearer | optional | required for cron | required |
 | `APP_URL` | absolute links in messages | `http://localhost:3100` | preview URL | production URL |
 | `TRANSCRIBER`, `DRAFTER`, `MESSENGER`, `MEDIA_STORE`, `MONITOR` | adapter choice (§5) | fixture/local/console | fixture | real adapters when they exist |
+| `ANTHROPIC_API_KEY` | Claude drafter key (`DRAFTER=claude` only) | empty | only to run the eval against Claude | after D-09 and legal review |
+| `DRAFTER_MODEL`, `DRAFTER_EFFORT`, `DRAFTER_TIMEOUT_MS` | Claude drafter model, effort of the draft call, per-call timeout (ms) | `claude-opus-5-5`, `medium`, 30000 | same | same |
 | `MEDIA_DIR` | local media store | `.data/media` | — | — |
 | `LOG_LEVEL` | `debug`…`error` | `info` | `info` | `info` |
 | `FAMILIAS_DEMO` | enable demo mode (§11) | 1 | 1 with fictional data only | **never** |
