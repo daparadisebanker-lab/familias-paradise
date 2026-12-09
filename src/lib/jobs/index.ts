@@ -1,5 +1,7 @@
 import type { Clock } from "@/lib/ports/clock";
 import { limaDateKey } from "@/lib/format";
+import { getMediaStore } from "@/lib/ports";
+import { runCaptureAudioRetention } from "@/lib/admin/retention";
 
 /**
  * Scheduled jobs, called by Vercel Cron at /api/cron/<name> (vercel.json, added by the
@@ -22,5 +24,10 @@ export const JOBS: Record<string, JobDefinition> = {
   "recordatorio-jueves": {
     key: (clock) => limaDateKey(clock.now()),
     run: async () => ({ reminded: 0, note: "not_implemented" }),
+  },
+  // D-10: capture audio retention, simulation until counsel confirms. Owner: account and admin.
+  "retencion-audio": {
+    key: (clock) => limaDateKey(clock.now()),
+    run: (clock) => runCaptureAudioRetention(clock.now(), getMediaStore()),
   },
 };
