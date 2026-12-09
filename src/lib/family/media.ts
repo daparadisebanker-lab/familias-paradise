@@ -95,7 +95,7 @@ export async function renderImage(
   // Metadata (EXIF, location) is dropped by default; never keep it.
   pipeline =
     format === "avif"
-      ? pipeline.avif({ quality: 52, effort: 4 })
+      ? pipeline.avif({ quality: 52, effort: 2 })
       : format === "webp"
         ? pipeline.webp({ quality: 74 })
         : pipeline.jpeg({ quality: 78, mozjpeg: true });

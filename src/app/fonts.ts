@@ -8,6 +8,7 @@ import localFont from "next/font/local";
 export const voice = localFont({
   variable: "--font-cormorant",
   display: "swap",
+  preload: false,
   fallback: ["Georgia", "serif"],
   src: [
     { path: "./fonts/cormorant-garamond-latin-500-normal.woff2", weight: "500", style: "normal" },
@@ -20,6 +21,7 @@ export const voice = localFont({
 export const ui = localFont({
   variable: "--font-hanken",
   display: "swap",
+  preload: false,
   fallback: ["system-ui", "sans-serif"],
   src: [
     { path: "./fonts/hanken-grotesk-latin-400-normal.woff2", weight: "400", style: "normal" },
@@ -31,6 +33,7 @@ export const ui = localFont({
 export const mono = localFont({
   variable: "--font-dm-mono",
   display: "swap",
+  preload: false,
   fallback: ["ui-monospace", "monospace"],
   src: [
     { path: "./fonts/dm-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
