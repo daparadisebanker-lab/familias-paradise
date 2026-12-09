@@ -152,6 +152,7 @@ class Seeder {
     await this.curriculum();
     await this.history();
     await this.currentWeek();
+    await this.studentAndInsights();
   }
 
   private q(sql: string, params: unknown[] = []) {
@@ -739,5 +740,26 @@ class Seeder {
       });
       if (student.section.stage !== "global_secondary") await this.draftRun(id, cap, "listo");
     }
+  }
+
+  // E9 and E12 (student and insights areas): the coordinator looks after Global Primary and
+  // Global Secondary; Mateo's submission is linked to the window built from it.
+  private async studentAndInsights() {
+    for (const stage of ["global_primary", "global_secondary"]) {
+      await this.q(
+        "insert into public.coordinator_stages (staff_id, stage, granted_by) values ($1, $2, $3)",
+        [SEED.staff.rosa, stage, SEED.staff.karen],
+      );
+    }
+    await this.q(
+      "update public.student_submissions set window_id = $3, observed_on = $4, sent_at = $5 where student_id = $1 and week_id = $2",
+      [
+        SEED.students.mateo,
+        SEED.week(CURRENT_WEEK),
+        SEED.window("mateo", CURRENT_WEEK),
+        addDays(weekStart(CURRENT_WEEK), 3),
+        at(addDays(weekStart(CURRENT_WEEK), 3), 9, 20),
+      ],
+    );
   }
 }

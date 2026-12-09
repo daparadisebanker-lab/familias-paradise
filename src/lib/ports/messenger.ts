@@ -12,6 +12,8 @@ export const TEMPLATES = {
   ventana_lista: ["firstNames", "url"],
   /** New sign-in link. variables: { url } */
   enlace_acceso: ["url"],
+  /** Monday summary to leadership (E12-04), aggregates only. variables: { week, coverage, opened, replied, equity, url } */
+  informe_direccion: ["week", "coverage", "opened", "replied", "equity", "url"],
 } as const;
 export type TemplateName = keyof typeof TEMPLATES;
 

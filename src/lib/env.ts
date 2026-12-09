@@ -46,6 +46,10 @@ const schema = z.object({
   FAMILIAS_DEMO_ALLOW_REAL_DATABASE: flag,
   // Demo "now" (ISO with offset). The clock starts here and runs forward from boot.
   FAMILIAS_DEMO_NOW: optional(z.iso.datetime({ offset: true })),
+
+  // Monthly ceiling for recorded AI run costs, in US dollars (E14-07, D-12). Unset: no
+  // ceiling is shown; the dashboard only sums what was recorded.
+  FAMILIAS_MONTHLY_COST_CEILING_USD: optional(z.coerce.number().positive()),
 });
 
 export type Env = z.infer<typeof schema>;

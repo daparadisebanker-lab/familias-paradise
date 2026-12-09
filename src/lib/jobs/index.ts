@@ -1,5 +1,7 @@
 import type { Clock } from "@/lib/ports/clock";
 import { limaDateKey } from "@/lib/format";
+import { getMessenger } from "@/lib/ports";
+import { reportJobKey, sendLeadershipReport } from "@/lib/insights/report";
 
 /**
  * Scheduled jobs, called by Vercel Cron at /api/cron/<name> (vercel.json, added by the
@@ -22,5 +24,11 @@ export const JOBS: Record<string, JobDefinition> = {
   "recordatorio-jueves": {
     key: (clock) => limaDateKey(clock.now()),
     run: async () => ({ reminded: 0, note: "not_implemented" }),
+  },
+  // E12-04: Monday summary of last week to leadership and coordination. Owner: insights.
+  // Schedule: Monday 7:00 a. m. Lima (12:00 UTC), "0 12 * * 1".
+  "informe-direccion": {
+    key: (clock) => reportJobKey(clock.now()),
+    run: (clock) => sendLeadershipReport({ clock, messenger: getMessenger() }),
   },
 };
