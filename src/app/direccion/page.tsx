@@ -176,12 +176,12 @@ function TrendList({ d }: { d: Dashboard }) {
       {shown.map((t) => {
         const current = t.week_id === d.week.id;
         return (
-          <li key={t.week_id} className="flex flex-col gap-1 border-t border-line py-3">
+          <li key={t.week_id} className="flex flex-col border-t border-line pt-1 pb-3">
             <Link
               href={`/direccion?semana=${t.number}`}
               aria-current={current ? "page" : undefined}
               className={cn(
-                "font-medium underline-offset-4",
+                "flex min-h-[44px] items-center font-medium underline-offset-4",
                 current ? "underline" : "hover:underline",
               )}
             >
