@@ -88,7 +88,7 @@ export function bimesterOfWeek(week: number): number {
   return Math.min(4, Math.max(1, Math.ceil(week / 10)));
 }
 
-async function loadRecords(
+export async function loadRecords(
   tx: Tx,
   args: {
     sectionId: string;

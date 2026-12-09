@@ -6,7 +6,9 @@ import type { BehindKind, StageVariant, WindowCheck, WindowStatus } from "@/lib/
 import { DELIVERED } from "@/lib/domain/window-state";
 import { limaDateKey } from "@/lib/format";
 
-import { runChecks, suggestionKind, type CheckFailure } from "./checks";
+import { recheckWindow } from "@/lib/drafting/recheck";
+
+import { suggestionKind, type CheckFailure } from "./checks";
 import { referralRule } from "./referral";
 import { scheduledFor } from "./schedule";
 
@@ -78,35 +80,15 @@ const EDITABLE: ReadonlySet<WindowStatus> = new Set([
   "fallido",
 ]);
 
-async function rosterFirstNames(tx: Tx, sectionId: string): Promise<string[]> {
-  const rows = await tx.query<{ first_name: string }>(
-    "select first_name from public.students where section_id = $1",
-    [sectionId],
-  );
-  return rows.map((r) => r.first_name);
-}
-
 /**
- * Re-run the deterministic checks on the window as it is now, close the flags they no
- * longer raise, open the ones they do, and set `listo` or `marcado`. Records a 'revisar'
- * request so Drafting can run its model pass (the seam for E3).
+ * Re-run Drafting's checks on the window as it is now (same rules and roster as the
+ * pipeline, under the tutor's own transaction), close the flags they no longer raise, open
+ * the ones they do, and set `listo` or `marcado`. Records a 'revisar' request: Drafting
+ * resolves it (model layer when the drafter has one) right after, or in its sweep.
  */
 async function recheck(tx: Tx, actor: Actor & { kind: "staff" }, windowId: string, now: Date) {
   const w = await lockWindow(tx, windowId);
-  const behind = await tx.query<{ kind: BehindKind; text: string }>(
-    "select kind, text from public.window_behind where window_id = $1 order by position",
-    [windowId],
-  );
-  const failures = runChecks({
-    stageVariant: w.stage_variant,
-    firstName: w.first_name,
-    moment: w.moment,
-    childWords: w.child_words,
-    question: w.question,
-    tutorLine: w.tutor_line,
-    behind,
-    rosterFirstNames: await rosterFirstNames(tx, w.section_id),
-  });
+  const failures = await recheckWindow(tx, windowId);
   await tx.query(
     `update public.window_flags set resolved_at = $3, resolved_by = $2
       where window_id = $1 and resolved_at is null`,
@@ -214,7 +196,13 @@ export async function acceptSuggestion(
       [input.flagId, w.id],
     );
     if (!flag) throw new ReviewError("not_found");
-    const kind = suggestionKind(flag.check, flag.suggestion);
+    let kind = suggestionKind(flag.check, flag.suggestion);
+    if (kind === "replace_moment" && flag.check === "otro_estudiante") {
+      // Accept a rewrite only where it fits: the checks must still find another student in
+      // the moment and offer exactly this rewrite of it (not of a "detrás" row).
+      const now = (await recheckWindow(tx, w.id)).find((f) => f.check === "otro_estudiante");
+      if (now?.field !== "moment" || now.suggestion !== flag.suggestion) kind = "edit";
+    }
     if (kind === "replace_moment") {
       await tx.query("update public.windows set moment = $2 where id = $1", [
         w.id,

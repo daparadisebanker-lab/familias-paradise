@@ -67,7 +67,7 @@ describe("/cuenta drives the delivery job", () => {
   });
 
   it("a guardian without the datos consent gets nothing, the others still do, the tutor sees why", async () => {
-    await revokeConsent(guardian("rosa_torres"), SEED.students.valentina, "datos", NOW);
+    await revokeConsent(guardian("rosa_torres"), SEED.students.valentina!, "datos", NOW);
     const id = await readyAndApprove(db, "valentina", "lucia");
     db.clock.set(FRIDAY_4PM);
     const summary = await run(db);
@@ -75,7 +75,7 @@ describe("/cuenta drives the delivery job", () => {
     const sent = (await outbox(db)).filter((m) => m.payload.firstNames === "Valentina");
     expect(sent.map((m) => m.payload.guardianName)).toEqual(["Jorge"]);
     expect(await windowStatus(db, id)).toBe("entregado");
-    const issues = await deliveryIssues(db.actors.staff("lucia"), SEED.week(13));
+    const issues = await deliveryIssues(db.actors.staff("lucia"), SEED.week(13)!);
     expect(issues.filter((i) => i.windowId === id).map((i) => [i.guardianName, i.issue])).toEqual([
       ["Rosa Torres Mamani", "sin_autorizacion"],
     ]);

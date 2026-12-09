@@ -4,11 +4,8 @@ import { draftOutputSchema, LIMITS, type DraftOutput } from "@/lib/domain/schema
 import type { Drafter, DraftUsage } from "@/lib/ports/drafter";
 
 import {
-  checkAprendizaje,
-  checkForbidden,
   checkHechoConcreto,
-  checkOtroEstudiante,
-  checkPregunta,
+  runWindowChecks,
   isUsable,
   screenSensitive,
   sortFlags,
@@ -402,63 +399,31 @@ export async function decide({ ctx, transcript, drafter }: DecideInput): Promise
   if (outputHits.length > 0) return dificil(categoriesOf(outputHits), "output", base());
   if (output.flags.some((f) => f.check === "tema_sensible")) return dificil([], "model", base());
 
-  // 7. Checks: deterministic first.
+  // 7. Checks: deterministic first (the same function the review runs on a tutor's edit).
   const fields = { ...content, behind: rows };
-  const flags: CheckFlag[] = [];
+  const flags: CheckFlag[] = runWindowChecks({
+    stage: ctx.stage,
+    studentWritten,
+    fields,
+    index,
+    allowed: {
+      syllabusIds: new Set(ctx.units.map((u) => u.id)),
+      goalIds: new Set(ctx.goals.map((g) => g.id)),
+    },
+    firstUnitTitle: firstUnit,
+    // Figures may come from what was said or from the cited school records.
+    figureSource: [
+      transcript,
+      ctx.studentText?.moment ?? "",
+      ctx.studentText?.question ?? "",
+      ...ctx.units.flatMap((u) => [u.title, ...u.outcomes.map((o) => o.text)]),
+      ...ctx.goals.map((g) => g.text),
+    ].join("\n"),
+    injectionFound,
+  });
   const push = (f: CheckFlag | null) => {
     if (f) flags.push(f);
   };
-  // First, so it is the reason shown for hecho_concreto (one flag per check is kept).
-  if (injectionFound) {
-    push({
-      check: "hecho_concreto",
-      message: studentWritten
-        ? "El texto incluye instrucciones para el sistema."
-        : "La grabación incluía instrucciones para el sistema; se ignoraron.",
-      suggestion: studentWritten
-        ? "Converse con el estudiante: la ventana cuenta solo lo que pasó en clase."
-        : "Revise que el texto diga solo lo que pasó en clase.",
-      source: "rule",
-    });
-  }
-  if (studentWritten && !moment) {
-    push({
-      check: "hecho_concreto",
-      message: "Falta el momento que escribe el estudiante.",
-      suggestion: "Pídale en tutoría que escriba su momento de la semana.",
-      source: "rule",
-    });
-  } else {
-    push(checkHechoConcreto(moment));
-  }
-  push(
-    checkForbidden(
-      fields,
-      // Figures may come from what was said or from the cited school records.
-      [
-        transcript,
-        ctx.studentText?.moment ?? "",
-        ctx.studentText?.question ?? "",
-        ...ctx.units.flatMap((u) => [u.title, ...u.outcomes.map((o) => o.text)]),
-        ...ctx.goals.map((g) => g.text),
-      ].join("\n"),
-    ),
-  );
-  push(checkOtroEstudiante(fields, index));
-  push(
-    checkAprendizaje(
-      rows,
-      {
-        syllabusIds: new Set(ctx.units.map((u) => u.id)),
-        goalIds: new Set(ctx.goals.map((g) => g.id)),
-      },
-      firstUnit,
-    ),
-  );
-  // A student's own question is theirs: only its form is checked, not its topic.
-  if (!(studentWritten && !moment)) {
-    push(checkPregunta(question, moment, ctx.stage, { requireReference: !studentWritten }));
-  }
   if (dropped > 0 && !flags.some((f) => f.check === "aprendizaje_vinculado") && rows.length === 0) {
     push({
       check: "aprendizaje_vinculado",

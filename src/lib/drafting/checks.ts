@@ -29,6 +29,11 @@ export interface CheckFlag {
   suggestion: string | null;
   /** Where the flag came from (recorded on the run, never shown to families). */
   source: "rule" | "model";
+  /**
+   * The field the suggestion rewrites ("moment", "question", "behind.0", …), when it is a
+   * rewrite. Not stored; the review uses it to accept a rewrite only for the field it fits.
+   */
+  field?: string;
 }
 
 const flag = (check: WindowCheck, message: string, suggestion: string | null): CheckFlag => ({
@@ -326,12 +331,36 @@ export function checkOtroEstudiante(fields: TextFields, index: RosterIndex): Che
     ? (fields.behind?.[Number(first.field.slice(7))]?.text ?? "")
     : (fields[first.field as Exclude<keyof TextFields, "behind">] ?? "");
   const rewrite = rewriteWithoutOthers(source, first.mentions);
+  return {
+    ...flag(
+      "otro_estudiante",
+      certain
+        ? "Nombra a otro estudiante."
+        : `Puede nombrar a otra persona: «${first.mentions[0]!.raw}».`,
+      rewrite,
+    ),
+    field: first.field,
+  };
+}
+
+// ── Tema sensible on finished text (a person's edit; the pipeline routes before this) ──
+export function checkTemaSensible(fields: TextFields): CheckFlag | null {
+  const hits = screenSensitive(
+    [
+      fields.moment,
+      fields.question,
+      fields.child_words,
+      fields.tutor_line,
+      ...(fields.behind ?? []).map((b) => b.text),
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
+  if (hits.length === 0) return null;
   return flag(
-    "otro_estudiante",
-    certain
-      ? "Nombra a otro estudiante."
-      : `Puede nombrar a otra persona: «${first.mentions[0]!.raw}».`,
-    rewrite,
+    "tema_sensible",
+    "Toca un tema sensible.",
+    "Márquela como semana difícil y escríbala usted.",
   );
 }
 
@@ -410,4 +439,68 @@ export function sortFlags(flags: CheckFlag[]): CheckFlag[] {
   return [...flags]
     .sort((a, b) => CHECK_PRIORITY.indexOf(a.check) - CHECK_PRIORITY.indexOf(b.check))
     .filter((f) => (seen.has(f.check) ? false : (seen.add(f.check), true)));
+}
+
+// ── The whole deterministic layer, in one place ─────────────────────────────────────────
+export interface WindowChecksInput {
+  stage: Stage;
+  /** Global Secondary text written by the student: never rewritten; only its form checked. */
+  studentWritten: boolean;
+  fields: TextFields & { behind: (BehindForCheck & { text: string })[] };
+  index: RosterIndex;
+  allowed: { syllabusIds: Set<string>; goalIds: Set<string> };
+  firstUnitTitle: string | null;
+  /** What figures may come from: the transcript, the student's text and the cited records. */
+  figureSource: string;
+  /** Instructions to a machine were found (and removed) in the source. */
+  injectionFound?: boolean;
+}
+
+/**
+ * The deterministic checks every window gets, whoever wrote it: the pipeline's draft, a
+ * student's text, or a tutor's edit in the review (src/lib/drafting/recheck.ts). One flag
+ * per check, sorted by priority. The model layer (Drafter.review) runs after this.
+ */
+export function runWindowChecks(i: WindowChecksInput): CheckFlag[] {
+  const { fields, studentWritten } = i;
+  const flags: CheckFlag[] = [];
+  const push = (f: CheckFlag | null) => {
+    if (f) flags.push(f);
+  };
+  // First, so it is the reason shown for hecho_concreto (one flag per check is kept).
+  if (i.injectionFound) {
+    push({
+      check: "hecho_concreto",
+      message: studentWritten
+        ? "El texto incluye instrucciones para el sistema."
+        : "La grabación incluía instrucciones para el sistema; se ignoraron.",
+      suggestion: studentWritten
+        ? "Converse con el estudiante: la ventana cuenta solo lo que pasó en clase."
+        : "Revise que el texto diga solo lo que pasó en clase.",
+      source: "rule",
+    });
+  }
+  if (studentWritten && !fields.moment) {
+    push({
+      check: "hecho_concreto",
+      message: "Falta el momento que escribe el estudiante.",
+      suggestion: "Pídale en tutoría que escriba su momento de la semana.",
+      source: "rule",
+    });
+  } else {
+    push(checkHechoConcreto(fields.moment));
+  }
+  push(checkForbidden(fields, i.figureSource));
+  push(checkTemaSensible(fields));
+  push(checkOtroEstudiante(fields, i.index));
+  push(checkAprendizaje(fields.behind, i.allowed, i.firstUnitTitle));
+  // A student's own question is theirs: only its form is checked, not its topic.
+  if (!(studentWritten && !fields.moment)) {
+    push(
+      checkPregunta(fields.question, fields.moment, i.stage, {
+        requireReference: !studentWritten,
+      }),
+    );
+  }
+  return sortFlags(flags);
 }

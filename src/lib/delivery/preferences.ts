@@ -93,10 +93,13 @@ export async function writeNotificationPreferences(
 
 export async function getNotificationPreferences(actor: Actor): Promise<StoredPreferences> {
   if (actor.kind !== "guardian") throw new Error("forbidden: guardians only");
-  const { saved: _saved, ...prefs } = await withActor(actor, (tx) =>
-    readNotificationPreferences(tx, actor.id),
-  );
-  return prefs;
+  const stored = await withActor(actor, (tx) => readNotificationPreferences(tx, actor.id));
+  return {
+    preferredChannel: stored.preferredChannel,
+    quietStart: stored.quietStart,
+    quietEnd: stored.quietEnd,
+    quietIsDefault: stored.quietIsDefault,
+  };
 }
 
 export async function setNotificationPreferences(

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, it } from "vitest";
 
 import { DENIED, expectRefused, freshDb, SEED, type TestDb } from "../helpers/db";
 import { describeTable } from "../helpers/rls";
