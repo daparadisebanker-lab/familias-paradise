@@ -331,3 +331,26 @@ async function attachToWindow(
   }
   return window.status;
 }
+
+/**
+ * Short-lived signed URLs (E2-07) for a capture's media, minted only after the capture was
+ * read under the caller's own rights: a teacher outside the section gets nothing.
+ */
+export async function signedCaptureMedia(
+  actor: Actor,
+  captureId: string,
+  media: MediaStore,
+): Promise<{ audio: string | null; photo: string | null } | null> {
+  const row = await withActor(actor, (tx) =>
+    tx.maybeOne<{ audio_path: string | null; photo_path: string | null }>(
+      "select audio_path, photo_path from public.captures where id = $1",
+      [captureId],
+    ),
+  );
+  if (!row) return null;
+  return {
+    // Signed against real time: the media route checks expiry against the server clock.
+    audio: row.audio_path ? media.signedUrl(row.audio_path) : null,
+    photo: row.photo_path ? media.signedUrl(row.photo_path) : null,
+  };
+}
