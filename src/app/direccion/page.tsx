@@ -364,7 +364,7 @@ export default async function Page({
   if (!d) {
     return (
       <main className="px-6 md:px-12">
-        <EmptyState title="Todavía no hay semanas registradas.">
+        <EmptyState page title="Todavía no hay semanas registradas.">
           Cuando la oficina cargue el calendario del año, aquí verá cada semana.
         </EmptyState>
       </main>
@@ -373,7 +373,7 @@ export default async function Page({
   if (d.stages.length === 0) {
     return (
       <main className="px-6 md:px-12">
-        <EmptyState title="Aún no tiene una etapa asignada.">
+        <EmptyState page title="Aún no tiene una etapa asignada.">
           La oficina asigna a cada coordinación sus etapas. Cuando lo haga, aquí verá sus secciones.
         </EmptyState>
       </main>
@@ -410,11 +410,11 @@ export default async function Page({
           {stagesLabel(d.stages)}. Solo conteos: aquí no se lee ninguna ventana ni ninguna respuesta
           de las familias.
         </p>
-        <nav aria-label="Semanas" className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+        <nav aria-label="Semanas" className="flex flex-wrap gap-x-6 text-[15px]">
           {d.previous ? (
             <Link
               href={`/direccion?semana=${d.previous}`}
-              className="font-medium underline underline-offset-4"
+              className="inline-flex min-h-[44px] items-center font-medium underline underline-offset-4"
             >
               Semana {d.previous}
             </Link>
@@ -422,7 +422,7 @@ export default async function Page({
           {d.next ? (
             <Link
               href={`/direccion?semana=${d.next}`}
-              className="font-medium underline underline-offset-4"
+              className="inline-flex min-h-[44px] items-center font-medium underline underline-offset-4"
             >
               Semana {d.next}
             </Link>
@@ -430,7 +430,7 @@ export default async function Page({
           {d.inProgress && d.inProgress.number !== d.next ? (
             <Link
               href={`/direccion?semana=${d.inProgress.number}`}
-              className="font-medium underline underline-offset-4"
+              className="inline-flex min-h-[44px] items-center font-medium underline underline-offset-4"
             >
               La semana en curso
             </Link>

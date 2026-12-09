@@ -12,9 +12,12 @@ import { delegateAction, reviewPatternAction, revokeDelegationAction } from "./a
 
 export const metadata = { title: "Mi sección" };
 
+// The tint and yellow fills are close in lightness and under 3:1 on ground, so each mark
+// also has its own edge: solid jade-deep for ready, dashed yellow-deep for in preparation
+// (WCAG 1.4.1 and 1.4.11: not colour alone).
 const MARK: Record<CoverageMark, { word: string; cell: string }> = {
-  lista: { word: "Con borrador listo", cell: "bg-ey-tint" },
-  borrador: { word: "Borrador en preparación", cell: "bg-gs" },
+  lista: { word: "Con borrador listo", cell: "border border-ey-deep bg-ey-tint" },
+  borrador: { word: "Borrador en preparación", cell: "border border-dashed border-gs-deep bg-gs" },
   dificil: { word: "Semana difícil: la escribe usted", cell: "bg-night text-on-night" },
   falta: { word: "Falta el momento", cell: "border border-night" },
   ausente: { word: "Ausente", cell: "bg-paper text-muted" },
@@ -34,7 +37,7 @@ export default async function Page({
   if (!data) {
     return (
       <main className="px-6">
-        <EmptyState title="Todavía no hay una semana abierta.">
+        <EmptyState page title="Todavía no hay una semana abierta.">
           Cuando empiece la primera semana del año, verá aquí su sección.
         </EmptyState>
       </main>
@@ -43,7 +46,7 @@ export default async function Page({
   if (!data.section) {
     return (
       <main className="px-6">
-        <EmptyState title="No tiene una sección a su cargo.">
+        <EmptyState page title="No tiene una sección a su cargo.">
           Este panel es para tutores. Sus clases están en Captura.
         </EmptyState>
       </main>
@@ -186,7 +189,10 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
                     : `La primera vence el ${formatDateTime(data.replies.firstDueAt)}`}
                 </Record>
               ) : null}
-              <TextLink href="/docente/respuestas" className="self-start">
+              <TextLink
+                href="/docente/respuestas"
+                className="inline-flex min-h-[44px] items-center self-start"
+              >
                 Leer las respuestas
               </TextLink>
             </>

@@ -106,7 +106,11 @@ export default async function FamilyHome() {
         note={
           <>
             Solo ustedes ven esta página.{" "}
-            <TextLink href="/cuenta" prefetch={false}>
+            <TextLink
+              href="/cuenta"
+              prefetch={false}
+              className="inline-flex min-h-[44px] items-center"
+            >
               Su cuenta y privacidad
             </TextLink>
           </>
