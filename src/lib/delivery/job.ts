@@ -348,7 +348,7 @@ async function sendOne(id: string, now: Date, deps: DeliveryDeps): Promise<SendO
       // Lock the windows and re-check the approval gate right before sending: a window
       // edited since planning went back to 'borrador' and must not go out.
       const rows = await tx.query<{ id: string; ok: boolean }>(
-        `select w.id, (w.status = any($2::public.window_status[]) and app.window_has_valid_approval(w)) as ok
+        `select w.id, (w.status::text = any($2::text[]) and app.window_has_valid_approval(w)) as ok
            from public.windows w where w.id = any($1::uuid[]) for update`,
         [m.windows.map((w) => w.window_id), DELIVERABLE],
       );
@@ -491,7 +491,7 @@ export async function failInTx(
     // Only windows that are still deliverable move on to the next attempt.
     const windows = await tx.query<{ window_id: string }>(
       `select d.window_id from public.deliveries d join public.windows w on w.id = d.window_id
-        where d.message_id = $1 and w.status = any($2::public.window_status[])
+        where d.message_id = $1 and w.status::text = any($2::text[])
           and app.window_has_valid_approval(w)
           and not exists (select 1 from public.deliveries d2
                            where d2.window_id = d.window_id and d2.guardian_id = d.guardian_id
