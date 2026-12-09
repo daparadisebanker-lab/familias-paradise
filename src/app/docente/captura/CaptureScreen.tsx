@@ -47,6 +47,8 @@ export interface CaptureScreenProps {
   /** The server's "now" (demo clock included): device timestamps are shifted to it. */
   serverNow: string;
   demo: boolean;
+  /** `?estudiante=` from the review's "Volver a grabar": that student starts selected. */
+  initialStudentId?: string | null;
 }
 
 const RECORDER_ERROR: Record<RecorderError, { title: string; help: string }> = {
@@ -101,7 +103,12 @@ export function CaptureScreen(props: CaptureScreenProps) {
 
   // ── Who ────────────────────────────────────────────────────────────────────────────
   const [saved, setSaved] = useState<Map<string, LocalSave>>(new Map());
-  const [showAll, setShowAll] = useState(false);
+  // A student asked for again may already have a moment: show everyone so the chip is visible.
+  const [showAll, setShowAll] = useState(
+    () =>
+      Boolean(props.initialStudentId) &&
+      students.some((s) => s.id === props.initialStudentId && s.state !== "falta"),
+  );
   const ordered = useMemo(
     () =>
       [...students].sort(
@@ -114,6 +121,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
   const missing = ordered.filter((s) => s.state === "falta" && !saved.has(s.id));
   const [selectedId, setSelectedId] = useState<string | null>(
     () =>
+      props.initialStudentId ??
       ordered.find((s) => s.state === "falta")?.id ??
       ordered.find((s) => s.state !== "ausente")?.id ??
       null,

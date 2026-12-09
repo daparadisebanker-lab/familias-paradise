@@ -7,6 +7,8 @@ import { studentShortName } from "@/lib/format";
 
 import { weekStateAt, type WeekState } from "./week";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
  * Everything the capture screen shows, read under the teacher's rights (E2-01, E2-03,
  * E2-04): their sections, the open week, who still lacks a moment, who was absent, who has
@@ -91,10 +93,21 @@ export async function loadCaptureScreen(
   actor: StaffActor,
   now: Date,
   sectionId?: string,
+  /** `?estudiante=`: the review asked for a new recording; open that student's section. */
+  studentId?: string,
 ): Promise<CaptureScreenData> {
   return withActor(actor, async (tx) => {
     const sections = await mySections(tx);
-    const section = sections.find((s) => s.id === sectionId) ?? sections[0] ?? null;
+    let wanted = sectionId;
+    if (!wanted && studentId && UUID.test(studentId)) {
+      const own = await tx.maybeOne<{ section_id: string }>(
+        `select section_id from public.students
+          where id = $1 and section_id in (select app.my_section_ids())`,
+        [studentId],
+      );
+      wanted = own?.section_id;
+    }
+    const section = sections.find((s) => s.id === wanted) ?? sections[0] ?? null;
     const state = await weekStateAt(tx, now);
     const weekRow = state.kind === "none" ? null : state.week;
     const next = state.kind === "open" ? null : state.next;

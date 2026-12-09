@@ -46,6 +46,19 @@ describe("capture screen data (E2-03, E2-04)", () => {
     expect(andres.sections.map((x) => x.name).sort()).toEqual(["3.º A", "4.º B"]);
     expect(andres.section?.name).toBe("3.º A");
   });
+  it("?estudiante= opens that student's section, only among the teacher's own", async () => {
+    const mateo = await loadCaptureScreen(staff("andres"), NOW, undefined, SEED.students.mateo);
+    expect(mateo.section?.name).toBe("3.º A");
+    expect(mateo.students.some((s) => s.id === SEED.students.mateo)).toBe(true);
+    const vale = await loadCaptureScreen(staff("andres"), NOW, undefined, SEED.students.valentina);
+    expect(vale.section?.name).toBe("4.º B");
+    // Lucía has no access to Mateo: the id is ignored, not revealed.
+    const lucia = await loadCaptureScreen(staff("lucia"), NOW, undefined, SEED.students.mateo);
+    expect(lucia.section?.name).toBe("4.º B");
+    expect(lucia.students.some((s) => s.id === SEED.students.mateo)).toBe(false);
+    const junk = await loadCaptureScreen(staff("andres"), NOW, undefined, "no-es-un-id");
+    expect(junk.section).not.toBeNull();
+  });
   it("staff without sections see none", async () => {
     const s = await loadCaptureScreen(staff("mariela"), NOW);
     expect(s.sections).toEqual([]);

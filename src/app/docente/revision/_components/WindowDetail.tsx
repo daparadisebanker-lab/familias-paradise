@@ -162,12 +162,21 @@ export function WindowDetail({
               Aceptar la sugerencia
             </BlockAction>
           ) : kind === "rerecord" ? (
-            <BlockAction
-              disabled={pending || row.rerecordRequested}
-              onClick={() => act(() => rerecordAction(row.windowId, f.check))}
-            >
-              {row.rerecordRequested ? "Nueva grabación pedida" : "Volver a grabar 30 s"}
-            </BlockAction>
+            row.rerecordRequested ? (
+              <Link
+                href={`/docente/captura?estudiante=${row.studentId}`}
+                className="flex min-h-[44px] items-center justify-center rounded-sm bg-night px-4 text-[15px] font-medium text-on-night transition-colors hover:bg-night-soft"
+              >
+                Nueva grabación pedida · Grabar ahora
+              </Link>
+            ) : (
+              <BlockAction
+                disabled={pending}
+                onClick={() => act(() => rerecordAction(row.windowId, f.check))}
+              >
+                Volver a grabar 30 s
+              </BlockAction>
+            )
           ) : kind === "hard_week" ? (
             <BlockAction disabled={pending} onClick={() => setConfirm("hard")}>
               Es una semana difícil

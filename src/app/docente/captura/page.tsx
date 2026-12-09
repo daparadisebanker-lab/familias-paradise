@@ -20,13 +20,16 @@ export const metadata = { title: "Captura" };
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ seccion?: string | string[] }>;
+  searchParams: Promise<{ seccion?: string | string[]; estudiante?: string | string[] }>;
 }) {
   const actor = await requireStaff(AREA_ROLES.docente);
   const params = await searchParams;
   const sectionParam = typeof params.seccion === "string" ? params.seccion : undefined;
   const now = (await requestClock()).now();
-  const data = await loadCaptureScreen(actor, now, sectionParam);
+  const studentParam = typeof params.estudiante === "string" ? params.estudiante : undefined;
+  const data = await loadCaptureScreen(actor, now, sectionParam, studentParam);
+  // Preselect only a student of this section who is not marked absent.
+  const preselect = data.students.find((s) => s.id === studentParam && s.state !== "ausente");
 
   const theme = (
     <style href="fp-capture-night" precedence="default">
@@ -72,6 +75,7 @@ export default async function Page({
         section={data.section}
         sections={data.sections}
         students={data.students}
+        initialStudentId={preselect?.id ?? null}
         counts={data.counts}
         serverNow={now.toISOString()}
         demo={isDemo()}
