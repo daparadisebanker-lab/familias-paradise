@@ -39,4 +39,6 @@ export const RLS_TEST_FILES: Record<string, string> = {
   audit_log: "tests/rls/ops.test.ts",
   delivery_messages: "tests/rls/delivery.test.ts",
   notification_preferences: "tests/rls/delivery.test.ts",
+  review_requests: "tests/rls/review.test.ts",
+  reply_reminders: "tests/rls/review.test.ts",
 };

@@ -85,7 +85,6 @@ export const WHATSAPP_TEMPLATES = {
     body: "Recordatorio de {{1}}: {{2}} estudiantes aún no tienen un momento esta semana. La captura cierra el viernes a las 3:00 p. m.",
     bodyVars: ["section", "count"],
     footer: SCHOOL_LINE,
-    button: { text: "Grabar un momento", urlPrefix: "/docente/" },
   },
   respuesta_pendiente: {
     name: "respuesta_pendiente",
@@ -93,7 +92,6 @@ export const WHATSAPP_TEMPLATES = {
     body: "Tiene {{1}} respuestas de familias por leer en Familias Paradise.",
     bodyVars: ["count"],
     footer: SCHOOL_LINE,
-    button: { text: "Leer las respuestas", urlPrefix: "/docente/" },
   },
 } as const satisfies Record<string, WhatsAppTemplateSpec>;
 

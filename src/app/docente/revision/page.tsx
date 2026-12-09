@@ -1,14 +1,158 @@
-import { Placeholder } from "@/components/shell/Placeholder";
+import Link from "next/link";
+
+import { BigFigure, EmptyState, Eyebrow, Record, cn } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
+import { formatDateTime, formatTime, numberWord } from "@/lib/format";
+import { loadReview } from "@/lib/review/load";
+import type { ReviewData } from "@/lib/review/types";
+import { requestClock } from "@/lib/request-clock";
 
-export const metadata = { title: "Revisión" };
+import { ReviewBoard } from "./_components/ReviewBoard";
 
-export default async function Page() {
-  await requireStaff(AREA_ROLES.docente);
+export const metadata = { title: "Revisión del viernes" };
+
+/** The Friday review (E4-01 to E4-07, V08 / D02). */
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ seccion?: string }>;
+}) {
+  const actor = await requireStaff(AREA_ROLES.docente);
+  const { seccion } = await searchParams;
+  const now = (await requestClock()).now();
+  const data = await loadReview(actor, { sectionId: seccion ?? null, now });
+
+  if (!data) {
+    return (
+      <main className="px-6">
+        <EmptyState title="Todavía no hay una semana abierta.">
+          Cuando empiece la primera semana del año, sus ventanas aparecerán aquí para revisarlas.
+        </EmptyState>
+      </main>
+    );
+  }
+
   return (
-    <Placeholder
-      title="La revisión del viernes."
-      tickets="E4-01 · E4-02 · E4-03 · E4-04 · E4-05 · V08"
-    />
+    <main className="flex flex-col gap-12 px-6 pt-12 pb-16">
+      {data.late && data.late.length > 0 ? <LateSections data={data} /> : null}
+      {!data.section ? (
+        <EmptyState title="No tiene secciones para revisar esta semana.">
+          La revisión la hace el tutor de cada sección, o quien coordina cuando se la delegan.
+        </EmptyState>
+      ) : data.week.isHoliday ? (
+        <EmptyState title="Esta semana no hay ventanas.">
+          {data.week.holidayLabel ? `${data.week.holidayLabel}. ` : ""}La próxima ventana sale el
+          viernes de la semana siguiente.
+        </EmptyState>
+      ) : data.rows.length === 0 ? (
+        <>
+          <Header data={data} />
+          <EmptyState title="No hay estudiantes matriculados en esta sección.">
+            Si falta alguien, avise a la secretaría.
+          </EmptyState>
+        </>
+      ) : (
+        <ReviewBoard data={data} header={<Header data={data} />} />
+      )}
+    </main>
+  );
+}
+
+function Header({ data }: { data: ReviewData }) {
+  const section = data.section!;
+  const toReview = data.rows.filter(
+    (r) => r.windowId && !["sin_momento", "ausente", "descartada"].includes(r.state),
+  ).length;
+  const sendLine = data.week.pastSend
+    ? "Lo que apruebe ahora sale en el próximo envío"
+    : `Se envían a las ${formatTime(data.week.sendAt)}`;
+  return (
+    <header className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Eyebrow>
+            {section.name} · semana {data.week.number}
+            {data.tutorName ? ` · ${data.tutorName}` : ""}
+            {section.capacity === "delegate" ? " · por delegación" : ""}
+          </Eyebrow>
+          <Record>
+            {formatDateTime(new Date(data.now))} · {sendLine}
+          </Record>
+        </div>
+        <h1 className="m-0 max-w-[16ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-60">
+          {toReview === 1
+            ? "Una ventana, una revisión."
+            : `${numberWord(toReview, true)} ventanas, una revisión.`}
+        </h1>
+        <p className="m-0 max-w-[60ch] text-16 text-muted lg:text-20">
+          Usted ya vio los momentos durante la semana. Hoy solo confirma que cada ventana dice algo
+          verdadero.
+        </p>
+      </div>
+      {data.sections.length > 1 ? (
+        <nav aria-label="Secciones" className="flex flex-wrap gap-4 text-[15px]">
+          {data.sections.map((s) => (
+            <Link
+              key={s.id}
+              href={`/docente/revision?seccion=${s.id}`}
+              aria-current={s.id === section.id ? "page" : undefined}
+              className={cn(
+                "flex min-h-[44px] items-center underline-offset-4 hover:underline",
+                s.id === section.id ? "font-semibold underline" : "text-muted",
+              )}
+            >
+              {s.name}
+              {s.capacity === "delegate" ? " (delegada)" : ""}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+      <div className="flex flex-wrap gap-x-8 gap-y-6 lg:gap-x-12">
+        <BigFigure value={data.counts.ready} label="Pasan los tres controles" />
+        <div className={data.counts.flagged > 0 ? "text-gp-deep" : undefined}>
+          <BigFigure value={data.counts.flagged} label="Por revisar" />
+        </div>
+        <BigFigure value={data.counts.hard} label="La escribe usted" />
+        {data.counts.approved > 0 ? (
+          <BigFigure value={data.counts.approved} label="Aprobadas" />
+        ) : null}
+      </div>
+    </header>
+  );
+}
+
+/** Coordinator view (E4-06): sections still unapproved after the send time. */
+function LateSections({ data }: { data: ReviewData }) {
+  const late = data.late!;
+  return (
+    <section aria-labelledby="late-title" className="flex flex-col gap-4">
+      <Eyebrow as="h2">
+        <span id="late-title">Sin aprobar después de las {formatTime(data.week.sendAt)}</span>
+      </Eyebrow>
+      <p className="m-0 max-w-[60ch] text-muted">
+        Estas ventanas no salieron. Se quedan para el lunes, salvo que el tutor, o usted por
+        delegación, las apruebe antes.
+      </p>
+      <div role="list" className="border-b border-line">
+        {late.map((s) => (
+          <div
+            role="listitem"
+            key={s.sectionId}
+            className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t border-line py-4 lg:grid-cols-[160px_minmax(0,1fr)_auto]"
+          >
+            <span className="font-semibold">{s.sectionName}</span>
+            <span className="order-3 col-span-2 text-14 text-muted lg:order-none lg:col-span-1 lg:text-16">
+              {s.pending === 1 ? "Una ventana sin aprobar" : `${s.pending} ventanas sin aprobar`}
+              {s.flagged > 0 ? ` · ${s.flagged} por revisar` : ""}
+              {s.hard > 0 ? ` · ${s.hard} semana difícil` : ""}
+              {s.tutorName ? ` · ${s.tutorName}` : ""}
+            </span>
+            <Record className="self-center text-right">
+              {s.delegated ? "Delegada" : "Con su tutor"}
+            </Record>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

@@ -56,6 +56,8 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | approvals | — | — | R: section; I as `tutor` of the section | R: section; I as `delegate` (active delegation for that section and week) | — | — | — |
 | deliveries | — | — | R: section | R: section | — | — | — |
 | replies | R: own; I: on kids' delivered windows | — | R: section; U: acknowledge in own name | same, section | — | — | — |
+| review_requests | — | — | R: section; I in own name (window of the section); U: resolve in own name | same, section | — | — | — |
+| reply_reminders | — | — | R: reminders about replies of the section | same, section | — | — | — |
 | psychology_referrals | — | — | R: section; I as approver of the window | R all; I | R all; U: acknowledge in own name | — | — |
 | student_submissions | — | R I U: own (draft, sent, withdrawn) | R U: section | R U: section | — | — | — |
 | auth_codes | — | — | — | — | — | — | — |
@@ -67,7 +69,7 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | job_runs | — | — | — | — | — | — | R |
 | audit_log | I: about self | I: about self | I: about self | I: about self | I: about self | I: about self | R; I: about self |
 
-Referrals are accepted only for hard-week windows (trigger, §4). `app.week_coverage` and `app.equity_gaps` are also open to tutors, limited to their sections. `app.mark_window_opened` lets a guardian record the first open of a kid's delivered window. `app.delivery_issues(week)` (0500) returns delivery problems (sin canal, fallido, incierto, reintentando) with guardian and student ids: tutors and teachers for their sections, coordinators and admins for the school; other roles, guardians and students are refused. `app.delivery_channels` is `service_role` only.
+Referrals are accepted only for hard-week windows (trigger, §4). `app.week_coverage` and `app.equity_gaps` are also open to tutors, limited to their sections. `app.mark_window_opened` lets a guardian record the first open of a kid's delivered window. `app.delivery_issues(week)` (0500) returns delivery problems (sin canal, fallido, incierto, reintentando) with guardian and student ids: tutors and teachers for their sections, coordinators and admins for the school; other roles, guardians and students are refused. `app.delivery_channels` is `service_role` only. `app.review_late_sections` (0400) lists sections with windows still unapproved for a week: coordination and leadership see every section, a tutor only their own; anyone else is refused (`forbidden`). `reply_reminders` rows are written by the reminder job only (system).
 
 `anon` has no grants on any table (tested for every table in `tests/rls/anon.test.ts`); functions in schema `app` are executable only by `authenticated` and `service_role` (anon is refused, also tested there). Nobody signed in can delete from any table except `window_behind` (tutor, before delivery).
 
@@ -77,6 +79,8 @@ Referrals are accepted only for hard-week windows (trigger, §4). `app.week_cove
 |---|---|---|
 | A window can be `aprobado`, `programado`, `fallido`, `entregado`, `abierto` or `respondido` only with an approval whose `content_hash` equals `app.window_content_hash()` of the current content | `windows_guard`, `app.window_has_valid_approval` | `approval_required` |
 | An approval is refused if the window changed after it was shown (stale hash), has open flags, lacks a moment or question, or is not `listo`/`dificil`; a signed-in non-approver learns nothing about the window | `approvals_before_insert` | `approval_stale`, `approval_open_flags`, `approval_incomplete`, `approval_wrong_status`, `permission denied` |
+| A bulk approval covers only `listo` windows with no flag left unresolved by a person; flagged and hard-week windows are approved one by one | `approvals_bulk_guard` (0400) | `bulk_not_allowed` |
+| A review request (re-record or re-check) matches its window's student and week, is open when created, and only its resolution may change, once | `review_requests_guard` (0400) | `review_request_mismatch`, `review_request_resolved_on_insert`, `review_request_immutable` |
 | Editing an approved (not yet delivered) window sends it back to `borrador` (or `dificil`) | `windows_guard`, `window_behind_guard` | — |
 | Delivered content is never rewritten (it may be withdrawn with a reason) | `windows_guard`, `window_behind_guard` | `window_content_locked` |
 | Status changes follow `app.window_transitions` (same table as `src/lib/domain/window-state.ts`, compared by a test) | `windows_guard` | `invalid_transition` |

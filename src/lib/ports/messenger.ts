@@ -18,6 +18,8 @@ export const TEMPLATES = {
   enlace_acceso: ["guardianName", "url", "expiresOn"],
   /** Thursday capture reminder to a tutor (E2-08). variables: { section, count, url } */
   recordatorio_captura: ["section", "count", "url"],
+  /** To a tutor: family replies close to the 24 h promise (E7-04). variables: { count, url } */
+  respuesta_pendiente: ["count", "url"],
 } as const;
 export type TemplateName = keyof typeof TEMPLATES;
 
