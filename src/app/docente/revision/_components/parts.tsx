@@ -29,7 +29,7 @@ export function CheckCell({ state, label }: { state: CheckState; label: string }
         aria-hidden="true"
         className={cn(
           "block size-3 shrink-0 rounded-sm",
-          state === "pass" && "bg-ey",
+          state === "pass" && "border border-ey-deep bg-ey",
           state === "fail" && "border-2 border-gp-deep",
         )}
       />

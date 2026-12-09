@@ -174,7 +174,7 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
   const approvedNote =
     data.counts.approved > 0 ? (
       <p className="m-0 flex items-center gap-2 text-14 text-ey-deep">
-        <span aria-hidden="true" className="block size-3 shrink-0 bg-ey" />
+        <span aria-hidden="true" className="block size-3 shrink-0 border border-ey-deep bg-ey" />
         {data.counts.approved === 1
           ? "Una ventana aprobada."
           : `${data.counts.approved} ventanas aprobadas.`}

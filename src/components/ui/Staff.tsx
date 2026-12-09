@@ -3,7 +3,11 @@ import type { ReactNode } from "react";
 import { Record } from "./Eyebrow";
 import { cn } from "./cn";
 
-/** 12 px check: filled jade passes, 2 px red-deep outline fails, empty is not applicable. */
+/**
+ * 12 px check: filled jade passes, 2 px red-deep outline fails, empty is not applicable.
+ * The jade fill alone is 1.9:1 on ground (WCAG 1.4.11 asks 3:1), so it carries a 1 px
+ * jade-deep edge (8.5:1).
+ */
 export function CheckSquare({ state, label }: { state: "pass" | "fail" | "na"; label: string }) {
   const word = state === "pass" ? "cumple" : state === "fail" ? "no cumple" : "no aplica";
   return (
@@ -12,7 +16,7 @@ export function CheckSquare({ state, label }: { state: "pass" | "fail" | "na"; l
         aria-hidden="true"
         className={cn(
           "block size-3 shrink-0 rounded-sm",
-          state === "pass" && "bg-ey",
+          state === "pass" && "border border-ey-deep bg-ey",
           state === "fail" && "border-2 border-gp-deep",
           state === "na" && "border border-line",
         )}
