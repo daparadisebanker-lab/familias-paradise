@@ -1,0 +1,58 @@
+import { env } from "@/lib/env";
+
+import { systemClock, offsetClock, type Clock } from "./clock";
+import { createFixtureDrafter, type Drafter } from "./drafter";
+import { createLocalMediaStore, type MediaStore } from "./media";
+import { createFixtureMessenger, type Messenger } from "./messenger";
+import { createFixtureTranscriber, type Transcriber } from "./transcriber";
+
+export type { Clock } from "./clock";
+export type { Drafter, DraftInput, DraftResult } from "./drafter";
+export type { MediaStore, StoredObject } from "./media";
+export type { Messenger, SendInput, SendResult, TemplateName } from "./messenger";
+export type { Transcriber, TranscribeInput, TranscribeResult } from "./transcriber";
+export type { Monitor } from "./monitor";
+export { getMonitor, setMonitor } from "./monitor";
+
+/**
+ * Port registry. Adapters are chosen by env (TRANSCRIBER, DRAFTER, MESSENGER, MEDIA_STORE,
+ * MONITOR) and created once per process. Tests and scripts replace any of them with
+ * setPorts(). Only fixture/local adapters exist today; adding a real one means a new
+ * factory here and a new enum value in src/lib/env.ts.
+ */
+export interface Ports {
+  clock: Clock;
+  transcriber: Transcriber;
+  drafter: Drafter;
+  messenger: Messenger;
+  media: MediaStore;
+}
+
+let ports: Ports | null = null;
+
+function build(): Ports {
+  const e = env();
+  const media = createLocalMediaStore(e.MEDIA_DIR);
+  return {
+    clock: e.FAMILIAS_DEMO && e.FAMILIAS_DEMO_NOW ? offsetClock(e.FAMILIAS_DEMO_NOW) : systemClock,
+    media,
+    transcriber: createFixtureTranscriber(media),
+    drafter: createFixtureDrafter(),
+    messenger: createFixtureMessenger(),
+  };
+}
+
+export function getPorts(): Ports {
+  ports ??= build();
+  return ports;
+}
+
+export function setPorts(overrides: Partial<Ports> | null): void {
+  ports = overrides ? { ...getPorts(), ...overrides } : null;
+}
+
+export const getClock = (): Clock => getPorts().clock;
+export const getMediaStore = (): MediaStore => getPorts().media;
+export const getMessenger = (): Messenger => getPorts().messenger;
+export const getTranscriber = (): Transcriber => getPorts().transcriber;
+export const getDrafter = (): Drafter => getPorts().drafter;
