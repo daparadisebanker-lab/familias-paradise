@@ -1,65 +1,220 @@
-import Link from "next/link";
-
-import { Eyebrow, FamilyScreen, PageFooter, Record, TopBar } from "@/components/ui";
+import {
+  ButtonLink,
+  Eyebrow,
+  FamilyScreen,
+  PageFooter,
+  Record,
+  TextLink,
+  TopBar,
+} from "@/components/ui";
 import { requireGuardian } from "@/lib/auth/guards";
-import { withActor } from "@/lib/db";
-import { STAGE_LABEL, type Stage } from "@/lib/domain/enums";
-import { formatThreadLabel } from "@/lib/format";
+import { STAGE_ATTR, STAGE_LABEL } from "@/lib/domain/enums";
+import { capitalise, tutorRoleLine } from "@/lib/family/addressing";
+import { loadHome, type HomeChild, type ThisWeek } from "@/lib/family/queries";
+import { formatArrival } from "@/lib/family/week";
+import { formatShortDate, formatThreadLabel, formatWeekLabel, limaParts } from "@/lib/format";
+import { requestClock } from "@/lib/request-clock";
+
+import { StateScreen } from "./_components/StateScreen";
 
 export const metadata = { title: "Inicio" };
 
-/** F01 Inicio (skeleton): the guardian's children and their latest delivered window. */
+/**
+ * F01 Inicio, phone first (E6-11). One block per child, each scoped to its own stage colour
+ * (data-stage on the block, never the page). The dinner questions of the week sit together
+ * in one night block. One primary action: open the first window of this week that has not
+ * been opened yet (or, failing that, the first one this week).
+ */
 export default async function FamilyHome() {
   const actor = await requireGuardian();
-  const children = await withActor(actor, (tx) =>
-    tx.query<{
-      id: string;
-      first_name: string;
-      stage: Stage;
-      grade_label: string;
-      window_id: string | null;
-      number: number | null;
-      ends_on: string | null;
-    }>(
-      `select st.id, st.first_name, s.stage, s.grade_label, w.id as window_id, wk.number, wk.ends_on
-         from public.students st
-         join public.sections s on s.id = st.section_id
-         left join lateral (
-           select w.id, w.week_id from public.windows w
-            where w.student_id = st.id order by w.delivered_at desc nulls last limit 1
-         ) w on true
-         left join public.weeks wk on wk.id = w.week_id
-        order by st.birth_date`,
-    ),
-  );
+  const now = (await requestClock()).now();
+  const home = await loadHome(actor, now);
+  if (!home) return null;
+  const { children } = home;
+
+  const thisWeek = children.filter((c) => c.thisWeek.kind === "entregada" && c.window);
+  const primary = thisWeek.find((c) => !c.window!.opened) ?? thisWeek[0] ?? null;
+
   return (
     <FamilyScreen>
-      <TopBar />
-      <main className="flex flex-col gap-6 px-6 pt-8">
-        <Eyebrow as="h1">Sus ventanas</Eyebrow>
-        {children.map((c) => (
-          <div key={c.id} className="flex flex-col gap-2 border-t border-line pt-3">
-            <div className="font-voice text-38 leading-[1.08] font-semibold">{c.first_name}</div>
-            <Record>
-              {c.grade_label} · {STAGE_LABEL[c.stage]}
-            </Record>
-            {c.window_id && c.number && c.ends_on ? (
-              <Link
-                href={`/ventana/${c.window_id}`}
-                className="text-[15px] font-medium underline underline-offset-4"
-              >
-                Abrir la ventana · {formatThreadLabel({ number: c.number, ends_on: c.ends_on })}
-              </Link>
-            ) : (
-              <div className="text-muted">Todavía no hay una ventana entregada.</div>
-            )}
+      <TopBar right={home.week ? formatWeekLabel(home.week) : formatShortDate(now)} />
+      {children.length === 0 ? (
+        <main className="flex flex-1 flex-col">
+          {home.pendingLinks > 0 ? (
+            <StateScreen eyebrow="Inicio" title="Estamos confirmando sus datos." role="status">
+              El colegio está verificando que usted es apoderado o apoderada. Cuando termine, aquí
+              verá la ventana de cada semana. No necesita hacer nada más.
+            </StateScreen>
+          ) : (
+            <StateScreen eyebrow="Inicio" title="Todavía no hay estudiantes en su cuenta.">
+              Si cree que es un error, escríbanos por WhatsApp al 905 474 148.
+            </StateScreen>
+          )}
+        </main>
+      ) : (
+        <main className="flex flex-1 flex-col">
+          <div className="flex flex-col gap-3 px-6 pt-6">
+            <Eyebrow>{formatShortDate(now)}</Eyebrow>
+            <h1 className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em]">
+              {greeting(now)}
+              {home.guardianName ? `, ${home.guardianName}` : ""}.
+            </h1>
+            <p className="m-0 text-muted">{summary(children)}</p>
           </div>
-        ))}
-      </main>
+
+          <ul className="m-0 flex list-none flex-col p-0 pt-8">
+            {children.map((c) => (
+              <ChildBlock key={c.student.id} child={c} now={now} primary={c === primary} />
+            ))}
+          </ul>
+
+          {home.pendingLinks > 0 ? (
+            <p className="m-0 px-6 pt-8 text-14 text-muted">
+              {home.pendingLinks === 1
+                ? "Hay un estudiante más que el colegio todavía está verificando. Aparecerá aquí cuando termine."
+                : "Hay estudiantes que el colegio todavía está verificando. Aparecerán aquí cuando termine."}
+            </p>
+          ) : null}
+
+          {thisWeek.length > 0 ? (
+            <section className="mt-12 flex flex-col gap-6 bg-night px-6 py-12 text-on-night">
+              <Eyebrow as="h2" tone="on-night">
+                {thisWeek.length === 1 ? "Para la cena" : "Para la cena, una por cada uno"}
+              </Eyebrow>
+              {thisWeek.map((c) => (
+                <div key={c.student.id} className="flex flex-col gap-2">
+                  {thisWeek.length > 1 ? (
+                    <Record tone="on-night">{c.student.firstName}</Record>
+                  ) : null}
+                  <p className="m-0 font-voice text-30 leading-[1.15] font-medium tracking-[-0.01em] italic">
+                    {c.window!.variant === "early_years"
+                      ? c.window!.question
+                      : `«${c.window!.question}»`}
+                  </p>
+                </div>
+              ))}
+            </section>
+          ) : null}
+        </main>
+      )}
       <PageFooter
-        record="Las ventanas llegan los viernes, 4:00 p. m."
-        note="Solo ustedes y su tutora ven esta página."
+        record={
+          home.nextArrival
+            ? `La próxima ventana llega ${formatArrival(home.nextArrival, now)}`
+            : "No hay más ventanas programadas este año"
+        }
+        note="Solo ustedes ven esta página."
       />
     </FamilyScreen>
   );
+}
+
+function ChildBlock({ child, now, primary }: { child: HomeChild; now: Date; primary: boolean }) {
+  const { student, window, thisWeek, yearCount } = child;
+  const isThisWeek = thisWeek.kind === "entregada" && window !== null;
+  return (
+    <li
+      data-stage={STAGE_ATTR[student.stage]}
+      aria-labelledby={`hijo-${student.id}`}
+      className="flex flex-col gap-4 border-t border-line px-6 py-8"
+    >
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="size-3 shrink-0 rounded-sm bg-stage" />
+        <h2
+          id={`hijo-${student.id}`}
+          className="m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]"
+        >
+          {student.firstName}
+        </h2>
+      </div>
+      <Record>
+        {student.sectionName} · {STAGE_LABEL[student.stage]}
+      </Record>
+
+      {window ? (
+        <div className="flex flex-col gap-2">
+          <Eyebrow>
+            {isThisWeek
+              ? `Ventana de esta semana · ${formatThreadLabel(window.week)}`
+              : `Última ventana · ${formatThreadLabel(window.week)}`}
+          </Eyebrow>
+          <p className="m-0 font-voice text-24 leading-[1.15] font-semibold">{window.moment}</p>
+        </div>
+      ) : null}
+
+      <WeekLine thisWeek={thisWeek} child={child} now={now} />
+
+      <div className="flex flex-col gap-1 pt-2">
+        {isThisWeek ? (
+          primary ? (
+            <ButtonLink href={`/ventana/${window.id}`} prefetch={false}>
+              Abrir la ventana de {student.firstName}
+            </ButtonLink>
+          ) : (
+            <ButtonLink href={`/ventana/${window.id}`} prefetch={false} variant="secondary">
+              Abrir la ventana de {student.firstName}
+            </ButtonLink>
+          )
+        ) : window ? (
+          <TextLink href={`/ventana/${window.id}`} prefetch={false} className="self-start py-3">
+            Ver la última ventana
+          </TextLink>
+        ) : null}
+        {yearCount > 1 ? (
+          <TextLink href={`/hilo/${student.id}`} prefetch={false} className="self-start py-3">
+            Ver las {yearCount} ventanas de este año
+          </TextLink>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+function WeekLine({ thisWeek, child, now }: { thisWeek: ThisWeek; child: HomeChild; now: Date }) {
+  const name = child.student.firstName;
+  const tutor = tutorRoleLine(child.student.tutorTitle);
+  let text: string | null = null;
+  switch (thisWeek.kind) {
+    case "entregada":
+      text = child.window!.opened ? null : "Todavía no la abren.";
+      break;
+    case "en_camino":
+      text = `La ventana de esta semana llega ${formatArrival(thisWeek.at, now)}.`;
+      break;
+    case "feriado":
+      text = thisWeek.label
+        ? `Esta semana no hay ventana: ${thisWeek.label.toLocaleLowerCase("es-PE")}.`
+        : "Esta semana no hay ventana: no hay clases.";
+      break;
+    case "sin_ventana":
+      text = {
+        retirada: `La ventana de esta semana fue retirada por ${tutor}. Si desea saber más, puede escribirle.`,
+        ausente: `${name} no asistió esta semana, así que no hay ventana. La próxima llega como siempre.`,
+        sin_clases: `La sección de ${name} no tuvo clases esta semana, así que no hay ventana.`,
+        ninguna: `Esta semana no hay ventana de ${name}. ${capitalise(tutor)} no registró un momento para compartir.`,
+      }[thisWeek.reason];
+      break;
+    case "fuera_de_calendario":
+      text = child.window ? null : `Las ventanas de ${name} empiezan con el año escolar.`;
+      break;
+  }
+  if (!text && !child.window) text = `Todavía no hay ventanas de ${name} este año.`;
+  return text ? <p className="m-0 text-muted">{text}</p> : null;
+}
+
+function greeting(now: Date) {
+  const h = limaParts(now).hour;
+  return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+}
+
+function summary(children: HomeChild[]) {
+  const arrived = children.filter((c) => c.thisWeek.kind === "entregada");
+  if (children.length === 1) {
+    return arrived.length
+      ? `La ventana de ${children[0]!.student.firstName} de esta semana ya llegó.`
+      : `Aquí está la última ventana de ${children[0]!.student.firstName}.`;
+  }
+  if (arrived.length === 0) return "Aquí están las últimas ventanas de sus hijos.";
+  if (arrived.length === children.length) return "Las ventanas de esta semana ya llegaron.";
+  return `Llegaron ${arrived.length} de ${children.length} ventanas de esta semana.`;
 }
