@@ -72,6 +72,11 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | notification_preferences | R I U: own | — | — | — | — | — | R |
 | job_runs | — | — | — | — | — | — | R |
 | audit_log | I: about self | I: about self | I: about self | I: about self | I: about self | I: about self | R; I: about self |
+| consent_decisions (0100) | R: own; I: `denegado` for own kids only (grants and revocations are written by the `consents` trigger) | — | — | — | — | — | R |
+| notification_preferences (0100) | R I U: own | — | — | — | — | — | R |
+| data_requests (0100) | R: own; I: `eliminacion` (pendiente) or `exportacion` (atendida, no note) | — | — | — | — | — | R; U: resolve (resolver = self) |
+| roster_imports (0100) | — | — | — | — | — | — | R I U (created_by = self) |
+| retention_settings (0100) | — | — | — | — | — | — | R U |
 
 Referrals are accepted only for hard-week windows (trigger, §4). `app.week_coverage` and `app.equity_gaps` are also open to tutors, limited to their sections. `app.mark_window_opened` lets a guardian record the first open of a kid's delivered window. `app.delivery_issues(week)` (0500) returns delivery problems (sin canal, fallido, incierto, reintentando) with guardian and student ids: tutors and teachers for their sections, coordinators and admins for the school; other roles, guardians and students are refused. `app.delivery_channels` is `service_role` only. `app.review_late_sections` (0400) lists sections with windows still unapproved for a week: coordination and leadership see every section, a tutor only their own; anyone else is refused (`forbidden`). `reply_reminders` rows are written by the reminder job only (system).
 
@@ -103,6 +108,15 @@ Referrals are accepted only for hard-week windows (trigger, §4). `app.week_cove
 | Withdrawing a sent submission discards the student-drafted window unless it was delivered | `student_submissions_guard` | — |
 | A student may share or unshare a Mapa goal but never change its progress | `mapa_goals_student_guard` (0700) | `mapa_progress_staff_only` |
 | Insights (`app.insights_rows`, `insights_trend`, `insights_equity`, `insights_cost`) return counts only, for coordinators (their `coordinator_stages`) and leadership (all stages); no window, reply or family column. Student names only via `app.insights_equity_names`, coordinator only, own stages. `app.equity_gaps` returns names only for the actor's own sections or a coordinator's stages (null for leadership) | 0800 | `forbidden` |
+| A delivery needs the `datos` consent of the guardian for that child, in force | `deliveries_require_data_consent` (0100) | `consent_required: datos` |
+| Families and students see a delivered photo, drawing or audio only while the matching consent (imagen, or voz for audio) is in force; revoking takes effect on the next read. Section staff always see what they captured | `app.window_media_allowed` (0100) | — (media not served) |
+| Consent texts are append-only versions; the version in force is the highest effective on the day; each carries a legal status (`pendiente_revision_legal` until counsel approves) | `consent_documents` trigger, `app.current_consent_version` (0100) | `append_only` |
+| Every grant, refusal and revocation is kept as a decision row with the text version and time; decisions are never changed | `consents_history`, `consent_decisions` (0100) | `append_only` |
+| Link review: the verifier and revoker are the acting admin; a revoked link is not reopened without review; the pair never changes | `guardian_students_review_guard` (0100) | `link_verifier_must_be_self`, `link_revoker_must_be_self`, `link_reopen_needs_review`, `link_identity_immutable` |
+| Data requests: identity fields never change, a closed request is final, a rejection needs a note, one open deletion request per guardian, never deleted | `data_requests_guard`, CHECKs, unique index (0100) | `data_request_immutable`, `data_request_closed`, `append_only`, constraint violation |
+| A withdrawn student is inactive; retention deletes capture audio only in `activo` mode, which needs a legal confirmation | CHECKs on `students`, `retention_settings` (0100) | constraint violation |
+| Every admin insert or update on roster, sections, staff, links, contacts, consent texts, weeks, requests, imports, retention and preferences is audited with the changed field names, never values | `app.audit_admin_write` (0100) | — |
+| Office (admin) never reads windows, window_behind, captures or replies | RLS (no admin policy on those tables), tested in `tests/rls/account.test.ts` | — |
 
 ## 5. Sign-in and links
 
@@ -135,3 +149,11 @@ Audio and photos are private (E2-07). `MediaStore.signedUrl()` returns `/media/<
 2. Add it to `tests/rls/tables.ts` and write a `describeTable("<table>", …)` block with at least one cross-boundary attempt per role that should be refused.
 3. Add a row to the matrix above.
 4. `pnpm test` (the meta-test tells you what is missing).
+
+## 11. Account, consent and admin (0100)
+
+- **Who sees another household.** `app.my_family_access()` returns, per verified child, the other people with verified access. Names and relationships only for the caller's own household; another household is counted, never named (two-household separation).
+- **Data export (E1-08).** `/cuenta/datos` reads under the guardian's own `withActor`, so RLS bounds it: own contacts, own verified children, delivered windows only, shared goals, own consent history, own replies (not the co-guardian's), own preferences and requests. Media is referenced, never embedded. Each download is recorded as an `exportacion` request. POST only, same-origin (Sec-Fetch-Site, Origin host).
+- **Deletion (E1-08).** A request record only. Nothing is deleted automatically; the office resolves it by hand.
+- **Consent gate (E1-07).** `requireConsentedGuardian()` (`src/lib/consent/guard.ts`) redirects to `/cuenta/autorizaciones` while any text in force is unanswered or the `datos` consent is missing for a verified child.
+- **Admin console.** Only `admin` reaches `/admin` (layout guard plus a `requireStaff(AREA_ROLES.admin)` in every server action). The office has no policy on window content or replies, and the audit viewer shows only whitelisted detail keys.

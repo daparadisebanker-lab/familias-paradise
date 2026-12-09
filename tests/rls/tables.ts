@@ -44,4 +44,9 @@ export const RLS_TEST_FILES: Record<string, string> = {
   student_class_codes: "tests/rls/student.test.ts",
   student_talk_requests: "tests/rls/student.test.ts",
   coordinator_stages: "tests/rls/insights.test.ts",
+  consent_decisions: "tests/rls/account.test.ts",
+  notification_preferences: "tests/rls/account.test.ts",
+  data_requests: "tests/rls/account.test.ts",
+  roster_imports: "tests/rls/account.test.ts",
+  retention_settings: "tests/rls/account.test.ts",
 };

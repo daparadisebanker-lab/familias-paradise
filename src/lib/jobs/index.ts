@@ -5,6 +5,8 @@ import { limaDateKey } from "@/lib/format";
 import { deliveryJob } from "@/lib/delivery/cron";
 import { replyReminderKey, sendReplyReminders } from "@/lib/replies/reminders";
 import { reportJobKey, sendLeadershipReport } from "@/lib/insights/report";
+import { getMediaStore } from "@/lib/ports";
+import { runCaptureAudioRetention } from "@/lib/admin/retention";
 
 /**
  * Scheduled jobs, called by Vercel Cron at /api/cron/<name> (vercel.json, added by the
@@ -36,5 +38,10 @@ export const JOBS: Record<string, JobDefinition> = {
   "informe-direccion": {
     key: (clock) => reportJobKey(clock.now()),
     run: (clock) => sendLeadershipReport({ clock, messenger: getMessenger() }),
+  },
+  // D-10: capture audio retention, simulation until counsel confirms. Owner: account and admin.
+  "retencion-audio": {
+    key: (clock) => limaDateKey(clock.now()),
+    run: (clock) => runCaptureAudioRetention(clock.now(), getMediaStore()),
   },
 };
