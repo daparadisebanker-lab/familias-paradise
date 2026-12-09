@@ -7,7 +7,7 @@ import {
   TextLink,
   TopBar,
 } from "@/components/ui";
-import { requireGuardian } from "@/lib/auth/guards";
+import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { STAGE_ATTR, STAGE_LABEL } from "@/lib/domain/enums";
 import { capitalise, tutorRoleLine } from "@/lib/family/addressing";
 import { loadHome, type HomeChild, type ThisWeek } from "@/lib/family/queries";
@@ -26,7 +26,7 @@ export const metadata = { title: "Inicio" };
  * been opened yet (or, failing that, the first one this week).
  */
 export default async function FamilyHome() {
-  const actor = await requireGuardian();
+  const actor = await requireConsentedGuardian();
   const now = (await requestClock()).now();
   const home = await loadHome(actor, now);
   if (!home) return null;

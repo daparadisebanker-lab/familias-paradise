@@ -3,7 +3,7 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 
-import { requireGuardian } from "@/lib/auth/guards";
+import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { createConversationRequest } from "@/lib/family/replies";
 
 const input = z.object({
@@ -16,7 +16,7 @@ const input = z.object({
  * Records a conversation_requests row the tutor reads; the database checks the family.
  */
 export async function requestConversation(form: FormData): Promise<void> {
-  const actor = await requireGuardian();
+  const actor = await requireConsentedGuardian();
   const parsed = input.safeParse({ window_id: form.get("window_id"), kind: form.get("kind") });
   if (!parsed.success) notFound();
   const ok = await createConversationRequest(actor, parsed.data.window_id, parsed.data.kind);

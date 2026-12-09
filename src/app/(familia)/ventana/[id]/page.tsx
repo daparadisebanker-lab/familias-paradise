@@ -10,7 +10,7 @@ import {
   TopBar,
   wasOpenedThisSession,
 } from "@/components/ui";
-import { requireGuardian } from "@/lib/auth/guards";
+import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { STAGE_ATTR } from "@/lib/domain/enums";
 import { capitalise, tutorRoleLine } from "@/lib/family/addressing";
 import { loadWindow, loadWindowNote } from "@/lib/family/queries";
@@ -35,7 +35,7 @@ export default async function WindowPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ pedido?: string }>;
 }) {
-  const actor = await requireGuardian();
+  const actor = await requireConsentedGuardian();
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
   const now = (await requestClock()).now();

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { FamilyScreen, Record } from "@/components/ui";
-import { requireGuardian } from "@/lib/auth/guards";
+import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { STAGE_ATTR } from "@/lib/domain/enums";
 import { tutorByName, tutorRoleLine } from "@/lib/family/addressing";
 import { loadReplyContext } from "@/lib/family/queries";
@@ -23,7 +23,7 @@ function readsWhen(now: Date): string {
 
 /** V02 · Reply after dinner (E7-01, E7-02). */
 export default async function ReplyPage({ params }: { params: Promise<{ id: string }> }) {
-  const actor = await requireGuardian();
+  const actor = await requireConsentedGuardian();
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
   const now = (await requestClock()).now();

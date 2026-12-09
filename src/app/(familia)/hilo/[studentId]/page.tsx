@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { Eyebrow, FamilyScreen, NightBlock, Record } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
-import { requireGuardian } from "@/lib/auth/guards";
+import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { PDP_LABEL, PDP_QUESTIONS, STAGE_ATTR } from "@/lib/domain/enums";
 import { loadThread, parsePdpFilter } from "@/lib/family/queries";
 import { formatArrival } from "@/lib/family/week";
@@ -26,7 +26,7 @@ export default async function ThreadPage({
   params: Promise<{ studentId: string }>;
   searchParams: Promise<{ pregunta?: string | string[] }>;
 }) {
-  const actor = await requireGuardian();
+  const actor = await requireConsentedGuardian();
   const id = z.uuid().safeParse((await params).studentId);
   if (!id.success) notFound();
   const filter = parsePdpFilter((await searchParams).pregunta);

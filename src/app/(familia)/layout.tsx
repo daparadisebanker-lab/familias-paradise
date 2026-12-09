@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 
-import { requireGuardian } from "@/lib/auth/guards";
+import { requireConsentedGuardian } from "@/lib/consent/guard";
 
-/** Family area. Every page here also calls requireGuardian() itself (layouts are cached). */
+/**
+ * Family area: a signed-in guardian who has completed the consent step (E1-07). Every page
+ * and action here also calls requireConsentedGuardian() itself (layouts are cached).
+ */
 export default async function FamilyLayout({ children }: { children: ReactNode }) {
-  await requireGuardian();
+  await requireConsentedGuardian();
   return children;
 }

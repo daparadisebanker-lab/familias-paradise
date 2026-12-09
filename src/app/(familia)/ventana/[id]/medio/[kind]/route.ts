@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { getActor } from "@/lib/auth/guards";
+import { consentedGuardianOrNull } from "@/lib/consent/guard";
 import {
   clampWidth,
   isMediaKind,
@@ -36,8 +36,8 @@ export async function GET(
   // Real time, not the demo clock: a signature must expire in the real world.
   if (!verifyFamilyMediaUrl(id, kind, exp, sig, new Date())) return notFound();
 
-  const actor = await getActor();
-  if (actor.kind !== "guardian") return notFound();
+  const actor = await consentedGuardianOrNull();
+  if (!actor) return notFound();
   const path = await loadWindowMediaPath(actor, id, kind);
   if (!path) return notFound();
   const object = await getMediaStore().get(path);

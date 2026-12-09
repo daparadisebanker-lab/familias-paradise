@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { getActor } from "@/lib/auth/guards";
+import { consentedGuardianOrNull } from "@/lib/consent/guard";
 import {
   createReply,
   MAX_AUDIO_BYTES,
@@ -37,8 +37,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   if (!origin || !host || new URL(origin).host !== host) return fail("origen");
 
-  const actor = await getActor();
-  if (actor.kind !== "guardian") return fail("sesion");
+  const actor = await consentedGuardianOrNull();
+  if (!actor) return fail("sesion");
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) return fail("no_encontrada");
 

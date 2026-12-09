@@ -153,7 +153,10 @@ export async function loadWindow(
               w.photo_path, w.photo_alt, w.drawing_path, w.drawing_alt, w.question,
               w.question_guidance, w.tutor_line, w.pdp_question, w.observed_on::text as observed_on,
               w.author_staff_id, a.display_name as author_name, w.week_id,
-              rp.month as ruta_month, rp.title as ruta_title, ${STUDENT_SELECT}
+              rp.month as ruta_month, rp.title as ruta_title,
+              app.window_media_allowed(w.id, 'foto') as foto_ok,
+              app.window_media_allowed(w.id, 'dibujo') as dibujo_ok,
+              app.window_media_allowed(w.id, 'audio') as audio_ok, ${STUDENT_SELECT}
          from public.windows w
          join public.students st on st.id = w.student_id
          join public.sections s on s.id = st.section_id
@@ -238,10 +241,11 @@ export async function loadWindow(
             isSectionTutor: row.author_staff_id === student.tutorStaffId,
           }
         : null,
-      photo: row.photo_path ? media("foto", row.photo_alt) : null,
-      drawing: row.drawing_path ? media("dibujo", row.drawing_alt) : null,
+      // app.window_media_allowed: a consent revoked after delivery hides the media at once.
+      photo: row.photo_path && row.foto_ok ? media("foto", row.photo_alt) : null,
+      drawing: row.drawing_path && row.dibujo_ok ? media("dibujo", row.drawing_alt) : null,
       childAudio:
-        row.child_audio_path && row.child_audio_seconds
+        row.child_audio_path && row.child_audio_seconds && row.audio_ok
           ? {
               src: familyMediaUrl(windowId, "voz", signedAt),
               seconds: Number(row.child_audio_seconds),
@@ -315,13 +319,18 @@ export async function loadWindowMediaPath(
       );
       return r?.audio_path ?? null;
     }
-    const column = { foto: "photo_path", dibujo: "drawing_path", voz: "child_audio_path" }[
-      kind as "foto" | "dibujo" | "voz"
-    ];
-    if (!column) return null;
+    const media = {
+      foto: ["photo_path", "foto"],
+      dibujo: ["drawing_path", "dibujo"],
+      voz: ["child_audio_path", "audio"],
+    }[kind as "foto" | "dibujo" | "voz"];
+    if (!media) return null;
+    // Consent is checked on every request (app.window_media_allowed), not only when the page
+    // signed the URL: a revocation stops a URL already handed out.
     const w = await tx.maybeOne<{ path: string | null }>(
-      `select ${column} as path from public.windows where id = $1 and status in ${DELIVERED}`,
-      [windowId],
+      `select ${media[0]} as path from public.windows
+        where id = $1 and status in ${DELIVERED} and app.window_media_allowed(id, $2)`,
+      [windowId, media[1]],
     );
     return w?.path ?? null;
   });
