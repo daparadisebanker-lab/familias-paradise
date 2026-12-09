@@ -1,0 +1,40 @@
+/**
+ * Every table in the public schema and the test file that holds its cross-boundary tests.
+ * tests/rls/meta.test.ts fails if a table is missing here, if a listed table no longer
+ * exists, or if the file has no describeTable("<table>", …) block.
+ */
+export const RLS_TEST_FILES: Record<string, string> = {
+  staff: "tests/rls/people.test.ts",
+  staff_private: "tests/rls/people.test.ts",
+  sections: "tests/rls/people.test.ts",
+  staff_sections: "tests/rls/people.test.ts",
+  students: "tests/rls/people.test.ts",
+  student_accounts: "tests/rls/people.test.ts",
+  guardians: "tests/rls/people.test.ts",
+  guardian_contacts: "tests/rls/people.test.ts",
+  guardian_students: "tests/rls/people.test.ts",
+  consent_documents: "tests/rls/consent.test.ts",
+  consents: "tests/rls/consent.test.ts",
+  weeks: "tests/rls/calendar.test.ts",
+  week_markers: "tests/rls/calendar.test.ts",
+  approval_delegations: "tests/rls/calendar.test.ts",
+  syllabus_units: "tests/rls/calendar.test.ts",
+  mapa_goals: "tests/rls/calendar.test.ts",
+  ruta_practices: "tests/rls/calendar.test.ts",
+  captures: "tests/rls/windows.test.ts",
+  windows: "tests/rls/windows.test.ts",
+  window_behind: "tests/rls/windows.test.ts",
+  window_flags: "tests/rls/windows.test.ts",
+  draft_runs: "tests/rls/windows.test.ts",
+  approvals: "tests/rls/approvals.test.ts",
+  deliveries: "tests/rls/approvals.test.ts",
+  replies: "tests/rls/replies.test.ts",
+  psychology_referrals: "tests/rls/replies.test.ts",
+  student_submissions: "tests/rls/replies.test.ts",
+  auth_codes: "tests/rls/ops.test.ts",
+  access_links: "tests/rls/ops.test.ts",
+  sessions: "tests/rls/ops.test.ts",
+  outbox: "tests/rls/ops.test.ts",
+  job_runs: "tests/rls/ops.test.ts",
+  audit_log: "tests/rls/ops.test.ts",
+};
