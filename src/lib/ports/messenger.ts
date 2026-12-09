@@ -12,6 +12,8 @@ export const TEMPLATES = {
   ventana_lista: ["firstNames", "url"],
   /** New sign-in link. variables: { url } */
   enlace_acceso: ["url"],
+  /** Thursday capture reminder to a tutor (E2-08). variables: { section, count, url } */
+  recordatorio_captura: ["section", "count", "url"],
 } as const;
 export type TemplateName = keyof typeof TEMPLATES;
 

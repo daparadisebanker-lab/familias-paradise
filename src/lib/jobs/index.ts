@@ -1,3 +1,5 @@
+import { runThursdayReminder } from "@/lib/capture/reminder";
+import { getMessenger } from "@/lib/ports";
 import type { Clock } from "@/lib/ports/clock";
 import { limaDateKey } from "@/lib/format";
 
@@ -21,6 +23,6 @@ export const JOBS: Record<string, JobDefinition> = {
   // E2-08: Thursday reminder to teachers. Owner: capture workstream.
   "recordatorio-jueves": {
     key: (clock) => limaDateKey(clock.now()),
-    run: async () => ({ reminded: 0, note: "not_implemented" }),
+    run: (clock) => runThursdayReminder(clock, getMessenger()),
   },
 };
