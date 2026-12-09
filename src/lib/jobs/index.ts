@@ -1,5 +1,6 @@
 import type { Clock } from "@/lib/ports/clock";
 import { limaDateKey } from "@/lib/format";
+import { DRAFTING_JOB, processPending, sweepKey } from "@/lib/drafting/pipeline";
 
 /**
  * Scheduled jobs, called by Vercel Cron at /api/cron/<name> (vercel.json, added by the
@@ -22,5 +23,11 @@ export const JOBS: Record<string, JobDefinition> = {
   "recordatorio-jueves": {
     key: (clock) => limaDateKey(clock.now()),
     run: async () => ({ reminded: 0, note: "not_implemented" }),
+  },
+  // E3-02/E3-05: draft every capture waiting and check student-written windows. Owner:
+  // drafting workstream. Schedule (e.g. every 5 minutes) is added with vercel.json.
+  [DRAFTING_JOB]: {
+    key: (clock) => sweepKey(clock.now()),
+    run: async () => processPending(),
   },
 };
