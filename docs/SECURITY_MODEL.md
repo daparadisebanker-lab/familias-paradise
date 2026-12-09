@@ -64,6 +64,11 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | outbox | — | — | — | — | — | — | — |
 | job_runs | — | — | — | — | — | — | R |
 | audit_log | I: about self | I: about self | I: about self | I: about self | I: about self | I: about self | R; I: about self |
+| consent_decisions (0100) | R: own; I: `denegado` for own kids only (grants and revocations are written by the `consents` trigger) | — | — | — | — | — | R |
+| notification_preferences (0100) | R I U: own | — | — | — | — | — | R |
+| data_requests (0100) | R: own; I: `eliminacion` (pendiente) or `exportacion` (atendida, no note) | — | — | — | — | — | R; U: resolve (resolver = self) |
+| roster_imports (0100) | — | — | — | — | — | — | R I U (created_by = self) |
+| retention_settings (0100) | — | — | — | — | — | — | R U |
 
 Referrals are accepted only for hard-week windows (trigger, §4). `app.week_coverage` and `app.equity_gaps` are also open to tutors, limited to their sections. `app.mark_window_opened` lets a guardian record the first open of a kid's delivered window.
 
@@ -86,6 +91,15 @@ Referrals are accepted only for hard-week windows (trigger, §4). `app.week_cove
 | Consents: only `revoked_at` may be set, once; only effective documents can be granted | `consents_guard`, `consents_check_document` | `consent_immutable`, `consent_document_not_effective` |
 | Referrals only for hard-week windows; only the acknowledgement changes | `psychology_referrals_guard` | `referral_requires_hard_week_window`, `referral_immutable` |
 | Content limits (moment 220, child's words 160, behind rows 120 and at most 3, question 80, …) | CHECK constraints, mirrored in `LIMITS` (compared by a test) | constraint violation |
+| A delivery needs the `datos` consent of the guardian for that child, in force | `deliveries_require_data_consent` (0100) | `consent_required: datos` |
+| Families and students see a delivered photo, drawing or audio only while the matching consent (imagen, or voz for audio) is in force; revoking takes effect on the next read. Section staff always see what they captured | `app.window_media_allowed` (0100) | — (media not served) |
+| Consent texts are append-only versions; the version in force is the highest effective on the day; each carries a legal status (`pendiente_revision_legal` until counsel approves) | `consent_documents` trigger, `app.current_consent_version` (0100) | `append_only` |
+| Every grant, refusal and revocation is kept as a decision row with the text version and time; decisions are never changed | `consents_history`, `consent_decisions` (0100) | `append_only` |
+| Link review: the verifier and revoker are the acting admin; a revoked link is not reopened without review; the pair never changes | `guardian_students_review_guard` (0100) | `link_verifier_must_be_self`, `link_revoker_must_be_self`, `link_reopen_needs_review`, `link_identity_immutable` |
+| Data requests: identity fields never change, a closed request is final, a rejection needs a note, one open deletion request per guardian, never deleted | `data_requests_guard`, CHECKs, unique index (0100) | `data_request_immutable`, `data_request_closed`, `append_only`, constraint violation |
+| A withdrawn student is inactive; retention deletes capture audio only in `activo` mode, which needs a legal confirmation | CHECKs on `students`, `retention_settings` (0100) | constraint violation |
+| Every admin insert or update on roster, sections, staff, links, contacts, consent texts, weeks, requests, imports, retention and preferences is audited with the changed field names, never values | `app.audit_admin_write` (0100) | — |
+| Office (admin) never reads windows, window_behind, captures or replies | RLS (no admin policy on those tables), tested in `tests/rls/account.test.ts` | — |
 
 ## 5. Sign-in and links
 
@@ -116,3 +130,11 @@ Audio and photos are private (E2-07). `MediaStore.signedUrl()` returns `/media/<
 2. Add it to `tests/rls/tables.ts` and write a `describeTable("<table>", …)` block with at least one cross-boundary attempt per role that should be refused.
 3. Add a row to the matrix above.
 4. `pnpm test` (the meta-test tells you what is missing).
+
+## 11. Account, consent and admin (0100)
+
+- **Who sees another household.** `app.my_family_access()` returns, per verified child, the other people with verified access. Names and relationships only for the caller's own household; another household is counted, never named (two-household separation).
+- **Data export (E1-08).** `/cuenta/datos` reads under the guardian's own `withActor`, so RLS bounds it: own contacts, own verified children, delivered windows only, shared goals, own consent history, own replies (not the co-guardian's), own preferences and requests. Media is referenced, never embedded. Each download is recorded as an `exportacion` request. POST only, same-origin (Sec-Fetch-Site, Origin host).
+- **Deletion (E1-08).** A request record only. Nothing is deleted automatically; the office resolves it by hand.
+- **Consent gate (E1-07).** `requireConsentedGuardian()` (`src/lib/consent/guard.ts`) redirects to `/cuenta/autorizaciones` while any text in force is unanswered or the `datos` consent is missing for a verified child.
+- **Admin console.** Only `admin` reaches `/admin` (layout guard plus a `requireStaff(AREA_ROLES.admin)` in every server action). The office has no policy on window content or replies, and the audit viewer shows only whitelisted detail keys.

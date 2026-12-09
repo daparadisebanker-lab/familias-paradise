@@ -235,3 +235,12 @@ The build follows each recommendation until the school decides otherwise.
 - Roster import (E1-03) before any real data, and legal items L-01…L-05 before real families.
 - Error monitoring vendor (E0-07): `Monitor` is console only.
 - Install prompt for the PWA (E0-09): manifest, icons, service worker and offline page exist; the prompt does not.
+
+## 13b. Account, consent and admin: seams for other areas (0100)
+
+- **Consent gate (E1-07).** `requireConsentedGuardian()` in `src/lib/consent/guard.ts` works like `requireGuardian()` but sends the guardian to `/cuenta/autorizaciones?desde=acceso` while any consent text in force is unanswered for a verified child, or the `datos` consent is missing. It is not wired yet: the Family owner replaces `requireGuardian()` with it in `src/app/(familia)/layout.tsx` (one line) and in family server actions.
+- **Media consent.** `app.window_media_allowed(window_id, 'foto' | 'dibujo' | 'audio')` answers whether the caller may see a window's media now (section staff always; families and students only on delivered windows while imagen, or voz for audio, is in force). The Family and Media owners call it before signing a media URL, so a revocation takes effect on the next read.
+- **Delivery.** `deliveries_require_data_consent` refuses a delivery without the guardian's `datos` consent for that child (`consent_required: datos`). Channel and quiet hours are in `notification_preferences` (`guardian_id`, `channel` `whatsapp`|`email`, `quiet_hours_start`, `quiet_hours_end`, Lima wall-clock `time`); the Delivery owner reads them under `asSystem` when scheduling.
+- **Retention job (D-10).** `retencion-audio` is registered in `JOBS` (key: Lima date). It runs in `simulacion` (counts only) until the office sets `activo`, which the database allows only with a recorded legal confirmation. It still needs a `vercel.json` schedule (§6).
+- **Roster import (D-01).** CSV import is built; the SIEWEB adapter seam is in `docs/ROSTER_IMPORT.md`.
+- **Data requests.** `data_requests` holds deletion requests (resolved by hand) and a record of each data download.
