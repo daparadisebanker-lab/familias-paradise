@@ -1,0 +1,191 @@
+// Accessibility end to end (WCAG 2.1 AA): every area of every role, on a phone, with
+// reduced motion. Per page: axe-core finds nothing (when axe-core is installed: it comes
+// with eslint-config-next, so it is already in the lockfile and not a new dependency),
+// html lang is es-PE, one h1 and one main, controls are at least 44 px tall, nothing scrolls
+// sideways at 320 px, and on screens with a navigation bar the first Tab stop is the skip
+// link. Run by `pnpm test:e2e`. Fictional seed only.
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { assert, BASE, chromium, finish, persona, PHONE, resetDemo, step } from "./lib.mjs";
+
+const pnpmStore = join(process.cwd(), "node_modules", ".pnpm");
+const axeDir = readdirSync(pnpmStore).find((d) => d.startsWith("axe-core@"));
+const AXE = axeDir
+  ? readFileSync(join(pnpmStore, axeDir, "node_modules", "axe-core", "axe.min.js"), "utf8")
+  : null;
+if (!AXE) console.log("note: axe-core is not installed; running the manual checks only");
+
+const browser = await chromium.launch();
+await resetDemo(browser);
+
+const NARROW = { width: 320, height: 640 };
+const MOTION = { reducedMotion: "reduce" };
+
+/** Every check for the page that is open now. Returns a list of problems (empty = pass). */
+async function audit(page, { skipLink = false } = {}) {
+  const problems = [];
+  if (AXE) {
+    await page.addScriptTag({ content: AXE });
+    const violations = await page.evaluate(async () => {
+      const r = await window.axe.run(document, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+      });
+      return r.violations.map(
+        (v) =>
+          `${v.id}: ${v.nodes
+            .map((n) => n.target.join(" "))
+            .slice(0, 3)
+            .join(", ")}`,
+      );
+    });
+    problems.push(...violations.map((v) => `axe ${v}`));
+  }
+  const manual = await page.evaluate(() => {
+    const out = [];
+    if (document.documentElement.lang !== "es-PE")
+      out.push(`lang=${document.documentElement.lang}`);
+    const h1 = document.querySelectorAll("h1").length;
+    if (h1 !== 1) out.push(`${h1} h1`);
+    const main = document.querySelectorAll("main").length;
+    if (main !== 1) out.push(`${main} main`);
+    const controls = document.querySelectorAll(
+      "a[href], button, input:not([type=hidden]), select, textarea, summary",
+    );
+    for (const el of controls) {
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      if (r.width === 0 || s.visibility === "hidden" || el.tabIndex < 0) continue;
+      // Visually hidden until focused (the skip link): measured below, when it has focus.
+      if (r.width <= 1 && r.height <= 1) continue;
+      // Links inside running text are exempt (WCAG 2.5.8 inline exception).
+      if (el.tagName === "A" && s.display === "inline") continue;
+      // A checkbox or radio is measured by its label.
+      const label = (el.type === "checkbox" || el.type === "radio") && el.closest("label");
+      const h = label ? label.getBoundingClientRect().height : r.height;
+      if (h < 44) {
+        const name = (el.getAttribute("aria-label") || el.textContent || el.name || "").trim();
+        out.push(`target ${el.tagName.toLowerCase()} «${name.slice(0, 30)}» ${Math.round(h)} px`);
+      }
+    }
+    return out;
+  });
+  problems.push(...manual);
+  if (skipLink) {
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.keyboard.press("Tab");
+    const first = await page.evaluate(() => document.activeElement?.textContent?.trim());
+    if (first !== "Saltar al contenido") problems.push(`first Tab stop is «${first}»`);
+    const h = await page.evaluate(() => document.activeElement?.getBoundingClientRect().height);
+    if (!(h >= 44)) problems.push(`skip link is ${h} px tall when focused`);
+    // It moves focus to the content, past the navigation.
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => location.hash === "#contenido");
+    const landed = await page.evaluate(() => document.activeElement?.id);
+    if (landed !== "contenido") problems.push(`after the skip link, focus is on «${landed}»`);
+  }
+  return problems;
+}
+
+/** Same page at 320 px: no horizontal scroll (WCAG 1.4.10). */
+async function reflows(ctxOptions, path) {
+  const ctx = await browser.newContext({ ...ctxOptions, viewport: NARROW, ...MOTION });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  await ctx.close();
+  return wide <= 320 ? [] : [`${path} is ${wide} px wide at 320 px`];
+}
+
+async function checkAreas(who, paths, { skipLink = false, at } = {}) {
+  const { ctx, page } = await persona(browser, who, { viewport: PHONE, at, ...MOTION });
+  const problems = [];
+  for (const path of paths) {
+    const resolved = typeof path === "function" ? await path(page) : path;
+    await page.goto(`${BASE}${resolved}`, { waitUntil: "networkidle" });
+    for (const p of await audit(page, { skipLink })) problems.push(`${resolved}: ${p}`);
+    const state = await ctx.storageState();
+    problems.push(...(await reflows({ storageState: state }, resolved)));
+  }
+  await ctx.close();
+  assert.deepEqual(problems, []);
+}
+
+const firstLink = (prefix) => async (page) => {
+  await page.goto(`${BASE}/`);
+  const href = await page.locator(`main a[href^="${prefix}"]`).first().getAttribute("href");
+  assert.ok(href, `a link to ${prefix} on Inicio`);
+  return href;
+};
+
+await step("family pages pass (Inicio, a window, the reply, the thread, the account)", () =>
+  checkAreas("Rosa Torres", [
+    "/",
+    firstLink("/ventana/"),
+    async (page) => `${await firstLink("/ventana/")(page)}/responder`,
+    firstLink("/hilo/"),
+    "/cuenta",
+    "/cuenta/autorizaciones",
+  ]),
+);
+
+await step("a hard week passes", () => checkAreas("Carmen Paredes", ["/", firstLink("/ventana/")]));
+
+await step("teacher pages pass, with a skip link first", () =>
+  checkAreas(
+    "Prof. Lucía M.",
+    [
+      "/docente/captura",
+      "/docente/revision",
+      "/docente/respuestas",
+      "/docente/panel",
+      "/docente/estudiantes",
+    ],
+    { skipLink: true },
+  ),
+);
+
+await step("empty staff states have their h1 and readable text on night", () =>
+  checkAreas("Ps. Mariela G.", ["/docente/captura", "/docente/revision", "/docente/panel"], {
+    skipLink: true,
+  }),
+);
+
+await step("leadership and office pages pass", async () => {
+  await checkAreas("Prof. Teresa N.", ["/direccion"], { skipLink: true });
+  await checkAreas("Karen L.", ["/admin", "/admin/nomina", "/admin/envios"], { skipLink: true });
+});
+
+await step("student pages pass, with a skip link first", () =>
+  checkAreas("student:mateo", ["/estudiante", "/estudiante/ventanas", "/estudiante/mapa"], {
+    skipLink: true,
+  }),
+);
+
+await step("sign-in pages pass", async () => {
+  const ctx = await browser.newContext({ viewport: PHONE, ...MOTION });
+  const page = await ctx.newPage();
+  const problems = [];
+  for (const path of ["/entrar", "/clase"]) {
+    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    for (const p of await audit(page)) problems.push(`${path}: ${p}`);
+    problems.push(...(await reflows({}, path)));
+  }
+  await ctx.close();
+  assert.deepEqual(problems, []);
+});
+
+await step("the window opens without motion when the family asks for reduced motion", async () => {
+  const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE, ...MOTION });
+  await page.goto(`${BASE}${await firstLink("/ventana/")(page)}`);
+  const durations = await page.evaluate(() =>
+    [...document.querySelectorAll(".shutter-l, .shutter-r, .rise")].map(
+      (e) => parseFloat(getComputedStyle(e).animationDuration) * 1000,
+    ),
+  );
+  for (const ms of durations) assert.ok(ms < 1, `animation of ${ms} ms`);
+  await ctx.close();
+});
+
+await browser.close();
+finish();
