@@ -35,11 +35,28 @@ const schema = z.object({
   // Ports and adapters (src/lib/ports). Only fixture/local adapters exist today.
   TRANSCRIBER: z.enum(["fixture"]).default("fixture"),
   DRAFTER: z.enum(["fixture"]).default("fixture"),
-  MESSENGER: z.enum(["fixture"]).default("fixture"),
+  MESSENGER: z.enum(["fixture", "live"]).default("fixture"),
   MEDIA_STORE: z.enum(["local"]).default("local"),
   MEDIA_DIR: z.string().default(".data/media"),
   MONITOR: z.enum(["console", "none"]).default("console"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+
+  // Delivery (E5, docs/DELIVERY.md). Used only with MESSENGER=live; each channel is off
+  // until its variables are set. Never commit values.
+  WHATSAPP_PHONE_NUMBER_ID: optional(z.string().regex(/^\d{5,30}$/)),
+  WHATSAPP_ACCESS_TOKEN: optional(z.string().min(20)),
+  WHATSAPP_API_VERSION: z
+    .string()
+    .regex(/^v\d+\.\d+$/)
+    .default("v23.0"),
+  WHATSAPP_TEMPLATE_LANGUAGE: z.string().min(2).max(10).default("es"),
+  // Webhook: X-Hub-Signature-256 key and the subscription handshake token.
+  WHATSAPP_APP_SECRET: optional(z.string().min(16)),
+  WHATSAPP_VERIFY_TOKEN: optional(z.string().min(16)),
+  EMAIL_PROVIDER: optional(z.enum(["resend"])),
+  EMAIL_API_KEY: optional(z.string().min(10)),
+  EMAIL_FROM: optional(z.string().min(5).max(200)),
+  EMAIL_REPLY_TO: optional(z.email()),
 
   // Demo mode: /dev tools, persona switcher, time travel. Never with real data.
   FAMILIAS_DEMO: flag,

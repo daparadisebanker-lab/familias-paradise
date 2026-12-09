@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { hmacHex, randomToken } from "@/lib/crypto";
-import { asSystem } from "@/lib/db";
+import { asSystem, type Tx } from "@/lib/db";
 import type { Clock } from "@/lib/ports/clock";
 
 import { AuthError } from "./errors";
@@ -23,18 +23,28 @@ export async function issueAccessLink(
   deps: { clock: Clock },
 ): Promise<IssuedLink> {
   const now = deps.clock.now();
+  const link = await asSystem("auth.link.issue", (tx) => insertAccessLink(tx, { ...input, now }));
+  return { token: link.token, path: link.path, expiresAt: link.expiresAt };
+}
+
+/**
+ * Issue a link inside a caller's system transaction (the delivery job issues one per
+ * message in the same transaction that claims it).
+ */
+export async function insertAccessLink(
+  tx: Tx,
+  input: { guardianId: string; windowId?: string | null; ttlDays?: number; now: Date },
+): Promise<IssuedLink & { id: string }> {
   const token = randomToken(32);
   const expiresAt = new Date(
-    now.getTime() + (input.ttlDays ?? AUTH_POLICY.link.ttlDays) * 86_400_000,
+    input.now.getTime() + (input.ttlDays ?? AUTH_POLICY.link.ttlDays) * 86_400_000,
   );
-  await asSystem("auth.link.issue", async (tx) => {
-    await tx.query(
-      `insert into public.access_links (guardian_id, token_hash, window_id, created_at, expires_at)
-       values ($1, $2, $3, $4, $5)`,
-      [input.guardianId, hmacHex("access-link", token), input.windowId ?? null, now, expiresAt],
-    );
-  });
-  return { token, path: `/e/${token}`, expiresAt };
+  const row = await tx.one<{ id: string }>(
+    `insert into public.access_links (guardian_id, token_hash, window_id, created_at, expires_at)
+     values ($1, $2, $3, $4, $5) returning id`,
+    [input.guardianId, hmacHex("access-link", token), input.windowId ?? null, input.now, expiresAt],
+  );
+  return { id: row.id, token, path: `/e/${token}`, expiresAt };
 }
 
 export interface ExchangedLink {
@@ -43,13 +53,13 @@ export interface ExchangedLink {
   windowId: string | null;
 }
 
-const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+export const accessTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
 export async function exchangeAccessLink(
   rawToken: string,
   deps: { clock: Clock },
 ): Promise<ExchangedLink> {
-  const parsed = tokenSchema.safeParse(rawToken);
+  const parsed = accessTokenSchema.safeParse(rawToken);
   if (!parsed.success) throw new AuthError("link_invalid");
   const now = deps.clock.now();
 

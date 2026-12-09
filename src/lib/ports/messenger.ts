@@ -8,10 +8,14 @@ import type { Tx } from "@/lib/db";
 export const TEMPLATES = {
   /** Sign-in code. variables: { code, minutes } */
   codigo_acceso: ["code", "minutes"],
-  /** Friday window link. variables: { firstNames, url } (siblings in one message). */
-  ventana_lista: ["firstNames", "url"],
-  /** New sign-in link. variables: { url } */
-  enlace_acceso: ["url"],
+  /**
+   * Friday window link (siblings in one message). variables: { guardianName, firstNames,
+   * count ("1" or more: singular or plural template), url, expiresOn }. Wording and the
+   * Meta template: src/lib/delivery/messages.ts, docs/DELIVERY.md.
+   */
+  ventana_lista: ["guardianName", "firstNames", "count", "url", "expiresOn"],
+  /** A new personal link (expired or used link re-sent). variables: { guardianName, url, expiresOn } */
+  enlace_acceso: ["guardianName", "url", "expiresOn"],
 } as const;
 export type TemplateName = keyof typeof TEMPLATES;
 
