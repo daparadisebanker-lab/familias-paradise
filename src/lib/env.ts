@@ -1,0 +1,98 @@
+import { z } from "zod";
+
+/**
+ * Server environment, validated once. Never import this from a client component: none of
+ * these values belong in the browser. See .env.example for every variable.
+ */
+const flag = z
+  .enum(["0", "1", "true", "false", ""])
+  .optional()
+  .transform((v) => v === "1" || v === "true");
+
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
+
+  APP_URL: z.url().default("http://localhost:3100"),
+
+  // Database: Postgres URL (Supabase) or, when absent, PGlite in-process.
+  DATABASE_URL: z.string().optional().transform((v) => (v ? v : undefined)),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(3),
+  PGLITE_DATA_DIR: z.string().default(".data/pglite"),
+
+  // One secret for sessions, code digests, link digests and media URLs (keys are derived
+  // per purpose). 32+ characters. Required in production.
+  AUTH_SECRET: z.string().min(32).optional(),
+  CRON_SECRET: z.string().min(16).optional(),
+
+  // Ports and adapters (src/lib/ports). Only fixture/local adapters exist today.
+  TRANSCRIBER: z.enum(["fixture"]).default("fixture"),
+  DRAFTER: z.enum(["fixture"]).default("fixture"),
+  MESSENGER: z.enum(["fixture"]).default("fixture"),
+  MEDIA_STORE: z.enum(["local"]).default("local"),
+  MEDIA_DIR: z.string().default(".data/media"),
+  MONITOR: z.enum(["console", "none"]).default("console"),
+  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+
+  // Demo mode: /dev tools, persona switcher, time travel. Never with real data.
+  FAMILIAS_DEMO: flag,
+  FAMILIAS_DEMO_ALLOW_REAL_DATABASE: flag,
+  // Demo "now" (ISO with offset). The clock starts here and runs forward from boot.
+  FAMILIAS_DEMO_NOW: z.iso.datetime({ offset: true }).optional(),
+});
+
+export type Env = z.infer<typeof schema>;
+
+const DEV_ONLY_SECRET = "dev-only-secret-not-for-production-0000000000";
+
+function load(): Env {
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) {
+    throw new Error(`Invalid environment: ${z.prettifyError(parsed.error)}`);
+  }
+  return parsed.data;
+}
+
+let cached: Env | undefined;
+
+export function env(): Env {
+  cached ??= load();
+  return cached;
+}
+
+/** Test hook: re-read process.env on next access. */
+export function resetEnvCache(): void {
+  cached = undefined;
+}
+
+export function isProductionRuntime(e: Env = env()): boolean {
+  return e.NODE_ENV === "production" || e.VERCEL_ENV === "production";
+}
+
+export function authSecret(e: Env = env()): string {
+  if (e.AUTH_SECRET) return e.AUTH_SECRET;
+  if (isProductionRuntime(e) && e.DATABASE_URL) {
+    throw new Error("AUTH_SECRET is required in production.");
+  }
+  return DEV_ONLY_SECRET;
+}
+
+/**
+ * Demo mode is on only when FAMILIAS_DEMO is set AND it is safe: never in a production
+ * runtime connected to a real database, unless FAMILIAS_DEMO_ALLOW_REAL_DATABASE is also
+ * set (for a preview deployment that holds fictional data only).
+ */
+export function demoStatus(e: Env = env()): { enabled: boolean; reason: string } {
+  if (!e.FAMILIAS_DEMO) return { enabled: false, reason: "FAMILIAS_DEMO is not set" };
+  if (isProductionRuntime(e) && e.DATABASE_URL && !e.FAMILIAS_DEMO_ALLOW_REAL_DATABASE) {
+    return {
+      enabled: false,
+      reason: "Refused: production runtime with DATABASE_URL requires FAMILIAS_DEMO_ALLOW_REAL_DATABASE=1",
+    };
+  }
+  return { enabled: true, reason: "FAMILIAS_DEMO=1" };
+}
+
+export function isDemo(e: Env = env()): boolean {
+  return demoStatus(e).enabled;
+}

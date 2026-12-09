@@ -1,0 +1,49 @@
+import postgres from "postgres";
+
+import { PG_OID, parseDate, parseInt8, parseNumeric, type Driver, type Queryable } from "./driver";
+
+export interface PostgresOptions {
+  url: string;
+  /** Connections per server instance. Keep small on serverless. */
+  max?: number;
+}
+
+/**
+ * Supabase Postgres (or any Postgres) through postgres.js. `prepare: false` keeps it
+ * compatible with Supabase's transaction pooler (port 6543), which Vercel functions use.
+ */
+export function createPostgresDriver(options: PostgresOptions): Driver {
+  const sql = postgres(options.url, {
+    max: options.max ?? 3,
+    prepare: false,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    onnotice: () => {},
+    types: {
+      int8: { to: PG_OID.int8, from: [PG_OID.int8], serialize: String, parse: parseInt8 },
+      numeric: { to: PG_OID.numeric, from: [PG_OID.numeric], serialize: String, parse: parseNumeric },
+      date: { to: PG_OID.date, from: [PG_OID.date], serialize: String, parse: parseDate },
+    },
+  });
+
+  return {
+    name: "postgres",
+    async transaction<T>(fn: (q: Queryable) => Promise<T>): Promise<T> {
+      const result = await sql.begin(async (tx) =>
+        fn({
+          async query(text, params) {
+            const rows = await tx.unsafe(text, (params ?? []) as never[]);
+            return [...rows] as never;
+          },
+        }),
+      );
+      return result as T;
+    },
+    async exec(script: string): Promise<void> {
+      await sql.unsafe(script);
+    },
+    async close(): Promise<void> {
+      await sql.end({ timeout: 5 });
+    },
+  };
+}
