@@ -139,18 +139,22 @@ error so the provider retries.
 
 ## 6. Cron (Vercel, UTC; Lima is UTC−5 all year)
 
-`vercel.json`:
+`vercel.json` schedules every job in `JOBS` (`src/lib/jobs/index.ts`, where each job carries
+the same schedule in a comment); `tests/lib/job-schedule.test.ts` fails if the three disagree.
 
-| Path | Schedule (UTC) | Lima | Owner |
+| Path | Schedule (UTC) | Lima | Owner and what it does |
 | --- | --- | --- | --- |
-| `/api/cron/entregar-ventanas` | `*/5 * * * *` | every 5 minutes | Delivery. Does nothing until a week's `send_at` (Fri 16:00) has passed; then sends, retries and falls back. |
-| `/api/cron/recordatorio-jueves` | `0 14 * * 4` | Thu 9:00 a. m. | Capture (E2-08). Placeholder job; the owner sets the final time. |
+| `/api/cron/entregar-ventanas` | `*/5 * * * *` | every 5 minutes | Delivery (E5-02). Does nothing until a week's `send_at` (Fri 16:00) has passed; then sends, retries and falls back. Key: the five-minute slot. |
+| `/api/cron/redactar-capturas` | `*/5 * * * *` | every 5 minutes | Drafting (E3-02/E3-05). Sweep: drafts captures the upload's `after()` hook missed, checks student-written windows, resolves open «revisar» requests. Key: the Lima minute. |
+| `/api/cron/recordatorio-jueves` | `0 14 * * 4` | Thu 9:00 a. m. | Capture (E2-08). One reminder per tutor whose section still has windows without a moment. Key: the Lima date. |
+| `/api/cron/recordatorio-respuestas` | `7 * * * *` | hourly at :07 | Replies (E7-04). Reminds a tutor of family replies near the 24 h promise. Key: the Lima hour. |
+| `/api/cron/informe-direccion` | `0 12 * * 1` | Mon 7:00 a. m. | Insights (E12-04). Counts-only summary of last week to leadership and coordination. Key: the week. |
+| `/api/cron/retencion-audio` | `17 8 * * *` | daily 3:17 a. m. | Account and admin (D-10). Capture-audio retention; `simulacion` (counts only) until the office records counsel's confirmation and sets `activo`. Key: the Lima date. |
 
-Not registered yet (add them to `JOBS` and to `vercel.json` when they exist): the pending-capture
-nudge (Capture area) and the 24 h reply reminder to tutors (Replies area). Use a minute other than
-`:00` where the time is not fixed. A five-minute schedule needs a Vercel plan that allows it
-(the Hobby plan limits cron frequency); confirm on the school's plan. Every call carries
-`Authorization: Bearer $CRON_SECRET`.
+A five-minute schedule needs a Vercel plan that allows it (the Hobby plan limits cron frequency
+to once a day); confirm on the school's plan. Every call carries
+`Authorization: Bearer $CRON_SECRET`. In demo mode `/dev` runs any job on demand, at the demo time
+of that browser, through the same `runJob` and idempotency key.
 
 ## 7. E5-01 operations checklist (before the first real Friday)
 
