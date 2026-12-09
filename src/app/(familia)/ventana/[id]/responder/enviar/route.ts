@@ -14,7 +14,7 @@ import {
  * Same-origin only; the guardian is re-checked here and the database decides the rest.
  * Another family's window and a missing one answer the same 404.
  */
-const STATUS: Record<ReplyError, number> = {
+const STATUS: Record<ReplyError | "origen", number> = {
   sesion: 401,
   no_encontrada: 404,
   datos_invalidos: 400,
@@ -22,9 +22,10 @@ const STATUS: Record<ReplyError, number> = {
   audio_largo: 413,
   consentimiento_voz: 403,
   error: 500,
+  origen: 403,
 };
 
-const fail = (error: ReplyError) =>
+const fail = (error: ReplyError | "origen") =>
   Response.json(
     { ok: false, error },
     { status: STATUS[error], headers: { "Cache-Control": "private, no-store" } },
@@ -34,7 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // CSRF: the session cookie is SameSite=Lax; also refuse any cross-origin POST.
   const origin = request.headers.get("origin");
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  if (!origin || !host || new URL(origin).host !== host) return fail("sesion");
+  if (!origin || !host || new URL(origin).host !== host) return fail("origen");
 
   const actor = await getActor();
   if (actor.kind !== "guardian") return fail("sesion");

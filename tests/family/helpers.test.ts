@@ -59,6 +59,7 @@ describe("addressing: gendered words come from data, with neutral fallbacks", ()
 });
 
 const lima = (iso: string) => new Date(`${iso}-05:00`);
+const fa = (at: Date, now: Date) => formatArrival(at, now).replace(/\u00a0/g, " ");
 const week = (n: number, starts: string, holiday = false): WeekInfo => ({
   id: `w${n}`,
   number: n,
@@ -85,11 +86,10 @@ describe("week helpers", () => {
   });
   it("formats the arrival in the family's words", () => {
     const now = lima("2027-05-27T10:00:00");
-    expect(formatArrival(lima("2027-05-28T16:00:00"), now)).toBe("el viernes 28, 4:00 p. m.");
-    expect(formatArrival(lima("2027-06-04T16:00:00"), now)).toBe(
-      "el viernes 4 de junio, 4:00 p. m.",
-    );
-    expect(formatArrival(lima("2027-05-27T16:00:00"), now)).toBe("hoy, 4:00 p. m.");
+    expect(fa(lima("2027-05-28T16:00:00"), now)).toBe("el viernes 28, 4:00 p. m.");
+    expect(fa(lima("2027-06-04T16:00:00"), now)).toBe("el viernes 4 de junio, 4:00 p. m.");
+    expect(fa(lima("2027-05-27T16:00:00"), now)).toBe("hoy, 4:00 p. m.");
+    expect(formatArrival(lima("2027-05-27T16:00:00"), now)).not.toMatch(/\d p\. m/);
   });
 });
 

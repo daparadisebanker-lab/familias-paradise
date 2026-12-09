@@ -84,7 +84,7 @@ export default async function ThreadPage({
             </p>
             <p className="m-0 text-muted">
               {thread.nextArrival
-                ? `La primera llega ${formatArrival(thread.nextArrival, now)}. Cada viernes se suma un punto a este hilo.`
+                ? `La primera llega ${formatArrival(thread.nextArrival, now)} Cada viernes se suma un punto a este hilo.`
                 : "Cada viernes se suma un punto a este hilo."}
             </p>
           </section>

@@ -50,7 +50,8 @@ export function nextArrival(weeks: readonly WeekInfo[], now: Date): Date | null 
 export function formatArrival(at: Date, now: Date): string {
   const a = limaParts(at);
   const n = limaParts(now);
-  const time = formatTime(at);
+  // Non-breaking spaces: "4:00 p. m." never splits across lines.
+  const time = formatTime(at).replace(/ /g, "\u00a0");
   if (limaDateKey(at) === limaDateKey(now)) return `hoy, ${time}`;
   const day =
     a.month === n.month && a.year === n.year

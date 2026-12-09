@@ -179,7 +179,7 @@ function WeekLine({ thisWeek, child, now }: { thisWeek: ThisWeek; child: HomeChi
       text = child.window!.opened ? null : "Todavía no la abren.";
       break;
     case "en_camino":
-      text = `La ventana de esta semana llega ${formatArrival(thisWeek.at, now)}.`;
+      text = endSentence(`La ventana de esta semana llega ${formatArrival(thisWeek.at, now)}`);
       break;
     case "feriado":
       text = thisWeek.label
@@ -200,6 +200,11 @@ function WeekLine({ thisWeek, child, now }: { thisWeek: ThisWeek; child: HomeChi
   }
   if (!text && !child.window) text = `Todavía no hay ventanas de ${name} este año.`;
   return text ? <p className="m-0 text-muted">{text}</p> : null;
+}
+
+/** Close a sentence without doubling the period of "p. m.". */
+function endSentence(s: string) {
+  return s.endsWith(".") ? s : `${s}.`;
 }
 
 function greeting(now: Date) {
