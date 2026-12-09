@@ -19,7 +19,7 @@ import { updateRetention } from "@/lib/admin/retention";
 import { ROSTER_FILES, type RosterFile } from "@/lib/admin/roster/format";
 import { applyImport, discardImport, dryRunImport, ImportError } from "@/lib/admin/roster/import";
 import { publishTextVersion, TextError } from "@/lib/admin/texts";
-import { errorCode, log } from "@/lib/log";
+import { log } from "@/lib/log";
 import { requestClock } from "@/lib/request-clock";
 
 /**
@@ -49,7 +49,7 @@ function codeOf(error: unknown): string {
     return error.code;
   if (error instanceof z.ZodError) return "datos";
   if (error instanceof Error && error.message.startsWith("self_lockout")) return "self_lockout";
-  log.error("admin.action.failed", { errorCode: errorCode(error) });
+  log.error("admin.action.failed", error);
   return "guardar";
 }
 

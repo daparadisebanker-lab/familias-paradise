@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 
+import { ChildWordsCapture } from "@/components/student/ChildWordsCapture";
 import { Button, Eyebrow, FlagBlock, Record } from "@/components/ui";
 import { LIMITS } from "@/lib/domain/schemas";
 import { formatDateTime, formatDuration, formatLongDate, formatTime } from "@/lib/format";
@@ -194,6 +195,20 @@ export function WindowDetail({
         );
       })}
 
+      {row.draftedBy === "student" && !isHard ? (
+        <p className="m-0 text-14 text-muted">
+          Lo escribió {row.firstName}. Revise su texto; puede añadir una línea de tutor.
+        </p>
+      ) : null}
+      {row.studentChoice ? (
+        <p className="m-0 text-[15px]">
+          {row.firstName} prefirió no compartir esta semana.{" "}
+          {row.studentChoice.tutorMaySendLine
+            ? "Aceptó que usted envíe a su familia solo su línea de tutor."
+            : "Esta semana no se envía nada a su familia."}
+        </p>
+      ) : null}
+
       {row.transcript && !isHard && !editing ? (
         <div className="flex flex-col gap-1">
           <Record>
@@ -335,6 +350,26 @@ export function WindowDetail({
             </div>
           ) : null}
         </div>
+      ) : null}
+
+      {/* E9-02: the Global Primary child's own sentence and their agreement to share it,
+          recorded with the child. Saving re-runs the checks like an edit. */}
+      {editable && !editing && row.stageVariant === "global_primary" ? (
+        <details className="bg-paper p-6 text-[15px]">
+          <summary className="flex min-h-[44px] cursor-pointer items-center font-medium underline underline-offset-4">
+            {row.childWords
+              ? `En sus palabras · ${row.firstName}`
+              : `Añadir lo que dijo ${row.firstName}`}
+          </summary>
+          <div className="pt-4">
+            <ChildWordsCapture
+              key={row.windowId}
+              windowId={row.windowId}
+              firstName={row.firstName}
+              initial={{ words: row.childWords, agreed: row.childAgreed }}
+            />
+          </div>
+        </details>
       ) : null}
 
       {row.state === "sin_momento" ||

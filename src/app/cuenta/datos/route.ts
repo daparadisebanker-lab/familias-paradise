@@ -1,7 +1,7 @@
 import { getActor } from "@/lib/auth/guards";
 import { exportMyData, renderExportText } from "@/lib/consent/export";
 import { limaDateKey } from "@/lib/format";
-import { errorCode, log } from "@/lib/log";
+import { log } from "@/lib/log";
 import { requestClock } from "@/lib/request-clock";
 
 /**
@@ -41,7 +41,7 @@ export async function POST(request: Request): Promise<Response> {
       },
     });
   } catch (error) {
-    log.error("account.export.failed", { errorCode: errorCode(error) });
+    log.error("account.export.failed", error);
     return new Response("No pudimos preparar sus datos. Intente de nuevo en unos minutos.", {
       status: 500,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },

@@ -86,7 +86,12 @@ const EDITABLE: ReadonlySet<WindowStatus> = new Set([
  * the ones they do, and set `listo` or `marcado`. Records a 'revisar' request: Drafting
  * resolves it (model layer when the drafter has one) right after, or in its sweep.
  */
-async function recheck(tx: Tx, actor: Actor & { kind: "staff" }, windowId: string, now: Date) {
+export async function recheck(
+  tx: Tx,
+  actor: Actor & { kind: "staff" },
+  windowId: string,
+  now: Date,
+) {
   const w = await lockWindow(tx, windowId);
   const failures = await recheckWindow(tx, windowId);
   await tx.query(

@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { formatTime } from "@/lib/format";
-import { errorCode, log } from "@/lib/log";
+import { log } from "@/lib/log";
 import { requestClock } from "@/lib/request-clock";
 import { formatClassCode, issueClassCode } from "@/lib/student/class-codes";
 import { markTalkSeen } from "@/lib/student/talk";
@@ -34,7 +34,7 @@ export async function issueCodeAction(_prev: IssueState, form: FormData): Promis
       until: formatTime(issued.expiresAt),
     };
   } catch (error) {
-    log.error("student_code.issue.failed", { errorCode: errorCode(error) });
+    log.error("student_code.issue.failed", error);
     return { status: "error", error: "No pudimos crear el código. Intente de nuevo." };
   }
 }
@@ -48,7 +48,7 @@ export async function markSeenAction(_prev: SeenState, form: FormData): Promise<
     const ok = await markTalkSeen(actor, { requestId: String(form.get("requestId") ?? "") }, now);
     if (!ok) return { error: "Ese pedido ya no está abierto." };
   } catch (error) {
-    log.error("student_talk.seen.failed", { errorCode: errorCode(error) });
+    log.error("student_talk.seen.failed", error);
     return { error: "No pudimos guardar. Intente de nuevo." };
   }
   revalidatePath("/docente/estudiantes");

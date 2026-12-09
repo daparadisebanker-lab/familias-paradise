@@ -49,7 +49,7 @@ export async function runJob(
         [claimed, code],
       ),
     );
-    log.error("job.failed", { job, errorCode: code });
+    log.error("job.failed", error, { job });
     return { status: "failed", errorCode: code };
   }
 }

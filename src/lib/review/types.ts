@@ -90,6 +90,11 @@ export interface ReviewRow {
   scheduledFor: string | null;
   referral: { at: string; acknowledged: boolean } | null;
   rerecordRequested: boolean;
+  /**
+   * Global Secondary, this week: the student declined to share ("Esta semana prefiero no
+   * compartir") and whether they let the tutor send their own line alone. Null otherwise.
+   */
+  studentChoice: { declined: true; tutorMaySendLine: boolean } | null;
   goals: ReviewGoal[];
   discardReason: string | null;
 }

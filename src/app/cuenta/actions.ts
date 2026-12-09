@@ -9,7 +9,7 @@ import { revokeAllSessions, revokeSession } from "@/lib/auth/sessions";
 import { AccountError, requestDeletion, savePreferences } from "@/lib/consent/account";
 import { recordConsentAnswers, getConsentOverview, ConsentError } from "@/lib/consent/service";
 import { CONSENT_KINDS } from "@/lib/domain/enums";
-import { errorCode, log } from "@/lib/log";
+import { log } from "@/lib/log";
 import { requestClock } from "@/lib/request-clock";
 
 export async function signOut(): Promise<void> {
@@ -53,8 +53,7 @@ export async function saveConsents(form: FormData): Promise<void> {
   try {
     await recordConsentAnswers(actor, answers, now);
   } catch (error) {
-    if (!(error instanceof ConsentError))
-      log.error("consent.save.failed", { errorCode: errorCode(error) });
+    if (!(error instanceof ConsentError)) log.error("consent.save.failed", error);
     redirect(`/cuenta/autorizaciones?desde=${from}&error=guardar`);
   }
   const after = await getConsentOverview(actor, now);
@@ -77,7 +76,7 @@ export async function savePreferencesAction(form: FormData): Promise<void> {
         ? error.code
         : error instanceof z.ZodError
           ? "horario"
-          : (log.error("account.preferences.failed", { errorCode: errorCode(error) }), "guardar");
+          : (log.error("account.preferences.failed", error), "guardar");
     redirect(`/cuenta?error=${code}#avisos`);
   }
   redirect("/cuenta?hecho=avisos#avisos");
@@ -100,7 +99,7 @@ export async function requestDeletionAction(form: FormData): Promise<void> {
     const code =
       error instanceof AccountError
         ? error.code
-        : (log.error("account.deletion.failed", { errorCode: errorCode(error) }), "guardar");
+        : (log.error("account.deletion.failed", error), "guardar");
     redirect(`/cuenta/eliminar?error=${code}`);
   }
   redirect("/cuenta?hecho=solicitud#datos");

@@ -10,7 +10,7 @@ import {
   verifyFamilyMediaUrl,
 } from "@/lib/family/media";
 import { loadWindowMediaPath } from "@/lib/family/queries";
-import { errorCode, log } from "@/lib/log";
+import { log } from "@/lib/log";
 import { getMediaStore } from "@/lib/ports";
 
 /**
@@ -52,7 +52,7 @@ export async function GET(
         headers: privateMediaHeaders(out.contentType, out.bytes.byteLength),
       });
     } catch (error) {
-      log.error("family.media.render_failed", { code: errorCode(error) });
+      log.error("family.media.render_failed", error);
       return notFound();
     }
   }

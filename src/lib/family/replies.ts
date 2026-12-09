@@ -176,7 +176,7 @@ export async function createReply(
         .delete(audioPath)
         .catch(() => undefined);
     const code = mapDbError(error);
-    if (code === "error") log.error("family.reply.failed", { code: errorCode(error) });
+    if (code === "error") log.error("family.reply.failed", error);
     return { ok: false, error: code };
   }
 }

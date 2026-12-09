@@ -170,14 +170,18 @@ export async function saveDraft(
   });
 }
 
-/** Send to the tutor (or send changes while the tutor still has it). */
+/**
+ * Send to the tutor (or send changes while the tutor still has it). Returns the window the
+ * trigger built or updated (null when it is a hard week the tutor writes), so the caller
+ * can ask Drafting to check it.
+ */
 export async function sendToTutor(
   actor: StudentRef,
   now: Date,
   raw: z.input<typeof sendInput>,
-): Promise<void> {
+): Promise<{ windowId: string | null }> {
   const input = sendInput.parse(raw);
-  await withActor(actor, async (tx) => {
+  return withActor(actor, async (tx) => {
     const week = await openWeek(tx, now);
     const existing = await submissionFor(tx, actor.id, week.id);
     if (existing?.status === "retirado") throw new StudentError("submission_window_closed");
@@ -197,6 +201,11 @@ export async function sendToTutor(
         [actor.id, week.id, input.moment, input.question, input.observedOn],
       );
     }
+    const row = await tx.one<{ window_id: string | null }>(
+      "select window_id from public.student_submissions where student_id = $1 and week_id = $2",
+      [actor.id, week.id],
+    );
+    return { windowId: row.window_id };
   });
 }
 

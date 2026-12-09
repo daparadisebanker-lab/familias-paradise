@@ -5,6 +5,9 @@ import { LIMITS, text } from "@/lib/domain/schemas";
 import { DELIVERED } from "@/lib/domain/window-state";
 import type { WindowStatus } from "@/lib/domain/enums";
 
+import { getClock } from "@/lib/ports";
+import { recheck } from "@/lib/review/service";
+
 import { StudentError } from "./errors";
 
 /**
@@ -39,16 +42,22 @@ export interface ChildWordsResult {
   status: WindowStatus;
 }
 
+const RECHECKABLE = new Set<WindowStatus>(["borrador", "marcado", "listo"]);
+
 export async function saveChildWords(
   actor: StaffRef,
   raw: ChildWordsInput,
+  now: Date = getClock().now(),
 ): Promise<ChildWordsResult> {
   const input = childWordsInput.parse(raw);
   return withActor(actor, async (tx) => {
-    const w = await tx.maybeOne<{ status: WindowStatus; stage_variant: string }>(
-      "select status, stage_variant from public.windows where id = $1 for update",
-      [input.windowId],
-    );
+    const w = await tx.maybeOne<{
+      status: WindowStatus;
+      stage_variant: string;
+      drafted_by: string | null;
+    }>("select status, stage_variant, drafted_by from public.windows where id = $1 for update", [
+      input.windowId,
+    ]);
     if (!w) throw new Error("not_found: window");
     if (w.stage_variant !== "global_primary") throw new StudentError("child_words_wrong_stage");
     if (DELIVERED.has(w.status) || w.status === "descartado") {
@@ -63,13 +72,20 @@ export async function saveChildWords(
         where id = $1 returning child_words, child_agreed_to_share, status`,
       [input.windowId, input.words, input.agreed],
     );
+    // A drafted window (or one whose approval this edit just invalidated) goes through the
+    // same re-check as a tutor's edit: Drafting's checks, listo or marcado, a 'revisar'
+    // request. Before the draft exists there is nothing to check yet.
+    let status = row.status;
+    if (w.drafted_by !== null && RECHECKABLE.has(row.status)) {
+      status = (await recheck(tx, actor, input.windowId, now)).status;
+    }
     // Who recorded the child's agreement, and when (ids only, no content).
     await tx.query("select app.audit($1, 'windows', $2, $3::jsonb)", [
       "window.child_words_recorded",
       input.windowId,
       JSON.stringify({ agreed: input.agreed, has_words: input.words !== null }),
     ]);
-    return { words: row.child_words, agreed: row.child_agreed_to_share, status: row.status };
+    return { words: row.child_words, agreed: row.child_agreed_to_share, status };
   });
 }
 

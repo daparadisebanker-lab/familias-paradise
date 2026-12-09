@@ -198,7 +198,16 @@ describe("E9-02 · the child's sentence in Global Primary", () => {
       words: "Medí tres veces porque la primera me salió rara.",
       agreed: true,
     });
-    expect(r.status).toBe("borrador");
+    // The approval no longer holds; the same re-check as a tutor's edit runs at once, and
+    // Drafting is asked to resolve it ('revisar').
+    expect(["listo", "marcado"]).toContain(r.status);
+    const open = await db.system((tx) =>
+      tx.query<{ kind: string }>(
+        "select kind::text from public.review_requests where window_id = $1 and resolved_at is null",
+        [joaquin13],
+      ),
+    );
+    expect(open.map((q) => q.kind)).toContain("revisar");
   });
   it("a teacher of another section cannot write it", async () => {
     await expectRefused(

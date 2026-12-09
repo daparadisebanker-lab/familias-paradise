@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { requireStudent } from "@/lib/auth/guards";
+import { processStudentWindow } from "@/lib/drafting/pipeline";
 import { formatTime } from "@/lib/format";
-import { errorCode, log } from "@/lib/log";
+import { log } from "@/lib/log";
 import { requestClock } from "@/lib/request-clock";
 import { copyForError, GENERIC_ERROR } from "@/lib/student/errors";
 import { setGoalShared } from "@/lib/student/goals";
@@ -35,7 +37,7 @@ function refusal(error: unknown, event: string): string {
   }
   const copy = copyForError(error);
   if (copy) return copy;
-  log.error(event, { errorCode: errorCode(error) });
+  log.error(event, error);
   return GENERIC_ERROR;
 }
 
@@ -66,7 +68,17 @@ export async function sendAction(_prev: FormState, form: FormData): Promise<Form
   const now = (await requestClock()).now();
   try {
     const v = fields(form);
-    await sendToTutor(actor, now, { ...v, moment: v.moment ?? "" });
+    const { windowId } = await sendToTutor(actor, now, { ...v, moment: v.moment ?? "" });
+    if (windowId) {
+      // Drafting checks the student's text (never rewrites it); the sweep is the backstop.
+      after(async () => {
+        try {
+          await processStudentWindow(windowId, { trigger: "student" });
+        } catch (error) {
+          log.error("student.check_after.failed", error, { windowId });
+        }
+      });
+    }
   } catch (error) {
     return { error: refusal(error, "student.send.failed") };
   }

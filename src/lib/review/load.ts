@@ -182,7 +182,7 @@ export async function loadReview(
     );
     const windowIds = windows.map((w) => String(w.id));
 
-    const [behind, flags, approvals, captures, markers, referrals, requests, goals] =
+    const [behind, flags, approvals, captures, markers, referrals, requests, goals, declines] =
       await Promise.all([
         tx.query<{
           window_id: string;
@@ -237,6 +237,11 @@ export async function loadReview(
             where student_id = any($1::uuid[]) order by created_at`,
           [ids],
         ),
+        tx.query<{ student_id: string; tutor_may_send_line: boolean }>(
+          `select student_id, tutor_may_send_line from public.student_submissions
+            where week_id = $1 and student_id = any($2::uuid[]) and declined_at is not null`,
+          [week.id, ids],
+        ),
       ]);
 
     const by = <T extends { window_id: string }>(list: T[]) => {
@@ -252,6 +257,12 @@ export async function loadReview(
     const referralBy = new Map<string, (typeof referrals)[number]>();
     for (const r of referrals) if (!referralBy.has(r.window_id)) referralBy.set(r.window_id, r);
     const rerecord = new Set(requests.map((r) => r.window_id));
+    const declined = new Map(
+      declines.map((d) => [
+        d.student_id,
+        { declined: true as const, tutorMaySendLine: d.tutor_may_send_line },
+      ]),
+    );
     const goalsBy = new Map<string, typeof goals>();
     for (const g of goals) goalsBy.set(g.student_id, [...(goalsBy.get(g.student_id) ?? []), g]);
 
@@ -349,6 +360,7 @@ export async function loadReview(
           ? { at: iso(referral.created_at)!, acknowledged: referral.acknowledged_at != null }
           : null,
         rerecordRequested: rerecord.has(id),
+        studentChoice: weekId === week.id ? (declined.get(student.id) ?? null) : null,
         goals: (goalsBy.get(student.id) ?? []).map((g) => ({
           id: g.id,
           question: g.question,
@@ -362,7 +374,10 @@ export async function loadReview(
     const present = new Set(rows.filter((r) => !r.carried).map((r) => r.studentId));
     for (const s of students) {
       if (present.has(s.id)) continue;
-      rows.push(emptyRow(s, section, week.id, week.number, absent.has(s.id), today));
+      rows.push({
+        ...emptyRow(s, section, week.id, week.number, absent.has(s.id), today),
+        studentChoice: declined.get(s.id) ?? null,
+      });
     }
     const order = new Map(students.map((s, i) => [s.id, i]));
     rows.sort(
@@ -424,6 +439,7 @@ function emptyRow(
     scheduledFor: null,
     referral: null,
     rerecordRequested: false,
+    studentChoice: null,
     goals: [],
     discardReason: null,
   };

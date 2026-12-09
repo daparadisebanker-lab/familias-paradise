@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
 
 import { Button, cn, Eyebrow, Record } from "@/components/ui";
 import { saveChildWordsAction, type ChildWordsState } from "@/lib/student/child-words-action";
@@ -26,6 +27,11 @@ export function ChildWordsCapture({
     saveChildWordsAction,
     { status: "idle" },
   );
+  const router = useRouter();
+  // The save changes the window (its hash, maybe its status): show the screen as it is now.
+  useEffect(() => {
+    if (state.status === "saved") router.refresh();
+  }, [state, router]);
   const [words, setWords] = useState(initial.words ?? "");
   const [agreed, setAgreed] = useState(initial.agreed);
   const length = [...words].length;

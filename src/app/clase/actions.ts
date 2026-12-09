@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { setSessionCookie } from "@/lib/auth/cookies";
 import { AuthError, type AuthErrorCode } from "@/lib/auth/errors";
-import { errorCode, log } from "@/lib/log";
+import { log } from "@/lib/log";
 import { requestClock } from "@/lib/request-clock";
 import { signInWithClassCode } from "@/lib/student/class-codes";
 
@@ -32,7 +32,7 @@ export async function enterWithClassCode(
     if (error instanceof AuthError) {
       return { value: raw, error: COPY[error.code] ?? COPY.code_invalid };
     }
-    log.error("auth.class_code.failed", { errorCode: errorCode(error) });
+    log.error("auth.class_code.failed", error);
     return { value: raw, error: "No pudimos continuar. Intente de nuevo en unos minutos." };
   }
   redirect("/estudiante");
