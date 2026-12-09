@@ -206,6 +206,38 @@ describeTable("guardians", () => {
       ]);
     expect(rows).toEqual([]);
   });
+  it("a guardian changes only their preferred name, never the import key or legal name", async () => {
+    const rosa = db.as.guardian("rosa_torres");
+    expect(
+      await rosa.query(
+        "update public.guardians set preferred_name = 'Rosita' where id = $1 returning id",
+        [SEED.guardians.rosa_torres],
+      ),
+    ).toHaveLength(1);
+    await expectRefused(
+      rosa.query("update public.guardians set external_ref = 'APO-0999' where id = $1", [
+        SEED.guardians.rosa_torres,
+      ]),
+      DENIED,
+    );
+    await expectRefused(
+      rosa.query("update public.guardians set full_name = 'Otra Persona' where id = $1", [
+        SEED.guardians.rosa_torres,
+      ]),
+      DENIED,
+    );
+  });
+  it("nobody signed in can ask whether a guardian consented for a child", async () => {
+    await expectRefused(
+      db.as
+        .guardian("rosa_torres")
+        .query("select app.guardian_has_data_consent($1, $2)", [
+          SEED.guardians.milagros_huaman,
+          SEED.students.camila,
+        ]),
+      DENIED,
+    );
+  });
 });
 
 describeTable("guardian_contacts", () => {
