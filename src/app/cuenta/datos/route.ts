@@ -10,8 +10,16 @@ import { requestClock } from "@/lib/request-clock";
  * the guardian's own withActor, so RLS bounds it.
  */
 export async function POST(request: Request): Promise<Response> {
+  // Same-origin check. The app's no-referrer policy makes browsers send "Origin: null" on
+  // form posts, so rely on Sec-Fetch-Site where present and compare an explicit Origin's
+  // host with the Host header (request.url may carry an internal host behind a proxy).
+  const site = request.headers.get("sec-fetch-site");
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (
+    (site && site !== "same-origin" && site !== "none") ||
+    (origin && origin !== "null" && safeHost(origin) !== host)
+  ) {
     return new Response("Forbidden", { status: 403 });
   }
   const actor = await getActor();
@@ -38,5 +46,13 @@ export async function POST(request: Request): Promise<Response> {
       status: 500,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
     });
+  }
+}
+
+function safeHost(origin: string): string | null {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
   }
 }
