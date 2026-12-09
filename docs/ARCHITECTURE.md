@@ -107,7 +107,7 @@ Status changes for windows go through `app.window_transitions` and `WINDOW_TRANS
 | `Clock` | system clock; demo clock offset to `FAMILIAS_DEMO_NOW` | — | `FAMILIAS_DEMO_NOW` |
 | `Transcriber` | fixture: returns the seed transcript for known audio | speech-to-text provider, after D-09 (Drafting) | `TRANSCRIBER` |
 | `Drafter` | fixture: deterministic draft from the transcript | Claude via `@anthropic-ai/sdk`, structured output (Drafting) | `DRAFTER` |
-| `Messenger` | fixture: writes to `outbox`, readable at `/dev/outbox` | WhatsApp Business + e-mail (Delivery) | `MESSENGER` |
+| `Messenger` | fixture: writes to `outbox`, readable at `/dev/outbox` | `live`: WhatsApp Cloud API + e-mail HTTP API, unverified against live services (`docs/DELIVERY.md` §5) | `MESSENGER` |
 | `MediaStore` | local disk (`MEDIA_DIR`) and memory (tests); signed `/media/…` URLs, 5 minutes | Supabase Storage, private bucket (Capture) | `MEDIA_STORE`, `MEDIA_DIR` |
 | `Monitor` | console | error monitoring vendor (Foundations, E0-07) | `MONITOR` |
 
@@ -117,7 +117,7 @@ To add a real adapter: implement the interface in the port's file (or a sibling)
 
 `src/lib/jobs/run.ts` → `runJob(job, key, fn)` claims a `job_runs` row for `(job, key)`; a second run with the same key returns `skipped` unless the first one failed. Keys are the Lima date or week, so a retry from the scheduler cannot send twice. Jobs run under `asSystem`.
 
-`/api/cron/[job]` checks `Authorization: Bearer $CRON_SECRET` (constant-time) and runs a job from `JOBS` in `src/lib/jobs/index.ts`. Two placeholders are registered: `entregar-ventanas` (E5-02, Friday 16:00 Lima) and `recordatorio-jueves` (E2-08). **Open:** there is no `vercel.json` yet; the Delivery owner adds the cron schedule (in UTC: Lima is UTC−5 all year) when the job is real.
+`/api/cron/[job]` checks `Authorization: Bearer $CRON_SECRET` (constant-time) and runs a job from `JOBS` in `src/lib/jobs/index.ts`. Registered: `entregar-ventanas` (E5-02, real: every five minutes, acts from Friday 16:00 Lima) and `recordatorio-jueves` (E2-08, placeholder). Schedules are in `vercel.json`, in UTC (Lima is UTC−5 all year); `docs/DELIVERY.md` §6 lists them and the jobs still to be added.
 
 ## 7. Areas, routes and guards
 
@@ -183,6 +183,8 @@ All are validated in `src/lib/env.ts` (server only; never import it from a clien
 | `PGLITE_DATA_DIR` | PGlite location, or `memory` | `.data/pglite` | — | — |
 | `AUTH_SECRET` | 32+ chars; keys per purpose derived from it | dev fallback | required | required |
 | `CRON_SECRET` | 16+ chars, Vercel Cron bearer | optional | required for cron | required |
+| `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_API_VERSION`, `WHATSAPP_TEMPLATE_LANGUAGE`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | WhatsApp Cloud API and webhook (`docs/DELIVERY.md` §5) | empty | empty | with `MESSENGER=live` |
+| `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | e-mail HTTP API | empty | empty | with `MESSENGER=live` |
 | `APP_URL` | absolute links in messages | `http://localhost:3100` | preview URL | production URL |
 | `TRANSCRIBER`, `DRAFTER`, `MESSENGER`, `MEDIA_STORE`, `MONITOR` | adapter choice (§5) | fixture/local/console | fixture | real adapters when they exist |
 | `MEDIA_DIR` | local media store | `.data/media` | — | — |

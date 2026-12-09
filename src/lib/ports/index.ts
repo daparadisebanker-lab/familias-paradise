@@ -4,6 +4,7 @@ import { systemClock, offsetClock, type Clock } from "./clock";
 import { createFixtureDrafter, type Drafter } from "./drafter";
 import { createLocalMediaStore, type MediaStore } from "./media";
 import { createFixtureMessenger, type Messenger } from "./messenger";
+import { createLiveMessenger } from "@/lib/delivery/adapters/live";
 import { createFixtureTranscriber, type Transcriber } from "./transcriber";
 
 export type { Clock } from "./clock";
@@ -38,8 +39,32 @@ function build(): Ports {
     media,
     transcriber: createFixtureTranscriber(media),
     drafter: createFixtureDrafter(),
-    messenger: createFixtureMessenger(),
+    messenger: e.MESSENGER === "live" ? liveMessenger(e) : createFixtureMessenger(),
   };
+}
+
+/** MESSENGER=live (Delivery, E5): each channel is on only when its variables are set. */
+function liveMessenger(e: ReturnType<typeof env>): Messenger {
+  return createLiveMessenger({
+    whatsapp:
+      e.WHATSAPP_PHONE_NUMBER_ID && e.WHATSAPP_ACCESS_TOKEN
+        ? {
+            phoneNumberId: e.WHATSAPP_PHONE_NUMBER_ID,
+            accessToken: e.WHATSAPP_ACCESS_TOKEN,
+            apiVersion: e.WHATSAPP_API_VERSION,
+            languageCode: e.WHATSAPP_TEMPLATE_LANGUAGE,
+          }
+        : null,
+    email:
+      e.EMAIL_PROVIDER && e.EMAIL_API_KEY && e.EMAIL_FROM
+        ? {
+            provider: e.EMAIL_PROVIDER,
+            apiKey: e.EMAIL_API_KEY,
+            from: e.EMAIL_FROM,
+            replyTo: e.EMAIL_REPLY_TO,
+          }
+        : null,
+  });
 }
 
 export function getPorts(): Ports {

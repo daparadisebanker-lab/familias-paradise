@@ -2,6 +2,7 @@ import { runThursdayReminder } from "@/lib/capture/reminder";
 import { getMessenger } from "@/lib/ports";
 import type { Clock } from "@/lib/ports/clock";
 import { limaDateKey } from "@/lib/format";
+import { deliveryJob } from "@/lib/delivery/cron";
 
 /**
  * Scheduled jobs, called by Vercel Cron at /api/cron/<name> (vercel.json, added by the
@@ -15,11 +16,9 @@ export interface JobDefinition {
 }
 
 export const JOBS: Record<string, JobDefinition> = {
-  // E5-02: Friday 4:00 p. m. delivery of approved windows. Owner: delivery workstream.
-  "entregar-ventanas": {
-    key: (clock) => limaDateKey(clock.now()),
-    run: async () => ({ delivered: 0, note: "not_implemented" }),
-  },
+  // E5-02: Friday 4:00 p. m. delivery of approved windows, then retries and the e-mail
+  // fallback. Owner: delivery workstream (src/lib/delivery, docs/DELIVERY.md).
+  "entregar-ventanas": deliveryJob,
   // E2-08: Thursday reminder to teachers. Owner: capture workstream.
   "recordatorio-jueves": {
     key: (clock) => limaDateKey(clock.now()),

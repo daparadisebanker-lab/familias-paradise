@@ -62,10 +62,12 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | access_links | — | — | — | — | — | — | — |
 | sessions | R: the session in use | same | same | same | same | same | same |
 | outbox | — | — | — | — | — | — | — |
+| delivery_messages | — | — | — (issues via `app.delivery_issues`) | — (same) | — | — | — (same) |
+| notification_preferences | R I U: own | — | — | — | — | — | R |
 | job_runs | — | — | — | — | — | — | R |
 | audit_log | I: about self | I: about self | I: about self | I: about self | I: about self | I: about self | R; I: about self |
 
-Referrals are accepted only for hard-week windows (trigger, §4). `app.week_coverage` and `app.equity_gaps` are also open to tutors, limited to their sections. `app.mark_window_opened` lets a guardian record the first open of a kid's delivered window.
+Referrals are accepted only for hard-week windows (trigger, §4). `app.week_coverage` and `app.equity_gaps` are also open to tutors, limited to their sections. `app.mark_window_opened` lets a guardian record the first open of a kid's delivered window. `app.delivery_issues(week)` (0500) returns delivery problems (sin canal, fallido, incierto, reintentando) with guardian and student ids: tutors and teachers for their sections, coordinators and admins for the school; other roles, guardians and students are refused. `app.delivery_channels` is `service_role` only.
 
 `anon` has no grants on any table (tested for every table in `tests/rls/anon.test.ts`); functions in schema `app` are executable only by `authenticated` and `service_role` (anon is refused, also tested there). Nobody signed in can delete from any table except `window_behind` (tutor, before delivery).
 
@@ -86,12 +88,15 @@ Referrals are accepted only for hard-week windows (trigger, §4). `app.week_cove
 | Approvals, deliveries, replies, windows, consents and the audit log are never deleted; the audit log and approvals are never updated | `app.forbid_mutation`, `consents_guard` | `append_only` |
 | Consents: only `revoked_at` may be set, once; only effective documents can be granted | `consents_guard`, `consents_check_document` | `consent_immutable`, `consent_document_not_effective` |
 | Referrals only for hard-week windows; only the acknowledgement changes | `psychology_referrals_guard` | `referral_requires_hard_week_window`, `referral_immutable` |
+| A delivery message starts `pendiente` and moves only forward (`pendiente → enviando → aceptado → entregado`, or `fallido` / `incierto` / `cancelado`); its guardian, week, channel, attempt and idempotency key never change; it is never deleted. An `incierto` message is never re-sent | `delivery_messages_guard`, `app.forbid_mutation`, unique `idempotency_key` | `delivery_message_initial_state`, `delivery_message_invalid_transition`, `delivery_message_identity_immutable`, `append_only` |
 | Content limits (moment 220, child's words 160, behind rows 120 and at most 3, question 80, …) | CHECK constraints, mirrored in `LIMITS` (compared by a test) | constraint violation |
 
 ## 5. Sign-in and links
 
 - **Codes** (E1-04, E1-05): 6 digits, 10 minutes, 5 attempts (wrong attempts are committed), 3 per destination per 15 minutes and 10 per day. Only an HMAC digest of the code and of the destination is stored. An unknown destination gets exactly the same response and the same rate-limit row, so the form does not reveal who is registered. Nothing is sent for it.
 - **Access links** (E5-04): 256-bit token, digest stored, one guardian, single use, 7 days. A link landing on another family's window lands on the guardian's home instead. The landing page spends the link only on a button press (POST): WhatsApp and e-mail previews fetch URLs and would otherwise burn it.
+- **Re-sent links** (E6-09): an expired or used link can ask for a new one, sent only to the guardian's channel on file (never to an address typed on the page), at most 3 per guardian per 24 h. The page shows only a masked destination. A link page never switches the signed-in person: another account's session is refused.
+- **Delivery webhook**: `POST /api/webhooks/whatsapp` accepts only bodies signed with `WHATSAPP_APP_SECRET` (HMAC-SHA256, constant-time compare), at most 256 KB, and only updates message status. 404 when not configured.
 - **Verification** (E1-06): a guardian without a verified, non-revoked link gets no session, by code or by link.
 - **Keys**: one `AUTH_SECRET`; HMAC-derived keys per purpose (`session`, `auth-code`, `access-link`, `destination`, `media-url`). Required in production (the app refuses to start sign-in without it).
 
