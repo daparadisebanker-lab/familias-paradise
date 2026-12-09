@@ -1,0 +1,764 @@
+import { asSystem, type Tx } from "@/lib/db";
+import type { PdpQuestion, Stage } from "@/lib/domain/enums";
+import { env } from "@/lib/env";
+import { limaParts } from "@/lib/format";
+import { runJob, type JobOutcome } from "@/lib/jobs/run";
+import { errorCode, log } from "@/lib/log";
+import { getClock, getDrafter, getMessenger, getTranscriber } from "@/lib/ports";
+
+import {
+  ScreenUnavailableError,
+  decide,
+  type BehindRow,
+  type Decision,
+  type DraftContext,
+} from "./core";
+import type { GoalRef, RutaRef, UnitRef } from "./linking";
+import { clip } from "./text";
+
+/**
+ * The drafting pipeline (E3), with the database. Two entry points other areas and the
+ * scheduler use:
+ *
+ *   processCapture(captureId)        capture → transcribe → screen → draft → checks →
+ *                                    window `listo` / `marcado` / `dificil`
+ *   processStudentWindow(windowId)   Global Secondary: checks on the student's own text
+ *                                    (never rewritten) → `listo` / `marcado` / `dificil`
+ *   processPending()                 the job `redactar-capturas`: everything waiting
+ *
+ * Safety under retries and concurrent runs:
+ *   - each capture is claimed through runJob("redactar-captura", captureId): a second run
+ *     while the first is running, or after it succeeded, is skipped; a failed run can be
+ *     retried. A claim older than 10 minutes that never finished is released by the sweep;
+ *   - every write is a compare-and-set on the window's status (and, for student text, on
+ *     the text itself): if the window moved meanwhile, the transaction rolls back;
+ *   - no transaction is held during a model or speech call.
+ * Every run (success, hard week, or error) is recorded in draft_runs (E3-08).
+ */
+export const DRAFTING_JOB = "redactar-capturas";
+export const CAPTURE_JOB = "redactar-captura";
+export const STUDENT_JOB = "revisar-ventana-estudiante";
+
+/** After this many failed runs for one capture the sweep stops retrying it. */
+export const MAX_ERROR_RUNS = 3;
+const STALE_CLAIM_MINUTES = 10;
+
+export type Trigger = "job" | "capture" | "student" | "manual";
+
+type CaptureRow = {
+  capture_id: string;
+  student_id: string;
+  staff_id: string;
+  week_id: string;
+  audio_path: string | null;
+  transcript: string | null;
+  observed_on: string;
+  window_id: string | null;
+  status: string | null;
+  stage_variant: string | null;
+  first_name: string;
+  section_id: string;
+  stage: Stage;
+  grade_label: string;
+  tutor_staff_id: string | null;
+  school_year: number;
+  week_number: number;
+};
+
+const CAPTURE_SQL = `
+  select c.id as capture_id, c.student_id, c.staff_id, c.week_id, c.audio_path, c.transcript,
+         to_char(c.observed_on, 'YYYY-MM-DD') as observed_on,
+         w.id as window_id, w.status::text as status, w.stage_variant::text as stage_variant,
+         s.first_name, s.section_id, sec.stage::text as stage, sec.grade_label, sec.tutor_staff_id,
+         wk.school_year, wk.number as week_number
+    from public.captures c
+    join public.students s on s.id = c.student_id
+    join public.sections sec on sec.id = s.section_id
+    join public.weeks wk on wk.id = c.week_id
+    left join lateral (
+      select w.* from public.windows w
+       where w.capture_id = c.id or (w.student_id = c.student_id and w.week_id = c.week_id)
+       order by (w.capture_id = c.id) desc nulls last
+       limit 1
+    ) w on true
+   where c.id = $1`;
+
+/** Bimester of a school week (assumption until the school calendar is loaded: 10 weeks each). */
+export function bimesterOfWeek(week: number): number {
+  return Math.min(4, Math.max(1, Math.ceil(week / 10)));
+}
+
+async function loadRecords(
+  tx: Tx,
+  args: {
+    sectionId: string;
+    studentId: string;
+    observedOn: string | null;
+    schoolYear: number;
+    weekNumber: number;
+  },
+): Promise<Pick<DraftContext, "roster" | "staffFirstNames" | "units" | "goals" | "ruta">> {
+  const roster = await tx.query<{ id: string; first_name: string; last_name: string }>(
+    "select id, first_name, last_name from public.students where section_id = $1 and active order by first_name",
+    [args.sectionId],
+  );
+  const staff = await tx.query<{ display_name: string }>("select display_name from public.staff");
+  const staffFirstNames = staff
+    .map((s) =>
+      s.display_name
+        .split(/\s+/)
+        .find((p) => p.length > 2 && !/^(prof|miss|ps|mr|mrs)\.?$/i.test(p)),
+    )
+    .filter((x): x is string => Boolean(x));
+
+  const unitRows = await tx.query<{
+    id: string;
+    area: string;
+    title: string;
+    bimester: number;
+    outcomes: { code: string; text: string }[];
+    starts_on: string | null;
+    ends_on: string | null;
+  }>(
+    `select id, area, title, bimester, outcomes,
+            to_char(starts_on, 'YYYY-MM-DD') as starts_on, to_char(ends_on, 'YYYY-MM-DD') as ends_on
+       from public.syllabus_units where section_id = $1 order by bimester desc, area, unit`,
+    [args.sectionId],
+  );
+  const bimester = bimesterOfWeek(args.weekNumber);
+  const d = args.observedOn;
+  const current = (u: (typeof unitRows)[number]) =>
+    d && u.starts_on && u.ends_on ? u.starts_on <= d && d <= u.ends_on : u.bimester === bimester;
+  // Current units first, then earlier ones (a moment can draw on what was learnt before).
+  const units: UnitRef[] = [
+    ...unitRows.filter(current),
+    ...unitRows.filter(
+      (u) => !current(u) && (u.starts_on && d ? u.starts_on <= d : u.bimester <= bimester),
+    ),
+  ]
+    .slice(0, 12)
+    .map((u) => ({
+      id: u.id,
+      area: u.area,
+      title: u.title,
+      bimester: u.bimester,
+      outcomes: u.outcomes ?? [],
+    }));
+
+  // E3-04: only goals the student shared with the family may reach family-facing text.
+  const goals = await tx.query<{ id: string; question: PdpQuestion; text: string }>(
+    `select id, question::text as question, text from public.mapa_goals
+      where student_id = $1 and shared_with_family order by updated_at desc limit 6`,
+    [args.studentId],
+  );
+  const month = d ? Number(d.slice(5, 7)) : null;
+  const ruta = month
+    ? await tx.maybeOne<RutaRef>(
+        "select id, title, practice from public.ruta_practices where school_year = $1 and month = $2",
+        [args.schoolYear, month],
+      )
+    : null;
+  return {
+    roster: roster.map((r) => ({
+      studentId: r.id,
+      firstName: r.first_name,
+      lastName: r.last_name,
+    })),
+    staffFirstNames,
+    units,
+    goals: goals as GoalRef[],
+    ruta,
+  };
+}
+
+function mimeOf(path: string): string {
+  const ext = path.split(".").pop()?.toLowerCase();
+  return ext === "webm"
+    ? "audio/webm"
+    : ext === "mp4" || ext === "m4a"
+      ? "audio/mp4"
+      : ext === "ogg"
+        ? "audio/ogg"
+        : "audio/wav";
+}
+
+interface RunRecord {
+  windowId: string;
+  captureId: string | null;
+  decision: Decision | null;
+  transcribeMs: number | null;
+  error: string | null;
+  trigger: Trigger;
+  sensitiveBy?: "screen_unavailable";
+}
+
+async function recordRun(tx: Tx, r: RunRecord): Promise<void> {
+  const d = r.decision;
+  const drafter = getDrafter().name;
+  await tx.query(
+    `insert into public.draft_runs
+       (window_id, capture_id, prompt_version, model, input_tokens, output_tokens, cost_usd_micros,
+        latency_ms, transcribe_ms, outcome, error, checks, reason, suggestion, sensitive_categories,
+        sensitive_by, drafter, transcriber, cache_read_tokens, cache_write_tokens, dropped_rows,
+        injection_found, drafter_called, trigger)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13, $14, $15::text[], $16, $17, $18,
+             $19, $20, $21, $22, $23, $24)`,
+    [
+      r.windowId,
+      r.captureId,
+      clip(d?.run.promptVersion ?? "gate-1", 40),
+      clip(d?.run.model ?? "none", 80),
+      d?.run.usage.inputTokens ?? 0,
+      d?.run.usage.outputTokens ?? 0,
+      d?.run.usage.costUsdMicros ?? 0,
+      d?.run.latencyMs ?? 0,
+      r.transcribeMs,
+      r.error ? (r.sensitiveBy ? "dificil" : "error") : d!.outcome,
+      r.error ? clip(r.error, 500) : null,
+      JSON.stringify(d?.checks ?? {}),
+      d?.reason ??
+        (r.sensitiveBy ? "No se pudo revisar si es un tema sensible: la escribe usted." : null),
+      d?.suggestion ?? null,
+      d?.sensitive?.categories ?? [],
+      r.sensitiveBy ?? d?.sensitive?.by ?? null,
+      clip(drafter, 40),
+      clip(getTranscriber().name, 40),
+      d?.run.usage.cacheReadTokens ?? 0,
+      d?.run.usage.cacheWriteTokens ?? 0,
+      Math.min(10, d?.droppedRows ?? 0),
+      d?.injectionFound ?? false,
+      d?.drafterCalled ?? false,
+      r.trigger,
+    ],
+  );
+}
+
+/** Tell the tutor a window needs their own words (no content in the message). */
+async function notifyTutor(tx: Tx, windowId: string, tutorId: string | null): Promise<void> {
+  if (!tutorId) return;
+  const tutor = await tx.maybeOne<{ email: string }>(
+    "select email from public.staff_private where staff_id = $1",
+    [tutorId],
+  );
+  if (!tutor) return;
+  await getMessenger().send(
+    {
+      channel: "email",
+      to: tutor.email,
+      template: "aviso_semana_dificil",
+      variables: { url: `${env().APP_URL}/docente/revision` },
+      idempotencyKey: `dificil:${windowId}`,
+    },
+    tx,
+  );
+}
+
+/** Route a window to the hard-week path: no draft, the tutor writes it (constraint-safe). */
+async function routeToDificil(
+  tx: Tx,
+  args: { windowId: string; from: string[]; tutorId: string | null },
+): Promise<boolean> {
+  const moved = await tx.maybeOne<{ id: string }>(
+    `update public.windows
+        set stage_variant = 'dificil', status = 'dificil', drafted_by = null,
+            moment = null, question = null, question_guidance = null, child_words = null,
+            tutor_line = null, photo_path = null, photo_alt = null, ruta_practice_id = null
+      where id = $1 and status::text = any($2::text[]) and stage_variant <> 'dificil'
+      returning id`,
+    [args.windowId, args.from],
+  );
+  if (!moved) return false;
+  await tx.query("delete from public.window_behind where window_id = $1", [args.windowId]);
+  await notifyTutor(tx, args.windowId, args.tutorId);
+  return true;
+}
+
+async function writeContent(
+  tx: Tx,
+  args: {
+    windowId: string;
+    decision: Decision;
+    sectionId: string;
+    studentId: string;
+    expect: { status: string; moment?: string | null; question?: string | null };
+    draftedBy: "pipeline" | "student";
+    authorStaffId: string | null;
+    observedOn: string | null;
+  },
+): Promise<boolean> {
+  const d = args.decision;
+  const c = d.content;
+  // Re-verify every source against the database inside the write (never trust the model,
+  // and the records could have changed since the context was loaded).
+  let rows: BehindRow[] = c?.behind ?? [];
+  const unitIds = rows
+    .filter((r) => r.source_ref?.startsWith("syllabus:"))
+    .map((r) => r.source_ref!.slice(9));
+  const goalIds = rows
+    .filter((r) => r.source_ref?.startsWith("mapa:"))
+    .map((r) => r.source_ref!.slice(5));
+  const okUnits = new Set(
+    (
+      await tx.query<{ id: string }>(
+        "select id::text as id from public.syllabus_units where section_id = $1 and id::text = any($2::text[])",
+        [args.sectionId, unitIds],
+      )
+    ).map((r) => r.id),
+  );
+  const okGoals = new Set(
+    (
+      await tx.query<{ id: string }>(
+        "select id::text as id from public.mapa_goals where student_id = $1 and shared_with_family and id::text = any($2::text[])",
+        [args.studentId, goalIds],
+      )
+    ).map((r) => r.id),
+  );
+  rows = rows.filter((r) => {
+    const ref = r.source_ref ?? "";
+    if (ref.startsWith("syllabus:")) return okUnits.has(ref.slice(9));
+    if (ref.startsWith("mapa:")) return okGoals.has(ref.slice(5));
+    return true;
+  });
+
+  // Compare-and-set: the window must still be where we found it.
+  const guard =
+    args.expect.status === "transcrito"
+      ? await tx.maybeOne<{ id: string }>(
+          `update public.windows set status = 'borrador', drafted_by = $2
+            where id = $1 and status = 'transcrito' and stage_variant <> 'dificil' returning id`,
+          [args.windowId, args.draftedBy],
+        )
+      : await tx.maybeOne<{ id: string }>(
+          `select id from public.windows
+            where id = $1 and status::text = $2 and stage_variant <> 'dificil'
+              and coalesce(moment, '') = coalesce($3, '') and coalesce(question, '') = coalesce($4, '')
+            for update`,
+          [
+            args.windowId,
+            args.expect.status,
+            args.expect.moment ?? null,
+            args.expect.question ?? null,
+          ],
+        );
+  if (!guard) return false;
+
+  await tx.query(
+    `update public.windows
+        set moment = $2, question = $3, question_guidance = $4, child_words = $5,
+            tutor_line = coalesce($6, tutor_line), pdp_question = coalesce($7::public.pdp_question, pdp_question),
+            ruta_practice_id = $8, author_staff_id = coalesce($9, author_staff_id),
+            observed_on = coalesce($10::date, observed_on)
+      where id = $1`,
+    [
+      args.windowId,
+      c?.moment ?? null,
+      c?.question ?? null,
+      c?.question_guidance ?? null,
+      c?.child_words ?? null,
+      c?.tutor_line ?? null,
+      c?.pdp_question ?? null,
+      c?.ruta_practice_id ?? null,
+      args.authorStaffId,
+      args.observedOn,
+    ],
+  );
+  await tx.query("delete from public.window_behind where window_id = $1", [args.windowId]);
+  for (const [i, r] of rows.entries()) {
+    await tx.query(
+      "insert into public.window_behind (window_id, position, kind, label, text, source_ref) values ($1, $2, $3, $4, $5, $6)",
+      [args.windowId, i + 1, r.kind, r.label, r.text, r.source_ref],
+    );
+  }
+  // Earlier open flags were about earlier text: this run's checks replace them.
+  await tx.query(
+    "update public.window_flags set resolved_at = now() where window_id = $1 and resolved_at is null",
+    [args.windowId],
+  );
+  for (const f of d.flags) {
+    await tx.query(
+      'insert into public.window_flags (window_id, "check", message, suggestion) values ($1, $2, $3, $4)',
+      [args.windowId, f.check, f.message, f.suggestion],
+    );
+  }
+  await tx.query("update public.windows set status = $2 where id = $1", [args.windowId, d.outcome]);
+  return true;
+}
+
+export interface ProcessResult {
+  windowId: string | null;
+  outcome: "listo" | "marcado" | "dificil" | "skipped" | "conflict";
+  reason?: string;
+}
+
+/** Transcribe if needed; returns the transcript and the time it took. */
+async function ensureTranscript(row: CaptureRow): Promise<{ text: string; ms: number | null }> {
+  if (row.transcript && row.transcript.trim()) return { text: row.transcript, ms: null };
+  if (!row.audio_path) throw new Error("capture_without_audio: nothing to transcribe");
+  const t = await getTranscriber().transcribe({
+    audioPath: row.audio_path,
+    mimeType: mimeOf(row.audio_path),
+    language: "es-PE",
+  });
+  const text = clip(t.text.trim(), 2000);
+  await asSystem("drafting.transcribe", async (tx) => {
+    await tx.query(
+      "update public.captures set transcript = $2, transcribed_at = $3 where id = $1 and transcript is null",
+      [row.capture_id, text, getClock().now()],
+    );
+    await tx.query(
+      "update public.windows set status = 'transcrito' where id = $1 and status = 'capturado'",
+      [row.window_id],
+    );
+  });
+  return { text, ms: t.ms };
+}
+
+async function draftCapture(captureId: string, trigger: Trigger): Promise<ProcessResult> {
+  const row = await asSystem("drafting.load", (tx) =>
+    tx.maybeOne<CaptureRow>(CAPTURE_SQL, [captureId]),
+  );
+  if (!row) throw new Error("capture_not_found");
+  if (!row.window_id || !row.status)
+    return { windowId: null, outcome: "skipped", reason: "no_window" };
+  if (row.stage_variant === "dificil" || !["capturado", "transcrito"].includes(row.status)) {
+    return { windowId: row.window_id, outcome: "skipped", reason: `status_${row.status}` };
+  }
+  const windowId = row.window_id;
+
+  let transcribeMs: number | null = null;
+  try {
+    const t = await ensureTranscript(row);
+    transcribeMs = t.ms;
+    const records = await asSystem("drafting.load", (tx) =>
+      loadRecords(tx, {
+        sectionId: row.section_id,
+        studentId: row.student_id,
+        observedOn: row.observed_on,
+        schoolYear: row.school_year,
+        weekNumber: row.week_number,
+      }),
+    );
+    const studentText =
+      row.stage === "global_secondary"
+        ? await asSystem("drafting.load", (tx) =>
+            tx.maybeOne<{ moment: string; question: string | null }>(
+              `select moment, question from public.student_submissions
+                where student_id = $1 and week_id = $2 and share_with_family and status in ('enviado', 'usado')`,
+              [row.student_id, row.week_id],
+            ),
+          )
+        : null;
+    const ctx: DraftContext = {
+      captureId: row.capture_id,
+      windowId,
+      studentId: row.student_id,
+      firstName: row.first_name,
+      stage: row.stage,
+      gradeLabel: row.grade_label,
+      sectionId: row.section_id,
+      observedOn: row.observed_on,
+      studentText,
+      ...records,
+    };
+    const decision = await decide({ ctx, transcript: t.text, drafter: getDrafter() });
+
+    return await asSystem("drafting.write", async (tx) => {
+      if (decision.outcome === "dificil") {
+        await recordRun(tx, { windowId, captureId, decision, transcribeMs, error: null, trigger });
+        const moved = await routeToDificil(tx, {
+          windowId,
+          from: ["capturado", "transcrito"],
+          tutorId: row.tutor_staff_id,
+        });
+        if (!moved) throw new Error("drafting_conflict: window changed during drafting");
+        return { windowId, outcome: "dificil" as const, reason: decision.reason ?? undefined };
+      }
+      const ok = await writeContent(tx, {
+        windowId,
+        decision,
+        sectionId: row.section_id,
+        studentId: row.student_id,
+        expect: { status: "transcrito" },
+        draftedBy: row.stage === "global_secondary" ? "student" : "pipeline",
+        authorStaffId: row.staff_id,
+        observedOn: row.observed_on,
+      });
+      if (!ok) throw new Error("drafting_conflict: window changed during drafting");
+      await recordRun(tx, { windowId, captureId, decision, transcribeMs, error: null, trigger });
+      return { windowId, outcome: decision.outcome, reason: decision.reason ?? undefined };
+    });
+  } catch (error) {
+    const code = errorCode(error);
+    if (code === "drafting_conflict") return { windowId, outcome: "conflict" };
+    const failures = await asSystem("drafting.fail", async (tx) => {
+      const prior = await tx.one<{ n: number }>(
+        "select count(*)::int as n from public.draft_runs where capture_id = $1 and outcome = 'error'",
+        [captureId],
+      );
+      const screenDown = error instanceof ScreenUnavailableError;
+      // Fails closed: when the sensitive-topic screen keeps failing, the tutor writes it.
+      if (screenDown && prior.n + 1 >= MAX_ERROR_RUNS) {
+        await recordRun(tx, {
+          windowId,
+          captureId,
+          decision: null,
+          transcribeMs,
+          error: code,
+          trigger,
+          sensitiveBy: "screen_unavailable",
+        });
+        await routeToDificil(tx, {
+          windowId,
+          from: ["capturado", "transcrito"],
+          tutorId: row.tutor_staff_id,
+        });
+        return -1;
+      }
+      await recordRun(tx, {
+        windowId,
+        captureId,
+        decision: null,
+        transcribeMs,
+        error: code,
+        trigger,
+      });
+      return prior.n + 1;
+    });
+    if (failures === -1) return { windowId, outcome: "dificil", reason: "screen_unavailable" };
+    throw error;
+  }
+}
+
+/**
+ * Draft one capture (idempotent, safe under concurrent calls). Call it right after a
+ * capture is stored (e.g. in `after()`), or let the `redactar-capturas` job find it.
+ */
+export async function processCapture(
+  captureId: string,
+  options: { trigger?: Trigger } = {},
+): Promise<JobOutcome & { result?: ProcessResult }> {
+  let result: ProcessResult | undefined;
+  const outcome = await runJob(CAPTURE_JOB, captureId, async () => {
+    const started = Date.now();
+    result = await draftCapture(captureId, options.trigger ?? "capture");
+    log.info("drafting.capture", { outcome: result.outcome, ms: Date.now() - started });
+    return { outcome: result.outcome, window_id: result.windowId };
+  });
+  return { ...outcome, result };
+}
+
+type StudentWindowRow = {
+  window_id: string;
+  student_id: string;
+  week_id: string;
+  status: string;
+  stage_variant: string;
+  drafted_by: string | null;
+  moment: string | null;
+  question: string | null;
+  capture_id: string | null;
+  observed_on: string | null;
+  first_name: string;
+  section_id: string;
+  stage: Stage;
+  grade_label: string;
+  tutor_staff_id: string | null;
+  school_year: number;
+  week_number: number;
+  week_ends_on: string;
+  content_key: string;
+};
+
+const STUDENT_WINDOW_SQL = `
+  select w.id as window_id, w.student_id, w.week_id, w.status::text as status,
+         w.stage_variant::text as stage_variant, w.drafted_by::text as drafted_by, w.moment, w.question,
+         w.capture_id, to_char(w.observed_on, 'YYYY-MM-DD') as observed_on,
+         s.first_name, s.section_id, sec.stage::text as stage, sec.grade_label, sec.tutor_staff_id,
+         wk.school_year, wk.number as week_number, to_char(wk.ends_on, 'YYYY-MM-DD') as week_ends_on,
+         md5(coalesce(w.moment, '') || '|' || coalesce(w.question, '')) as content_key
+    from public.windows w
+    join public.students s on s.id = w.student_id
+    join public.sections sec on sec.id = s.section_id
+    join public.weeks wk on wk.id = w.week_id
+   where w.id = $1`;
+
+async function checkStudentWindow(windowId: string, trigger: Trigger): Promise<ProcessResult> {
+  const row = await asSystem("drafting.load", (tx) =>
+    tx.maybeOne<StudentWindowRow>(STUDENT_WINDOW_SQL, [windowId]),
+  );
+  if (!row) throw new Error("window_not_found");
+  if (
+    row.stage !== "global_secondary" ||
+    row.drafted_by !== "student" ||
+    row.status !== "borrador" ||
+    !row.moment
+  ) {
+    return { windowId, outcome: "skipped", reason: "not_student_text" };
+  }
+  const observedOn = row.observed_on ?? row.week_ends_on;
+  const records = await asSystem("drafting.load", (tx) =>
+    loadRecords(tx, {
+      sectionId: row.section_id,
+      studentId: row.student_id,
+      observedOn,
+      schoolYear: row.school_year,
+      weekNumber: row.week_number,
+    }),
+  );
+  const existing = await asSystem("drafting.load", (tx) =>
+    tx.query<BehindRow>(
+      "select kind::text as kind, label, text, source_ref from public.window_behind where window_id = $1 order by position",
+      [windowId],
+    ),
+  );
+  const ctx: DraftContext = {
+    captureId: null,
+    windowId,
+    studentId: row.student_id,
+    firstName: row.first_name,
+    stage: row.stage,
+    gradeLabel: row.grade_label,
+    sectionId: row.section_id,
+    observedOn,
+    studentText: { moment: row.moment, question: row.question },
+    existingBehind: existing,
+    ...records,
+  };
+  const decision = await decide({
+    ctx,
+    transcript: [row.moment, row.question].filter(Boolean).join("\n"),
+    drafter: getDrafter(),
+  });
+  return asSystem("drafting.write", async (tx) => {
+    if (decision.outcome === "dificil") {
+      await recordRun(tx, {
+        windowId,
+        captureId: null,
+        decision,
+        transcribeMs: null,
+        error: null,
+        trigger,
+      });
+      const moved = await routeToDificil(tx, {
+        windowId,
+        from: ["borrador"],
+        tutorId: row.tutor_staff_id,
+      });
+      return moved
+        ? { windowId, outcome: "dificil" as const }
+        : { windowId, outcome: "conflict" as const };
+    }
+    const ok = await writeContent(tx, {
+      windowId,
+      decision,
+      sectionId: row.section_id,
+      studentId: row.student_id,
+      expect: { status: "borrador", moment: row.moment, question: row.question },
+      draftedBy: "student",
+      authorStaffId: null,
+      observedOn: null,
+    });
+    if (!ok) return { windowId, outcome: "conflict" as const };
+    await recordRun(tx, {
+      windowId,
+      captureId: null,
+      decision,
+      transcribeMs: null,
+      error: null,
+      trigger,
+    });
+    return { windowId, outcome: decision.outcome, reason: decision.reason ?? undefined };
+  });
+}
+
+/**
+ * Global Secondary: run the checks on the student's own text (never rewritten). Keyed by
+ * the text itself, so an edit by the student is checked again and a retry is not.
+ */
+export async function processStudentWindow(
+  windowId: string,
+  options: { trigger?: Trigger } = {},
+): Promise<JobOutcome & { result?: ProcessResult }> {
+  const key = await asSystem("drafting.load", (tx) =>
+    tx.maybeOne<{ k: string }>(
+      "select md5(coalesce(moment, '') || '|' || coalesce(question, '')) as k from public.windows where id = $1",
+      [windowId],
+    ),
+  );
+  if (!key) throw new Error("window_not_found");
+  let result: ProcessResult | undefined;
+  const outcome = await runJob(STUDENT_JOB, `${windowId}:${key.k}`, async () => {
+    result = await checkStudentWindow(windowId, options.trigger ?? "student");
+    return { outcome: result.outcome, window_id: windowId };
+  });
+  return { ...outcome, result };
+}
+
+export interface PendingSummary extends Record<string, unknown> {
+  captures: number;
+  studentWindows: number;
+  outcomes: Record<string, number>;
+  failed: number;
+  released: number;
+}
+
+/**
+ * The job `redactar-capturas`: release stale claims, then draft every capture waiting
+ * (`capturado`, `transcrito`) and check every student-written window in `borrador`.
+ */
+export async function processPending(options: { limit?: number } = {}): Promise<PendingSummary> {
+  const limit = options.limit ?? 50;
+  const { released, captures, studentWindows } = await asSystem("drafting.sweep", async (tx) => {
+    const releasedRows = await tx.query(
+      `update public.job_runs set status = 'failed', finished_at = now(), error = 'stale_claim'
+        where job in ($1, $2) and status = 'running' and started_at < now() - make_interval(mins => $3)
+        returning id`,
+      [CAPTURE_JOB, STUDENT_JOB, STALE_CLAIM_MINUTES],
+    );
+    const caps = await tx.query<{ id: string }>(
+      `select c.id from public.windows w join public.captures c on c.id = w.capture_id
+        where w.status in ('capturado', 'transcrito') and w.stage_variant <> 'dificil'
+          and (select count(*) from public.draft_runs d where d.capture_id = c.id and d.outcome = 'error') < $2
+        order by c.created_at limit $1`,
+      [limit, MAX_ERROR_RUNS],
+    );
+    const students = await tx.query<{ id: string }>(
+      `select w.id from public.windows w
+         join public.students s on s.id = w.student_id
+         join public.sections sec on sec.id = s.section_id
+        where w.status = 'borrador' and w.drafted_by = 'student' and w.moment is not null
+          and sec.stage = 'global_secondary'
+        order by w.updated_at limit $1`,
+      [limit],
+    );
+    return {
+      released: releasedRows.length,
+      captures: caps.map((c) => c.id),
+      studentWindows: students.map((s) => s.id),
+    };
+  });
+
+  const outcomes: Record<string, number> = {};
+  let failed = 0;
+  const count = (o: JobOutcome & { result?: ProcessResult }) => {
+    if (o.status === "failed") failed++;
+    const k = o.status === "succeeded" ? (o.result?.outcome ?? "done") : o.status;
+    outcomes[k] = (outcomes[k] ?? 0) + 1;
+  };
+  for (const id of captures) count(await processCapture(id, { trigger: "job" }));
+  for (const id of studentWindows) count(await processStudentWindow(id, { trigger: "job" }));
+  return {
+    captures: captures.length,
+    studentWindows: studentWindows.length,
+    outcomes,
+    failed,
+    released,
+  };
+}
+
+/** Idempotency key of the sweep: one run per Lima minute (a doubled cron call does nothing). */
+export function sweepKey(now: Date): string {
+  const p = limaParts(now);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
+}

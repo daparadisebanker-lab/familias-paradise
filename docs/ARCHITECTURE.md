@@ -106,7 +106,7 @@ Status changes for windows go through `app.window_transitions` and `WINDOW_TRANS
 |---|---|---|---|
 | `Clock` | system clock; demo clock offset to `FAMILIAS_DEMO_NOW` | — | `FAMILIAS_DEMO_NOW` |
 | `Transcriber` | fixture: returns the seed transcript for known audio | speech-to-text provider, after D-09 (Drafting) | `TRANSCRIBER` |
-| `Drafter` | fixture: deterministic draft from the transcript | Claude via `@anthropic-ai/sdk`, structured output (Drafting) | `DRAFTER` |
+| `Drafter` | fixture: deterministic draft from the transcript | Claude via `@anthropic-ai/sdk` (`src/lib/drafting/adapters/claude.ts`, prompts in `/prompts`), built and **off by default**; see `docs/DRAFTING.md` (Drafting) | `DRAFTER`, `ANTHROPIC_API_KEY`, `DRAFTER_MODEL`, `DRAFTER_EFFORT`, `DRAFTER_TIMEOUT_MS` |
 | `Messenger` | fixture: writes to `outbox`, readable at `/dev/outbox` | `live`: WhatsApp Cloud API + e-mail HTTP API, unverified against live services (`docs/DELIVERY.md` §5) | `MESSENGER` |
 | `MediaStore` | local disk (`MEDIA_DIR`) and memory (tests); signed `/media/…` URLs, 5 minutes | Supabase Storage, private bucket (Capture) | `MEDIA_STORE`, `MEDIA_DIR` |
 | `Monitor` | console | error monitoring vendor (Foundations, E0-07) | `MONITOR` |
@@ -187,6 +187,8 @@ All are validated in `src/lib/env.ts` (server only; never import it from a clien
 | `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | e-mail HTTP API | empty | empty | with `MESSENGER=live` |
 | `APP_URL` | absolute links in messages | `http://localhost:3100` | preview URL | production URL |
 | `TRANSCRIBER`, `DRAFTER`, `MESSENGER`, `MEDIA_STORE`, `MONITOR` | adapter choice (§5) | fixture/local/console | fixture | real adapters when they exist |
+| `ANTHROPIC_API_KEY` | Claude drafter key (`DRAFTER=claude` only) | empty | only to run the eval against Claude | after D-09 and legal review |
+| `DRAFTER_MODEL`, `DRAFTER_EFFORT`, `DRAFTER_TIMEOUT_MS` | Claude drafter model, effort of the draft call, per-call timeout (ms) | `claude-opus-5-5`, `medium`, 30000 | same | same |
 | `MEDIA_DIR` | local media store | `.data/media` | — | — |
 | `LOG_LEVEL` | `debug`…`error` | `info` | `info` | `info` |
 | `FAMILIAS_DEMO` | enable demo mode (§11) | 1 | 1 with fictional data only | **never** |

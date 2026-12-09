@@ -7,6 +7,7 @@ import { replyReminderKey, sendReplyReminders } from "@/lib/replies/reminders";
 import { reportJobKey, sendLeadershipReport } from "@/lib/insights/report";
 import { getMediaStore } from "@/lib/ports";
 import { runCaptureAudioRetention } from "@/lib/admin/retention";
+import { DRAFTING_JOB, processPending, sweepKey } from "@/lib/drafting/pipeline";
 
 /**
  * Scheduled jobs, called by Vercel Cron at /api/cron/<name> (vercel.json, added by the
@@ -43,5 +44,11 @@ export const JOBS: Record<string, JobDefinition> = {
   "retencion-audio": {
     key: (clock) => limaDateKey(clock.now()),
     run: (clock) => runCaptureAudioRetention(clock.now(), getMediaStore()),
+  },
+  // E3-02/E3-05: draft every capture waiting and check student-written windows. Owner:
+  // drafting workstream. Schedule (e.g. every 5 minutes) is added with vercel.json.
+  [DRAFTING_JOB]: {
+    key: (clock) => sweepKey(clock.now()),
+    run: async () => processPending(),
   },
 };

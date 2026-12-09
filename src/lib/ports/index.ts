@@ -1,6 +1,8 @@
 import { env, isDemo } from "@/lib/env";
 
 import { systemClock, offsetClock, type Clock } from "./clock";
+import { createClaudeDrafter } from "@/lib/drafting/adapters/claude";
+
 import { createFixtureDrafter, type Drafter } from "./drafter";
 import { createLocalMediaStore, type MediaStore } from "./media";
 import { createFixtureMessenger, type Messenger } from "./messenger";
@@ -31,6 +33,17 @@ export interface Ports {
 
 let ports: Ports | null = null;
 
+function buildDrafter(e: ReturnType<typeof env>): Drafter {
+  if (e.DRAFTER !== "claude") return createFixtureDrafter();
+  if (!e.ANTHROPIC_API_KEY) throw new Error("DRAFTER=claude requires ANTHROPIC_API_KEY.");
+  return createClaudeDrafter({
+    apiKey: e.ANTHROPIC_API_KEY,
+    model: e.DRAFTER_MODEL,
+    effort: e.DRAFTER_EFFORT,
+    timeoutMs: e.DRAFTER_TIMEOUT_MS,
+  });
+}
+
 function build(): Ports {
   const e = env();
   const media = createLocalMediaStore(e.MEDIA_DIR);
@@ -38,7 +51,7 @@ function build(): Ports {
     clock: isDemo(e) && e.FAMILIAS_DEMO_NOW ? offsetClock(e.FAMILIAS_DEMO_NOW) : systemClock,
     media,
     transcriber: createFixtureTranscriber(media),
-    drafter: createFixtureDrafter(),
+    drafter: buildDrafter(e),
     messenger: e.MESSENGER === "live" ? liveMessenger(e) : createFixtureMessenger(),
   };
 }
