@@ -289,7 +289,7 @@ begin
 end
 $$;
 
--- ── Cost (E14-07): recorded run costs between two instants, within the actor's stages ─
+-- ── Cost (E14-07): recorded run costs for weeks sent between two instants, within the actor's stages ─
 create function app.insights_cost(p_from timestamptz, p_to timestamptz)
 returns table (runs integer, windows integer, cost_usd_micros bigint)
 language plpgsql stable security definer set search_path = ''
@@ -306,7 +306,10 @@ begin
     join public.windows w on w.id = r.window_id
     join public.students st on st.id = w.student_id
     join public.sections s on s.id = st.section_id
-   where r.created_at >= p_from and r.created_at < p_to
+    join public.weeks wk on wk.id = w.week_id
+   -- A run counts in the month its window's week is sent, so a re-draft on
+   -- Monday still lands in the month of the window it served.
+   where wk.send_at >= p_from and wk.send_at < p_to
      and s.stage in (select app.insights_stages());
 end
 $$;
