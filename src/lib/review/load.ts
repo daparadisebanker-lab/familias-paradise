@@ -1,10 +1,10 @@
 import { withActor, type Actor, type Tx } from "@/lib/db";
-type StaffActor = Extract<Actor, { kind: "staff" }>;
 import type { BehindKind, PdpQuestion, Stage, StageVariant, WindowCheck, WindowStatus } from "@/lib/domain/enums";
 import { ageOn, formatAge, formatWeekLabel, limaDateKey, studentShortName } from "@/lib/format";
 import { getMediaStore } from "@/lib/ports";
 
 import { LIST_CHECKS, type ListCheck } from "./checks";
+import { countRows } from "./rows";
 import { isPastSend, reviewWeek } from "./schedule";
 import type {
   CheckState,
@@ -14,6 +14,8 @@ import type {
   ReviewSectionOption,
   ReviewState,
 } from "./types";
+
+type StaffActor = Extract<Actor, { kind: "staff" }>;
 
 const iso = (v: unknown): string | null =>
   v == null ? null : v instanceof Date ? v.toISOString() : new Date(String(v)).toISOString();
@@ -408,20 +410,4 @@ function emptyRow(
   };
 }
 
-export function countRows(rows: ReviewRow[]): ReviewData["counts"] {
-  const c = { ready: 0, flagged: 0, hard: 0, approved: 0, pending: 0 };
-  for (const r of rows) {
-    if (r.state === "lista") c.ready += 1;
-    if (r.state === "por_revisar") c.flagged += 1;
-    if (r.state === "la_escribe_usted") c.hard += 1;
-    if (r.state === "aprobada") c.approved += 1;
-    if (["lista", "por_revisar", "la_escribe_usted", "aprobar_de_nuevo", "en_borrador"].includes(r.state))
-      c.pending += 1;
-  }
-  return c;
-}
-
-/** Windows that a bulk approval may include: they pass every check and nobody must look. */
-export function bulkEligible(rows: ReviewRow[]): ReviewRow[] {
-  return rows.filter((r) => r.state === "lista" && r.windowId && r.flags.length === 0);
-}
+export { bulkEligible, countRows } from "./rows";

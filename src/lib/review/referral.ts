@@ -16,9 +16,9 @@ export interface ReferralDecision {
   reason: string;
 }
 
-export function referralRule(_input: { stageVariant: "dificil" }): ReferralDecision {
+export function referralRule(input: { stageVariant: "dificil" }): ReferralDecision {
   return {
-    required: true,
+    required: input.stageVariant === "dificil",
     reason: "Protocolo de semana difícil: informar a Psicología. Regla provisional (D-06).",
   };
 }
