@@ -4,7 +4,7 @@ import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { limaParts } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 
-import { withdrawStudentAction } from "../actions";
+import { setPronounAction, withdrawStudentAction } from "../actions";
 import {
   AdminPage,
   day,
@@ -93,6 +93,21 @@ export default async function RosterPage({ searchParams }: { searchParams: Searc
                 {s.lastName}, {s.firstName}
               </span>
               <RecordText>{s.ref ?? "Sin código"}</RecordText>
+              <form action={setPronounAction} className="flex flex-wrap items-end gap-2 pt-1">
+                <input type="hidden" name="estudiante" value={s.id} />
+                <input type="hidden" name="volver" value={back} />
+                <label className="flex flex-col gap-1 text-14">
+                  <span>En los textos a la familia</span>
+                  <select name="pronombre" defaultValue={s.pronoun ?? ""} className={input}>
+                    <option value="">Sin dato: texto neutro</option>
+                    <option value="ella">ella</option>
+                    <option value="el">él</option>
+                  </select>
+                </label>
+                <button type="submit" className={smallButton}>
+                  Guardar
+                </button>
+              </form>
             </div>
             <span>{s.sectionName}</span>
             <ul className="m-0 flex list-none flex-col gap-1 p-0 text-14">

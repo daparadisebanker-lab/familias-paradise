@@ -79,6 +79,16 @@ export default async function SectionsPage({ searchParams }: { searchParams: Sea
                   ))}
                 </select>
               </label>
+              <label className="flex flex-1 flex-col gap-1 text-14">
+                <span className="sr-only">Cómo la nombran las familias</span>
+                <select name="titulo" defaultValue={s.tutorTitle ?? ""} className={input}>
+                  <option value="">Para las familias: «su tutoría»</option>
+                  <option value="tutora">«su tutora»</option>
+                  <option value="tutor">«su tutor»</option>
+                  <option value="maestra">«su maestra»</option>
+                  <option value="maestro">«su maestro»</option>
+                </select>
+              </label>
               <button type="submit" className={smallButton}>
                 Guardar
               </button>

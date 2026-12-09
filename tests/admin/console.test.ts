@@ -1,4 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 
 import type { StaffActor } from "@/lib/admin/actor";
 import { listAudit } from "@/lib/admin/audit";
@@ -16,6 +18,7 @@ import {
   listSections,
   listStaff,
   listStudents,
+  setStudentPronoun,
   setTutor,
   updateStaff,
   withdrawStudent,
@@ -29,6 +32,7 @@ import {
 } from "@/lib/admin/retention";
 import { listTextVersions, publishTextVersion } from "@/lib/admin/texts";
 import { requestDeletion } from "@/lib/consent/account";
+import { loadThread } from "@/lib/family/queries";
 import type { GuardianActor } from "@/lib/consent/service";
 import { createSession } from "@/lib/auth/sessions";
 import { runJob } from "@/lib/jobs/run";
@@ -185,6 +189,52 @@ describe("link verification (E1-06)", () => {
     expect(await db.as.guardian("luis_mendoza").query("select id from public.students")).toEqual(
       [],
     );
+  });
+});
+
+describe("family-facing addressing set by the office", () => {
+  it("the tutor title and a student's pronoun reach the family's wording; others cannot set them", async () => {
+    await setTutor(admin(), {
+      sectionId: SEED.sections["4b"]!,
+      staffId: SEED.staff.lucia!,
+      tutorTitle: "maestra",
+    });
+    await setStudentPronoun(admin(), { studentId: SEED.students.valentina!, pronoun: "ella" });
+    const sections = await listSections(admin(), 2027);
+    expect(sections.find((x) => x.name === "4.º B")?.tutorTitle).toBe("maestra");
+    const students = await listStudents(admin(), { sectionId: SEED.sections["4b"] });
+    expect(students.find((x) => x.id === SEED.students.valentina)?.pronoun).toBe("ella");
+    const family = await loadThread(
+      db.actors.guardian("rosa_torres"),
+      SEED.students.valentina!,
+      null,
+      now(),
+    );
+    expect(family?.student).toMatchObject({ pronoun: "ella", tutorTitle: "maestra" });
+    // Neutral again with an empty choice; a missing title keeps the one on file.
+    await setStudentPronoun(admin(), { studentId: SEED.students.valentina!, pronoun: null });
+    await setTutor(admin(), { sectionId: SEED.sections["4b"]!, staffId: SEED.staff.lucia! });
+    const again = await loadThread(
+      db.actors.guardian("rosa_torres"),
+      SEED.students.valentina!,
+      null,
+      now(),
+    );
+    expect(again?.student).toMatchObject({ pronoun: null, tutorTitle: "maestra" });
+    await expect(
+      setStudentPronoun(admin(), { studentId: SEED.students.valentina!, pronoun: "elle" }),
+    ).rejects.toThrow();
+    await expect(
+      setStudentPronoun(db.actors.staff("lucia") as StaffActor, {
+        studentId: SEED.students.valentina!,
+        pronoun: "el",
+      }),
+    ).rejects.toThrow(/not_found|permission denied/);
+    await setTutor(admin(), {
+      sectionId: SEED.sections["4b"]!,
+      staffId: SEED.staff.lucia!,
+      tutorTitle: "tutora",
+    });
   });
 });
 

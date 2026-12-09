@@ -8,6 +8,7 @@ const OK: Record<string, string> = {
   verificado: "Vínculo verificado. El apoderado ya ve a su hijo.",
   rechazado: "Vínculo retirado. Quedó registrado con su motivo.",
   tutor: "Tutoría actualizada.",
+  pronombre: "Guardado. Los textos a la familia lo usan desde ahora.",
   asignacion: "Asignación guardada.",
   asignacion_fin: "Asignación terminada.",
   personal: "Datos del personal guardados.",

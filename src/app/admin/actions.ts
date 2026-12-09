@@ -10,6 +10,7 @@ import { LinkError, revokeLink, verifyLink } from "@/lib/admin/links";
 import {
   addAssignment,
   endAssignment,
+  setStudentPronoun,
   setTutor,
   updateStaff,
   withdrawStudent,
@@ -94,7 +95,11 @@ export async function revokeLinkAction(form: FormData) {
 export async function setTutorAction(form: FormData) {
   const actor = await requireStaff(AREA_ROLES.admin);
   return run("/admin/secciones", "tutor", () =>
-    setTutor(actor, { sectionId: str(form, "seccion"), staffId: str(form, "tutor") || null }),
+    setTutor(actor, {
+      sectionId: str(form, "seccion"),
+      staffId: str(form, "tutor") || null,
+      tutorTitle: str(form, "titulo") || null,
+    }),
   );
 }
 
@@ -248,4 +253,15 @@ export async function discardImportAction(form: FormData) {
   const actor = await requireStaff(AREA_ROLES.admin);
   const id = z.uuid().catch("").parse(str(form, "importacion"));
   return run("/admin/importar", "descartado", () => discardImport(actor, id));
+}
+
+/** How family-facing copy refers to the child (students.family_pronoun). */
+export async function setPronounAction(form: FormData) {
+  const actor = await requireStaff(AREA_ROLES.admin);
+  return run(backTo(form, "/admin/nomina"), "pronombre", () =>
+    setStudentPronoun(actor, {
+      studentId: str(form, "estudiante"),
+      pronoun: str(form, "pronombre") || null,
+    }),
+  );
 }

@@ -166,6 +166,60 @@ describe("roster import (E1-03)", () => {
     await expect(applyImport(admin(), dry.importId, now())).rejects.toBeInstanceOf(ImportError);
   });
 
+  it("takes the family-facing pronoun and tutor title; an empty cell keeps what is on file", async () => {
+    const files = {
+      secciones: "seccion,etapa,grado,tutor_titulo\n5.º A,global_primary,5.º de primaria,maestra\n",
+      estudiantes:
+        "codigo,nombres,apellidos,seccion,pronombre\nEST-9001,Inés María,Ejemplo Uno,5.º A,Ella\n",
+    };
+    const dry = await dryRunImport(admin(), files, 2027, now());
+    expect(dry.plan.ok).toBe(true);
+    expect(dry.changes).toContainEqual(
+      expect.objectContaining({
+        entity: "estudiante",
+        key: "EST-9001",
+        fields: expect.arrayContaining(["pronombre"]),
+      }),
+    );
+    await applyImport(admin(), dry.importId, now());
+    const read = () =>
+      db.system((tx) =>
+        tx.one<{ family_pronoun: string | null; tutor_title: string | null }>(
+          `select st.family_pronoun, s.tutor_title from public.students st
+             join public.sections s on s.id = st.section_id where st.external_ref = 'EST-9001'`,
+        ),
+      );
+    expect(await read()).toEqual({ family_pronoun: "ella", tutor_title: "maestra" });
+
+    const empty = await dryRunImport(
+      admin(),
+      {
+        secciones: "seccion,etapa,grado,tutor_titulo\n5.º A,global_primary,5.º de primaria,\n",
+        estudiantes:
+          "codigo,nombres,apellidos,seccion,pronombre\nEST-9001,Inés María,Ejemplo Uno,5.º A,\n",
+      },
+      2027,
+      now(),
+    );
+    expect(empty.changes.filter((c) => c.key === "EST-9001" || c.key === "5.º A")).toEqual([]);
+    await applyImport(admin(), empty.importId, now());
+    expect(await read()).toEqual({ family_pronoun: "ella", tutor_title: "maestra" });
+
+    const bad = readRosterFiles(
+      {
+        secciones: parseCsv("seccion,etapa,grado,tutor_titulo\n5.º A,global_primary,5.º,profe\n"),
+        estudiantes: parseCsv(
+          "codigo,nombres,apellidos,seccion,pronombre\nEST-9001,A,B,5.º A,elle\n",
+        ),
+      },
+      2027,
+    );
+    expect(bad.issues.map((i) => `${i.file}:${i.code}`).sort()).toEqual([
+      "estudiantes:pronombre_invalido",
+      "secciones:titulo_invalido",
+    ]);
+  });
+
   it("refuses an apply when the roster changed after the dry run", async () => {
     const files = {
       estudiantes: "codigo,nombres,apellidos,seccion\nEST-9002,Tomás,Ejemplo Cambiado,5.º A\n",

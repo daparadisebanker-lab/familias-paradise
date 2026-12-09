@@ -1,7 +1,7 @@
 import type { StaffRole } from "@/lib/db";
 import type { Stage } from "@/lib/domain/enums";
 
-import type { Issue, RosterPayload } from "./format";
+import type { Issue, Pronoun, RosterPayload, TutorTitle } from "./format";
 
 /**
  * The dry run (E1-03): compare the uploaded roster with what is on file and say exactly
@@ -20,7 +20,14 @@ export interface RosterSnapshot {
     active: boolean;
   }[];
   /** Sections of the import's school year. */
-  sections: { id: string; name: string; stage: Stage; grade: string; tutorId: string | null }[];
+  sections: {
+    id: string;
+    name: string;
+    stage: Stage;
+    grade: string;
+    tutorId: string | null;
+    tutorTitle: TutorTitle | null;
+  }[];
   assignments: { staffId: string; sectionId: string; area: string | null; ended: boolean }[];
   students: {
     id: string;
@@ -30,6 +37,7 @@ export interface RosterSnapshot {
     birth: string | null;
     sectionId: string;
     active: boolean;
+    pronoun: Pronoun | null;
   }[];
   guardians: {
     id: string;
@@ -66,7 +74,14 @@ export type Op =
       key: string;
       fields: string[];
       id: string;
-      data: { name: string; stage: Stage; grade: string; tutorId: string | null };
+      data: {
+        name: string;
+        stage: Stage;
+        grade: string;
+        tutorId: string | null;
+        /** null keeps what is on file (an empty CSV cell never erases it). */
+        tutorTitle: TutorTitle | null;
+      };
     }
   | {
       entity: "asignacion";
@@ -83,7 +98,15 @@ export type Op =
       key: string;
       fields: string[];
       id: string;
-      data: { ref: string; first: string; last: string; birth: string | null; sectionId: string };
+      data: {
+        ref: string;
+        first: string;
+        last: string;
+        birth: string | null;
+        sectionId: string;
+        /** null keeps what is on file (an empty CSV cell never erases it). */
+        pronoun: Pronoun | null;
+      };
     }
   | {
       entity: "apoderado";
@@ -179,14 +202,21 @@ export function planRoster(
       tutorId = t;
     }
     const cur = sectionByName.get(lower(s.name));
-    const data = { name: s.name, stage: s.stage, grade: s.grade, tutorId };
+    const data = {
+      name: s.name,
+      stage: s.stage,
+      grade: s.grade,
+      tutorId,
+      tutorTitle: s.tutorTitle,
+    };
     if (cur) {
-      // An empty tutor column keeps the tutor on file.
+      // An empty tutor column keeps the tutor on file; the same for the title.
       const nextTutor = s.tutorEmail ? tutorId : cur.tutorId;
       const fields = diff({
         etapa: [cur.stage, s.stage],
         grado: [cur.grade, s.grade],
         tutor: [cur.tutorId, nextTutor],
+        tutor_titulo: [cur.tutorTitle, s.tutorTitle ?? cur.tutorTitle],
       });
       push({
         entity: "seccion",
@@ -267,13 +297,21 @@ export function planRoster(
       continue;
     }
     const cur = studentByRef.get(lower(s.ref));
-    const data = { ref: s.ref, first: s.first, last: s.last, birth: s.birth, sectionId };
+    const data = {
+      ref: s.ref,
+      first: s.first,
+      last: s.last,
+      birth: s.birth,
+      sectionId,
+      pronoun: s.pronoun,
+    };
     if (cur) {
       const fields = diff({
         nombres: [cur.first, s.first],
         apellidos: [cur.last, s.last],
         fecha_nacimiento: [cur.birth, s.birth],
         seccion: [cur.sectionId, sectionId],
+        pronombre: [cur.pronoun, s.pronoun ?? cur.pronoun],
       });
       push({
         entity: "estudiante",

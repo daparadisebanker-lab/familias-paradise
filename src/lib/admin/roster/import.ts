@@ -54,8 +54,9 @@ export async function loadSnapshot(tx: Tx, schoolYear: number): Promise<RosterSn
     stage: RosterSnapshot["sections"][number]["stage"];
     grade_label: string;
     tutor_staff_id: string | null;
+    tutor_title: RosterSnapshot["sections"][number]["tutorTitle"];
   }>(
-    "select id, name, stage, grade_label, tutor_staff_id from public.sections where school_year = $1",
+    "select id, name, stage, grade_label, tutor_staff_id, tutor_title from public.sections where school_year = $1",
     [schoolYear],
   );
   const assignments = await tx.query<{
@@ -76,8 +77,9 @@ export async function loadSnapshot(tx: Tx, schoolYear: number): Promise<RosterSn
     birth_date: string | null;
     section_id: string;
     active: boolean;
+    family_pronoun: RosterSnapshot["students"][number]["pronoun"];
   }>(
-    "select id, external_ref, first_name, last_name, birth_date, section_id, active from public.students",
+    "select id, external_ref, first_name, last_name, birth_date, section_id, active, family_pronoun from public.students",
   );
   const guardians = await tx.query<{
     id: string;
@@ -115,6 +117,7 @@ export async function loadSnapshot(tx: Tx, schoolYear: number): Promise<RosterSn
       stage: s.stage,
       grade: s.grade_label,
       tutorId: s.tutor_staff_id,
+      tutorTitle: s.tutor_title,
     })),
     assignments: assignments.map((a) => ({
       staffId: a.staff_id,
@@ -130,6 +133,7 @@ export async function loadSnapshot(tx: Tx, schoolYear: number): Promise<RosterSn
       birth: s.birth_date,
       sectionId: s.section_id,
       active: s.active,
+      pronoun: s.family_pronoun,
     })),
     guardians: guardians.map((g) => ({
       id: g.id,
@@ -326,13 +330,13 @@ async function execute(tx: Tx, op: RosterPlan["ops"][number], schoolYear: number
       const d = op.data;
       if (op.action === "crear")
         await tx.query(
-          "insert into public.sections (id, school_year, stage, name, grade_label, tutor_staff_id) values ($1, $2, $3, $4, $5, $6)",
-          [op.id, schoolYear, d.stage, d.name, d.grade, d.tutorId],
+          "insert into public.sections (id, school_year, stage, name, grade_label, tutor_staff_id, tutor_title) values ($1, $2, $3, $4, $5, $6, $7)",
+          [op.id, schoolYear, d.stage, d.name, d.grade, d.tutorId, d.tutorTitle],
         );
       else
         await tx.query(
-          "update public.sections set stage = $2, grade_label = $3, tutor_staff_id = $4 where id = $1",
-          [op.id, d.stage, d.grade, d.tutorId],
+          "update public.sections set stage = $2, grade_label = $3, tutor_staff_id = $4, tutor_title = coalesce($5, tutor_title) where id = $1",
+          [op.id, d.stage, d.grade, d.tutorId, d.tutorTitle],
         );
       return;
     }
@@ -353,13 +357,13 @@ async function execute(tx: Tx, op: RosterPlan["ops"][number], schoolYear: number
       const d = op.data;
       if (op.action === "crear")
         await tx.query(
-          "insert into public.students (id, external_ref, first_name, last_name, birth_date, section_id) values ($1, $2, $3, $4, $5, $6)",
-          [op.id, d.ref, d.first, d.last, d.birth, d.sectionId],
+          "insert into public.students (id, external_ref, first_name, last_name, birth_date, section_id, family_pronoun) values ($1, $2, $3, $4, $5, $6, $7)",
+          [op.id, d.ref, d.first, d.last, d.birth, d.sectionId, d.pronoun],
         );
       else
         await tx.query(
-          "update public.students set first_name = $2, last_name = $3, birth_date = $4, section_id = $5 where id = $1",
-          [op.id, d.first, d.last, d.birth, d.sectionId],
+          "update public.students set first_name = $2, last_name = $3, birth_date = $4, section_id = $5, family_pronoun = coalesce($6, family_pronoun) where id = $1",
+          [op.id, d.first, d.last, d.birth, d.sectionId, d.pronoun],
         );
       return;
     }

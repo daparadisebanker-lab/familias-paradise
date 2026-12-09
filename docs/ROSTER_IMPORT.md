@@ -40,6 +40,7 @@ The office loads the school roster into Familias from CSV files on `/admin/impor
 | `etapa` | yes | early_years, global_primary o global_secondary. | global_primary |
 | `grado` | yes | Grado para los borradores. | 4.º de primaria |
 | `tutor_correo` | no | Correo del colegio del tutor. | tutor.ficticio@docentes.example.com |
+| `tutor_titulo` | no | Cómo lo nombran las familias: tutora, tutor, maestra o maestro. Vacío conserva el actual; sin dato, el texto es neutro. | tutora |
 
 ### `personal.csv` — Personal
 
@@ -61,6 +62,7 @@ The office loads the school roster into Familias from CSV files on `/admin/impor
 | `apellidos` | yes | — | Apellido Ficticio |
 | `fecha_nacimiento` | no | AAAA-MM-DD. | 2017-05-14 |
 | `seccion` | yes | Una sección de este año (en el archivo o ya registrada). | 4.º B |
+| `pronombre` | no | él o ella, para los textos a la familia. Vacío conserva el actual; sin dato, el texto es neutro. | ella |
 
 ### `apoderados.csv` — Apoderados
 
@@ -104,6 +106,8 @@ The office loads the school roster into Familias from CSV files on `/admin/impor
 | `hogar_invalido` | El hogar debe ser un número del 1 al 9. |
 | `texto_largo` | El texto es más largo de lo permitido. |
 | `duplicado_en_archivo` | Este registro aparece dos veces en el archivo. |
+| `titulo_invalido` | El título debe ser tutora, tutor, maestra o maestro. |
+| `pronombre_invalido` | El pronombre debe ser él o ella. |
 | `seccion_desconocida` | La sección no existe este año ni está en el archivo de secciones. |
 | `personal_desconocido` | Ese correo no es de nadie del personal. |
 | `apoderado_desconocido` | Ese código de apoderado no existe. |

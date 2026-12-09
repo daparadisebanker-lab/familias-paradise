@@ -3,6 +3,12 @@ import { STAGES, type Stage } from "@/lib/domain/enums";
 
 import type { CsvTable } from "../csv";
 
+export type TutorTitle = "tutora" | "tutor" | "maestra" | "maestro";
+export type Pronoun = "el" | "ella";
+export const TUTOR_TITLES: readonly TutorTitle[] = ["tutora", "tutor", "maestra", "maestro"];
+/** Accepted spellings in the CSV → the stored value (students.family_pronoun). */
+const PRONOUNS: Record<string, Pronoun> = { él: "el", el: "el", ella: "ella" };
+
 /**
  * Roster import format (E1-03). Six CSV files, each optional, one row per record. The
  * columns are documented here and rendered on /admin/importar; docs/ROSTER_IMPORT.md has
@@ -56,6 +62,12 @@ export const ROSTER_COLUMNS: Record<RosterFile, { label: string; columns: Column
         help: "Correo del colegio del tutor.",
         example: "tutor.ficticio@docentes.example.com",
       },
+      {
+        name: "tutor_titulo",
+        required: false,
+        help: "Cómo lo nombran las familias: tutora, tutor, maestra o maestro. Vacío conserva el actual; sin dato, el texto es neutro.",
+        example: "tutora",
+      },
     ],
   },
   personal: {
@@ -106,6 +118,12 @@ export const ROSTER_COLUMNS: Record<RosterFile, { label: string; columns: Column
         required: true,
         help: "Una sección de este año (en el archivo o ya registrada).",
         example: "4.º B",
+      },
+      {
+        name: "pronombre",
+        required: false,
+        help: "él o ella, para los textos a la familia. Vacío conserva el actual; sin dato, el texto es neutro.",
+        example: "ella",
       },
     ],
   },
@@ -175,6 +193,8 @@ export type IssueCode =
   | "correo_invalido"
   | "fecha_invalida"
   | "etapa_invalida"
+  | "titulo_invalido"
+  | "pronombre_invalido"
   | "rol_invalido"
   | "codigo_invalido"
   | "hogar_invalido"
@@ -197,6 +217,8 @@ export const ISSUE_COPY: Record<IssueCode, string> = {
   correo_invalido: "El correo no tiene un formato válido.",
   fecha_invalida: "La fecha debe ir como AAAA-MM-DD.",
   etapa_invalida: "La etapa debe ser early_years, global_primary o global_secondary.",
+  titulo_invalido: "El título debe ser tutora, tutor, maestra o maestro.",
+  pronombre_invalido: "El pronombre debe ser él o ella.",
   rol_invalido: "El rol no existe.",
   codigo_invalido: "El código solo admite letras, números, punto, guion y guion bajo.",
   hogar_invalido: "El hogar debe ser un número del 1 al 9.",
@@ -230,6 +252,8 @@ export interface SectionIn {
   stage: Stage;
   grade: string;
   tutorEmail: string | null;
+  /** null: the column was empty; keep what is on file. */
+  tutorTitle: TutorTitle | null;
 }
 export interface StaffIn {
   line: number;
@@ -247,6 +271,8 @@ export interface StudentIn {
   last: string;
   birth: string | null;
   section: string;
+  /** null: the column was empty; keep what is on file. */
+  pronoun: Pronoun | null;
 }
 export interface GuardianIn {
   line: number;
@@ -375,9 +401,19 @@ export function readRosterFiles(
           if (stage && !STAGES.includes(stage as Stage)) flag("etapa", "etapa_invalida");
           const grade = get("grado", 40);
           const tutorEmail = optionalEmail("tutor_correo");
+          const title = get("tutor_titulo").toLowerCase();
+          if (title && !TUTOR_TITLES.includes(title as TutorTitle))
+            flag("tutor_titulo", "titulo_invalido");
           key = name.toLowerCase();
           if (!rowIssues.length)
-            payload.sections.push({ line, name, stage: stage as Stage, grade, tutorEmail });
+            payload.sections.push({
+              line,
+              name,
+              stage: stage as Stage,
+              grade,
+              tutorEmail,
+              tutorTitle: title ? (title as TutorTitle) : null,
+            });
           break;
         }
         case "personal": {
@@ -406,6 +442,9 @@ export function readRosterFiles(
           const code = ref("codigo");
           const birth = get("fecha_nacimiento");
           if (birth && !validDate(birth)) flag("fecha_nacimiento", "fecha_invalida");
+          const rawPronoun = get("pronombre").toLowerCase();
+          const pronoun = PRONOUNS[rawPronoun];
+          if (rawPronoun && !pronoun) flag("pronombre", "pronombre_invalido");
           key = code.toLowerCase();
           if (!rowIssues.length)
             payload.students.push({
@@ -415,6 +454,7 @@ export function readRosterFiles(
               last: get("apellidos", 80),
               birth: birth || null,
               section: get("seccion", 40),
+              pronoun: pronoun ?? null,
             });
           break;
         }

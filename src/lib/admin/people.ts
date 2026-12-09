@@ -19,6 +19,8 @@ export interface SectionRow {
   grade: string;
   tutorId: string | null;
   tutorName: string | null;
+  /** Family-facing title ("su tutora"); null = neutral wording. */
+  tutorTitle: "tutora" | "tutor" | "maestra" | "maestro" | null;
   students: number;
   teachers: { staffId: string; name: string; area: string | null }[];
 }
@@ -41,6 +43,8 @@ export interface StudentRow {
   sectionName: string;
   active: boolean;
   withdrawnAt: Date | null;
+  /** How family-facing copy refers to the child; null = neutral wording. */
+  pronoun: "el" | "ella" | null;
   guardians: {
     name: string;
     relationship: string;
@@ -57,9 +61,10 @@ export async function listSections(actor: StaffActor, schoolYear: number): Promi
       grade_label: string;
       tutor_staff_id: string | null;
       tutor: string | null;
+      tutor_title: SectionRow["tutorTitle"];
       students: number;
     }>(
-      `select s.id, s.name, s.stage, s.grade_label, s.tutor_staff_id, t.display_name as tutor,
+      `select s.id, s.name, s.stage, s.grade_label, s.tutor_staff_id, t.display_name as tutor, s.tutor_title,
               (select count(*)::int from public.students st where st.section_id = s.id and st.active) as students
          from public.sections s left join public.staff t on t.id = s.tutor_staff_id
         where s.school_year = $1 order by s.stage, s.name`,
@@ -84,6 +89,7 @@ export async function listSections(actor: StaffActor, schoolYear: number): Promi
       grade: r.grade_label,
       tutorId: r.tutor_staff_id,
       tutorName: r.tutor,
+      tutorTitle: r.tutor_title,
       students: r.students,
       teachers: teachers
         .filter((t) => t.section_id === r.id)
@@ -132,8 +138,9 @@ export async function listStudents(
       name: string;
       active: boolean;
       withdrawn_at: Date | null;
+      family_pronoun: StudentRow["pronoun"];
     }>(
-      `select st.id, st.first_name, st.last_name, st.external_ref, st.section_id, s.name, st.active, st.withdrawn_at
+      `select st.id, st.first_name, st.last_name, st.external_ref, st.section_id, s.name, st.active, st.withdrawn_at, st.family_pronoun
          from public.students st join public.sections s on s.id = st.section_id
         where ($1::uuid is null or st.section_id = $1)
           and ($2::text is null or (st.first_name || ' ' || st.last_name || ' ' || coalesce(st.external_ref, '')) ilike '%' || $2 || '%')
@@ -163,6 +170,7 @@ export async function listStudents(
       sectionName: r.name,
       active: r.active,
       withdrawnAt: r.withdrawn_at,
+      pronoun: r.family_pronoun,
       guardians: links
         .filter((l) => l.student_id === r.id)
         .map((l) => ({
@@ -174,15 +182,40 @@ export async function listStudents(
   });
 }
 
-export const tutorSchema = z.object({ sectionId: z.uuid(), staffId: z.uuid().nullable() });
-export async function setTutor(actor: StaffActor, input: z.infer<typeof tutorSchema>) {
+export const tutorSchema = z.object({
+  sectionId: z.uuid(),
+  staffId: z.uuid().nullable(),
+  /** Family-facing title; null = neutral wording ("su tutoría"); absent keeps it. */
+  tutorTitle: z.enum(["tutora", "tutor", "maestra", "maestro"]).nullable().optional(),
+});
+/** Validated here (zod): callers pass form values as they came. */
+export async function setTutor(actor: StaffActor, input: unknown) {
   const v = tutorSchema.parse(input);
   await withActor(actor, (tx) =>
-    tx.query("update public.sections set tutor_staff_id = $2 where id = $1", [
-      v.sectionId,
-      v.staffId,
-    ]),
+    tx.query(
+      `update public.sections set tutor_staff_id = $2,
+              tutor_title = case when $4 then $3 else tutor_title end
+        where id = $1`,
+      [v.sectionId, v.staffId, v.tutorTitle ?? null, v.tutorTitle !== undefined],
+    ),
   );
+}
+
+export const pronounSchema = z.object({
+  studentId: z.uuid(),
+  /** How family-facing copy refers to the child; null = neutral wording. */
+  pronoun: z.enum(["el", "ella"]).nullable(),
+});
+/** Validated here (zod): callers pass form values as they came. */
+export async function setStudentPronoun(actor: StaffActor, input: unknown) {
+  const v = pronounSchema.parse(input);
+  await withActor(actor, async (tx) => {
+    const rows = await tx.query(
+      "update public.students set family_pronoun = $2 where id = $1 returning id",
+      [v.studentId, v.pronoun],
+    );
+    if (rows.length === 0) throw new Error("not_found: student");
+  });
 }
 
 export const assignmentSchema = z.object({
