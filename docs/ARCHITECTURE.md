@@ -134,7 +134,7 @@ To add a real adapter: implement the interface in the port's file (or a sibling)
 
 Signed-out people are redirected to `/entrar`; signed-in people in the wrong area get a 404 (`notFound()`), not a hint that the area exists. Pages that load a record by id must also read it under `withActor` and `notFound()` when RLS returns nothing.
 
-**Keep `loading.tsx` inside each area, never at the root.** A root loading boundary makes the response stream before the guard runs, which turns redirects into a 200 with a meta refresh and 404s into 200s.
+**Keep `loading.tsx` inside each area, never at the root.** A loading boundary makes the response stream before what it wraps has run. The area guards live in the area `layout.tsx`, above the area's `loading.tsx`, so they answer with real 307 and 404 statuses; a root boundary would turn them into a 200 with a meta refresh. A `notFound()` from a page (inside the boundary) streams a 200 with the not-found screen and `noindex`: the same response for another family's id and for an id that does not exist, so nothing leaks. If a route needs a real 404 status, do the check in a layout above the boundary.
 
 Each placeholder page names its backlog items; replace the `Placeholder` with the real screen. Families see `FamilyScreen` (560 px column, `data-stage` for the stage colour); staff see `StaffShell`.
 
