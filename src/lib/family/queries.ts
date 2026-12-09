@@ -271,6 +271,37 @@ export async function loadWindow(
   });
 }
 
+/**
+ * Whether /ventana/[id] has anything for this guardian (the window, or a plain state for
+ * their own child's window). Run by the segment's layout before anything streams, so
+ * another family's id and a missing id both get a real 404.
+ */
+export async function familyWindowExists(actor: Actor, windowId: string): Promise<boolean> {
+  if (actor.kind !== "guardian") return false;
+  return withActor(actor, async (tx) => {
+    const r = await tx.one<{ ok: boolean }>(
+      `select exists (select 1 from public.windows w
+                       where w.id = $1 and w.status in ${DELIVERED}
+                         and w.moment is not null and w.question is not null)
+           or exists (select 1 from app.family_window_note($1)) as ok`,
+      [windowId],
+    );
+    return r.ok;
+  });
+}
+
+/** Whether /hilo/[studentId] is one of this guardian's own verified children. */
+export async function familyStudentExists(actor: Actor, studentId: string): Promise<boolean> {
+  if (actor.kind !== "guardian") return false;
+  return withActor(actor, async (tx) => {
+    const r = await tx.one<{ ok: boolean }>(
+      "select $1::uuid in (select app.my_student_ids()) as ok",
+      [studentId],
+    );
+    return r.ok;
+  });
+}
+
 /** A not-delivered window of the guardian's own child: withdrawn, or still on its way. */
 export async function loadWindowNote(
   actor: Actor,

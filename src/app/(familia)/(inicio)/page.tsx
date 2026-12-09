@@ -15,7 +15,7 @@ import { formatArrival } from "@/lib/family/week";
 import { formatShortDate, formatThreadLabel, formatWeekLabel, limaParts } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 
-import { StateScreen } from "./_components/StateScreen";
+import { StateScreen } from "../_components/StateScreen";
 
 export const metadata = { title: "Inicio" };
 
