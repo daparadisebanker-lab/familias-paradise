@@ -2,6 +2,7 @@ import { withActor, type Tx } from "@/lib/db";
 import { CONSENT_LABEL } from "./state";
 import type { ConsentKind } from "@/lib/domain/enums";
 import { STAGE_LABEL, type Stage } from "@/lib/domain/enums";
+import { readNotificationPreferences } from "@/lib/delivery/preferences";
 import { formatDateTime, formatLongDate } from "@/lib/format";
 
 import type { GuardianActor } from "./service";
@@ -75,9 +76,11 @@ export interface DataExport {
     acknowledgedAt: string | null;
   }[];
   notificationPreferences: {
-    channel: string;
-    quietHoursStart: string | null;
-    quietHoursEnd: string | null;
+    /** null: no choice saved (WhatsApp when possible, otherwise e-mail). */
+    channel: string | null;
+    quietHoursStart: string;
+    quietHoursEnd: string;
+    quietHoursAreDefault: boolean;
   } | null;
   requests: { kind: string; status: string; requestedAt: string; resolvedAt: string | null }[];
 }
@@ -202,14 +205,7 @@ async function collect(tx: Tx, actor: GuardianActor, now: Date): Promise<DataExp
       where r.guardian_id = $1 order by r.created_at`,
     [actor.id],
   );
-  const prefs = await tx.maybeOne<{
-    channel: string;
-    quiet_hours_start: string | null;
-    quiet_hours_end: string | null;
-  }>(
-    "select channel, quiet_hours_start, quiet_hours_end from public.notification_preferences where guardian_id = $1",
-    [actor.id],
-  );
+  const prefs = await readNotificationPreferences(tx, actor.id);
   const requests = await tx.query<{
     kind: string;
     status: string;
@@ -289,11 +285,12 @@ async function collect(tx: Tx, actor: GuardianActor, now: Date): Promise<DataExp
       sentAt: r.created_at.toISOString(),
       acknowledgedAt: iso(r.acknowledged_at),
     })),
-    notificationPreferences: prefs
+    notificationPreferences: prefs.saved
       ? {
-          channel: prefs.channel,
-          quietHoursStart: prefs.quiet_hours_start,
-          quietHoursEnd: prefs.quiet_hours_end,
+          channel: prefs.preferredChannel,
+          quietHoursStart: prefs.quietStart!,
+          quietHoursEnd: prefs.quietEnd!,
+          quietHoursAreDefault: prefs.quietIsDefault,
         }
       : null,
     requests: requests.map((r) => ({
@@ -343,11 +340,11 @@ export function renderExportText(data: DataExport): string {
   if (data.notificationPreferences) {
     const p = data.notificationPreferences;
     line(
-      `Avisos: por ${p.channel === "whatsapp" ? "WhatsApp" : "correo"}${
-        p.quietHoursStart
-          ? `, en silencio de ${p.quietHoursStart.slice(0, 5)} a ${p.quietHoursEnd?.slice(0, 5)}`
-          : ""
-      }`,
+      `Avisos: ${
+        p.channel === null
+          ? "por WhatsApp si es posible, si no por correo"
+          : `por ${p.channel === "whatsapp" ? "WhatsApp" : "correo"}`
+      }, en silencio de ${p.quietHoursStart} a ${p.quietHoursEnd}`,
     );
   }
   for (const k of data.children) {

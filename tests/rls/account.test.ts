@@ -83,54 +83,92 @@ describeTable("consent_decisions", () => {
 });
 
 describeTable("notification_preferences", () => {
+  // One table (0100), written from /cuenta and read by the delivery job.
+  const G = SEED.guardians;
   it("a guardian writes and reads only their own preferences", async () => {
     const rosa = db.as.guardian("rosa_torres");
     await rosa.query(
-      "insert into public.notification_preferences (guardian_id, channel, quiet_hours_start, quiet_hours_end) values ($1, 'whatsapp', '21:00', '06:00')",
-      [SEED.guardians.rosa_torres],
+      "insert into public.notification_preferences (guardian_id, preferred_channel, quiet_start, quiet_end) values ($1, 'whatsapp', '21:00', '06:00')",
+      [G.rosa_torres],
     );
+    await db.system((tx) =>
+      tx.query(
+        "insert into public.notification_preferences (guardian_id, quiet_start, quiet_end) values ($1, '20:00', '08:00')",
+        [G.carmen_paredes],
+      ),
+    );
+    expect(
+      (
+        await rosa.query<{ guardian_id: string }>(
+          "select guardian_id from public.notification_preferences",
+        )
+      ).map((r) => r.guardian_id),
+    ).toEqual([G.rosa_torres]);
+    // Not for someone else, not even in the same family.
     await expectRefused(
       rosa.query(
-        "insert into public.notification_preferences (guardian_id, channel) values ($1, 'email')",
-        [SEED.guardians.jorge_quispe],
+        "insert into public.notification_preferences (guardian_id, preferred_channel) values ($1, 'email')",
+        [G.jorge_quispe],
       ),
       DENIED,
     );
     expect(
       await db.as.guardian("jorge_quispe").query("select * from public.notification_preferences"),
     ).toEqual([]);
-    const updated = await db.as
-      .guardian("jorge_quispe")
-      .query("update public.notification_preferences set channel = 'email' returning guardian_id");
-    expect(updated).toEqual([]);
-  });
-  it("quiet hours need both ends, and different ones", async () => {
-    await expectRefused(
-      db.as
+    expect(
+      await db.as
         .guardian("jorge_quispe")
         .query(
-          "insert into public.notification_preferences (guardian_id, quiet_hours_start) values ($1, '21:00')",
-          [SEED.guardians.jorge_quispe],
+          "update public.notification_preferences set preferred_channel = 'email' returning guardian_id",
         ),
+    ).toEqual([]);
+    expect(
+      await rosa.query(
+        "update public.notification_preferences set preferred_channel = 'whatsapp' where guardian_id = $1 returning guardian_id",
+        [G.carmen_paredes],
+      ),
+    ).toEqual([]);
+    await expectRefused(rosa.query("delete from public.notification_preferences"), DENIED);
+  });
+  it("quiet hours need both ends, and different ones", async () => {
+    const jorge = db.as.guardian("jorge_quispe");
+    await expectRefused(
+      jorge.query(
+        "insert into public.notification_preferences (guardian_id, quiet_start) values ($1, '21:00')",
+        [G.jorge_quispe],
+      ),
+      /check constraint/,
+    );
+    await expectRefused(
+      jorge.query(
+        "insert into public.notification_preferences (guardian_id, quiet_start, quiet_end) values ($1, '21:00', '21:00')",
+        [G.jorge_quispe],
+      ),
       /check constraint/,
     );
   });
-  it("staff cannot write preferences; only admin reads them", async () => {
+  it("staff and students cannot read or write them; the office reads but cannot change", async () => {
+    for (const s of [...STAFF_KEYS.map((k) => db.as.staff(k)), db.as.student("mateo")]) {
+      expect(await s.query("select * from public.notification_preferences")).toEqual([]);
+      await expectRefused(
+        s.query(
+          "insert into public.notification_preferences (guardian_id, preferred_channel) values ($1, 'email')",
+          [G.carmen_paredes],
+        ),
+        DENIED,
+      );
+    }
+    const karen = db.as.staff("karen");
+    expect((await karen.query("select * from public.notification_preferences")).length).toBe(2);
+    expect(
+      await karen.query(
+        "update public.notification_preferences set preferred_channel = null returning 1",
+      ),
+    ).toEqual([]);
     await expectRefused(
-      db.as
-        .staff("karen")
-        .query("insert into public.notification_preferences (guardian_id) values ($1)", [
-          SEED.guardians.carmen_paredes,
-        ]),
+      db.as.anon().query("select guardian_id from public.notification_preferences"),
       DENIED,
     );
-    for (const k of STAFF_KEYS)
-      expect(await db.as.staff(k).query("select * from public.notification_preferences")).toEqual(
-        [],
-      );
-    expect(
-      (await db.as.staff("karen").query("select * from public.notification_preferences")).length,
-    ).toBe(1);
   });
 });
 

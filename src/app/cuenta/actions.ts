@@ -66,9 +66,8 @@ export async function savePreferencesAction(form: FormData): Promise<void> {
   const actor = await requireGuardian();
   const input = {
     channel: form.get("canal"),
-    quiet: form.get("silencio") === "si",
-    quietStart: String(form.get("desde") ?? "") || undefined,
-    quietEnd: String(form.get("hasta") ?? "") || undefined,
+    quietStart: String(form.get("desde") ?? "").slice(0, 5),
+    quietEnd: String(form.get("hasta") ?? "").slice(0, 5),
   };
   try {
     await savePreferences(actor, input as Parameters<typeof savePreferences>[1]);

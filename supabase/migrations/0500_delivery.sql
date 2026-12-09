@@ -84,36 +84,9 @@ revoke all on public.delivery_messages from anon, authenticated, public;
 grant all on public.delivery_messages to service_role;
 -- No grants to authenticated: staff see failures through app.delivery_issues().
 
--- ── notification_preferences (E5-07): the guardian's own; settings UI is the account area ─
-create table public.notification_preferences (
-  guardian_id uuid primary key references public.guardians (id) on delete cascade,
-  -- Null: WhatsApp when possible, otherwise e-mail.
-  preferred_channel public.channel,
-  -- Lima wall-clock. Both null: the default quiet hours (21:00–07:00) apply.
-  quiet_start time,
-  quiet_end time,
-  updated_at timestamptz not null default now(),
-  check ((quiet_start is null) = (quiet_end is null)),
-  check (quiet_start is null or quiet_start <> quiet_end)
-);
-create trigger notification_preferences_touch before update on public.notification_preferences
-  for each row execute function app.touch_updated_at();
-
-alter table public.notification_preferences enable row level security;
-alter table public.notification_preferences force row level security;
-revoke all on public.notification_preferences from anon, authenticated, public;
-grant all on public.notification_preferences to service_role;
-grant select, insert, update on public.notification_preferences to authenticated;
-create policy notification_preferences_select on public.notification_preferences
-  for select to authenticated using (
-    (app.is_guardian() and guardian_id = auth.uid()) or app.has_staff_role('admin')
-  );
-create policy notification_preferences_insert on public.notification_preferences
-  for insert to authenticated with check (app.is_guardian() and guardian_id = auth.uid());
-create policy notification_preferences_update on public.notification_preferences
-  for update to authenticated
-  using (app.is_guardian() and guardian_id = auth.uid())
-  with check (app.is_guardian() and guardian_id = auth.uid());
+-- ── notification_preferences (E5-07) ──────────────────────────────────────────────────
+-- Defined once, in 0100_admin_account.sql (preferred_channel, quiet_start, quiet_end; RLS: the
+-- guardian's own row, admin reads). The job reads it under asSystem.
 
 -- ── Channels a guardian can be reached on for one child (system only) ─────────────────
 -- WhatsApp: a phone, opt-in and an active WhatsApp consent for this child (same rule as

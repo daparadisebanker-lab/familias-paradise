@@ -254,9 +254,15 @@ describe("account (E1-08, E5-07)", () => {
   });
 
   it("saves channel and quiet hours; WhatsApp needs a phone and the consent", async () => {
+    const before = await getAccountSummary(guardian("rosa_torres"));
+    expect(before.preferences).toMatchObject({
+      quietStart: "21:00",
+      quietEnd: "07:00",
+      quietIsDefault: true,
+      saved: false,
+    });
     await savePreferences(guardian("rosa_torres"), {
       channel: "whatsapp",
-      quiet: true,
       quietStart: "21:00",
       quietEnd: "06:00",
     });
@@ -265,15 +271,19 @@ describe("account (E1-08, E5-07)", () => {
       channel: "whatsapp",
       quietStart: "21:00",
       quietEnd: "06:00",
+      quietIsDefault: false,
       saved: true,
     });
     await expect(
-      savePreferences(guardian("luis_mendoza"), { channel: "whatsapp", quiet: false }),
+      savePreferences(guardian("luis_mendoza"), {
+        channel: "whatsapp",
+        quietStart: "21:00",
+        quietEnd: "07:00",
+      }),
     ).rejects.toBeInstanceOf(AccountError);
     await expect(
       savePreferences(guardian("rosa_torres"), {
         channel: "email",
-        quiet: true,
         quietStart: "21:00",
         quietEnd: "21:00",
       }),

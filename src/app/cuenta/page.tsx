@@ -302,23 +302,18 @@ async function GuardianAccount({
             </fieldset>
             <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
               <legend className="mb-2 font-medium">Horario de silencio</legend>
-              <label className="flex min-h-[44px] items-center gap-3">
-                <input
-                  type="checkbox"
-                  name="silencio"
-                  value="si"
-                  defaultChecked={Boolean(p.quietStart)}
-                  className="size-5 accent-night"
-                />
-                No me avisen entre estas horas
-              </label>
+              <p className="m-0 text-14 text-muted">
+                No le avisamos entre estas horas.
+                {p.quietIsDefault ? " Es el horario del colegio; puede cambiarlo." : ""}
+              </p>
               <div className="flex flex-wrap items-end gap-4">
                 <label className="flex flex-col gap-1 text-14">
                   Desde
                   <input
                     type="time"
                     name="desde"
-                    defaultValue={p.quietStart ?? "21:00"}
+                    required
+                    defaultValue={p.quietStart}
                     className={`${field} w-[144px]`}
                   />
                 </label>
@@ -327,7 +322,8 @@ async function GuardianAccount({
                   <input
                     type="time"
                     name="hasta"
-                    defaultValue={p.quietEnd ?? "06:00"}
+                    required
+                    defaultValue={p.quietEnd}
                     className={`${field} w-[144px]`}
                   />
                 </label>

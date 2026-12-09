@@ -4,7 +4,8 @@
 --     "pendiente de revisión legal" until counsel approves it (L-02).
 --   * consent_decisions: append-only history of every answer a guardian gives
 --     (granted, declined, withdrawn), per guardian, per child, per text version.
---   * notification_preferences (E5-07): channel and quiet hours, per guardian.
+--   * notification_preferences (E5-07): preferred channel and quiet hours, per guardian
+--     (the only definition; the delivery job in 0500 reads it).
 --   * data_requests: export (self-served, recorded) and deletion requests for the office.
 --   * roster_imports (E1-03): dry run, then a transactional apply; payload cleared after.
 --   * Link review (E1-06): who revoked a link and why; a rejected link is revoked unverified.
@@ -81,16 +82,19 @@ select c.guardian_id, c.student_id, c.kind, c.version, 'retirado', c.id, c.revok
   from public.consents c where c.revoked_at is not null;
 
 -- ── Notification preferences (E5-07) ──────────────────────────────────────────────────
--- Read by the delivery job: preferred channel, and quiet hours as Lima wall-clock times.
--- A window due inside the quiet hours waits until they end (delivery owns that rule).
+-- The one owner of this table (0500 reads it; it does not create it). Written by the guardian
+-- from /cuenta, read by the delivery job under asSystem.
+--   preferred_channel: null = WhatsApp when the guardian can be reached there, otherwise e-mail.
+--   quiet_start/quiet_end: Lima wall-clock; both null = the default quiet hours (21:00–07:00,
+--   DELIVERY_POLICY.quietDefault). A message due inside quiet hours waits until they end.
 create table public.notification_preferences (
   guardian_id uuid primary key references public.guardians (id) on delete cascade,
-  channel public.channel not null default 'whatsapp',
-  quiet_hours_start time,
-  quiet_hours_end time,
+  preferred_channel public.channel,
+  quiet_start time,
+  quiet_end time,
   updated_at timestamptz not null default now(),
-  check ((quiet_hours_start is null) = (quiet_hours_end is null)),
-  check (quiet_hours_start is null or quiet_hours_start <> quiet_hours_end)
+  check ((quiet_start is null) = (quiet_end is null)),
+  check (quiet_start is null or quiet_start <> quiet_end)
 );
 create trigger notification_preferences_touch before update on public.notification_preferences
   for each row execute function app.touch_updated_at();

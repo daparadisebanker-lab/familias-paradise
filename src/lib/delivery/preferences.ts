@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { withActor, type Actor } from "@/lib/db";
+import { withActor, type Actor, type Tx } from "@/lib/db";
 import { CHANNELS, type Channel } from "@/lib/domain/enums";
 
 import { DELIVERY_POLICY } from "./policy";
@@ -35,29 +35,68 @@ export const DEFAULT_PREFERENCES: NotificationPreferences & { quietIsDefault: bo
   quietIsDefault: true,
 };
 
-export async function getNotificationPreferences(
-  actor: Actor,
-): Promise<NotificationPreferences & { quietIsDefault: boolean }> {
-  if (actor.kind !== "guardian") throw new Error("forbidden: guardians only");
-  const row = await withActor(actor, (tx) =>
-    tx.maybeOne<{
-      preferred_channel: Channel | null;
-      quiet_start: string | null;
-      quiet_end: string | null;
-    }>(
-      `select preferred_channel, to_char(quiet_start, 'HH24:MI') as quiet_start,
-              to_char(quiet_end, 'HH24:MI') as quiet_end
-         from public.notification_preferences where guardian_id = $1`,
-      [actor.id],
-    ),
+export type StoredPreferences = NotificationPreferences & { quietIsDefault: boolean };
+
+/**
+ * Reads one guardian's row inside the caller's transaction (RLS: only their own row, or the
+ * office). The single read path: /cuenta, the data export and the tests use it.
+ */
+export async function readNotificationPreferences(
+  tx: Tx,
+  guardianId: string,
+): Promise<StoredPreferences & { saved: boolean }> {
+  const row = await tx.maybeOne<{
+    preferred_channel: Channel | null;
+    quiet_start: string | null;
+    quiet_end: string | null;
+  }>(
+    `select preferred_channel, to_char(quiet_start, 'HH24:MI') as quiet_start,
+            to_char(quiet_end, 'HH24:MI') as quiet_end
+       from public.notification_preferences where guardian_id = $1`,
+    [guardianId],
   );
-  if (!row) return DEFAULT_PREFERENCES;
+  if (!row) return { ...DEFAULT_PREFERENCES, saved: false };
   return {
     preferredChannel: row.preferred_channel,
     quietStart: row.quiet_start ?? DEFAULT_PREFERENCES.quietStart,
     quietEnd: row.quiet_end ?? DEFAULT_PREFERENCES.quietEnd,
     quietIsDefault: row.quiet_start === null,
+    saved: true,
   };
+}
+
+/**
+ * Writes one guardian's row inside the caller's transaction. Quiet hours equal to the default
+ * are stored as null, so a later change of the school's default reaches them too.
+ */
+export async function writeNotificationPreferences(
+  tx: Tx,
+  guardianId: string,
+  input: NotificationPreferences,
+): Promise<NotificationPreferences> {
+  const p = notificationPreferencesSchema.parse(input);
+  const isDefault =
+    p.quietStart === DELIVERY_POLICY.quietDefault.start &&
+    p.quietEnd === DELIVERY_POLICY.quietDefault.end;
+  const quietStart = isDefault ? null : p.quietStart;
+  const quietEnd = isDefault ? null : p.quietEnd;
+  await tx.query(
+    `insert into public.notification_preferences (guardian_id, preferred_channel, quiet_start, quiet_end)
+     values ($1, $2, $3::time, $4::time)
+     on conflict (guardian_id) do update
+       set preferred_channel = excluded.preferred_channel,
+           quiet_start = excluded.quiet_start, quiet_end = excluded.quiet_end`,
+    [guardianId, p.preferredChannel, quietStart, quietEnd],
+  );
+  return { preferredChannel: p.preferredChannel, quietStart, quietEnd };
+}
+
+export async function getNotificationPreferences(actor: Actor): Promise<StoredPreferences> {
+  if (actor.kind !== "guardian") throw new Error("forbidden: guardians only");
+  const { saved: _saved, ...prefs } = await withActor(actor, (tx) =>
+    readNotificationPreferences(tx, actor.id),
+  );
+  return prefs;
 }
 
 export async function setNotificationPreferences(
@@ -66,15 +105,5 @@ export async function setNotificationPreferences(
 ): Promise<NotificationPreferences> {
   if (actor.kind !== "guardian") throw new Error("forbidden: guardians only");
   const p = notificationPreferencesSchema.parse(input);
-  await withActor(actor, (tx) =>
-    tx.query(
-      `insert into public.notification_preferences (guardian_id, preferred_channel, quiet_start, quiet_end)
-       values ($1, $2, $3::time, $4::time)
-       on conflict (guardian_id) do update
-         set preferred_channel = excluded.preferred_channel,
-             quiet_start = excluded.quiet_start, quiet_end = excluded.quiet_end`,
-      [actor.id, p.preferredChannel, p.quietStart, p.quietEnd],
-    ),
-  );
-  return p;
+  return withActor(actor, (tx) => writeNotificationPreferences(tx, actor.id, p));
 }

@@ -3,6 +3,11 @@ import { z } from "zod";
 import { withActor } from "@/lib/db";
 import type { Channel, Stage } from "@/lib/domain/enums";
 
+import {
+  readNotificationPreferences,
+  writeNotificationPreferences,
+} from "@/lib/delivery/preferences";
+
 import type { GuardianActor } from "./service";
 
 /**
@@ -38,9 +43,12 @@ export interface AccountSummary {
 }
 
 export interface NotificationPreferences {
+  /** The guardian's choice; when none is saved, the channel the delivery job would use. */
   channel: Channel;
-  quietStart: string | null;
-  quietEnd: string | null;
+  /** Lima wall-clock; the school default (21:00–07:00) when the guardian has not set any. */
+  quietStart: string;
+  quietEnd: string;
+  quietIsDefault: boolean;
   saved: boolean;
 }
 
@@ -51,8 +59,6 @@ export interface DataRequestRow {
   requestedAt: Date;
   resolvedAt: Date | null;
 }
-
-const hhmm = (t: string | null) => (t ? t.slice(0, 5) : null);
 
 export async function getAccountSummary(actor: GuardianActor): Promise<AccountSummary> {
   return withActor(actor, async (tx) => {
@@ -102,14 +108,7 @@ export async function getAccountSummary(actor: GuardianActor): Promise<AccountSu
         where gs.guardian_id = $1 and gs.verified_at is null and gs.revoked_at is null`,
       [actor.id],
     );
-    const prefs = await tx.maybeOne<{
-      channel: Channel;
-      quiet_hours_start: string | null;
-      quiet_hours_end: string | null;
-    }>(
-      "select channel, quiet_hours_start, quiet_hours_end from public.notification_preferences where guardian_id = $1",
-      [actor.id],
-    );
+    const prefs = await readNotificationPreferences(tx, actor.id);
     const requests = await tx.query<{
       id: string;
       kind: DataRequestRow["kind"];
@@ -156,10 +155,13 @@ export async function getAccountSummary(actor: GuardianActor): Promise<AccountSu
         relationship: p.relationship,
       })),
       preferences: {
-        channel: prefs?.channel ?? (contact?.phone_e164 ? "whatsapp" : "email"),
-        quietStart: hhmm(prefs?.quiet_hours_start ?? null),
-        quietEnd: hhmm(prefs?.quiet_hours_end ?? null),
-        saved: Boolean(prefs),
+        channel:
+          prefs.preferredChannel ??
+          (contact?.phone_e164 && contact.whatsapp_opt_in_at ? "whatsapp" : "email"),
+        quietStart: prefs.quietStart!,
+        quietEnd: prefs.quietEnd!,
+        quietIsDefault: prefs.quietIsDefault,
+        saved: prefs.saved,
       },
       requests: requests.map((r) => ({
         id: r.id,
@@ -177,11 +179,10 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use el formato 21:00
 export const preferencesSchema = z
   .object({
     channel: z.enum(["whatsapp", "email"]),
-    quiet: z.boolean(),
-    quietStart: time.optional(),
-    quietEnd: time.optional(),
+    quietStart: time,
+    quietEnd: time,
   })
-  .refine((v) => !v.quiet || (v.quietStart && v.quietEnd && v.quietStart !== v.quietEnd), {
+  .refine((v) => v.quietStart !== v.quietEnd, {
     message: "Indique una hora de inicio y una de fin distintas.",
     path: ["quietEnd"],
   });
@@ -196,7 +197,11 @@ export class AccountError extends Error {
   }
 }
 
-/** Save channel and quiet hours. WhatsApp needs a phone on file and the WhatsApp consent. */
+/**
+ * Save channel and quiet hours (the /cuenta form). WhatsApp needs a phone on file and the
+ * WhatsApp consent, and records the opt-in the delivery job requires. The row is the one the
+ * delivery job reads (`src/lib/delivery/preferences.ts`).
+ */
 export async function savePreferences(
   actor: GuardianActor,
   input: PreferencesInput,
@@ -216,14 +221,11 @@ export async function savePreferences(
       await tx.query("select app.set_my_whatsapp_opt_in(true)");
     }
     if (v.channel === "email" && !contact?.email) throw new AccountError("email_unavailable");
-    await tx.query(
-      `insert into public.notification_preferences (guardian_id, channel, quiet_hours_start, quiet_hours_end)
-       values ($1, $2, $3, $4)
-       on conflict (guardian_id) do update
-         set channel = excluded.channel, quiet_hours_start = excluded.quiet_hours_start,
-             quiet_hours_end = excluded.quiet_hours_end`,
-      [actor.id, v.channel, v.quiet ? v.quietStart : null, v.quiet ? v.quietEnd : null],
-    );
+    await writeNotificationPreferences(tx, actor.id, {
+      preferredChannel: v.channel,
+      quietStart: v.quietStart,
+      quietEnd: v.quietEnd,
+    });
   });
 }
 
