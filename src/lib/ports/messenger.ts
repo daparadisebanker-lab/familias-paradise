@@ -12,6 +12,8 @@ export const TEMPLATES = {
   ventana_lista: ["firstNames", "url"],
   /** New sign-in link. variables: { url } */
   enlace_acceso: ["url"],
+  /** To a tutor: family replies close to the 24 h promise (E7-04). variables: { count, url } */
+  respuesta_pendiente: ["count", "url"],
 } as const;
 export type TemplateName = keyof typeof TEMPLATES;
 

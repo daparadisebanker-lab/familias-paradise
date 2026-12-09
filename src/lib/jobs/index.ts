@@ -1,5 +1,6 @@
 import type { Clock } from "@/lib/ports/clock";
 import { limaDateKey } from "@/lib/format";
+import { replyReminderKey, sendReplyReminders } from "@/lib/replies/reminders";
 
 /**
  * Scheduled jobs, called by Vercel Cron at /api/cron/<name> (vercel.json, added by the
@@ -22,5 +23,10 @@ export const JOBS: Record<string, JobDefinition> = {
   "recordatorio-jueves": {
     key: (clock) => limaDateKey(clock.now()),
     run: async () => ({ reminded: 0, note: "not_implemented" }),
+  },
+  // E7-04: hourly reminder to tutors for replies near the 24 h promise. Owner: tutor replies.
+  "recordatorio-respuestas": {
+    key: replyReminderKey,
+    run: sendReplyReminders,
   },
 };

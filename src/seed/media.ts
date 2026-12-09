@@ -81,6 +81,8 @@ export async function writeSeedMedia(
     render ? "image/webp" : "image/svg+xml",
   );
   await media.put(SEED_MEDIA.thiagoVoice, silentWav(8), "audio/wav");
+  // A guardian's voice reply (week 12) so the tutor inbox can play it (E7-03).
+  await media.put("seed/respuestas/12-rosa_torres.wav", silentWav(21), "audio/wav");
   await media.put(
     `${SEED_MEDIA.thiagoVoice}.transcript.txt`,
     new TextEncoder().encode("La mía ya tomó agüita. Las otras también tenían sed."),
