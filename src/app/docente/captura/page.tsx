@@ -41,10 +41,8 @@ export default async function Page({
     return (
       <main data-capture-screen className="text-on-night">
         {theme}
-        <EmptyState title="No tiene secciones asignadas.">
-          <span className="text-on-night-muted">
-            Cuando la oficina le asigne una sección, sus estudiantes aparecerán aquí.
-          </span>
+        <EmptyState page tone="night" title="No tiene secciones asignadas.">
+          Cuando la oficina le asigne una sección, sus estudiantes aparecerán aquí.
         </EmptyState>
       </main>
     );

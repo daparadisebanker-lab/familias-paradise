@@ -138,7 +138,11 @@ export function FamilyPreview({
           photo={{ src: row.photo.url, alt: row.photo.alt }}
         />
       ) : null}
-      <NameBlock name={row.firstName} stageLabel={`${row.sectionName} · ${STAGE_LABEL[stage]}`} />
+      <NameBlock
+        as="h4"
+        name={row.firstName}
+        stageLabel={`${row.sectionName} · ${STAGE_LABEL[stage]}`}
+      />
       {moment ? (
         <Moment signedBy={signedBy} date={date}>
           {moment}

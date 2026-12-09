@@ -2,6 +2,16 @@ import type { ReactNode } from "react";
 
 import { Eyebrow } from "./Eyebrow";
 
+interface StateProps {
+  title?: string;
+  children?: ReactNode;
+  action?: ReactNode;
+  /** The state is the whole page: its sentence is the page's h1 (WCAG 1.3.1, 2.4.6). */
+  page?: boolean;
+  /** On the night theme (teacher capture): eyebrow and help in on-night-muted. */
+  tone?: "ground" | "night";
+}
+
 /**
  * The four states every screen needs (DESIGN_GUIDE §9), in the product voice: a mono
  * eyebrow, one serif sentence, one line of help, at most one action.
@@ -12,37 +22,34 @@ function StateBlock({
   children,
   action,
   role,
-}: {
+  page = false,
+  tone = "ground",
+}: Omit<StateProps, "title"> & {
   eyebrow: string;
   title: string;
-  children?: ReactNode;
-  action?: ReactNode;
   role?: "status" | "alert";
 }) {
+  const Title = page ? "h1" : "p";
   return (
     <section role={role} className="flex flex-col gap-4 px-6 py-12">
-      <Eyebrow as="h2">{eyebrow}</Eyebrow>
-      <p className="m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]">
+      <Eyebrow as={page ? "div" : "h2"} tone={tone === "night" ? "on-night" : "muted"}>
+        {eyebrow}
+      </Eyebrow>
+      <Title className="m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]">
         {title}
-      </p>
-      {children ? <div className="text-muted">{children}</div> : null}
+      </Title>
+      {children ? (
+        <div className={tone === "night" ? "text-on-night-muted" : "text-muted"}>{children}</div>
+      ) : null}
       {action ? <div className="pt-2">{action}</div> : null}
     </section>
   );
 }
 
 /** Nothing here yet, and that is expected. */
-export function EmptyState({
-  title = "Todavía no hay nada aquí.",
-  children,
-  action,
-}: {
-  title?: string;
-  children?: ReactNode;
-  action?: ReactNode;
-}) {
+export function EmptyState({ title = "Todavía no hay nada aquí.", children, ...rest }: StateProps) {
   return (
-    <StateBlock eyebrow="Por ahora" title={title} action={action}>
+    <StateBlock eyebrow="Por ahora" title={title} {...rest}>
       {children ?? "Cuando su tutora envíe la primera ventana, la verá en esta página."}
     </StateBlock>
   );
@@ -64,31 +71,19 @@ export function LoadingState({ label = "Cargando" }: { label?: string }) {
 export function ErrorState({
   title = "No pudimos abrir esta página.",
   children,
-  action,
-}: {
-  title?: string;
-  children?: ReactNode;
-  action?: ReactNode;
-}) {
+  ...rest
+}: StateProps) {
   return (
-    <StateBlock eyebrow="Algo falló" title={title} action={action} role="alert">
+    <StateBlock eyebrow="Algo falló" title={title} role="alert" {...rest}>
       {children ?? "Intente de nuevo en unos minutos. Si vuelve a pasar, escríbale a su tutora."}
     </StateBlock>
   );
 }
 
 /** The school has no data on this: say so and pass it to a person (rule 7). */
-export function NoDataState({
-  title = "No tenemos ese dato.",
-  children,
-  action,
-}: {
-  title?: string;
-  children?: ReactNode;
-  action?: ReactNode;
-}) {
+export function NoDataState({ title = "No tenemos ese dato.", children, ...rest }: StateProps) {
   return (
-    <StateBlock eyebrow="Sin dato" title={title} action={action}>
+    <StateBlock eyebrow="Sin dato" title={title} {...rest}>
       {children ?? "Preferimos no suponerlo. Su tutora puede responderle en persona."}
     </StateBlock>
   );

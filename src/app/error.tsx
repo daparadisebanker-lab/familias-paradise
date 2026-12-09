@@ -19,7 +19,7 @@ export default function Error({
     <FamilyScreen>
       <TopBar />
       <main>
-        <ErrorState action={<Button onClick={() => retry()}>Intentar de nuevo</Button>} />
+        <ErrorState page action={<Button onClick={() => retry()}>Intentar de nuevo</Button>} />
       </main>
     </FamilyScreen>
   );

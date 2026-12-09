@@ -25,7 +25,7 @@ export default async function Page({
   if (!data) {
     return (
       <main className="px-6">
-        <EmptyState title="Todavía no hay una semana abierta.">
+        <EmptyState page title="Todavía no hay una semana abierta.">
           Cuando empiece la primera semana del año, sus ventanas aparecerán aquí para revisarlas.
         </EmptyState>
       </main>
@@ -36,11 +36,11 @@ export default async function Page({
     <main className="flex flex-col gap-12 px-6 pt-12 pb-16">
       {data.late && data.late.length > 0 ? <LateSections data={data} /> : null}
       {!data.section ? (
-        <EmptyState title="No tiene secciones para revisar esta semana.">
+        <EmptyState page title="No tiene secciones para revisar esta semana.">
           La revisión la hace el tutor de cada sección, o quien coordina cuando se la delegan.
         </EmptyState>
       ) : data.week.isHoliday ? (
-        <EmptyState title="Esta semana no hay ventanas.">
+        <EmptyState page title="Esta semana no hay ventanas.">
           {data.week.holidayLabel ? `${data.week.holidayLabel}. ` : ""}La próxima ventana sale el
           viernes de la semana siguiente.
         </EmptyState>

@@ -6,6 +6,7 @@ export default function ReviewError({ reset }: { error: Error; reset: () => void
   return (
     <main className="px-6">
       <ErrorState
+        page
         title="No pudimos abrir la revisión."
         action={
           <Button variant="secondary" onClick={reset}>
