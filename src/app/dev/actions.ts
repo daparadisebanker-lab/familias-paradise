@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { setSessionCookie } from "@/lib/auth/cookies";
+import { AuthError } from "@/lib/auth/errors";
 import { homeFor } from "@/lib/auth/guards";
 import { createSession } from "@/lib/auth/sessions";
 import { resetLocalDemoDatabase } from "@/lib/db/demo";
@@ -31,7 +32,15 @@ export async function signInAs(form: FormData): Promise<void> {
   requireDemo();
   const s = subject.parse({ kind: form.get("kind"), id: form.get("id") });
   const next = nextPath.parse(form.get("next") ?? undefined);
-  const session = await createSession(s, "demo", await requestClock());
+  let session;
+  try {
+    session = await createSession(s, "demo", await requestClock());
+  } catch (error) {
+    // The same refusals as a real sign-in (e.g. a guardian whose link is not verified yet):
+    // show them on /dev instead of an error page.
+    if (error instanceof AuthError) redirect(`/dev?no_entra=${error.code}#personas`);
+    throw error;
+  }
   await setSessionCookie(session);
   redirect(next ?? homeFor(session.actor));
 }

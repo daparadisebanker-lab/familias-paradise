@@ -17,7 +17,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "node scripts/e2e-placeholder.mjs",
+    "test:e2e": "node tests/e2e/run.mjs",
     "db:reset": "tsx --env-file-if-exists=.env.local scripts/db-reset.ts",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/db-seed.ts",
     "syllabus:load": "tsx --env-file-if-exists=.env.local scripts/drafting/load-syllabus.ts",

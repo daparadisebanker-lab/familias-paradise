@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Button, Eyebrow, Record } from "@/components/ui";
+import { AUTH_ERROR_COPY, type AuthErrorCode } from "@/lib/auth/errors";
 import { asSystem } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
@@ -122,6 +123,10 @@ export default async function DevHome({
   const query = await searchParams;
   const ranJob = typeof query.trabajo === "string" ? query.trabajo : null;
   const ranStatus = typeof query.resultado === "string" ? query.resultado : null;
+  const refused =
+    typeof query.no_entra === "string" && Object.hasOwn(AUTH_ERROR_COPY, query.no_entra)
+      ? AUTH_ERROR_COPY[query.no_entra as AuthErrorCode]
+      : null;
   const now = (await requestClock()).now();
   const counts = await asSystem("dev.overview", (tx) =>
     tx.one<{ windows: number; outbox: number }>(
@@ -141,8 +146,13 @@ export default async function DevHome({
         </Record>
       </div>
 
-      <section className="flex flex-col">
+      <section id="personas" className="flex flex-col">
         <Eyebrow as="h2">Familias</Eyebrow>
+        {refused ? (
+          <p role="status" className="m-0 py-3">
+            No pudo entrar: {refused}
+          </p>
+        ) : null}
         {FAMILIES.map((g) => (
           <Persona
             key={g.key}

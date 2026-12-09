@@ -1,7 +1,5 @@
 // End-to-end checks of the capture screen (E2) in a real browser with fake media devices.
-//
-//   pnpm dev --port 3101            (demo mode, PGlite)   then
-//   BASE=http://localhost:3101 node tests/e2e/capture.e2e.mjs
+// Run by `pnpm test:e2e` (tests/e2e/run.mjs); alone: BASE=<demo app> node tests/e2e/capture.e2e.mjs
 //
 // The script resets the demo database first, so it is repeatable. Fictional seed only.
 import assert from "node:assert/strict";
@@ -10,7 +8,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
-const BASE = process.env.BASE ?? "http://localhost:3101";
+const BASE = process.env.BASE ?? "http://localhost:3110";
 const SHOTS = process.env.SHOTS ?? null;
 const FAKE_MEDIA = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"];
 
@@ -42,7 +40,7 @@ async function step(name, fn) {
 
 async function signIn(page, who) {
   await page.goto(`${BASE}/dev`);
-  await page.locator("form", { hasText: who }).getByRole("button").click();
+  await page.locator("form", { hasText: who }).first().getByRole("button").first().click();
   await page.waitForURL((u) => !u.pathname.startsWith("/dev"));
 }
 
