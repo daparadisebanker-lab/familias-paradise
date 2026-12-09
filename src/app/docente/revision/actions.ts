@@ -37,6 +37,8 @@ const MESSAGES: Record<string, string> = {
   not_found: "No encontramos esa ventana en su sección.",
   no_suggestion: "Esta observación no trae un texto para aceptar. Edítela o vuelva a grabar.",
   invalid: "Revise los campos marcados.",
+  names_student:
+    "El texto nombra a otro estudiante. Quítelo: una ventana nunca nombra a otros estudiantes.",
 };
 
 async function run<T>(
@@ -125,9 +127,11 @@ export async function approveOneAction(windowId: string, seenHash: string) {
             ? MESSAGES.stale!
             : reason === "flagged"
               ? "Resuelva la observación antes de aprobar."
-              : reason === "not_approver"
-                ? "Solo el tutor de la sección, o quien coordina por delegación, aprueba esta ventana."
-                : "A esta ventana le falta el momento o la pregunta.",
+              : reason === "names_student"
+                ? MESSAGES.names_student!
+                : reason === "not_approver"
+                  ? "Solo el tutor de la sección, o quien coordina por delegación, aprueba esta ventana."
+                  : "A esta ventana le falta el momento o la pregunta.",
       };
     },
   );

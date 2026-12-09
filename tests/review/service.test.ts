@@ -373,6 +373,42 @@ describe("hard week (E4-04)", () => {
       ),
     ).rejects.toThrow(/not_found/);
   });
+  it("a hard week that names a classmate is not saved, and is not approved if written around the editor", async () => {
+    const id = W("lucas", NOW);
+    await expect(
+      saveHardWeek(
+        staff("lucia"),
+        {
+          windowId: id,
+          seenHash: await hashOf(id),
+          ...hard,
+          aula: "Discutió con Samuel en el recreo y hablamos los tres.",
+          goal: null,
+        },
+        FRIDAY,
+      ),
+    ).rejects.toThrow(/names_student/);
+    expect((await windowOf(id)).moment).toBeNull();
+    // Written straight into the table (not through the editor): approval still refuses it.
+    await saveHardWeek(
+      staff("lucia"),
+      { windowId: id, seenHash: await hashOf(id), ...hard, goal: null },
+      FRIDAY,
+    );
+    await db.as
+      .staff("lucia")
+      .query("update public.windows set moment = $2 where id = $1", [
+        id,
+        "Se frustró y Camila lo ayudó con las fracciones el jueves.",
+      ]);
+    const r = await approveOne(
+      staff("lucia"),
+      { windowId: id, seenHash: await hashOf(id) },
+      FRIDAY,
+    );
+    expect(r.approved).toEqual([]);
+    expect(r.skipped[0]?.reason).toBe("names_student");
+  });
 });
 
 describe("delegation (E4-07)", () => {

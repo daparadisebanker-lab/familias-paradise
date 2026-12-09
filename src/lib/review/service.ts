@@ -6,7 +6,10 @@ import type { BehindKind, StageVariant, WindowCheck, WindowStatus } from "@/lib/
 import { DELIVERED } from "@/lib/domain/window-state";
 import { limaDateKey } from "@/lib/format";
 
+import { mentionsIn } from "@/lib/drafting/checks";
+import { loadRecords } from "@/lib/drafting/records";
 import { recheckWindow } from "@/lib/drafting/recheck";
+import { buildRosterIndex } from "@/lib/drafting/roster";
 
 import { suggestionKind, type CheckFailure } from "./checks";
 import { referralRule } from "./referral";
@@ -29,7 +32,8 @@ export class ReviewError extends Error {
       | "incomplete"
       | "flagged"
       | "invalid"
-      | "no_suggestion",
+      | "no_suggestion"
+      | "names_student",
     message?: string,
   ) {
     super(message ?? code);
@@ -69,6 +73,31 @@ async function lockWindow(tx: Tx, windowId: string): Promise<WindowRow> {
   );
   if (!w) throw new ReviewError("not_found");
   return w;
+}
+
+/**
+ * A hard week gets no automatic checks (Drafting), but a window never names another
+ * student, whoever wrote it: the tutor's own words are checked against the section roster
+ * before they are saved and again before they are approved. Only certain mentions (a
+ * classmate's name, short form or last name) refuse; the student's own names never do.
+ */
+async function namesAnotherStudent(
+  tx: Tx,
+  w: Pick<WindowRow, "student_id" | "section_id">,
+  fields: { moment: string | null; question: string | null; question_guidance?: string | null },
+  behind: string[],
+): Promise<boolean> {
+  const records = await loadRecords(tx, {
+    sectionId: w.section_id,
+    studentId: w.student_id,
+    observedOn: null,
+    schoolYear: 0,
+    weekNumber: 1,
+  });
+  const index = buildRosterIndex(records.roster, w.student_id, records.staffFirstNames);
+  return mentionsIn({ ...fields, behind: behind.map((text) => ({ text })) }, index).some((f) =>
+    f.mentions.some((m) => m.kind === "name" || m.kind === "diminutive" || m.kind === "last_name"),
+  );
 }
 
 const EDITABLE: ReadonlySet<WindowStatus> = new Set([
@@ -238,7 +267,10 @@ export const approveBulkInput = z.object({
 
 export interface ApproveResult {
   approved: string[];
-  skipped: { windowId: string; reason: "flagged" | "stale" | "not_ready" | "not_approver" }[];
+  skipped: {
+    windowId: string;
+    reason: "flagged" | "stale" | "not_ready" | "not_approver" | "names_student";
+  }[];
   scheduledFor: string | null;
 }
 
@@ -277,6 +309,27 @@ async function approveInTx(
   if (w.status !== "listo" && w.status !== "dificil") return { ok: false, reason: "not_ready" };
   if (!w.moment || !w.question) return { ok: false, reason: "not_ready" };
   if (w.hash !== seenHash) return { ok: false, reason: "stale" };
+  if (w.stage_variant === "dificil") {
+    const extra = await tx.one<{ context_line: string | null; question_guidance: string | null }>(
+      "select context_line, question_guidance from public.windows where id = $1",
+      [windowId],
+    );
+    const behind = await tx.query<{ text: string }>(
+      "select text from public.window_behind where window_id = $1 order by position",
+      [windowId],
+    );
+    const named = await namesAnotherStudent(
+      tx,
+      w,
+      {
+        moment: [w.moment, extra.context_line].filter(Boolean).join("\n"),
+        question: w.question,
+        question_guidance: extra.question_guidance,
+      },
+      behind.map((b) => b.text),
+    );
+    if (named) return { ok: false, reason: "names_student" };
+  }
 
   await tx.query(
     `insert into public.approvals (window_id, content_hash, approved_by, approved_as, bulk, approved_at)
@@ -448,6 +501,20 @@ export async function saveHardWeek(actor: Actor & { kind: "staff" }, raw: unknow
     if (w.stage_variant !== "dificil" || DELIVERED.has(w.status) || w.status === "descartado")
       throw new ReviewError("not_editable");
     if (w.hash !== input.seenHash) throw new ReviewError("stale");
+    const behindTexts = [input.aula, input.propuesta, ...(input.goal ? [input.goal.text] : [])];
+    if (
+      await namesAnotherStudent(
+        tx,
+        w,
+        {
+          moment: [input.moment, input.contextLine].filter(Boolean).join("\n"),
+          question: input.question,
+          question_guidance: input.guidance ?? null,
+        },
+        behindTexts,
+      )
+    )
+      throw new ReviewError("names_student");
     await tx.query(
       `update public.windows
           set moment = $2, context_line = $3, question = $4, question_guidance = $5,
