@@ -44,10 +44,14 @@ const hashOf = async (id: string) =>
   ).h;
 const windowOf = (id: string) =>
   db.system((tx) =>
-    tx.one<{ status: string; scheduled_for: Date | null; stage_variant: string; moment: string | null }>(
-      "select status, scheduled_for, stage_variant, moment from public.windows where id = $1",
-      [id],
-    ),
+    tx.one<{
+      status: string;
+      scheduled_for: Date | null;
+      stage_variant: string;
+      moment: string | null;
+    }>("select status, scheduled_for, stage_variant, moment from public.windows where id = $1", [
+      id,
+    ]),
   );
 const approvalsOf = (id: string) =>
   db.system((tx) =>
@@ -131,31 +135,53 @@ describe("bulk approval (E4-03)", () => {
         ),
       /bulk_not_allowed/,
     );
-    const r = await approveBulk(staff("lucia"), { items: [{ windowId: id, seenHash: await hashOf(id) }] }, FRIDAY);
+    const r = await approveBulk(
+      staff("lucia"),
+      { items: [{ windowId: id, seenHash: await hashOf(id) }] },
+      FRIDAY,
+    );
     expect(r.approved).toEqual([]);
     // One by one, after looking at it, it can be approved.
-    const one = await approveOne(staff("lucia"), { windowId: id, seenHash: await hashOf(id) }, FRIDAY);
+    const one = await approveOne(
+      staff("lucia"),
+      { windowId: id, seenHash: await hashOf(id) },
+      FRIDAY,
+    );
     expect(one.approved).toEqual([id]);
   });
   it("a stale hash (the window changed after it was shown) is skipped", async () => {
     const id = W("ariana", NOW);
     const seen = await hashOf(id);
     await db.system((tx) =>
-      tx.query("update public.windows set question = '¿Qué objeción escuchaste?' where id = $1", [id]),
+      tx.query("update public.windows set question = '¿Qué objeción escuchaste?' where id = $1", [
+        id,
+      ]),
     );
-    const r = await approveBulk(staff("lucia"), { items: [{ windowId: id, seenHash: seen }] }, FRIDAY);
+    const r = await approveBulk(
+      staff("lucia"),
+      { items: [{ windowId: id, seenHash: seen }] },
+      FRIDAY,
+    );
     expect(r.skipped).toEqual([{ windowId: id, reason: "stale" }]);
   });
   it("another tutor cannot approve this section's windows", async () => {
     const id = W("gael", NOW);
-    const r = await approveBulk(staff("diego"), { items: [{ windowId: id, seenHash: await hashOf(id) }] }, FRIDAY);
+    const r = await approveBulk(
+      staff("diego"),
+      { items: [{ windowId: id, seenHash: await hashOf(id) }] },
+      FRIDAY,
+    );
     expect(r.approved).toEqual([]);
     expect(await approvalsOf(id)).toEqual([]);
   });
   it("approved after 4:00 p. m., a window goes in the next delivery run (rolled to Monday)", async () => {
     const id = W("isabella", NOW);
     const monday = new Date("2027-05-31T08:00:00-05:00");
-    const r = await approveOne(staff("lucia"), { windowId: id, seenHash: await hashOf(id) }, monday);
+    const r = await approveOne(
+      staff("lucia"),
+      { windowId: id, seenHash: await hashOf(id) },
+      monday,
+    );
     expect(r.approved).toEqual([id]);
     expect(new Date((await windowOf(id)).scheduled_for!)).toEqual(monday);
   });
@@ -182,7 +208,10 @@ describe("edits re-open the checks (E4-02)", () => {
     expect(data!.rows.find((x) => x.windowId === id)?.state).toBe("aprobar_de_nuevo");
     expect(bulkEligible(data!.rows).some((x) => x.windowId === id)).toBe(false);
     const recheck = await db.system((tx) =>
-      tx.query("select kind from public.review_requests where window_id = $1 and resolved_at is null", [id]),
+      tx.query(
+        "select kind from public.review_requests where window_id = $1 and resolved_at is null",
+        [id],
+      ),
     );
     expect(recheck).toEqual([{ kind: "revisar" }]);
   });
@@ -204,22 +233,41 @@ describe("edits re-open the checks (E4-02)", () => {
   it("a stale edit and an over-long moment are refused", async () => {
     const id = W("adrian", NOW);
     await expect(
-      editWindow(staff("lucia"), { windowId: id, seenHash: "0".repeat(64), moment: "x".repeat(10), question: "¿Cómo?" }, FRIDAY),
+      editWindow(
+        staff("lucia"),
+        { windowId: id, seenHash: "0".repeat(64), moment: "x".repeat(10), question: "¿Cómo?" },
+        FRIDAY,
+      ),
     ).rejects.toThrow(/stale/);
     await expect(
-      editWindow(staff("lucia"), { windowId: id, seenHash: await hashOf(id), moment: "x".repeat(221), question: "¿Cómo?" }, FRIDAY),
+      editWindow(
+        staff("lucia"),
+        { windowId: id, seenHash: await hashOf(id), moment: "x".repeat(221), question: "¿Cómo?" },
+        FRIDAY,
+      ),
     ).rejects.toThrow();
   });
   it("accepting the suggestion fixes Camila's window and resolves the flag in the tutor's name", async () => {
     const id = W("camila", NOW);
     const flag = await db.system((tx) =>
-      tx.one<{ id: string }>("select id from public.window_flags where window_id = $1 and resolved_at is null", [id]),
+      tx.one<{ id: string }>(
+        "select id from public.window_flags where window_id = $1 and resolved_at is null",
+        [id],
+      ),
     );
-    const r = await acceptSuggestion(staff("lucia"), { windowId: id, flagId: flag.id, seenHash: await hashOf(id) }, FRIDAY);
+    const r = await acceptSuggestion(
+      staff("lucia"),
+      { windowId: id, flagId: flag.id, seenHash: await hashOf(id) },
+      FRIDAY,
+    );
     expect(r.status).toBe("listo");
-    expect((await windowOf(id)).moment).toBe("Ayudó a un compañero a terminar su maqueta cuando se atrasó.");
+    expect((await windowOf(id)).moment).toBe(
+      "Ayudó a un compañero a terminar su maqueta cuando se atrasó.",
+    );
     const resolved = await db.system((tx) =>
-      tx.one<{ resolved_by: string }>("select resolved_by from public.window_flags where id = $1", [flag.id]),
+      tx.one<{ resolved_by: string }>("select resolved_by from public.window_flags where id = $1", [
+        flag.id,
+      ]),
     );
     expect(resolved.resolved_by).toBe(SEED.staff.lucia);
   });
@@ -228,15 +276,20 @@ describe("edits re-open the checks (E4-02)", () => {
     await requestRerecord(staff("lucia"), { windowId: id, check: "hecho_concreto" }, FRIDAY);
     await requestRerecord(staff("lucia"), { windowId: id, check: "hecho_concreto" }, FRIDAY);
     const rows = await db.system((tx) =>
-      tx.query("select kind, \"check\" from public.review_requests where window_id = $1", [id]),
+      tx.query('select kind, "check" from public.review_requests where window_id = $1', [id]),
     );
     expect(rows).toEqual([{ kind: "regrabar", check: "hecho_concreto" }]);
-    await expect(requestRerecord(staff("diego"), { windowId: id }, FRIDAY)).rejects.toThrow(/not_found/);
+    await expect(requestRerecord(staff("diego"), { windowId: id }, FRIDAY)).rejects.toThrow(
+      /not_found/,
+    );
   });
   it("discard needs a reason and is final", async () => {
     const id = W("santiago", NOW);
     await expect(discardWindow(staff("lucia"), { windowId: id, reason: "" })).rejects.toThrow();
-    await discardWindow(staff("lucia"), { windowId: id, reason: "Se repite con la semana pasada." });
+    await discardWindow(staff("lucia"), {
+      windowId: id,
+      reason: "Se repite con la semana pasada.",
+    });
     expect((await windowOf(id)).status).toBe("descartado");
   });
 });
@@ -247,7 +300,11 @@ describe("hard week (E4-04)", () => {
     contextLine: "No es grave y no es nuevo.",
     aula: "Paramos, respiró y el viernes retomó con material concreto.",
     propuesta: "Cuatro martes de refuerzo conmigo, de 3:10 a 3:50 p. m.",
-    goal: { label: "Su Mapa Personal · Ser", text: "Su meta es «decir cómo me siento». La usó.", goalId: null },
+    goal: {
+      label: "Su Mapa Personal · Ser",
+      text: "Su meta es «decir cómo me siento». La usó.",
+      goalId: null,
+    },
     question: "¿Qué fue lo más difícil de esta semana?",
     guidance: "Escuche.",
   };
@@ -263,10 +320,17 @@ describe("hard week (E4-04)", () => {
   });
   it("the tutor writes every field, Psicología is informed, and it is approved one by one", async () => {
     const id = W("bruno", NOW);
-    const saved = await saveHardWeek(staff("lucia"), { windowId: id, seenHash: await hashOf(id), ...hard }, FRIDAY);
+    const saved = await saveHardWeek(
+      staff("lucia"),
+      { windowId: id, seenHash: await hashOf(id), ...hard },
+      FRIDAY,
+    );
     expect(saved.referred).toBe(true);
     const behind = await db.system((tx) =>
-      tx.query<{ kind: string }>("select kind from public.window_behind where window_id = $1 order by position", [id]),
+      tx.query<{ kind: string }>(
+        "select kind from public.window_behind where window_id = $1 order by position",
+        [id],
+      ),
     );
     expect(behind.map((b) => b.kind)).toEqual(["aula", "propuesta", "mapa"]);
     const r = await approveOne(staff("lucia"), { windowId: id, seenHash: saved.hash }, FRIDAY);
@@ -282,17 +346,31 @@ describe("hard week (E4-04)", () => {
     // Renata has a sin_momento row: mark it.
     await markHardWeek(staff("lucia"), { windowId: W("renata", NOW) }, FRIDAY);
     const id = W("renata", NOW);
-    await saveHardWeek(staff("lucia"), { windowId: id, seenHash: await hashOf(id), ...hard, goal: null }, FRIDAY);
+    await saveHardWeek(
+      staff("lucia"),
+      { windowId: id, seenHash: await hashOf(id), ...hard, goal: null },
+      FRIDAY,
+    );
     const refs = await db.system((tx) =>
-      tx.query<{ referred_by: string }>("select referred_by from public.psychology_referrals where window_id = $1", [id]),
+      tx.query<{ referred_by: string }>(
+        "select referred_by from public.psychology_referrals where window_id = $1",
+        [id],
+      ),
     );
     expect(refs).toEqual([{ referred_by: SEED.staff.lucia }]);
-    const again = await startHardWeek(staff("lucia"), { studentId: SEED.students.renata, weekId: SEED.week(NOW) });
+    const again = await startHardWeek(staff("lucia"), {
+      studentId: SEED.students.renata,
+      weekId: SEED.week(NOW),
+    });
     expect(again).toEqual({ windowId: id, existed: true });
   });
   it("another tutor cannot write a hard week in this section", async () => {
     await expect(
-      saveHardWeek(staff("diego"), { windowId: W("bruno", NOW), seenHash: "0".repeat(64), ...hard }, FRIDAY),
+      saveHardWeek(
+        staff("diego"),
+        { windowId: W("bruno", NOW), seenHash: "0".repeat(64), ...hard },
+        FRIDAY,
+      ),
     ).rejects.toThrow(/not_found/);
   });
 });
@@ -317,13 +395,27 @@ describe("delegation (E4-07)", () => {
   it("a tutor delegates her section for a week and can revoke it", async () => {
     const lucia = staff("lucia");
     const next = SEED.week(NOW + 1);
-    const { id } = await delegateWeek(lucia, { sectionId: SEED.sections["4b"], weekId: next, delegateId: SEED.staff.rosa }, FRIDAY);
-    const again = await delegateWeek(lucia, { sectionId: SEED.sections["4b"], weekId: next, delegateId: SEED.staff.rosa }, FRIDAY);
+    const { id } = await delegateWeek(
+      lucia,
+      { sectionId: SEED.sections["4b"], weekId: next, delegateId: SEED.staff.rosa },
+      FRIDAY,
+    );
+    const again = await delegateWeek(
+      lucia,
+      { sectionId: SEED.sections["4b"], weekId: next, delegateId: SEED.staff.rosa },
+      FRIDAY,
+    );
     expect(again.id).toBe(id);
     await expect(
-      delegateWeek(staff("diego"), { sectionId: SEED.sections["4b"], weekId: next, delegateId: SEED.staff.rosa }, FRIDAY),
+      delegateWeek(
+        staff("diego"),
+        { sectionId: SEED.sections["4b"], weekId: next, delegateId: SEED.staff.rosa },
+        FRIDAY,
+      ),
     ).rejects.toThrow(/row-level security|permission/);
-    await expect(revokeDelegation(staff("diego"), { delegationId: id }, FRIDAY)).rejects.toThrow(/not_found/);
+    await expect(revokeDelegation(staff("diego"), { delegationId: id }, FRIDAY)).rejects.toThrow(
+      /not_found/,
+    );
     await revokeDelegation(lucia, { delegationId: id }, FRIDAY);
   });
 });

@@ -88,9 +88,13 @@ export function WindowDetail({
   const approvable = canApprove(row);
   const isHard = row.stageVariant === "dificil";
   const hardEditing =
-    isHard && Boolean(row.windowId) && (row.state === "la_escribe_usted" || row.state === "aprobar_de_nuevo");
+    isHard &&
+    Boolean(row.windowId) &&
+    (row.state === "la_escribe_usted" || row.state === "aprobar_de_nuevo");
   const editable =
-    !isHard && Boolean(row.windowId) && ["lista", "por_revisar", "aprobada", "aprobar_de_nuevo"].includes(row.state);
+    !isHard &&
+    Boolean(row.windowId) &&
+    ["lista", "por_revisar", "aprobada", "aprobar_de_nuevo"].includes(row.state);
   const tooLong =
     [...draft.moment].length > LIMITS.moment ||
     [...draft.question].length > LIMITS.question ||
@@ -98,27 +102,47 @@ export function WindowDetail({
     [...(draft.tutorLine ?? "")].length > LIMITS.tutorLine ||
     draft.behind.some((b) => [...b.text].length > LIMITS.behindText);
   const previewDraft: PreviewDraft | undefined = editing
-    ? { moment: draft.moment, question: draft.question, childWords: draft.childWords, tutorLine: draft.tutorLine, behind: draft.behind }
+    ? {
+        moment: draft.moment,
+        question: draft.question,
+        childWords: draft.childWords,
+        tutorLine: draft.tutorLine,
+        behind: draft.behind,
+      }
     : undefined;
 
-  const approve = () => act(() => approveOneAction(row.windowId, row.hash), (r) => r.ok && onNext?.());
+  const approve = () =>
+    act(
+      () => approveOneAction(row.windowId, row.hash),
+      (r) => r.ok && onNext?.(),
+    );
 
   return (
-    <section aria-labelledby={`${ids}-title`} className="flex flex-col gap-6 pb-32 lg:pb-8">
+    <section aria-labelledby={`${ids}-title`} className="pb-32 flex flex-col gap-6 lg:pb-8">
       <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={onBack}
           className="flex min-h-[44px] items-center gap-2 self-start text-[15px] font-medium underline underline-offset-4 lg:hidden"
         >
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <path d="M10 3 5 8l5 5" />
           </svg>
           Volver a la lista
         </button>
         <h2 id={`${ids}-title`} className="m-0 text-20 font-semibold tracking-[-0.01em]">
           {row.shortName}
-          {row.carried ? <span className="font-normal text-muted"> · semana {row.weekNumber}</span> : null}
+          {row.carried ? (
+            <span className="font-normal text-muted"> · semana {row.weekNumber}</span>
+          ) : null}
         </h2>
         <StatusNote row={row} sendAt={sendAt} />
       </div>
@@ -131,11 +155,17 @@ export function WindowDetail({
             : (f.suggestion ?? "Edite el texto para resolverlo.");
         const action =
           kind === "replace_moment" || kind === "replace_question" ? (
-            <BlockAction disabled={pending} onClick={() => act(() => acceptSuggestionAction(row.windowId, f.id, row.hash))}>
+            <BlockAction
+              disabled={pending}
+              onClick={() => act(() => acceptSuggestionAction(row.windowId, f.id, row.hash))}
+            >
               Aceptar la sugerencia
             </BlockAction>
           ) : kind === "rerecord" ? (
-            <BlockAction disabled={pending || row.rerecordRequested} onClick={() => act(() => rerecordAction(row.windowId, f.check))}>
+            <BlockAction
+              disabled={pending || row.rerecordRequested}
+              onClick={() => act(() => rerecordAction(row.windowId, f.check))}
+            >
               {row.rerecordRequested ? "Nueva grabación pedida" : "Volver a grabar 30 s"}
             </BlockAction>
           ) : kind === "hard_week" ? (
@@ -157,13 +187,20 @@ export function WindowDetail({
 
       {row.transcript && !isHard && !editing ? (
         <div className="flex flex-col gap-1">
-          <Record>Lo que usted dijo{row.captureSeconds ? ` · ${formatDuration(row.captureSeconds)}` : ""}</Record>
+          <Record>
+            Lo que usted dijo{row.captureSeconds ? ` · ${formatDuration(row.captureSeconds)}` : ""}
+          </Record>
           <p className="m-0 text-14 text-muted">«{row.transcript}»</p>
         </div>
       ) : null}
 
       {hardEditing ? (
-        <HardWeekForm key={`${row.windowId}:${row.hash}`} row={row} weekLabel={data.week.label} onResult={onResult} />
+        <HardWeekForm
+          key={`${row.windowId}:${row.hash}`}
+          row={row}
+          weekLabel={data.week.label}
+          onResult={onResult}
+        />
       ) : null}
 
       {editing && editable ? (
@@ -192,12 +229,35 @@ export function WindowDetail({
               Ya está aprobada. Si la cambia, vuelve a revisión y tendrá que aprobarla de nuevo.
             </p>
           ) : null}
-          <CountedField id={`${ids}-moment`} label="El momento" value={draft.moment} max={LIMITS.moment} serif rows={3} required onChange={(v) => setDraft({ ...draft, moment: v })} />
+          <CountedField
+            id={`${ids}-moment`}
+            label="El momento"
+            value={draft.moment}
+            max={LIMITS.moment}
+            serif
+            rows={3}
+            required
+            onChange={(v) => setDraft({ ...draft, moment: v })}
+          />
           {row.childWords !== null ? (
-            <CountedField id={`${ids}-words`} label="En sus palabras" value={draft.childWords ?? ""} max={LIMITS.childWords} rows={2} onChange={(v) => setDraft({ ...draft, childWords: v })} />
+            <CountedField
+              id={`${ids}-words`}
+              label="En sus palabras"
+              value={draft.childWords ?? ""}
+              max={LIMITS.childWords}
+              rows={2}
+              onChange={(v) => setDraft({ ...draft, childWords: v })}
+            />
           ) : null}
           {row.stage === "global_secondary" ? (
-            <CountedField id={`${ids}-tutor`} label="Una línea de su tutor" value={draft.tutorLine ?? ""} max={LIMITS.tutorLine} rows={2} onChange={(v) => setDraft({ ...draft, tutorLine: v })} />
+            <CountedField
+              id={`${ids}-tutor`}
+              label="Una línea de su tutor"
+              value={draft.tutorLine ?? ""}
+              max={LIMITS.tutorLine}
+              rows={2}
+              onChange={(v) => setDraft({ ...draft, tutorLine: v })}
+            />
           ) : null}
           {draft.behind.map((b, i) => (
             <CountedField
@@ -238,13 +298,19 @@ export function WindowDetail({
               Cancelar
             </Button>
           </div>
-          {tooLong ? <p className="m-0 text-14 text-gp-deep">Acorte el texto marcado para poder guardar.</p> : null}
+          {tooLong ? (
+            <p className="m-0 text-14 text-gp-deep">Acorte el texto marcado para poder guardar.</p>
+          ) : null}
         </form>
       ) : null}
 
-      {row.windowId && !hardEditing && !["sin_momento", "ausente", "en_borrador"].includes(row.state) ? (
+      {row.windowId &&
+      !hardEditing &&
+      !["sin_momento", "ausente", "en_borrador"].includes(row.state) ? (
         <div className="flex flex-col gap-3">
-          <Eyebrow as="h3">{isHard ? "Así la recibirá la familia" : "Así la recibe la familia"}</Eyebrow>
+          <Eyebrow as="h3">
+            {isHard ? "Así la recibirá la familia" : "Así la recibe la familia"}
+          </Eyebrow>
           <div
             tabIndex={0}
             role="region"
@@ -262,7 +328,9 @@ export function WindowDetail({
         </div>
       ) : null}
 
-      {row.state === "sin_momento" || (row.state === "ausente" && !row.windowId) || row.state === "ausente" ? (
+      {row.state === "sin_momento" ||
+      (row.state === "ausente" && !row.windowId) ||
+      row.state === "ausente" ? (
         <EmptyWindow row={row} weekId={data.week.id} pending={pending} act={act} />
       ) : null}
       {row.state === "en_borrador" ? (
@@ -272,7 +340,8 @@ export function WindowDetail({
       ) : null}
 
       {/* Actions on this window. Desktop: secondary (the page's primary is the bulk approval). */}
-      {row.windowId && !["descartada", "entregada", "sin_momento", "ausente"].includes(row.state) ? (
+      {row.windowId &&
+      !["descartada", "entregada", "sin_momento", "ausente"].includes(row.state) ? (
         <div className="flex flex-col gap-3">
           <div className="hidden flex-wrap gap-3 lg:flex">
             {approvable ? (
@@ -287,7 +356,12 @@ export function WindowDetail({
             ) : null}
           </div>
           {editable && !editing ? (
-            <Button variant="secondary" className="lg:hidden" disabled={pending} onClick={() => setEditing(true)}>
+            <Button
+              variant="secondary"
+              className="lg:hidden"
+              disabled={pending}
+              onClick={() => setEditing(true)}
+            >
               Editar el texto
             </Button>
           ) : null}
@@ -297,7 +371,11 @@ export function WindowDetail({
             </summary>
             <div className="flex flex-col items-start gap-1 pt-2">
               {!isHard ? (
-                <Button variant="text" disabled={pending || row.rerecordRequested} onClick={() => act(() => rerecordAction(row.windowId, null))}>
+                <Button
+                  variant="text"
+                  disabled={pending || row.rerecordRequested}
+                  onClick={() => act(() => rerecordAction(row.windowId, null))}
+                >
                   {row.rerecordRequested ? "Nueva grabación pedida" : "Volver a grabar 30 s"}
                 </Button>
               ) : null}
@@ -315,15 +393,29 @@ export function WindowDetail({
       ) : null}
 
       {confirm === "hard" ? (
-        <div role="alertdialog" aria-labelledby={`${ids}-hard`} className="flex flex-col gap-3 bg-alert-bg p-4 text-alert-ink">
+        <div
+          role="group"
+          aria-labelledby={`${ids}-hard`}
+          className="flex flex-col gap-3 bg-alert-bg p-4 text-alert-ink"
+        >
           <p id={`${ids}-hard`} className="m-0 font-semibold">
             ¿Escribir una semana difícil para {row.firstName}?
           </p>
           <p className="m-0 text-14">
-            Se borra el borrador automático, la foto y sus palabras. Usted escribe la ventana palabra por palabra.
+            Se borra el borrador automático, la foto y sus palabras. Usted escribe la ventana
+            palabra por palabra.
           </p>
           <div className="flex flex-wrap gap-3">
-            <BlockAction disabled={pending} onClick={() => act(() => markHardAction(row.windowId), () => setConfirm(null))}>
+            <BlockAction
+              autoFocus
+              disabled={pending}
+              onClick={() =>
+                act(
+                  () => markHardAction(row.windowId),
+                  () => setConfirm(null),
+                )
+              }
+            >
               Escribirla yo
             </BlockAction>
             <Button variant="text" onClick={() => setConfirm(null)}>
@@ -338,18 +430,27 @@ export function WindowDetail({
           className="flex flex-col gap-3 bg-alert-bg p-4 text-alert-ink"
           onSubmit={(e) => {
             e.preventDefault();
-            act(() => discardAction(row.windowId, reason), (r) => r.ok && setConfirm(null));
+            act(
+              () => discardAction(row.windowId, reason),
+              (r) => r.ok && setConfirm(null),
+            );
           }}
         >
           <p id={`${ids}-discard`} className="m-0 font-semibold">
             ¿Descartar la ventana de {row.firstName}?
           </p>
-          <p className="m-0 text-14">Esta semana su familia no recibirá ventana. El motivo queda en el registro.</p>
-          <label htmlFor={`${ids}-reason`} className="font-mono text-11 font-medium tracking-[0.1em] uppercase">
+          <p className="m-0 text-14">
+            Esta semana su familia no recibirá ventana. El motivo queda en el registro.
+          </p>
+          <label
+            htmlFor={`${ids}-reason`}
+            className="font-mono text-11 font-medium tracking-[0.1em] uppercase"
+          >
             Motivo
           </label>
           <textarea
             id={`${ids}-reason`}
+            autoFocus
             required
             minLength={5}
             maxLength={200}
@@ -401,8 +502,8 @@ function StatusNote({ row, sendAt }: { row: ReviewRow; sendAt: string }) {
   if (row.state === "aprobar_de_nuevo") {
     return (
       <p className="m-0 bg-alert-bg p-4 text-14 text-alert-ink">
-        <strong className="font-semibold">La editó después de aprobarla.</strong> La aprobación anterior ya no vale:
-        apruébela de nuevo para que salga.
+        <strong className="font-semibold">La editó después de aprobarla.</strong> La aprobación
+        anterior ya no vale: apruébela de nuevo para que salga.
       </p>
     );
   }
@@ -415,12 +516,17 @@ function StatusNote({ row, sendAt }: { row: ReviewRow; sendAt: string }) {
     );
   }
   if (row.state === "descartada") {
-    return <p className="m-0 text-14 text-muted">Descartada. Motivo: {row.discardReason ?? "sin motivo anotado"}.</p>;
+    return (
+      <p className="m-0 text-14 text-muted">
+        Descartada. Motivo: {row.discardReason ?? "sin motivo anotado"}.
+      </p>
+    );
   }
   if (row.carried) {
     return (
       <p className="m-0 text-14 text-muted">
-        No se aprobó a tiempo la semana {row.weekNumber}. Si la aprueba hoy, sale en el próximo envío.
+        No se aprobó a tiempo la semana {row.weekNumber}. Si la aprueba hoy, sale en el próximo
+        envío.
       </p>
     );
   }
@@ -441,17 +547,23 @@ function EmptyWindow({
   if (row.state === "ausente") {
     return (
       <div className="flex flex-col gap-2">
-        <p className="m-0 font-voice text-24 leading-[1.15] font-semibold">Ausente toda la semana.</p>
-        <p className="m-0 text-muted">Su familia no recibe ventana esta semana. Nada sale de forma automática.</p>
+        <p className="m-0 font-voice text-24 leading-[1.15] font-semibold">
+          Ausente toda la semana.
+        </p>
+        <p className="m-0 text-muted">
+          Su familia no recibe ventana esta semana. Nada sale de forma automática.
+        </p>
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 font-voice text-24 leading-[1.15] font-semibold">Sin momento esta semana.</p>
+      <p className="m-0 font-voice text-24 leading-[1.15] font-semibold">
+        Sin momento esta semana.
+      </p>
       <p className="m-0 text-muted">
-        Si no hay un momento, no se envía nada: nunca un relleno. Puede grabarlo ahora, o escribir una semana
-        difícil si fue una semana dura.
+        Si no hay un momento, no se envía nada: nunca un relleno. Puede grabarlo ahora, o escribir
+        una semana difícil si fue una semana dura.
       </p>
       <div className="flex flex-wrap gap-3">
         <Link
@@ -464,7 +576,9 @@ function EmptyWindow({
           variant="text"
           disabled={pending}
           onClick={() =>
-            act(() => (row.windowId ? markHardAction(row.windowId) : startHardAction(row.studentId, weekId)))
+            act(() =>
+              row.windowId ? markHardAction(row.windowId) : startHardAction(row.studentId, weekId),
+            )
           }
         >
           Escribir una semana difícil

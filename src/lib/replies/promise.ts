@@ -21,7 +21,8 @@ export function promiseState(createdAt: Date, acknowledged: boolean, now: Date):
   if (acknowledged) return { kind: "acknowledged" };
   const left = (dueAt(createdAt).getTime() - now.getTime()) / HOUR;
   if (left < 0) return { kind: "overdue", hoursLate: Math.ceil(-left) };
-  if (left <= PROMISE_HOURS - REMIND_AFTER_HOURS) return { kind: "due_soon", hoursLeft: Math.floor(left) };
+  if (left <= PROMISE_HOURS - REMIND_AFTER_HOURS)
+    return { kind: "due_soon", hoursLeft: Math.floor(left) };
   return { kind: "on_time", hoursLeft: Math.floor(left) };
 }
 

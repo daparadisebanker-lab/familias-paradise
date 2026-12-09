@@ -90,12 +90,18 @@ export function CountedField({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
+        <label
+          htmlFor={id}
+          className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase"
+        >
           {label}
         </label>
         <span
           id={`${id}-count`}
-          className={cn("shrink-0 font-mono text-11 tracking-[0.06em] whitespace-nowrap", over ? "font-medium text-gp-deep" : "text-muted")}
+          className={cn(
+            "shrink-0 font-mono text-11 tracking-[0.06em] whitespace-nowrap",
+            over ? "font-medium text-gp-deep" : "text-muted",
+          )}
         >
           {n} de {max}
           {over ? <span className="sr-only"> · sobran {n - max} caracteres</span> : null}

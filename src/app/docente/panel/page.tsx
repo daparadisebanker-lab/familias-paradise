@@ -19,7 +19,11 @@ const MARK: Record<CoverageMark, { word: string; cell: string }> = {
 };
 
 /** The tutor's panel (E12-01, D03): my section this week, and what needs me today. */
-export default async function Page({ searchParams }: { searchParams: Promise<{ seccion?: string }> }) {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ seccion?: string }>;
+}) {
   const actor = await requireStaff(AREA_ROLES.docente);
   const { seccion } = await searchParams;
   const now = (await requestClock()).now();
@@ -99,10 +103,14 @@ function Panel({ data }: { data: PanelData }) {
           <div className="pt-2 lg:max-w-[360px]">
             {data.week.captureOpen && missing.length > 0 ? (
               <ButtonLink href="/docente/captura">
-                {missing.length === 1 ? "Grabar la que falta" : `Grabar las ${missing.length} que faltan`}
+                {missing.length === 1
+                  ? "Grabar la que falta"
+                  : `Grabar las ${missing.length} que faltan`}
               </ButtonLink>
             ) : (
-              <ButtonLink href={`/docente/revision?seccion=${section.id}`}>Revisar y aprobar</ButtonLink>
+              <ButtonLink href={`/docente/revision?seccion=${section.id}`}>
+                Revisar y aprobar
+              </ButtonLink>
             )}
           </div>
         ) : null}
@@ -155,7 +163,9 @@ function Panel({ data }: { data: PanelData }) {
             <span id="rep">Respuestas de las familias</span>
           </Eyebrow>
           {data.replies.waiting === 0 ? (
-            <p className="m-0 font-voice text-24 leading-[1.2]">Ninguna respuesta espera su lectura.</p>
+            <p className="m-0 font-voice text-24 leading-[1.2]">
+              Ninguna respuesta espera su lectura.
+            </p>
           ) : (
             <>
               <p className="m-0 font-voice text-30 leading-[1.15] font-semibold">
@@ -164,7 +174,10 @@ function Panel({ data }: { data: PanelData }) {
                   : `${numberWord(data.replies.waiting, true)} respuestas por leer.`}
               </p>
               {data.replies.firstDueAt ? (
-                <Record tone="inherit" className={data.replies.overdue > 0 ? "font-medium text-gp-deep" : "text-muted"}>
+                <Record
+                  tone="inherit"
+                  className={data.replies.overdue > 0 ? "font-medium text-gp-deep" : "text-muted"}
+                >
                   {data.replies.overdue > 0
                     ? `${data.replies.overdue === 1 ? "Una venció" : `${data.replies.overdue} vencieron`} · la promesa es de 24 horas`
                     : `La primera vence el ${formatDateTime(data.replies.firstDueAt)}`}
@@ -189,10 +202,16 @@ function Panel({ data }: { data: PanelData }) {
           ) : (
             <ul className="m-0 list-none border-b border-line p-0">
               {data.gaps.map((g) => (
-                <li key={g.studentId} className="flex items-baseline justify-between gap-4 border-t border-line py-3">
+                <li
+                  key={g.studentId}
+                  className="flex items-baseline justify-between gap-4 border-t border-line py-3"
+                >
                   <span className="font-semibold">{g.name}</span>
                   <Record>
-                    {g.weeksWithout === 1 ? "Una semana" : `${numberWord(g.weeksWithout, true)} semanas`} sin ventana
+                    {g.weeksWithout === 1
+                      ? "Una semana"
+                      : `${numberWord(g.weeksWithout, true)} semanas`}{" "}
+                    sin ventana
                   </Record>
                 </li>
               ))}
@@ -206,7 +225,9 @@ function Panel({ data }: { data: PanelData }) {
             <span id="fail">Envíos que no llegaron</span>
           </Eyebrow>
           {data.failures.length === 0 ? (
-            <p className="m-0 text-[15px] text-muted">Todas las ventanas de las dos últimas semanas llegaron.</p>
+            <p className="m-0 text-[15px] text-muted">
+              Todas las ventanas de las dos últimas semanas llegaron.
+            </p>
           ) : (
             <>
               <ul className="m-0 list-none border-b border-line p-0">
@@ -224,7 +245,8 @@ function Panel({ data }: { data: PanelData }) {
                 ))}
               </ul>
               <p className="m-0 text-14 text-muted">
-                La secretaría revisa el número o el correo de la familia. Usted no tiene que reenviar nada.
+                La secretaría revisa el número o el correo de la familia. Usted no tiene que
+                reenviar nada.
               </p>
             </>
           )}
@@ -245,13 +267,16 @@ function Delegation({ data }: { data: PanelData }) {
         <span id="del">Si usted no está el viernes</span>
       </Eyebrow>
       <p className="m-0 text-[15px]">
-        Puede delegar la revisión de esta semana a coordinación. Quien la reciba aprueba en su lugar; el registro
-        guarda que fue por delegación.
+        Puede delegar la revisión de esta semana a coordinación. Quien la reciba aprueba en su
+        lugar; el registro guarda que fue por delegación.
       </p>
       {data.delegations.length > 0 ? (
         <ul className="m-0 list-none border-b border-line p-0">
           {data.delegations.map((d) => (
-            <li key={d.id} className="flex flex-wrap items-center justify-between gap-4 border-t border-line py-3">
+            <li
+              key={d.id}
+              className="flex flex-wrap items-center justify-between gap-4 border-t border-line py-3"
+            >
               <span>
                 <span className="font-semibold">{d.delegateName}</span>
                 <span className="text-muted"> · desde el {formatDateTime(d.grantedAt)}</span>
@@ -273,7 +298,10 @@ function Delegation({ data }: { data: PanelData }) {
           <input type="hidden" name="sectionId" value={section.id} />
           <input type="hidden" name="weekId" value={data.week.id} />
           <div className="flex flex-1 flex-col gap-2">
-            <label htmlFor="delegateId" className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
+            <label
+              htmlFor="delegateId"
+              className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase"
+            >
               Coordinación
             </label>
             <select
@@ -294,7 +322,9 @@ function Delegation({ data }: { data: PanelData }) {
           </Button>
         </form>
       ) : (
-        <p className="m-0 text-14 text-muted">No hay personas de coordinación activas para delegar.</p>
+        <p className="m-0 text-14 text-muted">
+          No hay personas de coordinación activas para delegar.
+        </p>
       )}
     </section>
   );

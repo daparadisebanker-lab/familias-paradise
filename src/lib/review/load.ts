@@ -1,5 +1,12 @@
 import { withActor, type Actor, type Tx } from "@/lib/db";
-import type { BehindKind, PdpQuestion, Stage, StageVariant, WindowCheck, WindowStatus } from "@/lib/domain/enums";
+import type {
+  BehindKind,
+  PdpQuestion,
+  Stage,
+  StageVariant,
+  WindowCheck,
+  WindowStatus,
+} from "@/lib/domain/enums";
 import { ageOn, formatAge, formatWeekLabel, limaDateKey, studentShortName } from "@/lib/format";
 import { getMediaStore } from "@/lib/ports";
 
@@ -177,12 +184,24 @@ export async function loadReview(
 
     const [behind, flags, approvals, captures, markers, referrals, requests, goals] =
       await Promise.all([
-        tx.query<{ window_id: string; position: number; kind: BehindKind; label: string; text: string }>(
+        tx.query<{
+          window_id: string;
+          position: number;
+          kind: BehindKind;
+          label: string;
+          text: string;
+        }>(
           `select window_id, position, kind, label, text from public.window_behind
             where window_id = any($1::uuid[]) order by position`,
           [windowIds],
         ),
-        tx.query<{ id: string; window_id: string; check: WindowCheck; message: string; suggestion: string | null }>(
+        tx.query<{
+          id: string;
+          window_id: string;
+          check: WindowCheck;
+          message: string;
+          suggestion: string | null;
+        }>(
           `select id, window_id, "check", message, suggestion from public.window_flags
             where window_id = any($1::uuid[]) and resolved_at is null order by created_at`,
           [windowIds],

@@ -25,17 +25,23 @@ import {
  * not enough), validates its input with zod inside the service, runs under withActor, and
  * answers in the screen's own words. Nothing here trusts what the button claimed.
  */
-export type ActionResult = { ok: true; message: string; extra?: Record<string, string> } | { ok: false; message: string };
+export type ActionResult =
+  { ok: true; message: string; extra?: Record<string, string> } | { ok: false; message: string };
 
 const MESSAGES: Record<string, string> = {
-  stale: "Esta ventana cambió desde que usted la abrió. La mostramos de nuevo: revísela antes de seguir.",
+  stale:
+    "Esta ventana cambió desde que usted la abrió. La mostramos de nuevo: revísela antes de seguir.",
   not_editable: "Esta ventana ya no se puede cambiar.",
   not_found: "No encontramos esa ventana en su sección.",
   no_suggestion: "Esta observación no trae un texto para aceptar. Edítela o vuelva a grabar.",
   invalid: "Revise los campos marcados.",
 };
 
-async function run<T>(name: string, fn: () => Promise<T>, ok: (r: T) => ActionResult): Promise<ActionResult> {
+async function run<T>(
+  name: string,
+  fn: () => Promise<T>,
+  ok: (r: T) => ActionResult,
+): Promise<ActionResult> {
   try {
     const result = await fn();
     refresh();
@@ -44,10 +50,12 @@ async function run<T>(name: string, fn: () => Promise<T>, ok: (r: T) => ActionRe
     if (error instanceof ZodError) {
       return { ok: false, message: error.issues[0]?.message ?? MESSAGES.invalid! };
     }
-    if (error instanceof ReviewError) return { ok: false, message: MESSAGES[error.code] ?? MESSAGES.invalid! };
+    if (error instanceof ReviewError)
+      return { ok: false, message: MESSAGES[error.code] ?? MESSAGES.invalid! };
     const code = errorCode(error);
     log.warn("review.action_failed", { action: name, errorCode: code });
-    if (/approval_stale/.test(String((error as Error).message))) return { ok: false, message: MESSAGES.stale! };
+    if (/approval_stale/.test(String((error as Error).message)))
+      return { ok: false, message: MESSAGES.stale! };
     return {
       ok: false,
       message: "No pudimos guardar el cambio. Intente de nuevo; lo que ya aprobó sigue aprobado.",
@@ -75,7 +83,10 @@ export async function approveBulkAction(items: { windowId: string; seenHash: str
           message: "Ninguna ventana se aprobó: cambiaron o necesitan su revisión una por una.",
         };
       const head = n === 1 ? "Una ventana aprobada." : `${n} ventanas aprobadas.`;
-      const tail = left > 0 ? ` ${left === 1 ? "Una cambió" : `${left} cambiaron`} o necesita su revisión: quedan en la lista.` : "";
+      const tail =
+        left > 0
+          ? ` ${left === 1 ? "Una cambió" : `${left} cambiaron`} o necesita su revisión: quedan en la lista.`
+          : "";
       return { ok: true, message: `${head} Salen ${when(r.scheduledFor)}${tail}` };
     },
   );
@@ -88,7 +99,8 @@ export async function approveOneAction(windowId: string, seenHash: string) {
     "approve_one",
     () => approveOne(actor, { windowId, seenHash }, at),
     (r) => {
-      if (r.approved.length === 1) return { ok: true, message: `Aprobada. Sale ${when(r.scheduledFor)}` };
+      if (r.approved.length === 1)
+        return { ok: true, message: `Aprobada. Sale ${when(r.scheduledFor)}` };
       const reason = r.skipped[0]?.reason;
       return {
         ok: false,
@@ -138,7 +150,10 @@ export async function acceptSuggestionAction(windowId: string, flagId: string, s
     () => acceptSuggestion(actor, { windowId, flagId, seenHash }, at),
     (r) => ({
       ok: true,
-      message: r.status === "listo" ? "Sugerencia aceptada. Pasa los controles." : "Sugerencia aceptada. Aún queda algo por revisar.",
+      message:
+        r.status === "listo"
+          ? "Sugerencia aceptada. Pasa los controles."
+          : "Sugerencia aceptada. Aún queda algo por revisar.",
     }),
   );
 }

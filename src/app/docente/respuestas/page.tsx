@@ -27,7 +27,8 @@ export default async function Page() {
               : `${numberWord(n, true)} respuestas esperan su lectura.`}
         </h1>
         <p className="m-0 max-w-[60ch] text-muted">
-          Cada familia sabe que usted la lee en menos de 24 horas. Marcarla como leída se lo confirma.
+          Cada familia sabe que usted la lee en menos de 24 horas. Marcarla como leída se lo
+          confirma.
         </p>
       </header>
 
@@ -78,12 +79,18 @@ function PromiseLine({ reply }: { reply: InboxReply }) {
   if (p.kind === "overdue")
     return (
       <Record tone="inherit" className="font-medium text-gp-deep">
-        {p.hoursLate <= 24 ? `Venció hace ${p.hoursLate} h` : `Venció el ${formatDateTime(reply.dueAt)}`}
+        {p.hoursLate <= 24
+          ? `Venció hace ${p.hoursLate} h`
+          : `Venció el ${formatDateTime(reply.dueAt)}`}
       </Record>
     );
   return (
-    <Record tone="inherit" className={cn(p.kind === "due_soon" ? "font-medium text-gp-deep" : "text-muted")}>
-      {p.kind === "due_soon" ? `Quedan ${p.hoursLeft} h · ` : ""}Léala antes del {formatDateTime(reply.dueAt)}
+    <Record
+      tone="inherit"
+      className={cn(p.kind === "due_soon" ? "font-medium text-gp-deep" : "text-muted")}
+    >
+      {p.kind === "due_soon" ? `Quedan ${p.hoursLeft} h · ` : ""}Léala antes del{" "}
+      {formatDateTime(reply.dueAt)}
     </Record>
   );
 }
@@ -111,7 +118,11 @@ function ReplyRow({ reply }: { reply: InboxReply }) {
       {reply.audio ? (
         <div className="flex flex-col gap-2">
           <div className="self-start">
-            <AudioPlayButton src={reply.audio.url} seconds={reply.audio.seconds} label="Escuchar su nota de voz" />
+            <AudioPlayButton
+              src={reply.audio.url}
+              seconds={reply.audio.seconds}
+              label="Escuchar su nota de voz"
+            />
           </div>
           {reply.transcript ? (
             <p className="m-0 font-voice text-20 leading-[1.3]">

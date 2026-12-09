@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 
 import { Button, cn } from "@/components/ui";
 import { CHECK_LABEL, CHECK_SHORT, LIST_CHECKS } from "@/lib/review/checks";
@@ -23,7 +31,8 @@ function momentLine(r: ReviewRow): { text: string; quiet: boolean } {
   if (r.state === "ausente") return { text: "Ausente toda la semana.", quiet: true };
   if (r.state === "en_borrador") return { text: "El borrador se está preparando.", quiet: true };
   if (r.state === "descartada") return { text: "Descartada.", quiet: true };
-  if (r.stageVariant === "dificil" && !r.moment) return { text: "Semana difícil. Sin borrador automático.", quiet: false };
+  if (r.stageVariant === "dificil" && !r.moment)
+    return { text: "Semana difícil. Sin borrador automático.", quiet: false };
   return { text: r.moment ?? "", quiet: false };
 }
 
@@ -32,13 +41,14 @@ function momentLine(r: ReviewRow): { text: string; quiet: boolean } {
  * window as the family will see it on the right, one primary action (approve the ones that
  * pass). Phone: the list, then one window per screen with approve and next in the thumb zone.
  */
-export function ReviewBoard({ data }: { data: ReviewData }) {
+export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactNode }) {
   const rows = data.rows;
   const [selected, setSelected] = useState<string | null>(null);
   const [phoneDetail, setPhoneDetail] = useState(false);
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState<ActionResult | null>(null);
   const [pending, start] = useTransition();
+  const root = useRef<HTMLDivElement>(null);
 
   const eligible = useMemo(() => bulkEligible(rows), [rows]);
   // Open on what needs the tutor most: a flag, then a window to write, then one to approve.
@@ -99,12 +109,18 @@ export function ReviewBoard({ data }: { data: ReviewData }) {
       }
     : null;
 
-  // Desktop keyboard: arrows (or j/k) move, A approves the selected window, E edits it.
+  // Keyboard (desktop): arrows or j/k move, A approves the selected window, E edits it.
+  // Listened on the board only, never the whole page (WCAG 2.1.4 character key shortcuts).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.closest("input, textarea, select, [contenteditable=true]") || t.isContentEditable)) return;
+      if (
+        t &&
+        (t.closest("input, textarea, select, details, [role=region], [contenteditable=true]") ||
+          t.isContentEditable)
+      )
+        return;
       if (!current) return;
       const move = (d: number) => {
         const r = rows[Math.min(rows.length - 1, Math.max(0, index + d))];
@@ -115,38 +131,60 @@ export function ReviewBoard({ data }: { data: ReviewData }) {
       };
       if (e.key === "ArrowDown" || e.key === "j") move(1);
       else if (e.key === "ArrowUp" || e.key === "k") move(-1);
-      else if ((e.key === "a" || e.key === "A") && canApprove(current) && !pending) {
+      else if ((e.key === "a" || e.key === "A") && !pending) {
         e.preventDefault();
+        if (!canApprove(current)) {
+          setMessage({
+            ok: false,
+            message:
+              current.flags.length > 0
+                ? `La ventana de ${current.firstName} tiene una observación: resuélvala antes de aprobar.`
+                : `La ventana de ${current.firstName} no está lista para aprobar.`,
+          });
+          return;
+        }
         start(async () => {
           const r = await approveOneAction(current.windowId, current.hash);
           setMessage(r);
           if (r.ok && next) select(next);
         });
-      } else if ((e.key === "e" || e.key === "E") && current.windowId && current.stageVariant !== "dificil") {
+      } else if (
+        (e.key === "e" || e.key === "E") &&
+        current.windowId &&
+        current.stageVariant !== "dificil"
+      ) {
         e.preventDefault();
         setEditing(true);
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const el = root.current;
+    el?.addEventListener("keydown", onKey);
+    return () => el?.removeEventListener("keydown", onKey);
   }, [current, index, next, pending, rows, select]);
 
   const bulk = () =>
     start(async () => {
-      setMessage(await approveBulkAction(eligible.map((r) => ({ windowId: r.windowId, seenHash: r.hash }))));
+      setMessage(
+        await approveBulkAction(eligible.map((r) => ({ windowId: r.windowId, seenHash: r.hash }))),
+      );
     });
 
-  const bulkLabel = eligible.length === 1 ? "Aprobar la que pasa" : `Aprobar las ${eligible.length} que pasan`;
+  const bulkLabel =
+    eligible.length === 1 ? "Aprobar la que pasa" : `Aprobar las ${eligible.length} que pasan`;
   const approvedNote =
     data.counts.approved > 0 ? (
       <p className="m-0 flex items-center gap-2 text-14 text-ey-deep">
         <span aria-hidden="true" className="block size-3 shrink-0 bg-ey" />
-        {data.counts.approved === 1 ? "Una ventana aprobada." : `${data.counts.approved} ventanas aprobadas.`}
+        {data.counts.approved === 1
+          ? "Una ventana aprobada."
+          : `${data.counts.approved} ventanas aprobadas.`}
       </p>
     ) : null;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={root} className="flex flex-col gap-12">
+      {/* On a phone the detail screen stands alone: the page header steps aside. */}
+      <div className={cn(phoneDetail && "hidden lg:block")}>{header}</div>
       <div aria-live="polite" role="status" className="empty:hidden">
         {message ? (
           <p
@@ -179,7 +217,9 @@ export function ReviewBoard({ data }: { data: ReviewData }) {
             {rows.map((r) => {
               const isSel = current ? keyOf(r) === keyOf(current) : false;
               const line = momentLine(r);
-              const showChecks = !["sin_momento", "ausente", "en_borrador", "descartada"].includes(r.state);
+              const showChecks = !["sin_momento", "ausente", "en_borrador", "descartada"].includes(
+                r.state,
+              );
               return (
                 <div role="listitem" key={keyOf(r)}>
                   {/* Desktop row */}
@@ -202,7 +242,12 @@ export function ReviewBoard({ data }: { data: ReviewData }) {
                         </span>
                       ) : null}
                     </span>
-                    <span className={cn("font-voice text-20 leading-[1.25]", line.quiet && "text-muted")}>
+                    <span
+                      className={cn(
+                        "font-voice text-20 leading-[1.25]",
+                        line.quiet && "text-muted",
+                      )}
+                    >
                       {line.text}
                     </span>
                     {LIST_CHECKS.map((c) => (
@@ -223,11 +268,18 @@ export function ReviewBoard({ data }: { data: ReviewData }) {
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="font-semibold">
                         {r.shortName}
-                        {r.carried ? <span className="font-normal text-muted"> · sem. {r.weekNumber}</span> : null}
+                        {r.carried ? (
+                          <span className="font-normal text-muted"> · sem. {r.weekNumber}</span>
+                        ) : null}
                       </span>
                       <StateLabel state={r.state} />
                     </span>
-                    <span className={cn("line-clamp-2 font-voice text-20 leading-[1.25]", line.quiet && "text-muted")}>
+                    <span
+                      className={cn(
+                        "line-clamp-2 font-voice text-20 leading-[1.25]",
+                        line.quiet && "text-muted",
+                      )}
+                    >
                       {line.text}
                     </span>
                   </button>
@@ -243,7 +295,7 @@ export function ReviewBoard({ data }: { data: ReviewData }) {
             <span className="inline-flex items-center gap-2">
               <span aria-hidden="true" className="block size-2 border border-night" /> falta
             </span>
-            · ↑ ↓ cambia de estudiante · A aprueba la seleccionada · E edita
+            · Con el foco en la lista: ↑ ↓ cambia de estudiante · A aprueba · E edita
           </p>
 
           {/* Bulk approval: the screen's one primary action. Phone: sticky in the thumb zone. */}
@@ -253,13 +305,17 @@ export function ReviewBoard({ data }: { data: ReviewData }) {
                 {bulkLabel}
               </Button>
             ) : (
-              (approvedNote ?? <p className="m-0 text-[15px]">Ninguna ventana pasa los tres controles todavía.</p>)
+              (approvedNote ?? (
+                <p className="m-0 text-[15px]">Ninguna ventana pasa los tres controles todavía.</p>
+              ))
             )}
             <p className="m-0 hidden font-mono text-11 leading-[1.6] tracking-[0.06em] text-muted uppercase lg:block">
               {FOOTNOTE}
             </p>
           </div>
-          <p className="m-0 font-mono text-11 leading-[1.6] tracking-[0.06em] text-muted uppercase lg:hidden">{FOOTNOTE}</p>
+          <p className="m-0 font-mono text-11 leading-[1.6] tracking-[0.06em] text-muted uppercase lg:hidden">
+            {FOOTNOTE}
+          </p>
           {eligible.length > 0 ? approvedNote : null}
         </div>
 

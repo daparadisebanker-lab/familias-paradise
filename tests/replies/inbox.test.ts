@@ -33,14 +33,16 @@ describe("tutor inbox (E7-03)", () => {
   it("no other tutor, coordinator or leadership sees it", async () => {
     for (const who of ["diego", "rosa", "teresa", "mariela"]) {
       const inbox = await loadInbox(staff(who), SATURDAY_NOON);
-      expect(inbox.waiting.concat(inbox.acknowledged).some((r) => r.studentName === "Valentina Q.")).toBe(false);
+      expect(
+        inbox.waiting.concat(inbox.acknowledged).some((r) => r.studentName === "Valentina Q."),
+      ).toBe(false);
     }
   });
   it("only section staff acknowledge, once, in their own name", async () => {
     const [reply] = (await loadInbox(staff("lucia"), SATURDAY_NOON)).waiting;
-    await expect(acknowledgeReply(staff("diego"), { replyId: reply!.id }, SATURDAY_NOON)).rejects.toThrow(
-      /not_found/,
-    );
+    await expect(
+      acknowledgeReply(staff("diego"), { replyId: reply!.id }, SATURDAY_NOON),
+    ).rejects.toThrow(/not_found/);
     expect(await acknowledgeReply(staff("lucia"), { replyId: reply!.id }, SATURDAY_NOON)).toEqual({
       acknowledged: true,
     });
@@ -64,13 +66,22 @@ describe("24 h reminder job (E7-04)", () => {
     await db.system((tx) =>
       tx.query(
         "insert into public.replies (window_id, guardian_id, text, created_at) values ($1, $2, $3, $4)",
-        [SEED.window("bruno", 12), SEED.guardians.carmen_paredes, "Gracias por contarnos.", "2027-05-22T00:00:00-05:00"],
+        [
+          SEED.window("bruno", 12),
+          SEED.guardians.carmen_paredes,
+          "Gracias por contarnos.",
+          "2027-05-22T00:00:00-05:00",
+        ],
       ),
     );
     db.clock.set(SATURDAY_6PM);
-    const first = await runJob(REPLY_REMINDER_JOB, replyReminderKey(db.clock), () => sendReplyReminders(db.clock));
+    const first = await runJob(REPLY_REMINDER_JOB, replyReminderKey(db.clock), () =>
+      sendReplyReminders(db.clock),
+    );
     expect(first).toMatchObject({ status: "succeeded", detail: { tutors: 1 } });
-    const again = await runJob(REPLY_REMINDER_JOB, replyReminderKey(db.clock), () => sendReplyReminders(db.clock));
+    const again = await runJob(REPLY_REMINDER_JOB, replyReminderKey(db.clock), () =>
+      sendReplyReminders(db.clock),
+    );
     expect(again).toEqual({ status: "skipped", reason: "already_ran" });
     // An hour later the same reply is not reminded twice.
     db.clock.advance(3_600_000);

@@ -63,7 +63,8 @@ export async function loadInbox(actor: Actor & { kind: "staff" }, now: Date): Pr
     const all: InboxReply[] = rows.map((r) => {
       const created = new Date(iso(r.created_at));
       const acknowledgedAt = r.acknowledged_at ? iso(r.acknowledged_at) : null;
-      const endsOn = r.ends_on instanceof Date ? r.ends_on.toISOString().slice(0, 10) : String(r.ends_on);
+      const endsOn =
+        r.ends_on instanceof Date ? r.ends_on.toISOString().slice(0, 10) : String(r.ends_on);
       return {
         id: String(r.id),
         windowId: String(r.window_id),

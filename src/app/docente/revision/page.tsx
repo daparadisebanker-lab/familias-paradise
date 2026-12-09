@@ -12,7 +12,11 @@ import { ReviewBoard } from "./_components/ReviewBoard";
 export const metadata = { title: "Revisión del viernes" };
 
 /** The Friday review (E4-01 to E4-07, V08 / D02). */
-export default async function Page({ searchParams }: { searchParams: Promise<{ seccion?: string }> }) {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ seccion?: string }>;
+}) {
   const actor = await requireStaff(AREA_ROLES.docente);
   const { seccion } = await searchParams;
   const now = (await requestClock()).now();
@@ -37,20 +41,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         </EmptyState>
       ) : data.week.isHoliday ? (
         <EmptyState title="Esta semana no hay ventanas.">
-          {data.week.holidayLabel ? `${data.week.holidayLabel}. ` : ""}La próxima ventana sale el viernes de la semana
-          siguiente.
+          {data.week.holidayLabel ? `${data.week.holidayLabel}. ` : ""}La próxima ventana sale el
+          viernes de la semana siguiente.
         </EmptyState>
-      ) : (
+      ) : data.rows.length === 0 ? (
         <>
           <Header data={data} />
-          {data.rows.length === 0 ? (
-            <EmptyState title="No hay estudiantes matriculados en esta sección.">
-              Si falta alguien, avise a la secretaría.
-            </EmptyState>
-          ) : (
-            <ReviewBoard data={data} />
-          )}
+          <EmptyState title="No hay estudiantes matriculados en esta sección.">
+            Si falta alguien, avise a la secretaría.
+          </EmptyState>
         </>
+      ) : (
+        <ReviewBoard data={data} header={<Header data={data} />} />
       )}
     </main>
   );
@@ -78,10 +80,13 @@ function Header({ data }: { data: ReviewData }) {
           </Record>
         </div>
         <h1 className="m-0 max-w-[16ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-60">
-          {toReview === 1 ? "Una ventana, una revisión." : `${numberWord(toReview, true)} ventanas, una revisión.`}
+          {toReview === 1
+            ? "Una ventana, una revisión."
+            : `${numberWord(toReview, true)} ventanas, una revisión.`}
         </h1>
         <p className="m-0 max-w-[60ch] text-16 text-muted lg:text-20">
-          Usted ya vio los momentos durante la semana. Hoy solo confirma que cada ventana dice algo verdadero.
+          Usted ya vio los momentos durante la semana. Hoy solo confirma que cada ventana dice algo
+          verdadero.
         </p>
       </div>
       {data.sections.length > 1 ? (
@@ -108,7 +113,9 @@ function Header({ data }: { data: ReviewData }) {
           <BigFigure value={data.counts.flagged} label="Por revisar" />
         </div>
         <BigFigure value={data.counts.hard} label="La escribe usted" />
-        {data.counts.approved > 0 ? <BigFigure value={data.counts.approved} label="Aprobadas" /> : null}
+        {data.counts.approved > 0 ? (
+          <BigFigure value={data.counts.approved} label="Aprobadas" />
+        ) : null}
       </div>
     </header>
   );
@@ -123,8 +130,8 @@ function LateSections({ data }: { data: ReviewData }) {
         <span id="late-title">Sin aprobar después de las {formatTime(data.week.sendAt)}</span>
       </Eyebrow>
       <p className="m-0 max-w-[60ch] text-muted">
-        Estas ventanas no salieron. Se quedan para el lunes, salvo que el tutor, o usted por delegación, las apruebe
-        antes.
+        Estas ventanas no salieron. Se quedan para el lunes, salvo que el tutor, o usted por
+        delegación, las apruebe antes.
       </p>
       <div role="list" className="border-b border-line">
         {late.map((s) => (
@@ -134,13 +141,13 @@ function LateSections({ data }: { data: ReviewData }) {
             className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t border-line py-4 lg:grid-cols-[160px_minmax(0,1fr)_auto]"
           >
             <span className="font-semibold">{s.sectionName}</span>
-            <span className="col-span-2 row-start-2 text-14 text-muted lg:col-span-1 lg:row-start-auto lg:text-16">
+            <span className="order-3 col-span-2 text-14 text-muted lg:order-none lg:col-span-1 lg:text-16">
               {s.pending === 1 ? "Una ventana sin aprobar" : `${s.pending} ventanas sin aprobar`}
               {s.flagged > 0 ? ` · ${s.flagged} por revisar` : ""}
               {s.hard > 0 ? ` · ${s.hard} semana difícil` : ""}
               {s.tutorName ? ` · ${s.tutorName}` : ""}
             </span>
-            <Record className="col-start-2 row-start-1 self-center lg:col-start-auto">
+            <Record className="self-center text-right">
               {s.delegated ? "Delegada" : "Con su tutor"}
             </Record>
           </div>

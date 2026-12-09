@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { otherStudentsNamed, runChecks, suggestionKind, type CheckInput } from "@/lib/review/checks";
+import {
+  otherStudentsNamed,
+  runChecks,
+  suggestionKind,
+  type CheckInput,
+} from "@/lib/review/checks";
 import { scheduledFor } from "@/lib/review/schedule";
 import { promiseState } from "@/lib/replies/promise";
 

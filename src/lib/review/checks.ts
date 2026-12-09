@@ -141,7 +141,8 @@ export function runChecks(input: CheckInput): CheckFailure[] {
  * named) or of the question can be accepted as is; the rest need the tutor: re-record,
  * edit, or mark the week as hard.
  */
-export type SuggestionKind = "replace_moment" | "replace_question" | "rerecord" | "hard_week" | "edit";
+export type SuggestionKind =
+  "replace_moment" | "replace_question" | "rerecord" | "hard_week" | "edit";
 
 export function suggestionKind(check: WindowCheck, suggestion: string | null): SuggestionKind {
   if (check === "tema_sensible") return "hard_week";

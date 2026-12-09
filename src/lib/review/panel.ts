@@ -24,20 +24,48 @@ export interface PanelStudent {
 
 export interface PanelData {
   now: string;
-  week: { id: string; number: number; captureClosesAt: string; sendAt: string; captureOpen: boolean; pastSend: boolean; isHoliday: boolean };
+  week: {
+    id: string;
+    number: number;
+    captureClosesAt: string;
+    sendAt: string;
+    captureOpen: boolean;
+    pastSend: boolean;
+    isHoliday: boolean;
+  };
   sections: { id: string; name: string; stage: Stage }[];
   section: { id: string; name: string; stage: Stage } | null;
-  coverage: { enrolled: number; withMoment: number; approved: number; flagged: number; hard: number } | null;
+  coverage: {
+    enrolled: number;
+    withMoment: number;
+    approved: number;
+    flagged: number;
+    hard: number;
+  } | null;
   students: PanelStudent[];
   replies: { waiting: number; firstDueAt: string | null; overdue: number };
   gaps: { studentId: string; name: string; weeksWithout: number }[];
-  failures: { windowId: string; studentName: string; channel: "whatsapp" | "email"; at: string; weekNumber: number }[];
+  failures: {
+    windowId: string;
+    studentName: string;
+    channel: "whatsapp" | "email";
+    at: string;
+    weekNumber: number;
+  }[];
   delegations: { id: string; delegateName: string; grantedAt: string; mine: boolean }[];
   coordinators: { id: string; name: string }[];
   canDelegate: boolean;
 }
 
-const WITH_DRAFT = new Set(["listo", "marcado", "aprobado", "programado", "entregado", "abierto", "respondido"]);
+const WITH_DRAFT = new Set([
+  "listo",
+  "marcado",
+  "aprobado",
+  "programado",
+  "entregado",
+  "abierto",
+  "respondido",
+]);
 const IN_PROGRESS = new Set(["capturado", "transcrito", "borrador"]);
 
 export function markOf(status: string | null, absent: boolean): CoverageMark {
@@ -98,10 +126,10 @@ export async function loadPanel(
     if (!section) return base;
 
     const coverage = (
-      await tx.query<Record<string, unknown>>("select * from app.week_coverage($1) where section_id = $2", [
-        week.id,
-        section.id,
-      ])
+      await tx.query<Record<string, unknown>>(
+        "select * from app.week_coverage($1) where section_id = $2",
+        [week.id, section.id],
+      )
     )[0];
     base.coverage = coverage
       ? {
@@ -152,13 +180,19 @@ export async function loadPanel(
     };
 
     if (actor.role === "tutor" || actor.role === "coordinator") {
-      const gaps = await tx.query<{ student_id: string; display_name: string; section_name: string; weeks_without: number }>(
-        "select * from app.equity_gaps($1, 2)",
-        [week.id],
-      );
+      const gaps = await tx.query<{
+        student_id: string;
+        display_name: string;
+        section_name: string;
+        weeks_without: number;
+      }>("select * from app.equity_gaps($1, 2)", [week.id]);
       base.gaps = gaps
         .filter((g) => g.section_name === section.name)
-        .map((g) => ({ studentId: g.student_id, name: g.display_name, weeksWithout: Number(g.weeks_without) }));
+        .map((g) => ({
+          studentId: g.student_id,
+          name: g.display_name,
+          weeksWithout: Number(g.weeks_without),
+        }));
     }
 
     // Failed deliveries of the last two weeks. Only the student and channel: never a number.
@@ -198,10 +232,10 @@ export async function loadPanel(
       mine: d.granted_by === actor.id,
     }));
 
-    const isTutor = await tx.maybeOne("select 1 from public.sections where id = $1 and tutor_staff_id = $2", [
-      section.id,
-      actor.id,
-    ]);
+    const isTutor = await tx.maybeOne(
+      "select 1 from public.sections where id = $1 and tutor_staff_id = $2",
+      [section.id, actor.id],
+    );
     base.canDelegate = Boolean(isTutor);
     if (base.canDelegate) {
       base.coordinators = await tx.query<{ id: string; name: string }>(

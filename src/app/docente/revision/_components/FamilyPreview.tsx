@@ -29,7 +29,12 @@ export interface PreviewDraft {
   tutorLine?: string | null;
   contextLine?: string | null;
   guidance?: string | null;
-  behind?: { position: number; kind: ReviewRow["behind"][number]["kind"]; label: string; text: string }[];
+  behind?: {
+    position: number;
+    kind: ReviewRow["behind"][number]["kind"];
+    label: string;
+    text: string;
+  }[];
 }
 
 function Missing({ children }: { children: string }) {
@@ -55,7 +60,10 @@ export function FamilyPreview({
     const context = draft?.contextLine !== undefined ? draft.contextLine : row.contextLine;
     const guidance = draft?.guidance !== undefined ? draft.guidance : row.guidance;
     return (
-      <article aria-label="Vista previa de la ventana" className="flex flex-col bg-ground text-night">
+      <article
+        aria-label="Vista previa de la ventana"
+        className="flex flex-col bg-ground text-night"
+      >
         <TopBar right={weekLabel} />
         <section className="flex flex-col gap-4 px-6 pt-12">
           <Eyebrow>
@@ -65,8 +73,8 @@ export function FamilyPreview({
             Esta semana le costó.
           </p>
           <p className="m-0 text-muted">
-            No toda ventana es una celebración. Esta la escribió {row.authorName ?? "su tutor o tutora"}, palabra
-            por palabra.
+            No toda ventana es una celebración. Esta la escribió{" "}
+            {row.authorName ?? "su tutor o tutora"}, palabra por palabra.
           </p>
         </section>
         <section className="flex flex-col gap-4 px-6 pt-12">
@@ -93,7 +101,11 @@ export function FamilyPreview({
           )}
         </DataSection>
         {question ? (
-          <NightBlock eyebrow="Pregunta para la cena" question={question} guidance={guidance ?? undefined} />
+          <NightBlock
+            eyebrow="Pregunta para la cena"
+            question={question}
+            guidance={guidance ?? undefined}
+          />
         ) : (
           <div className="mt-12 px-6">
             <Missing>Falta la pregunta para la cena</Missing>
@@ -121,7 +133,10 @@ export function FamilyPreview({
     >
       <TopBar right={weekLabel} />
       {row.photo ? (
-        <WindowHero windowKey={`revision:${row.windowId}`} photo={{ src: row.photo.url, alt: row.photo.alt }} />
+        <WindowHero
+          windowKey={`revision:${row.windowId}`}
+          photo={{ src: row.photo.url, alt: row.photo.alt }}
+        />
       ) : null}
       <NameBlock name={row.firstName} stageLabel={`${row.sectionName} · ${STAGE_LABEL[stage]}`} />
       {moment ? (
@@ -137,14 +152,21 @@ export function FamilyPreview({
         <ChildWords
           quote={childWords}
           variant={ey ? "early-years" : "paper"}
-          audio={row.childAudio ? { src: row.childAudio.url, seconds: row.childAudio.seconds } : null}
+          audio={
+            row.childAudio ? { src: row.childAudio.url, seconds: row.childAudio.seconds } : null
+          }
           transcript={row.childAudio ? childWords : undefined}
           caption={`${row.firstName}${row.age ? `, ${row.age}` : ""}${row.childAgreed ? " · eligió compartirlo" : ""}`}
         />
       ) : null}
       {row.drawing ? (
         <div className="px-6 pt-12">
-          <PictureSlot kind="drawing" src={row.drawing.url} alt={row.drawing.alt} caption="Su dibujo" />
+          <PictureSlot
+            kind="drawing"
+            src={row.drawing.url}
+            alt={row.drawing.alt}
+            caption="Su dibujo"
+          />
         </div>
       ) : null}
       {behind.length > 0 || tutorLine ? (

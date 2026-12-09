@@ -91,12 +91,7 @@ async function rosterFirstNames(tx: Tx, sectionId: string): Promise<string[]> {
  * longer raise, open the ones they do, and set `listo` or `marcado`. Records a 'revisar'
  * request so Drafting can run its model pass (the seam for E3).
  */
-async function recheck(
-  tx: Tx,
-  actor: Actor & { kind: "staff" },
-  windowId: string,
-  now: Date,
-) {
+async function recheck(tx: Tx, actor: Actor & { kind: "staff" }, windowId: string, now: Date) {
   const w = await lockWindow(tx, windowId);
   const behind = await tx.query<{ kind: BehindKind; text: string }>(
     "select kind, text from public.window_behind where window_id = $1 order by position",
@@ -167,7 +162,8 @@ export async function editWindow(
   const input = editInput.parse(raw);
   return withActor(actor, async (tx) => {
     const w = await lockWindow(tx, input.windowId);
-    if (!EDITABLE.has(w.status) || w.stage_variant === "dificil") throw new ReviewError("not_editable");
+    if (!EDITABLE.has(w.status) || w.stage_variant === "dificil")
+      throw new ReviewError("not_editable");
     if (w.hash !== input.seenHash) throw new ReviewError("stale");
     const wasApproved = ["aprobado", "programado", "fallido"].includes(w.status);
     await tx.query(
@@ -209,7 +205,8 @@ export async function acceptSuggestion(
   const input = acceptInput.parse(raw);
   return withActor(actor, async (tx) => {
     const w = await lockWindow(tx, input.windowId);
-    if (!EDITABLE.has(w.status) || w.stage_variant === "dificil") throw new ReviewError("not_editable");
+    if (!EDITABLE.has(w.status) || w.stage_variant === "dificil")
+      throw new ReviewError("not_editable");
     if (w.hash !== input.seenHash) throw new ReviewError("stale");
     const flag = await tx.maybeOne<{ check: WindowCheck; suggestion: string | null }>(
       `select "check", suggestion from public.window_flags
@@ -219,9 +216,15 @@ export async function acceptSuggestion(
     if (!flag) throw new ReviewError("not_found");
     const kind = suggestionKind(flag.check, flag.suggestion);
     if (kind === "replace_moment") {
-      await tx.query("update public.windows set moment = $2 where id = $1", [w.id, flag.suggestion]);
+      await tx.query("update public.windows set moment = $2 where id = $1", [
+        w.id,
+        flag.suggestion,
+      ]);
     } else if (kind === "replace_question") {
-      await tx.query("update public.windows set question = $2 where id = $1", [w.id, flag.suggestion]);
+      await tx.query("update public.windows set question = $2 where id = $1", [
+        w.id,
+        flag.suggestion,
+      ]);
     } else {
       throw new ReviewError("no_suggestion");
     }
@@ -234,7 +237,10 @@ export async function acceptSuggestion(
 // ── Approve (E4-03) ──────────────────────────────────────────────────────────────────
 export const approveOneInput = z.object({ windowId: uuid, seenHash: hash });
 export const approveBulkInput = z.object({
-  items: z.array(z.object({ windowId: uuid, seenHash: hash })).min(1).max(60),
+  items: z
+    .array(z.object({ windowId: uuid, seenHash: hash }))
+    .min(1)
+    .max(60),
 });
 
 export interface ApproveResult {
@@ -250,7 +256,10 @@ async function approveInTx(
   seenHash: string,
   bulk: boolean,
   now: Date,
-): Promise<{ ok: true; scheduledFor: Date } | { ok: false; reason: ApproveResult["skipped"][number]["reason"] }> {
+): Promise<
+  | { ok: true; scheduledFor: Date }
+  | { ok: false; reason: ApproveResult["skipped"][number]["reason"] }
+> {
   // Outside the caller's sections RLS hides the window: skip it, say nothing more.
   const w = await lockWindow(tx, windowId).catch((e: unknown) => {
     if (e instanceof ReviewError && e.code === "not_found") return null;
@@ -301,7 +310,11 @@ export async function approveOne(
     const r = await approveInTx(tx, actor, input.windowId, input.seenHash, false, now);
     return r.ok
       ? { approved: [input.windowId], skipped: [], scheduledFor: r.scheduledFor.toISOString() }
-      : { approved: [], skipped: [{ windowId: input.windowId, reason: r.reason }], scheduledFor: null };
+      : {
+          approved: [],
+          skipped: [{ windowId: input.windowId, reason: r.reason }],
+          scheduledFor: null,
+        };
   });
 }
 
@@ -333,7 +346,13 @@ export async function approveBulk(
 export const rerecordInput = z.object({
   windowId: uuid,
   check: z
-    .enum(["hecho_concreto", "aprendizaje_vinculado", "pregunta_abierta", "otro_estudiante", "tema_sensible"])
+    .enum([
+      "hecho_concreto",
+      "aprendizaje_vinculado",
+      "pregunta_abierta",
+      "otro_estudiante",
+      "tema_sensible",
+    ])
     .nullable()
     .optional(),
 });
@@ -416,7 +435,11 @@ export const hardWeekInput = z.object({
   aula: text(LIMITS.behindText, 2),
   propuesta: text(LIMITS.behindText, 2),
   goal: z
-    .object({ label: text(LIMITS.behindLabel, 2), text: text(LIMITS.behindText, 2), goalId: uuid.nullable() })
+    .object({
+      label: text(LIMITS.behindLabel, 2),
+      text: text(LIMITS.behindText, 2),
+      goalId: uuid.nullable(),
+    })
     .nullable()
     .optional(),
   question: text(LIMITS.question),
@@ -484,9 +507,10 @@ async function ensureReferral(
 ): Promise<boolean> {
   const rule = referralRule({ stageVariant: "dificil" });
   if (!rule.required) return false;
-  const exists = await tx.maybeOne("select 1 from public.psychology_referrals where window_id = $1", [
-    w.id,
-  ]);
+  const exists = await tx.maybeOne(
+    "select 1 from public.psychology_referrals where window_id = $1",
+    [w.id],
+  );
   if (exists) return true;
   await tx.query(
     `insert into public.psychology_referrals (window_id, student_id, referred_by, reason, created_at)
