@@ -295,6 +295,28 @@ describe("entregar-ventanas · the Friday send", () => {
     expect((await outbox(db)).some((m) => m.payload.firstNames === "Gael")).toBe(false);
   });
 
+  it("a guardian whose link the office revoked while the message waited is not told the child's name", async () => {
+    await db.as
+      .guardian("rosa_torres")
+      .query(
+        "insert into public.notification_preferences (guardian_id, quiet_start, quiet_end) values ($1, '15:00', '18:00')",
+        [G.rosa_torres],
+      );
+    await readyAndApprove(db, "valentina", "lucia");
+    db.clock.set(FRIDAY_4PM);
+    await run(db); // Rosa's message waits for 6:00 p. m. (quiet hours)
+    await db.system((tx) =>
+      tx.query(
+        "update public.guardian_students set revoked_at = now() where guardian_id = $1 and student_id = $2",
+        [G.rosa_torres, SEED.students.valentina],
+      ),
+    );
+    db.clock.set("2027-05-28T18:00:00-05:00");
+    const summary = await run(db);
+    expect(summary.cancelled).toBe(1);
+    expect((await outbox(db)).map((m) => m.to_address)).not.toContain("+51900000101");
+  });
+
   it("never re-sends a message whose outcome is uncertain", async () => {
     await readyAndApprove(db, "valentina", "lucia");
     db.clock.set(FRIDAY_4PM);

@@ -358,11 +358,17 @@ async function sendOne(id: string, now: Date, deps: DeliveryDeps): Promise<SendO
   try {
     return await asSystem("delivery.send", async (tx) => {
       // Lock the windows and re-check the approval gate right before sending: a window
-      // edited since planning went back to 'borrador' and must not go out.
+      // edited since planning went back to 'borrador' and must not go out. The guardian is
+      // re-checked too: quiet hours can hold a message overnight, and a link the office
+      // revoked or a `datos` consent withdrawn since planning means the child is not named.
       const rows = await tx.query<{ id: string; ok: boolean }>(
-        `select w.id, (w.status::text = any($2::text[]) and app.window_has_valid_approval(w)) as ok
+        `select w.id, (w.status::text = any($2::text[]) and app.window_has_valid_approval(w)
+                       and exists (select 1 from public.guardian_students gs
+                                    where gs.guardian_id = $3 and gs.student_id = w.student_id
+                                      and gs.verified_at is not null and gs.revoked_at is null)
+                       and app.guardian_has_data_consent($3, w.student_id)) as ok
            from public.windows w where w.id = any($1::uuid[]) for update`,
-        [m.windows.map((w) => w.window_id), DELIVERABLE],
+        [m.windows.map((w) => w.window_id), DELIVERABLE, m.guardian_id],
       );
       const ok = new Set(rows.filter((r) => r.ok).map((r) => r.id));
       const windows = m.windows.filter((w) => ok.has(w.window_id));
