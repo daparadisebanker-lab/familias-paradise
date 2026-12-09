@@ -1,0 +1,25 @@
+import type { StaffRole } from "@/lib/db";
+
+export interface NavItem {
+  href: string;
+  label: string;
+}
+
+/**
+ * Every staff page, in one place, so no screen is reachable only by typing its URL. Each
+ * area's layout passes the person's role; a coordinator also gets the other area they use.
+ * The pages themselves still check the role (requireStaff): this list only shows the way.
+ */
+const DOCENTE: NavItem[] = [
+  { href: "/docente/captura", label: "Captura" },
+  { href: "/docente/revision", label: "Revisión del viernes" },
+  { href: "/docente/respuestas", label: "Respuestas" },
+  { href: "/docente/panel", label: "Mi sección" },
+  { href: "/docente/estudiantes", label: "Estudiantes que escriben" },
+];
+const DIRECCION: NavItem[] = [{ href: "/direccion", label: "Dirección" }];
+
+export function staffNav(area: "docente" | "direccion", role: StaffRole): NavItem[] {
+  if (area === "docente") return role === "coordinator" ? [...DOCENTE, ...DIRECCION] : DOCENTE;
+  return role === "coordinator" ? [...DIRECCION, ...DOCENTE] : DIRECCION;
+}

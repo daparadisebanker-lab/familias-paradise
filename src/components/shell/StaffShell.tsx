@@ -20,14 +20,22 @@ export function StaffShell({
       <TopBar left={`Paradise · ${area}`} right={who} />
       <nav
         aria-label={area}
-        className="flex flex-wrap gap-6 border-t border-line px-6 py-3 text-14 font-medium"
+        className="flex flex-wrap gap-x-6 border-t border-line px-6 text-14 font-medium"
       >
+        {/* 44 px touch targets (WCAG 2.5.5 / DESIGN_GUIDE §9) on a phone-sized nav. */}
         {nav.map((n) => (
-          <Link key={n.href} href={n.href} className="underline-offset-4 hover:underline">
+          <Link
+            key={n.href}
+            href={n.href}
+            className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline"
+          >
             {n.label}
           </Link>
         ))}
-        <Link href="/cuenta" className="ml-auto underline-offset-4 hover:underline">
+        <Link
+          href="/cuenta"
+          className="ml-auto inline-flex min-h-[44px] items-center underline-offset-4 hover:underline"
+        >
           Cuenta
         </Link>
       </nav>
