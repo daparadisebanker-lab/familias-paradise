@@ -295,6 +295,41 @@ describeTable("thread_patterns", () => {
     );
     await expectRefused(db.as.staff("diego").query(insert, [SEED.students.valentina]), DENIED);
   });
+
+  it("a specialist teacher of the section cannot publish or approve a pattern alone", async () => {
+    await expectRefused(
+      db.as
+        .staff("andres")
+        .query(
+          "insert into public.thread_patterns (student_id, school_year, statement, proposed_by, status, reviewed_by) values ($1, 2027, 'Una frase escrita sin la tutora.', 'staff', 'aprobado', $2)",
+          [SEED.students.valentina, SEED.staff.andres],
+        ),
+      /only the tutor/,
+    );
+    const [proposed] = await db.as
+      .staff("andres")
+      .query<{ id: string }>(
+        "insert into public.thread_patterns (student_id, school_year, statement, proposed_by) values ($1, 2027, 'Una frase propuesta por inglés.', 'staff') returning id",
+        [SEED.students.valentina],
+      );
+    await expectRefused(
+      db.as
+        .staff("andres")
+        .query(
+          "update public.thread_patterns set status = 'aprobado', reviewed_by = $2 where id = $1",
+          [proposed!.id, SEED.staff.andres],
+        ),
+      /only the tutor/,
+    );
+    expect(
+      await db.as
+        .staff("lucia")
+        .query(
+          "update public.thread_patterns set status = 'aprobado', reviewed_by = $2 where id = $1 returning id",
+          [proposed!.id, SEED.staff.lucia],
+        ),
+    ).toHaveLength(1);
+  });
 });
 
 describe("replies · voice needs the guardian's voice consent", () => {
