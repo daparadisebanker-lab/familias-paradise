@@ -8,11 +8,18 @@ import type { Channel } from "@/lib/domain/enums";
  * Runs under the person's own rights: tutors see their sections; coordination and the
  * office (admin) see the school; everyone else is refused by the database.
  *
- * Issue kinds: 'sin_canal' (no WhatsApp with opt-in and consent, no e-mail), 'fallido'
+ * Issue kinds: 'sin_autorizacion' (the guardian has not given the `datos` consent for the
+ * child: nothing is sent until they answer /cuenta/autorizaciones), 'sin_canal' (no WhatsApp with opt-in and consent, no e-mail), 'fallido'
  * (every attempt failed), 'incierto' (the provider may have sent it; never re-sent
  * automatically), 'reintentando' (a retry or the e-mail fallback is waiting).
  */
-export const DELIVERY_ISSUE_KINDS = ["sin_canal", "fallido", "incierto", "reintentando"] as const;
+export const DELIVERY_ISSUE_KINDS = [
+  "sin_autorizacion",
+  "sin_canal",
+  "fallido",
+  "incierto",
+  "reintentando",
+] as const;
 export type DeliveryIssueKind = (typeof DELIVERY_ISSUE_KINDS)[number];
 
 export interface DeliveryIssue {
@@ -31,6 +38,8 @@ export interface DeliveryIssue {
 
 /** Copy for each kind, for whoever renders the list (es-PE, usted). */
 export const DELIVERY_ISSUE_COPY: Record<DeliveryIssueKind, string> = {
+  sin_autorizacion:
+    "Sin autorización: la familia aún no acepta el uso de sus datos. No se envía hasta que responda en su cuenta.",
   sin_canal: "Sin canal: no hay WhatsApp autorizado ni correo. La oficina debe completar el dato.",
   fallido: "No llegó: fallaron todos los intentos.",
   incierto: "Sin confirmar: el envío pudo salir. No se reenvía solo; confirme con la familia.",

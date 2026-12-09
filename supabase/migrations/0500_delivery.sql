@@ -109,6 +109,8 @@ grant execute on function app.delivery_channels(uuid, uuid) to service_role;
 
 -- ── E5-08: what did not reach a family this week, for the tutor and the office ────────
 -- One row per (window, verified guardian) with a problem:
+--   sin_autorizacion  the guardian's `datos` consent for the child is not in force (0100);
+--                     the job does not plan a message until they answer /cuenta/autorizaciones
 --   sin_canal     no WhatsApp (with opt-in and consent) and no e-mail on file
 --   fallido       every attempt failed
 --   incierto      the provider may or may not have sent it (never re-sent automatically)
@@ -159,6 +161,8 @@ begin
   )
   select p.wid, p.sid, p.first_name, p.sname, p.gid, p.gname,
          case
+           when l.wid is null and not app.guardian_has_data_consent(p.gid, p.sid)
+             then 'sin_autorizacion'
            when l.wid is null then 'sin_canal'
            when l.state in ('pendiente', 'enviando') then 'reintentando'
            when l.state = 'incierto' then 'incierto'
@@ -175,6 +179,7 @@ begin
     and (
       -- No channel at all (shown from approval on, so the office can fix it before Friday).
       (l.wid is null and not ch.whatsapp and not ch.email)
+      or (l.wid is null and not app.guardian_has_data_consent(p.gid, p.sid))
       or l.state in ('fallido', 'incierto')
       -- A retry or the e-mail fallback is waiting after a failed attempt.
       or (l.state in ('pendiente', 'enviando') and coalesce(c.n, 0) > 1)

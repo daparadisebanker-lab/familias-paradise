@@ -45,6 +45,8 @@ export interface DeliverySummary {
   promoted: number;
   planned: number;
   sinCanal: number;
+  /** Guardian–window pairs skipped because the guardian's `datos` consent is not in force. */
+  sinAutorizacion: number;
   sent: number;
   failed: number;
   retries: number;
@@ -75,6 +77,7 @@ export async function runDelivery(
     promoted: 0,
     planned: 0,
     sinCanal: 0,
+    sinAutorizacion: 0,
     sent: 0,
     failed: 0,
     retries: 0,
@@ -154,6 +157,7 @@ type DuePair = {
   preferred_channel: Channel | null;
   quiet_start: string | null;
   quiet_end: string | null;
+  data_consent: boolean;
 };
 
 export function chooseChannel(p: {
@@ -169,7 +173,7 @@ export function chooseChannel(p: {
 
 async function plan(
   now: Date,
-): Promise<Pick<DeliverySummary, "promoted" | "planned" | "sinCanal">> {
+): Promise<Pick<DeliverySummary, "promoted" | "planned" | "sinCanal" | "sinAutorizacion">> {
   return asSystem("delivery.plan", async (tx) => {
     // One planner at a time; the unique keys on messages and deliveries are the backstop.
     await tx.query("select pg_advisory_xact_lock(hashtext('familias.delivery.plan'))");
@@ -191,7 +195,8 @@ async function plan(
     const pairs = await tx.query<DuePair>(
       `select w.id as window_id, w.week_id, st.first_name, gs.guardian_id,
               ch.whatsapp, ch.email, np.preferred_channel,
-              np.quiet_start::text as quiet_start, np.quiet_end::text as quiet_end
+              np.quiet_start::text as quiet_start, np.quiet_end::text as quiet_end,
+              app.guardian_has_data_consent(gs.guardian_id, w.student_id) as data_consent
          from public.windows w
          join public.weeks wk on wk.id = w.week_id and not wk.is_holiday
          join public.students st on st.id = w.student_id
@@ -210,7 +215,14 @@ async function plan(
     const groups = new Map<string, { pairs: DuePair[]; channel: Channel }>();
     const reachable = new Set<string>();
     let sinCanal = 0;
+    let sinAutorizacion = 0;
     for (const p of pairs) {
+      // No `datos` consent in force: nothing is planned (the database would refuse the
+      // delivery row and abort the whole plan). app.delivery_issues shows it to the office.
+      if (!p.data_consent) {
+        sinAutorizacion += 1;
+        continue;
+      }
       const channel = chooseChannel(p);
       if (!channel) {
         sinCanal += 1;
@@ -267,7 +279,7 @@ async function plan(
         [unreachable],
       );
     }
-    return { promoted: promoted.length, planned, sinCanal };
+    return { promoted: promoted.length, planned, sinCanal, sinAutorizacion };
   });
 }
 

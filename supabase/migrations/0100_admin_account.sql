@@ -304,15 +304,25 @@ $$;
 
 -- A delivery needs the guardian's active data consent for the child (revocation is
 -- immediate). Added alongside, not inside, the delivery guard.
+-- Whether a guardian's `datos` consent for a child is in force. The trigger below and the
+-- delivery job (0500: planning skips the pair, app.delivery_issues shows 'sin_autorizacion')
+-- share this one rule, so the job never trips the trigger mid-plan.
+create function app.guardian_has_data_consent(p_guardian uuid, p_student uuid) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (select 1 from public.consents c
+                  where c.guardian_id = p_guardian and c.student_id = p_student
+                    and c.kind = 'datos' and c.revoked_at is null)
+$$;
+revoke all on function app.guardian_has_data_consent(uuid, uuid) from public, anon, authenticated;
+grant execute on function app.guardian_has_data_consent(uuid, uuid) to service_role;
+
 create function app.deliveries_require_data_consent() returns trigger
 language plpgsql security definer set search_path = ''
 as $$
 begin
-  if not exists (
-    select 1 from public.windows w
-      join public.consents c on c.student_id = w.student_id
-     where w.id = new.window_id and c.guardian_id = new.guardian_id
-       and c.kind = 'datos' and c.revoked_at is null
+  if not app.guardian_has_data_consent(
+    new.guardian_id, (select w.student_id from public.windows w where w.id = new.window_id)
   ) then
     raise exception 'consent_required: datos';
   end if;
