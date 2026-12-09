@@ -62,7 +62,7 @@ One owner per area; touching another area's files means a heads-up to its owner.
 | Drafting | E3 | (none; runs as jobs) | `src/lib/drafting/`, real Transcriber and Drafter adapters | `draft_runs`, `windows` (draft fields), `window_behind`, `window_flags`, `syllabus_units` |
 | Review | E4 | `/docente/revision`, `/direccion` (coordinator view) | `src/lib/review/` | `approvals`, `approval_delegations`, `psychology_referrals`, `windows` (status) |
 | Delivery | E5 | (job `entregar-ventanas`) | `src/lib/delivery/`, real Messenger adapter | `deliveries`, `access_links` (issue) |
-| Family | E6, E7, E8, E11 | `/`, `/ventana/[id]`, `/ventana/[id]/responder`, `/hilo/[studentId]` | `src/lib/family/` | `replies`, `windows.opened_at` (via `app.mark_window_opened`) |
+| Family | E6, E7, E8, E11 | `/`, `/ventana/[id]` (+ `/medio/[kind]`), `/ventana/[id]/responder` (+ `/enviar`), `/hilo/[studentId]` | `src/lib/family/` | `replies` (+ audio under `respuestas/<windowId>/` in the MediaStore), `conversation_requests`, `windows.opened_at` (via `app.mark_window_opened`); schema 0600 adds `thread_patterns`, `students.family_pronoun`, `sections.tutor_title` |
 | Tutor replies | E7-03/04 | `/docente/respuestas` | `src/lib/replies/` | `replies` (acknowledge) |
 | Student | E9 | `/estudiante` | `src/lib/student/` | `student_submissions`, `mapa_goals` |
 | Account and admin | E1-03, E1-07…E1-10, E12 | `/cuenta`, `/admin` | `src/lib/admin/`, `src/lib/consent/` | `consents`, roster tables, `weeks`, `week_markers` |
@@ -239,6 +239,7 @@ The build follows each recommendation until the school decides otherwise.
 - Roster import (E1-03) before any real data, and legal items L-01…L-05 before real families.
 - Error monitoring vendor (E0-07): `Monitor` is console only.
 - Install prompt for the PWA (E0-09): manifest, icons, service worker and offline page exist; the prompt does not.
+- Family seams (migration 0600). **Tutor inbox (E6-10, E7-03):** read `public.conversation_requests` (one row per guardian, window and `kind`: `conversacion` = "Hablar con su tutora esta semana", `acepta_propuesta` = accepts the hard-week «propuesta»); `student_id` is set from the window; acknowledge with `acknowledged_by = <self>, acknowledged_at = now()` (section staff only, nothing else may change). **Pattern proposer (E8-02):** insert into `public.thread_patterns` with `status = 'propuesto'`, `proposed_by = 'system'` as `service_role`; a section tutor approves with `status = 'aprobado', reviewed_by = <self>`. Families see only approved rows. No UI for proposing or reviewing patterns exists yet. **Roster/admin:** `students.family_pronoun` (`el`/`ella`) and `sections.tutor_title` (`tutora`/`tutor`/`maestra`/`maestro`) drive gendered copy; null gives neutral wording.
 
 ## 13b. Student authorship and leadership insights (E9, E12)
 
@@ -250,7 +251,7 @@ The build follows each recommendation until the school decides otherwise.
 
 **Insights (E12-02, E12-04, E14-07).** `/direccion` reads only the security-definer functions in 0800 (counts per week and section; see SECURITY_MODEL §4). Coordinators see their `coordinator_stages`; leadership all stages. The weekly report job `informe-direccion` (Monday, `reportJobKey`) sends each coordinator and leader an aggregate-only e-mail through the Messenger port (template `informe_direccion`), idempotent per week and recipient. Cost sums recorded `draft_runs.cost_usd_micros` for windows of weeks sent in the month, against `FAMILIAS_MONTHLY_COST_CEILING_USD` when set; no price is assumed.
 
-## 13b. Account, consent and admin: seams for other areas (0100)
+## 13c. Account, consent and admin: seams for other areas (0100)
 - **Consent gate (E1-07).** `requireConsentedGuardian()` in `src/lib/consent/guard.ts` works like `requireGuardian()` but sends the guardian to `/cuenta/autorizaciones?desde=acceso` while any consent text in force is unanswered for a verified child, or the `datos` consent is missing. It is not wired yet: the Family owner replaces `requireGuardian()` with it in `src/app/(familia)/layout.tsx` (one line) and in family server actions.
 - **Media consent.** `app.window_media_allowed(window_id, 'foto' | 'dibujo' | 'audio')` answers whether the caller may see a window's media now (section staff always; families and students only on delivered windows while imagen, or voz for audio, is in force). The Family and Media owners call it before signing a media URL, so a revocation takes effect on the next read.
 - **Delivery.** `deliveries_require_data_consent` refuses a delivery without the guardian's `datos` consent for that child (`consent_required: datos`). Channel and quiet hours are in `notification_preferences` (`guardian_id`, `channel` `whatsapp`|`email`, `quiet_hours_start`, `quiet_hours_end`, Lima wall-clock `time`); the Delivery owner reads them under `asSystem` when scheduling.

@@ -18,10 +18,13 @@ import {
   SECTIONS,
   STAFF,
   STUDENT_ACCOUNTS,
+  STUDENT_PRONOUNS,
   SYLLABUS,
   THIAGO,
+  THREAD_PATTERNS,
   VALENTINA,
   WEEK_COUNT,
+  WITHDRAWN,
   YEAR_STARTS_ON,
   type GuardianSeed,
   type SectionSeed,
@@ -153,6 +156,7 @@ class Seeder {
     await this.history();
     await this.currentWeek();
     await this.studentAndInsights();
+    await this.familyWindow();
   }
 
   private q(sql: string, params: unknown[] = []) {
@@ -761,5 +765,43 @@ class Seeder {
         at(addDays(weekStart(CURRENT_WEEK), 3), 9, 20),
       ],
     );
+  }
+
+  // ── Family window (migration 0600): addressing, a withdrawn window, thread patterns ──
+  private async familyWindow() {
+    for (const section of SECTIONS) {
+      await this.q("update public.sections set tutor_title = $2 where id = $1", [
+        SEED.sections[section.key],
+        section.tutorRoleLine.replace(/^su /, ""),
+      ]);
+    }
+    for (const [key, pronoun] of Object.entries(STUDENT_PRONOUNS)) {
+      await this.q("update public.students set family_pronoun = $2 where id = $1", [
+        SEED.students[key],
+        pronoun,
+      ]);
+    }
+    await this.q(
+      "update public.windows set status = 'descartado', withdrawn_reason = $2 where id = $1",
+      [SEED.window(WITHDRAWN.student, WITHDRAWN.week), WITHDRAWN.reason],
+    );
+    for (const p of THREAD_PATTERNS) {
+      const tutor = p.approvedBy ? SEED.staff[p.approvedBy] : null;
+      await this.q(
+        `insert into public.thread_patterns (id, student_id, school_year, statement, detail, window_ids, proposed_by, status, reviewed_by, reviewed_at)
+         values ($1, $2, $3, $4, $5, $6::uuid[], 'system', $7, $8, $9)`,
+        [
+          seedId(`pattern:${p.student}`),
+          SEED.students[p.student],
+          SCHOOL_YEAR,
+          p.statement,
+          p.detail,
+          p.weeks.map((w) => SEED.window(p.student, w)),
+          tutor ? "aprobado" : "propuesto",
+          tutor,
+          tutor ? at("2027-05-24", 8, 30) : null,
+        ],
+      );
+    }
   }
 }

@@ -49,4 +49,6 @@ export const RLS_TEST_FILES: Record<string, string> = {
   data_requests: "tests/rls/account.test.ts",
   roster_imports: "tests/rls/account.test.ts",
   retention_settings: "tests/rls/account.test.ts",
+  conversation_requests: "tests/rls/family.test.ts",
+  thread_patterns: "tests/rls/family.test.ts",
 };
