@@ -11,6 +11,8 @@ import {
   withdraw,
   type StudentRef,
 } from "@/lib/student/submissions";
+import type { TutorRef } from "@/lib/student/class-codes";
+import { markTalkSeen, openTalkRequests } from "@/lib/student/talk";
 import { CURRENT_WEEK } from "@/seed";
 
 import { DEMO_NOW, DENIED, expectRefused, freshDb, SEED, type TestDb } from "../helpers/db";
@@ -344,6 +346,27 @@ describe("Hablar con mi tutor", () => {
     );
     expect(rows).toHaveLength(1);
     expect((await loadStudentHome(student("andrea"), now)).talkRequested).toBe(true);
+  });
+  it("reaches only the section tutor, who marks it attended in their own name", async () => {
+    const diego = db.actors.staff("diego") as TutorRef;
+    const lucia = db.actors.staff("lucia") as TutorRef;
+    const open = await openTalkRequests(diego);
+    expect(open.map((r) => r.student_id)).toEqual([SEED.students.andrea]);
+    expect(Object.keys(open[0]!).sort()).toEqual(
+      ["created_at", "id", "name", "section", "student_id"].sort(),
+    );
+    expect(await openTalkRequests(lucia)).toEqual([]);
+    expect(await markTalkSeen(lucia, { requestId: open[0]!.id }, now)).toBe(false);
+    expect(await markTalkSeen(diego, { requestId: open[0]!.id }, now)).toBe(true);
+    expect(await openTalkRequests(diego)).toEqual([]);
+    expect((await loadStudentHome(student("andrea"), now)).talkRequested).toBe(false);
+    const seen = await db.system((tx) =>
+      tx.one<{ seen_by: string }>(
+        "select seen_by from public.student_talk_requests where id = $1",
+        [open[0]!.id],
+      ),
+    );
+    expect(seen.seen_by).toBe(SEED.staff.diego);
   });
   it("is refused for anyone but the student", async () => {
     await expectRefused(
