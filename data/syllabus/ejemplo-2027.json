@@ -1,0 +1,105 @@
+{
+  "format": "paradise-syllabus/1",
+  "school_year": 2027,
+  "sections": [
+    {
+      "section": "4.º B",
+      "units": [
+        {
+          "area": "Matemática",
+          "bimester": 3,
+          "unit": 5,
+          "title": "Decimales en compras y medidas",
+          "starts_on": "2027-08-09",
+          "ends_on": "2027-09-03",
+          "outcomes": [
+            { "code": "4B-MAT-5-1", "text": "Lee y escribe decimales hasta los centésimos." },
+            { "code": "4B-MAT-5-2", "text": "Usa decimales para comparar precios y medidas." }
+          ]
+        },
+        {
+          "area": "Comunicación",
+          "bimester": 3,
+          "unit": 5,
+          "title": "Escribir una carta para alguien de la comunidad",
+          "starts_on": "2027-08-09",
+          "ends_on": "2027-09-10",
+          "outcomes": [
+            { "code": "4B-COM-5-1", "text": "Planifica una carta según su destinatario." },
+            { "code": "4B-COM-5-2", "text": "Revisa su texto y corrige la puntuación." }
+          ]
+        },
+        {
+          "area": "Ciencia y Tecnología",
+          "bimester": 3,
+          "unit": 5,
+          "title": "Plantas de nuestra región",
+          "starts_on": "2027-08-16",
+          "ends_on": "2027-09-17",
+          "outcomes": [
+            { "code": "4B-CT-5-1", "text": "Observa y registra cómo crece una planta." },
+            { "code": "4B-CT-5-2", "text": "Explica qué necesita una planta para vivir." }
+          ]
+        }
+      ]
+    },
+    {
+      "section": "3.º A",
+      "units": [
+        {
+          "area": "Matemática",
+          "bimester": 3,
+          "unit": 5,
+          "title": "Funciones lineales en situaciones reales",
+          "starts_on": "2027-08-09",
+          "ends_on": "2027-09-10",
+          "outcomes": [
+            { "code": "3A-MAT-5-1", "text": "Representa una situación con una función lineal." },
+            { "code": "3A-MAT-5-2", "text": "Interpreta la pendiente en un contexto." }
+          ]
+        },
+        {
+          "area": "Ciencia y Tecnología",
+          "bimester": 3,
+          "unit": 5,
+          "title": "Energía en el hogar",
+          "starts_on": "2027-08-16",
+          "ends_on": "2027-09-17",
+          "outcomes": [
+            { "code": "3A-CT-5-1", "text": "Mide el consumo de un aparato y lo compara." },
+            { "code": "3A-CT-5-2", "text": "Propone una forma de ahorrar energía en casa." }
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Sala de 4 años",
+      "units": [
+        {
+          "area": "Personal Social",
+          "bimester": 3,
+          "unit": 5,
+          "title": "Mi barrio y sus oficios",
+          "starts_on": "2027-08-09",
+          "ends_on": "2027-09-03",
+          "outcomes": [
+            { "code": "S4-PS-5-1", "text": "Nombra oficios que ve en su barrio." },
+            { "code": "S4-PS-5-2", "text": "Juega a representar un oficio con sus compañeros." }
+          ]
+        },
+        {
+          "area": "Matemática",
+          "bimester": 3,
+          "unit": 5,
+          "title": "Contar y agrupar hasta diez",
+          "starts_on": "2027-08-16",
+          "ends_on": "2027-09-10",
+          "outcomes": [
+            { "code": "S4-MAT-5-1", "text": "Cuenta objetos hasta diez y dice cuántos hay." },
+            { "code": "S4-MAT-5-2", "text": "Agrupa objetos por color o tamaño." }
+          ]
+        }
+      ]
+    }
+  ]
+}
