@@ -1467,3 +1467,85 @@ export const MATEO_SUBMISSION = {
   moment: "Terminé mi primer CV. Me costó más la parte de «lo que sé hacer» que la de estudios.",
   question: "¿Qué pusiste en «lo que sé hacer»?",
 };
+
+// ── Family addressing and the year thread (E6, E8-02; migration 0600) ────────────────
+/** How family-facing copy refers to each child ("la escribe él", "ella eligió compartirlo"). */
+export const STUDENT_PRONOUNS: Record<string, "el" | "ella"> = {
+  valentina: "ella",
+  samuel: "el",
+  camila: "ella",
+  joaquin: "el",
+  ariana: "ella",
+  bruno: "el",
+  emilia: "ella",
+  nicolas: "el",
+  sofia: "ella",
+  lucas: "el",
+  isabella: "ella",
+  gael: "el",
+  luciana: "ella",
+  adrian: "el",
+  renata: "ella",
+  fabian: "el",
+  antonella: "ella",
+  santiago: "el",
+  mateo: "el",
+  daniela: "ella",
+  sebastian: "el",
+  valeria: "ella",
+  rodrigo: "el",
+  ximena: "ella",
+  alonso: "el",
+  mariana: "ella",
+  leonardo: "el",
+  fernanda: "ella",
+  matias: "el",
+  andrea: "ella",
+  emiliano: "el",
+  micaela: "ella",
+  ignacio: "el",
+  paula: "ella",
+  thiago: "el",
+  luana: "ella",
+  dylan: "el",
+  mia: "ella",
+  liam: "el",
+  zoe: "ella",
+  gabriel: "el",
+  alba: "ella",
+  iker: "el",
+  abril: "ella",
+  bastian: "el",
+  ivanna: "ella",
+  facundo: "el",
+  amaia: "ella",
+  benjamin: "el",
+};
+
+/** "Lo que se repite" (V03): one approved for Valentina, one still only proposed for Mateo. */
+export const THREAD_PATTERNS: {
+  student: string;
+  statement: string;
+  detail: string;
+  weeks: number[];
+  approvedBy: string | null;
+}[] = [
+  {
+    student: "valentina",
+    statement: "En cuatro de once ventanas, Valentina le explica algo a alguien.",
+    detail:
+      "De ahí nació su meta de Oficio. Su tutora lo llevará a la conferencia que Valentina dirigirá en el IV bimestre.",
+    weeks: [1, 3, 11, 12],
+    approvedBy: "lucia",
+  },
+  {
+    student: "mateo",
+    statement: "En cuatro de once ventanas, Mateo decide algo por su cuenta.",
+    detail: "Propuesta del sistema, todavía sin revisar por su tutor.",
+    weeks: [1, 9, 10, 12],
+    approvedBy: null,
+  },
+];
+
+/** A delivered window withdrawn afterwards (E6-09): Bruno, week 11. */
+export const WITHDRAWN = { student: "bruno", week: 11, reason: "Retirada por la tutora." } as const;
