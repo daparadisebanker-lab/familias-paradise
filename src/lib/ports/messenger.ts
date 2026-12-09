@@ -12,6 +12,8 @@ export const TEMPLATES = {
   ventana_lista: ["firstNames", "url"],
   /** New sign-in link. variables: { url } */
   enlace_acceso: ["url"],
+  /** To staff (e-mail): a capture went to the hard-week path; no content. variables: { url } */
+  aviso_semana_dificil: ["url"],
 } as const;
 export type TemplateName = keyof typeof TEMPLATES;
 
