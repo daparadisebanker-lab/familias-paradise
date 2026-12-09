@@ -1,0 +1,16 @@
+node_modules
+.pnpm-store
+.next
+out
+build
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel
+.DS_Store
+*.log
+# Local PGlite database, local media store, screenshots and scratch output
+.data/
+coverage/
+test-results/

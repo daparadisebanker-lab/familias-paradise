@@ -1,0 +1,5 @@
+# Standalone pnpm project: this file keeps pnpm from treating the public site at the
+# repository root as part of this app (and vice versa). Keep it when the app is extracted.
+allowBuilds:
+  esbuild: true
+  sharp: true

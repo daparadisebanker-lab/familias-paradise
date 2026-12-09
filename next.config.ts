@@ -1,0 +1,41 @@
+import path from "node:path";
+
+import type { NextConfig } from "next";
+
+// This app lives in a subdirectory of the public-site repository for now and has its own
+// lockfile. Pin both roots to this directory so Next.js never infers the repository root
+// (and its lockfile) as the workspace. When the app moves to its own repository these lines
+// keep working unchanged.
+const appRoot = path.resolve(import.meta.dirname);
+
+const nextConfig: NextConfig = {
+  turbopack: { root: appRoot },
+  outputFileTracingRoot: appRoot,
+  poweredByHeader: false,
+  reactStrictMode: true,
+  // PGlite ships WASM and data files that must be loaded from node_modules at runtime.
+  serverExternalPackages: ["@electric-sql/pglite", "postgres", "sharp"],
+  async headers() {
+    // The Content-Security-Policy (with a per-request nonce) is set in src/proxy.ts.
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, nosnippet, noimageindex" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()",
+          },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;
