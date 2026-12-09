@@ -1,0 +1,237 @@
+# Familias Paradise — Architecture
+
+The foundations every area builds on. If you are about to add a table, a route, a port or a job, read the matching section first. Security rules are in `docs/SECURITY_MODEL.md`; the product and the screens are in `docs/PRODUCT_BRIEF.md`, `docs/WEEKLY_WINDOW_SPEC.md`, `docs/DESIGN_GUIDE.md` and `docs/BACKLOG.md`.
+
+## 1. Shape
+
+```
+familias/                       own package.json, pnpm-lock.yaml, CI job; not part of the public site
+├─ src/app/                     Next.js 16 App Router (areas in §7)
+├─ src/proxy.ts                 CSP nonce, /dev gate (Node runtime)
+├─ src/components/ui/           the component library (DESIGN_GUIDE); gallery at /dev/galeria
+├─ src/components/shell/        area chrome (StaffShell, Placeholder)
+├─ src/lib/db/                  withActor / asSystem (the only way to the database)
+│  └─ internal/                 drivers (PGlite, postgres.js), migration runner, connection
+├─ src/lib/auth/                codes, links, sessions, cookies, guards, AUTH_POLICY
+├─ src/lib/domain/              enums, zod schemas and LIMITS, window state machine
+├─ src/lib/format/              America/Lima and es-PE formatting
+├─ src/lib/ports/               Clock, Transcriber, Drafter, Messenger, MediaStore, Monitor
+├─ src/lib/jobs/                runJob (idempotent) and the job registry
+├─ src/lib/log.ts, crypto.ts, env.ts
+├─ src/seed/                    fictional seed (the people and windows in the designs)
+├─ supabase/migrations/         SQL, source of truth for schema, RLS and invariants
+├─ supabase/local/              PGlite shim for the Supabase roles and auth.* functions
+├─ design/                      tokens.css, tailwind-theme.ts, reference HTML (V01…)
+└─ tests/                       Vitest on PGlite (§9)
+```
+
+**Why a subdirectory with its own lockfile.** The handoff asked for a separate repository; it lives here instead, isolated: the root `tsconfig.json`, ESLint, Prettier and Tailwind ignore `familias/`, and `familias/` has its own dependencies, so the public site and this app never share a lockfile or a build. Splitting it into its own repository later is a `git subtree split`. Deploy as a separate Vercel project with Root Directory `familias` and its own Supabase project (E0-01).
+
+**Request flow.** `proxy.ts` (nonce, gate) → area `layout.tsx` guard (`requireGuardian`, `requireStaff(AREA_ROLES.x)`, `requireStudent`) → page or server action → `withActor(actor, tx => …)` → Postgres, where RLS and triggers decide. Server actions re-check the actor; never trust a layout guard alone in an action.
+
+## 2. Database access: `withActor` and `asSystem`
+
+`src/lib/db/index.ts` exports the only two entry points. Raw drivers (`postgres`, `@electric-sql/pglite`, `src/lib/db/internal/*`) are blocked by ESLint outside `src/lib/db`, `tests/` and `scripts/`.
+
+| | `withActor(actor, fn)` | `asSystem(reason, fn)` |
+|---|---|---|
+| Use for | Every request-scoped read and write | Jobs, sign-in verification, the pipeline, seed, `/dev` tools |
+| Postgres role | `authenticated` (`anon` for the anonymous actor) | `service_role` (bypasses RLS) |
+| Claims | `request.jwt.claims` = `{ sub, app_kind, app_staff_role, sid }`, transaction-local | empty |
+| Audit | Policies and triggers write what matters | One `audit_log` row per call with `reason` (`area.verb`, e.g. `delivery.send`) |
+
+Both run `fn` inside one transaction and hand it a `Tx` with `query`, `one` and `maybeOne`. Statements that change role or claims are refused (`identity_escape`). Rules:
+
+- Use `asSystem` only when no person is asking, and give it a specific reason. If a person is asking, use `withActor` even if it means writing a policy.
+- Never read with `asSystem` and return the result to a person without checking access under `withActor` first.
+- Pass parameters (`$1`), never interpolate. Map rows through the zod schemas in `src/lib/domain/schemas.ts`.
+- Use the actor from `getActor()` / the guards (cached per request); never build one from user input.
+
+**Drivers.** `DATABASE_URL` set → postgres.js (pool size `DATABASE_POOL_MAX`, transaction-mode friendly; claims via `set_config(…, true)`). Unset → PGlite in-process (on disk at `PGLITE_DATA_DIR`, or `memory`), migrated and seeded on first use in development. PGlite enforces RLS exactly like Postgres because the shim creates the Supabase roles and `auth.uid()` / `auth.jwt()`.
+
+**Types.** There is no generated database type file yet; row shapes are the zod schemas in `src/lib/domain/schemas.ts`, which also hold `LIMITS` (tested against the CHECK constraints). If you add `supabase gen types`, keep the zod schemas as the runtime boundary.
+
+## 3. Ownership map
+
+One owner per area; touching another area's files means a heads-up to its owner. Shared files (§3.1) change through a small PR of their own.
+
+| Area | Backlog | Routes | Server code | Tables it owns (writes) |
+|---|---|---|---|---|
+| Foundations | E0, E1-01/02, auth primitives of E1-04/05/06 | `/entrar`, `/e/[token]`, `/cuenta` (sign out), `/dev/*`, `/media/*`, `/api/cron/*`, `/offline` | `src/lib/{db,auth,domain,format,ports,jobs}`, `src/components/ui`, `src/proxy.ts` | schema 0001–0006, `sessions`, `auth_codes`, `access_links`, `outbox`, `job_runs`, `audit_log` |
+| Capture | E2 | `/docente/captura` | `src/lib/capture/` | `captures` |
+| Drafting | E3 | (none; runs as jobs) | `src/lib/drafting/`, real Transcriber and Drafter adapters | `draft_runs`, `windows` (draft fields), `window_behind`, `window_flags`, `syllabus_units` |
+| Review | E4 | `/docente/revision`, `/direccion` (coordinator view) | `src/lib/review/` | `approvals`, `approval_delegations`, `psychology_referrals`, `windows` (status) |
+| Delivery | E5 | (job `entregar-ventanas`) | `src/lib/delivery/`, real Messenger adapter | `deliveries`, `access_links` (issue) |
+| Family | E6, E7, E8, E11 | `/`, `/ventana/[id]`, `/ventana/[id]/responder`, `/hilo/[studentId]` | `src/lib/family/` | `replies`, `windows.opened_at` (via `app.mark_window_opened`) |
+| Tutor replies | E7-03/04 | `/docente/respuestas` | `src/lib/replies/` | `replies` (acknowledge) |
+| Student | E9 | `/estudiante` | `src/lib/student/` | `student_submissions`, `mapa_goals` |
+| Account and admin | E1-03, E1-07…E1-10, E12 | `/cuenta`, `/admin` | `src/lib/admin/`, `src/lib/consent/` | `consents`, roster tables, `weeks`, `week_markers` |
+| Leadership | E12, E14 | `/direccion`, `/docente/panel` | `src/lib/insights/` | none (reads via `app.week_coverage`, `app.equity_gaps`) |
+| Assistant | E10 | later | later | later |
+
+### 3.1 Shared files (change with care, small PRs)
+
+`src/lib/db/*`, `src/lib/auth/*`, `src/lib/env.ts`, `.env.example`, `src/lib/domain/enums.ts`, `src/lib/domain/window-state.ts` (and `app.window_transitions` with it), `src/components/ui/*`, `src/app/globals.css`, `src/app/layout.tsx`, `src/proxy.ts`, `next.config.ts`, `package.json` / `pnpm-lock.yaml`, `tests/helpers/*`, `tests/rls/tables.ts`, `src/seed/*`.
+
+Dependencies that the areas are expected to need are already installed so parallel branches do not fight over the lockfile: `@electric-sql/pglite`, `postgres`, `jose`, `zod`, `vitest`, `idb` (capture offline queue), `@anthropic-ai/sdk` (drafting), `sharp` (image pipeline). Ask before adding others.
+
+## 4. Schema and migrations
+
+Files are `NNNN_area_description.sql`. The local runner (`src/lib/db/internal/migrate.ts`, PGlite only) applies them in number order and records them in `app.local_migrations`. Supabase environments get them only through `supabase db push`. Shipped migrations are append-only: fix forward with a new file.
+
+| Range | Owner |
+|---|---|
+| 0001–0099 | Foundations (0001 foundations, 0002 people, 0003 curriculum, 0004 windows, 0005 auth and operations, 0006 RLS) |
+| 0100–0199 | Account and admin (E1-03, E1-07…E1-10) |
+| 0200–0299 | Capture (E2) |
+| 0300–0399 | Drafting (E3) |
+| 0400–0499 | Review (E4) |
+| 0500–0599 | Delivery (E5) |
+| 0600–0699 | Family window, reply and thread (E6–E8, E11) and tutor replies |
+| 0700–0799 | Student (E9) |
+| 0800–0899 | Leadership and insights (E12, E14) |
+| 0900–0999 | Assistant (E10) |
+
+Within your range, number sequentially. **Ordering caveat:** ranges keep branches from colliding, but `supabase db push` applies files in name order and, once a higher number has been applied to an environment, refuses an older unapplied one unless run with `--include-all`. So: a migration must never depend on another area's *unmerged* migration; if yours does depend on a later range, take the next free number in the higher range or ask the owner. When a deploy reports out-of-order files, `supabase db push --include-all` is the expected fix, after review.
+
+Each new table needs, in the same migration: `enable` and `force row level security`, `revoke all … from anon, authenticated, public`, `grant all … to service_role`, the narrowest grants and policies for `authenticated`, and triggers for any invariant. Then `tests/rls/tables.ts`, a `describeTable("<table>", …)` block and a row in the SECURITY_MODEL matrix. `pnpm test` fails until all three exist.
+
+Status changes for windows go through `app.window_transitions` and `WINDOW_TRANSITIONS` in `src/lib/domain/window-state.ts`; a test fails if they differ. Change both in one PR.
+
+## 5. Ports and adapters
+
+`src/lib/ports/` defines the edges to the outside world. Application code calls `getClock()`, `getTranscriber()`, `getDrafter()`, `getMessenger()`, `getMediaStore()`, `getMonitor()`; never a vendor SDK directly.
+
+| Port | Today | Real adapter (owner) | Env |
+|---|---|---|---|
+| `Clock` | system clock; demo clock offset to `FAMILIAS_DEMO_NOW` | — | `FAMILIAS_DEMO_NOW` |
+| `Transcriber` | fixture: returns the seed transcript for known audio | speech-to-text provider, after D-09 (Drafting) | `TRANSCRIBER` |
+| `Drafter` | fixture: deterministic draft from the transcript | Claude via `@anthropic-ai/sdk`, structured output (Drafting) | `DRAFTER` |
+| `Messenger` | fixture: writes to `outbox`, readable at `/dev/outbox` | WhatsApp Business + e-mail (Delivery) | `MESSENGER` |
+| `MediaStore` | local disk (`MEDIA_DIR`) and memory (tests); signed `/media/…` URLs, 5 minutes | Supabase Storage, private bucket (Capture) | `MEDIA_STORE`, `MEDIA_DIR` |
+| `Monitor` | console | error monitoring vendor (Foundations, E0-07) | `MONITOR` |
+
+To add a real adapter: implement the interface in the port's file (or a sibling), add an enum value in `src/lib/env.ts` and a branch in `build()` in `src/lib/ports/index.ts`, keep the fixture as the default for tests and demo, and add a contract test that runs the same cases against both. Tests swap ports with `setPorts()`.
+
+## 6. Jobs
+
+`src/lib/jobs/run.ts` → `runJob(job, key, fn)` claims a `job_runs` row for `(job, key)`; a second run with the same key returns `skipped` unless the first one failed. Keys are the Lima date or week, so a retry from the scheduler cannot send twice. Jobs run under `asSystem`.
+
+`/api/cron/[job]` checks `Authorization: Bearer $CRON_SECRET` (constant-time) and runs a job from `JOBS` in `src/lib/jobs/index.ts`. Two placeholders are registered: `entregar-ventanas` (E5-02, Friday 16:00 Lima) and `recordatorio-jueves` (E2-08). **Open:** there is no `vercel.json` yet; the Delivery owner adds the cron schedule (in UTC: Lima is UTC−5 all year) when the job is real.
+
+## 7. Areas, routes and guards
+
+| Area | Path | Guard (in `layout.tsx`) | Who |
+|---|---|---|---|
+| Access | `(acceso)/entrar`, `(acceso)/e/[token]` | none | anyone |
+| Family | `(familia)/`, `ventana/[id]`, `ventana/[id]/responder`, `hilo/[studentId]` | `requireGuardian()` | verified guardians |
+| Account | `/cuenta` | `getActor()` signed in | anyone signed in |
+| Teacher | `/docente/*` | `requireStaff(AREA_ROLES.docente)` | teacher, tutor, coordinator, psychology |
+| Leadership | `/direccion` | `requireStaff(AREA_ROLES.direccion)` | coordinator, leadership |
+| Admin | `/admin` | `requireStaff(AREA_ROLES.admin)` | admin |
+| Student | `/estudiante` | `requireStudent()` | Global Secondary students with an account |
+| Dev | `/dev/*` | `requireDemo()` + proxy | demo mode only |
+
+Signed-out people are redirected to `/entrar`; signed-in people in the wrong area get a 404 (`notFound()`), not a hint that the area exists. Pages that load a record by id must also read it under `withActor` and `notFound()` when RLS returns nothing.
+
+**Keep `loading.tsx` inside each area, never at the root.** A root loading boundary makes the response stream before the guard runs, which turns redirects into a 200 with a meta refresh and 404s into 200s.
+
+Each placeholder page names its backlog items; replace the `Placeholder` with the real screen. Families see `FamilyScreen` (560 px column, `data-stage` for the stage colour); staff see `StaffShell`.
+
+## 8. Design system in code
+
+- Tokens: `design/tokens.css` (imported in `globals.css` in `layer(base)`) and the Tailwind v4 `@theme` in `globals.css`, which resets every namespace so only the guide's values exist: the palette, type sizes 11–76, spacing on a 4 px base, `rounded-sm` = 2 px, no shadows. Stage colours are backgrounds only.
+- Fonts: `next/font/local` with the vendored Latin woff2 files (`src/app/fonts/`, OFL), exposed as `--font-cormorant` (voice), `--font-hanken` (ui), `--font-dm-mono` (mono). D-11 may swap Hanken for Uncut Sans: change `src/app/fonts.ts` only.
+- Components: `src/components/ui/`, imported from `@/components/ui`. Every one is shown at `/dev/galeria`; `/dev/galeria/ventana` renders V01 from components (`?foto=0` for the no-photo variant) and matches `design/reference` at 390 px.
+- Motion: one animation only, the window opening (`WindowHero`, once per visit via `sessionStorage`, off with `prefers-reduced-motion`). The name block's rise is part of it.
+- Interface copy: Spanish (es-PE), "usted", no exclamation marks, no emoji. Dates and times through `src/lib/format` (America/Lima, es-PE).
+
+## 9. Tests
+
+`pnpm test` runs Vitest. `tests/helpers/global-setup.ts` migrates and seeds one PGlite database and dumps it; every test file restores its own copy (`freshDb()` in `tests/helpers/db.ts`), so files are isolated, parallel and start in milliseconds.
+
+```ts
+const db = await freshDb();
+await db.as.guardian("rosa_torres").query("select * from public.windows");
+await db.as.staff("lucia").one("…");
+await db.system((tx) => tx.query("…"));   // arrange data as the system
+db.clock.set("2027-05-28T16:00:00-05:00");
+```
+
+`db.as.*` goes through the real `withActor`, so tests see exactly the RLS that runs in the app. Seed keys are the short keys in `src/seed/data.ts` (staff `lucia`, guardians `rosa_torres`, …). `tests/helpers/rls.ts` has `describeTable`; `tests/helpers/db.ts` has `expectRefused` and `DENIED`.
+
+| Suite | What it guards |
+|---|---|
+| `tests/db` | migration runner (order, naming, PGlite only), seed (idempotent, fictional, covers every state the screens need) |
+| `tests/rls` | one cross-boundary block per table and role; `meta.test.ts` (forced RLS, coverage, `search_path` on security definers); `anon.test.ts` (anon on every table and entry point, `identity_escape`) |
+| `tests/domain` | state machine against `app.window_transitions`, `LIMITS` against CHECK constraints, schemas |
+| `tests/auth` | codes (expiry, attempts, rate limits, unknown destinations), links, sessions, verification |
+| `tests/format`, `tests/lib` | Lima formatting, logging scrubber, media signing, env and demo gate, jobs |
+
+Write tests for your area next to these (`tests/<area>/…`). An RLS change without a refused-case test will not be merged. `pnpm test:e2e` is a placeholder: browser tests (Playwright) come with the first real screens.
+
+CI: `.github/workflows/familias.yml` runs on changes under `familias/**`: frozen install, typecheck, lint, `format:check`, test, build.
+
+## 10. Environment variables
+
+All are validated in `src/lib/env.ts` (server only; never import it from a client component). `.env.example` lists them with local defaults; empty means unset.
+
+| Variable | Purpose | Local | Preview | Production |
+|---|---|---|---|---|
+| `DATABASE_URL` | Supabase Postgres (pooler) | empty → PGlite | preview project | production project |
+| `DATABASE_POOL_MAX` | postgres.js pool size | 3 | 3 | 3 |
+| `PGLITE_DATA_DIR` | PGlite location, or `memory` | `.data/pglite` | — | — |
+| `AUTH_SECRET` | 32+ chars; keys per purpose derived from it | dev fallback | required | required |
+| `CRON_SECRET` | 16+ chars, Vercel Cron bearer | optional | required for cron | required |
+| `APP_URL` | absolute links in messages | `http://localhost:3100` | preview URL | production URL |
+| `TRANSCRIBER`, `DRAFTER`, `MESSENGER`, `MEDIA_STORE`, `MONITOR` | adapter choice (§5) | fixture/local/console | fixture | real adapters when they exist |
+| `MEDIA_DIR` | local media store | `.data/media` | — | — |
+| `LOG_LEVEL` | `debug`…`error` | `info` | `info` | `info` |
+| `FAMILIAS_DEMO` | enable demo mode (§11) | 1 | 1 with fictional data only | **never** |
+| `FAMILIAS_DEMO_ALLOW_REAL_DATABASE` | let demo run on a hosted database (fictional data only) | 0 | 1 on a demo preview | **never** |
+| `FAMILIAS_DEMO_NOW` | demo clock start (ISO with offset) | `2027-05-27T10:00:00-05:00` | same | — |
+
+Vendor keys (Anthropic, WhatsApp, speech-to-text, monitoring) are added by the area that brings the real adapter, with the same pattern: a zod entry, an `.env.example` line, and a row here.
+
+## 11. Demo mode
+
+`FAMILIAS_DEMO=1` turns on `/dev`: persona switcher (sign in as any seeded guardian, student or staff member without a code), time travel (sets the demo clock; Lima wall-clock), the outbox (codes and links the fixture Messenger "sent"), the component gallery and a reset (PGlite only: deletes the local database and media and reseeds on next request).
+
+Three gates keep it out of production: `isDemo()` in `src/lib/env.ts` refuses demo in a production runtime with a `DATABASE_URL` unless `FAMILIAS_DEMO_ALLOW_REAL_DATABASE=1`; `src/proxy.ts` 404s `/dev` when demo is off; every `/dev` layout, page and action calls `requireDemo()`. Seed data is fictional (`src/seed/data.ts`): no real person, staff name, figure or claim.
+
+The demo "now" is Thursday of week 13 of the 2027 school year (`2027-05-27 10:00` Lima): capture is open, last Friday's windows are delivered, one hard week is in review.
+
+## 12. Naming
+
+- Routes and UI copy in Spanish (`/ventana`, `/docente/revision`); code, comments, docs, tables and columns in English, except domain terms the school uses (`mapa_goals`, `ruta_practices`, status values such as `borrador`, `listo`, `entregado`).
+- Stage values: `early_years`, `global_primary`, `global_secondary`. User-facing names: Early Years · Global Primary · Global Secondary.
+- Migrations `NNNN_area_description.sql`; `asSystem` reasons `area.verb[.detail]`; audit actions `table.verb`; error codes `snake_case` raised from SQL and mapped to Spanish messages at the edge.
+- Components PascalCase, one family per file in `src/components/ui`; server code in `src/lib/<area>/`; tests mirror it in `tests/<area>/`.
+- Environment variables SCREAMING_SNAKE, app-specific ones prefixed `FAMILIAS_`.
+
+## 13. School decisions (BACKLOG §A) and the defaults built in
+
+The build follows each recommendation until the school decides otherwise.
+
+| ID | Decision | Default in the code today | Where it would change |
+|---|---|---|---|
+| D-01 | SIEWEB: integrate, import or replace | CSV import (E1-03, not built); SIEWEB stays the record for grades and attendance | Account and admin |
+| D-02 | Pilot scope | Seed has one section per stage; nothing limits sections in code | Admin (which sections are active) |
+| D-03 | Delivery channel | WhatsApp link to the web app, e-mail fallback; consent and opt-in for WhatsApp enforced by `deliveries_guard` | Delivery |
+| D-04 | Photo policy | Image consent required by trigger; private media, no download, short signed URLs | Capture, Family |
+| D-05 | Teacher time | Thursday reminder job placeholder; Friday review; specialist teachers can capture (role `teacher` is in `/docente`) | Capture, Review |
+| D-06 | Hard-news protocol | `dificil` windows never get automatic drafts; tutor writes them; approvers can refer to Psicología | Drafting, Review |
+| D-07 | Secondary authorship | `student_submissions`; the tutor approves like any other window | Student, Review |
+| D-08 | Assistant name and persona | Not built | Assistant |
+| D-09 | Vendors and data location | Supabase and Vercel; transcription and LLM behind ports with fixtures only | Drafting |
+| D-10 | Retention | Not enforced yet; the data model supports deleting capture audio (`captures.audio_path`) | Account and admin (retention job) |
+| D-11 | Brand typeface | Hanken Grotesk | `src/app/fonts.ts` |
+| D-12 | Budget and owner | Not built; cost per window belongs to `draft_runs` (E3-08) | Drafting, Leadership |
+
+## 13a. Open items
+
+- Staff SSO with school accounts (E1-05): staff sign in with a one-time code to their school e-mail until SSO is chosen. The session model does not change.
+- Real adapters for every port (§5) and the `vercel.json` cron schedule (§6).
+- Roster import (E1-03) before any real data, and legal items L-01…L-05 before real families.
+- Error monitoring vendor (E0-07): `Monitor` is console only.
+- Install prompt for the PWA (E0-09): manifest, icons, service worker and offline page exist; the prompt does not.

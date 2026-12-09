@@ -1,0 +1,118 @@
+# Familias Paradise — Security model
+
+How access to data is decided, where it is enforced and how it is tested. Read this before you add a table, a policy, a query or a job.
+
+## 1. Principles
+
+1. **The database decides.** Every table in `public` has row-level security **enabled and forced** (owners included). Nothing is granted to `anon`. With no matching policy, a role sees nothing and writes nothing.
+2. **Every query names who is asking.** Application code reaches the database only through `withActor(actor, fn)` (runs as `authenticated` with the person's claims) or `asSystem(reason, fn)` (runs as `service_role`, bypasses RLS, and writes an `audit_log` row with the reason). The raw drivers are importable only inside `src/lib/db` (ESLint rule). Statements that try to change the role or the claims (`set role`, `set_config('request.jwt…')`) are refused before they reach the database (`identity_escape`).
+3. **Invariants live in the database too.** Triggers enforce the rules that must hold even for the system: approval gate, delivered content lock, append-only records, consent for photos, voice and WhatsApp, the state machine. RLS decides *who*; triggers decide *what is allowed to happen at all*.
+4. **Deny by default, test every boundary.** `tests/rls/` has a cross-boundary block for every table. `tests/rls/meta.test.ts` fails if a table lacks forced RLS, lacks an entry in `tests/rls/tables.ts`, or its file lacks a `describeTable("<table>", …)` block.
+
+## 2. Identities and claims
+
+| Actor | How they get a session | Database role | Claims read by policies |
+|---|---|---|---|
+| Guardian | One-time code (E1-04) or signed access link (E5-04). Needs at least one office-verified link to a student (E1-06). | `authenticated` | `sub` = guardian id, `app_kind = guardian`, `sid` |
+| Student (Global Secondary) | One-time code to the school e-mail; account must be enabled. | `authenticated` | `sub` = student id, `app_kind = student`, `sid` |
+| Staff | One-time code to the school e-mail for now; SSO is open (E1-05). Role checked on every request. | `authenticated` | `sub` = staff id, `app_kind = staff`, `app_staff_role`, `sid` |
+| Anonymous | No session | `anon` | none |
+| System (jobs, sign-in, seed) | `asSystem(reason, fn)` | `service_role` | none; audited |
+
+Claims are set per transaction with `set_config(…, true)`; `auth.uid()` and `auth.jwt()` read them exactly as on Supabase. Sessions are app-owned: an HS256 token (jose) in an httpOnly, `SameSite=Lax` cookie names a row in `sessions`; `resolveSession` checks the signature, then the row (not revoked, not expired), then that a staff member is still active **with the same role**. A role change or a revocation ends the session on the next request.
+
+Helpers that decide membership are `security definer` functions in schema `app` with `search_path = ''` (meta-tested): `app.my_student_ids()` (verified, non-revoked links only), `app.my_section_ids()` (tutor, assigned teacher, active delegate), `app.my_section_student_ids()`, `app.my_referred_window_ids()`, `app.is_school_wide_staff()` (coordinator, leadership, admin), `app.approver_capacity(window)`.
+
+## 3. Table × role matrix
+
+R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permission denied).
+*Own* = the actor's own rows. *Kids* = the guardian's verified, non-revoked children (`app.my_student_ids()`).
+*Section* = students of sections where the staff member is tutor, assigned teacher or holder of an active approval delegation (`app.my_section_ids()`); a coordinator's section rights come only from delegations. Unverified guardians see only their own guardian row, contacts and links. System (`service_role`) can do everything the invariants in §4 allow.
+
+| Table | Guardian | Student | Teacher / tutor | Coordinator | Psychology | Leadership | Admin |
+|---|---|---|---|---|---|---|---|
+| staff | R: kids' teachers | R: own teachers | R all | R all | R all | R all | R I U |
+| staff_private | — | — | R own | R own | R own | R own | R I U |
+| sections | R: kids' sections | R: own | R all | R all | R all | R all | R I U |
+| staff_sections | — | — | R: own + section | R all | R own | R all | R I U |
+| students | R: kids | R: self | R: section | R all | R: referred students | R all | R I U |
+| student_accounts | — | R: self | — | — | — | — | R I U |
+| guardians | R U: self | — | R: guardians of section | R: of section | — | — | R I U |
+| guardian_contacts | R: own | — | — | — | — | — | R I U |
+| guardian_students | R: own links (incl. pending) | — | R: section | R: section | — | — | R I U (verify, revoke) |
+| consent_documents | R | R | R | R | R | R | R I |
+| consents | R: own; I: for kids in own name; U: revoke own | — | R: section | R: section | — | — | R |
+| weeks | R | R | R | R | R | R | R I U |
+| week_markers | — | — | R I: section (signed by self) | R all; I: section | — | R all | R all; I |
+| approval_delegations | — | — | Tutor: R grants for own sections and to self; I for own section (to an active coordinator); U: revoke own grants | R all; I; U: revoke own grants | — | R all | R all; I; U |
+| syllabus_units | — | — | R: section | R all; I U | — | R all | R all; I U |
+| mapa_goals | R: kids' goals the student **shared** | R I U: own | R I U: section | R I U: section | — | — | — |
+| ruta_practices | R | R | R | R I U | R | R | R I U |
+| captures | — | — | R: section; I U: own, in section | same, section | — | — | — |
+| windows | R: kids', **delivered states only** | R: own, delivered only | R I U: section (all states) | R I U: section; one window outside via `app.read_window_for_review` (audited) | R: windows referred by the hard-week protocol | one window via `app.read_window_for_review` (audited); counts via `app.week_coverage`, `app.equity_gaps` | — |
+| window_behind | R: of visible windows | R: of visible windows | R I U D: section (locked once delivered) | same, section | R: referred | — | — |
+| window_flags | — | — | R I U: section (resolve in own name) | same, section | — | — | — |
+| draft_runs | — | — | R: section | R: section | — | — | — |
+| approvals | — | — | R: section; I as `tutor` of the section | R: section; I as `delegate` (active delegation for that section and week) | — | — | — |
+| deliveries | — | — | R: section | R: section | — | — | — |
+| replies | R: own; I: on kids' delivered windows | — | R: section; U: acknowledge in own name | same, section | — | — | — |
+| psychology_referrals | — | — | R: section; I as approver of the window | R all; I | R all; U: acknowledge in own name | — | — |
+| student_submissions | — | R I U: own (draft, sent, withdrawn) | R U: section | R U: section | — | — | — |
+| auth_codes | — | — | — | — | — | — | — |
+| access_links | — | — | — | — | — | — | — |
+| sessions | R: the session in use | same | same | same | same | same | same |
+| outbox | — | — | — | — | — | — | — |
+| job_runs | — | — | — | — | — | — | R |
+| audit_log | I: about self | I: about self | I: about self | I: about self | I: about self | I: about self | R; I: about self |
+
+Referrals are accepted only for hard-week windows (trigger, §4). `app.week_coverage` and `app.equity_gaps` are also open to tutors, limited to their sections. `app.mark_window_opened` lets a guardian record the first open of a kid's delivered window.
+
+`anon` has no grants on any table (tested for every table in `tests/rls/anon.test.ts`); functions in schema `app` are executable only by `authenticated` and `service_role` (anon is refused, also tested there). Nobody signed in can delete from any table except `window_behind` (tutor, before delivery).
+
+## 4. Database invariants (hold for everyone, the system included)
+
+| Invariant | Where | Error code |
+|---|---|---|
+| A window can be `aprobado`, `programado`, `fallido`, `entregado`, `abierto` or `respondido` only with an approval whose `content_hash` equals `app.window_content_hash()` of the current content | `windows_guard`, `app.window_has_valid_approval` | `approval_required` |
+| An approval is refused if the window changed after it was shown (stale hash), has open flags, lacks a moment or question, or is not `listo`/`dificil`; a signed-in non-approver learns nothing about the window | `approvals_before_insert` | `approval_stale`, `approval_open_flags`, `approval_incomplete`, `approval_wrong_status`, `permission denied` |
+| Editing an approved (not yet delivered) window sends it back to `borrador` (or `dificil`) | `windows_guard`, `window_behind_guard` | — |
+| Delivered content is never rewritten (it may be withdrawn with a reason) | `windows_guard`, `window_behind_guard` | `window_content_locked` |
+| Status changes follow `app.window_transitions` (same table as `src/lib/domain/window-state.ts`, compared by a test) | `windows_guard` | `invalid_transition` |
+| A hard week never gets an automatic draft | `draft_runs_guard`, CHECK constraints, `guardTransition` | `dificil_no_automatic_draft` |
+| Photo needs image consent, recorded voice needs voice consent, from every verified guardian | `windows_guard`, `captures_guard`, `app.student_has_consent` | `consent_required: imagen` / `voz` |
+| A delivery needs a scheduled window, a matching approval (linked by trigger), a verified guardian and, for WhatsApp, opt-in plus WhatsApp consent | `deliveries_guard` | `delivery_not_scheduled`, `approval_required`, `guardian_not_verified`, `consent_required: whatsapp` |
+| Replies only on delivered windows, by verified guardians of the child; words never change | `replies_guard` | `reply_window_not_delivered`, `reply_immutable` |
+| Approvals, deliveries, replies, windows, consents and the audit log are never deleted; the audit log and approvals are never updated | `app.forbid_mutation`, `consents_guard` | `append_only` |
+| Consents: only `revoked_at` may be set, once; only effective documents can be granted | `consents_guard`, `consents_check_document` | `consent_immutable`, `consent_document_not_effective` |
+| Referrals only for hard-week windows; only the acknowledgement changes | `psychology_referrals_guard` | `referral_requires_hard_week_window`, `referral_immutable` |
+| Content limits (moment 220, child's words 160, behind rows 120 and at most 3, question 80, …) | CHECK constraints, mirrored in `LIMITS` (compared by a test) | constraint violation |
+
+## 5. Sign-in and links
+
+- **Codes** (E1-04, E1-05): 6 digits, 10 minutes, 5 attempts (wrong attempts are committed), 3 per destination per 15 minutes and 10 per day. Only an HMAC digest of the code and of the destination is stored. An unknown destination gets exactly the same response and the same rate-limit row, so the form does not reveal who is registered. Nothing is sent for it.
+- **Access links** (E5-04): 256-bit token, digest stored, one guardian, single use, 7 days. A link landing on another family's window lands on the guardian's home instead. The landing page spends the link only on a button press (POST): WhatsApp and e-mail previews fetch URLs and would otherwise burn it.
+- **Verification** (E1-06): a guardian without a verified, non-revoked link gets no session, by code or by link.
+- **Keys**: one `AUTH_SECRET`; HMAC-derived keys per purpose (`session`, `auth-code`, `access-link`, `destination`, `media-url`). Required in production (the app refuses to start sign-in without it).
+
+## 6. Media
+
+Audio and photos are private (E2-07). `MediaStore.signedUrl()` returns `/media/<key>?exp=…&sig=…` valid for 5 minutes; the media route checks the signature and expiry, refuses keys that could escape the store, and answers `Cache-Control: private, no-store` with a sandboxing CSP. Mint a URL only after the caller has read the window under `withActor`. Media bypasses the Next.js image optimiser (`unoptimized`) so private images are never cached by a shared optimiser.
+
+## 7. Headers and browser policy
+
+`X-Robots-Tag: noindex…`, `robots.txt` disallows all, `Referrer-Policy: no-referrer` (tokens in URLs never leak), `X-Frame-Options: DENY` and `frame-ancestors 'none'`, `nosniff`, COOP/CORP same-origin, HSTS, a restrictive `Permissions-Policy` (camera and microphone for this origin only). CSP with a per-request script nonce and `strict-dynamic` is set in `src/proxy.ts`; styles allow `'unsafe-inline'` because React style attributes need it.
+
+## 8. Demo mode
+
+`FAMILIAS_DEMO=1` enables `/dev` (persona switcher, outbox, gallery, reset, time travel). `/dev/*` is a hard 404 otherwise (proxy, layout and every action check). Demo mode **refuses to turn on** in a production runtime with a `DATABASE_URL` unless `FAMILIAS_DEMO_ALLOW_REAL_DATABASE=1` is also set; the reset action works only on local PGlite. All seed data is fictional.
+
+## 9. Logging
+
+`src/lib/log.ts` drops fields whose names suggest content or contact data and masks e-mail addresses and phone numbers in any string. Log ids, counts, durations and error codes (`errorCode()`), never messages from the database or content about a child.
+
+## 10. Adding a table: checklist
+
+1. Migration in your area's number range (ARCHITECTURE.md §5). `enable` + `force row level security` (the 0006 loop only covers tables that existed then: do it in your migration), revoke from `anon`/`public`, grant only what the roles need, write policies.
+2. Add it to `tests/rls/tables.ts` and write a `describeTable("<table>", …)` block with at least one cross-boundary attempt per role that should be refused.
+3. Add a row to the matrix above.
+4. `pnpm test` (the meta-test tells you what is missing).
