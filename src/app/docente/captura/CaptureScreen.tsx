@@ -364,6 +364,33 @@ export function CaptureScreen(props: CaptureScreenProps) {
       : null;
   const elapsed = rec.state.kind === "recording" ? rec.state.elapsed : 0;
 
+  // When a phase change removes the focused control (save, the 30-second stop, an error),
+  // keyboard and screen-reader users would land on <body>. Move focus to the new row's
+  // main control instead (WCAG 2.4.3). Focus that is still on the page is left alone.
+  const rowStage =
+    phase === "saved"
+      ? "saved"
+      : recError
+        ? "error"
+        : reviewing
+          ? "review"
+          : recording
+            ? "recording"
+            : "idle";
+  const recordRow = useRef<HTMLDivElement>(null);
+  const lastStage = useRef(`${rowStage}:${selectedId}`);
+  useEffect(() => {
+    // Only on a change: on page load focus starts at the top of the page, as everywhere else.
+    const key = `${rowStage}:${selectedId}`;
+    if (lastStage.current === key) return;
+    lastStage.current = key;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    const row = recordRow.current;
+    if (!row) return;
+    (row.querySelector<HTMLElement>("[data-autofocus]") ?? row).focus();
+  }, [rowStage, selectedId]);
+
   return (
     <div className="flex min-h-[calc(100dvh-112px)] flex-col text-on-night">
       <p aria-live="polite" role="status" className="sr-only">
@@ -461,7 +488,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
 
       {/* The record row: idle → recording → review → saved. */}
       {selected ? (
-        <div className="px-6 pt-6">
+        <div ref={recordRow} tabIndex={-1} className="px-6 pt-6 outline-none">
           {phase === "saved" ? (
             <SavedRow
               queued={savedNote === "queued"}
@@ -476,7 +503,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
           ) : reviewing ? (
             <div className="flex flex-col gap-6">
               {rec.state.kind === "done" ? (
-                <div className="flex min-h-[88px] items-center gap-4">
+                <div className="flex min-h-[88px] flex-wrap items-center gap-4">
                   <button
                     type="button"
                     onClick={togglePlay}
@@ -525,6 +552,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
               <div className="flex flex-col gap-2">
                 <button
                   type="button"
+                  data-autofocus
                   onClick={() => void save()}
                   disabled={child.state.kind === "recording" || imageBusy}
                   className="flex min-h-[56px] w-full items-center justify-center rounded-sm bg-on-night px-8 text-16 leading-none font-semibold text-night transition-colors hover:bg-on-night-muted disabled:opacity-60"
@@ -546,10 +574,11 @@ export function CaptureScreen(props: CaptureScreenProps) {
             </div>
           ) : (
             <div className="flex flex-col gap-4">
-              <div className="flex min-h-[88px] items-center gap-4">
+              <div className="flex min-h-[88px] flex-wrap items-center gap-4">
                 {recording ? (
                   <button
                     type="button"
+                    data-autofocus
                     onClick={rec.stop}
                     aria-label="Terminar la grabación"
                     className="flex size-[88px] flex-none items-center justify-center rounded-full border-2 border-stage bg-transparent"
@@ -559,6 +588,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
                 ) : (
                   <button
                     type="button"
+                    data-autofocus
                     onClick={() => void rec.start()}
                     aria-label="Grabar un momento"
                     className="flex size-[88px] flex-none items-center justify-center rounded-full bg-stage text-night transition-transform active:scale-95"
@@ -792,6 +822,7 @@ function RecorderErrorRow({ error, onRetry }: { error: RecorderError; onRetry?: 
       {onRetry ? (
         <button
           type="button"
+          data-autofocus
           onClick={onRetry}
           className="flex min-h-[48px] w-fit items-center justify-center rounded-sm border border-on-night px-6 text-[15px] font-medium transition-colors hover:bg-night"
         >
@@ -813,7 +844,7 @@ function SavedRow({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex min-h-[88px] items-center gap-4">
+      <div className="flex min-h-[88px] flex-wrap items-center gap-4">
         <div className="flex size-[88px] flex-none items-center justify-center rounded-full bg-ey text-night">
           <CheckIcon />
         </div>
@@ -829,6 +860,7 @@ function SavedRow({
       {next ? (
         <button
           type="button"
+          data-autofocus
           onClick={onNext}
           className="flex min-h-[48px] items-center justify-center rounded-sm border border-on-night px-6 text-[15px] font-medium transition-colors hover:bg-night-soft"
         >
@@ -966,13 +998,19 @@ function EarlyYearsExtras({
           </div>
         ) : s.kind === "done" ? (
           <div className="flex flex-wrap items-center gap-4">
-            <audio src={s.url} controls preload="metadata" className="h-11 max-w-full" />
+            <audio
+              src={s.url}
+              controls
+              preload="metadata"
+              aria-label={`Sus palabras, ${formatDuration(s.seconds)}`}
+              className="h-11 max-w-full"
+            />
             <button
               type="button"
               onClick={child.reset}
               className="min-h-[44px] text-14 font-medium underline underline-offset-4"
             >
-              Grabar de nuevo
+              Grabar sus palabras de nuevo
             </button>
           </div>
         ) : s.kind === "error" ? (
