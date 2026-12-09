@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: appRoot,
   poweredByHeader: false,
   reactStrictMode: true,
+  // Next 16 logs every Server Function call with its arguments in the dev terminal. Those
+  // arguments are family replies, captures and names: keep them out of logs, even fictional
+  // ones, so a terminal paste or a shared screen never carries content (CLAUDE.md: logs carry
+  // ids and error codes only). Production never logged them.
+  logging: { serverFunctions: false },
   // PGlite ships WASM and data files that must be loaded from node_modules at runtime.
   serverExternalPackages: ["@electric-sql/pglite", "postgres", "sharp"],
   async headers() {

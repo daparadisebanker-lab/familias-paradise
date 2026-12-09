@@ -4,6 +4,14 @@ import localFont from "next/font/local";
  * The three voices of the product (DESIGN_GUIDE §2). Latin subsets are vendored in
  * ./fonts (from @fontsource, OFL 1.1) so builds never depend on the network.
  * Each family is exposed as a CSS variable that design tokens read.
+ *
+ * Preload decision (DESIGN_GUIDE §7: a window page under 300 KB before the photo, on 4G):
+ * no family is preloaded. `preload` applies to every file of a family, so preloading all
+ * three would push ~165 KB of fonts ahead of the page on every route, most of it faces the
+ * screen does not use (italics, 500 weights). With `display: swap` the text paints at once
+ * in the metric-adjusted fallback and swaps when the face arrives; the browser fetches only
+ * the faces the page actually uses. tests/e2e measures V01's transfer and holds it under
+ * 300 KB before the photo.
  */
 export const voice = localFont({
   variable: "--font-cormorant",
