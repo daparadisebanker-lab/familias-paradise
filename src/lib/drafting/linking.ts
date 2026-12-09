@@ -72,7 +72,12 @@ const AREA_HINTS: { area: RegExp; words: string[] }[] = [
     area: /ciencia/i,
     words: [
       "midio",
+      "midie",
       "medir",
+      "metro",
+      "anota",
+      "cuerd",
+      "regla",
       "medic",
       "regis",
       "tabla",

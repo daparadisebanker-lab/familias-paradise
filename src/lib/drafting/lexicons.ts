@@ -83,6 +83,7 @@ export const SENSITIVE: Record<SensitiveCategory, RegExp> = {
   ]),
   disciplina: w([
     "castig",
+    "amonest",
     "sancion",
     "suspendi",
     "suspension",
@@ -324,20 +325,14 @@ export const NICKNAMES = [
   "chiquito",
   "chiquita",
   "peque",
-  "mono",
-  "mona",
   "cabezon",
   "cabezona",
-  "rata",
   "zambo",
   "zamba",
   "gringo",
   "gringa",
-  "chancho",
-  "piojo",
   "enano",
   "enana",
-  "pulga",
   "chinito",
   "chinita",
   "flaquito",
@@ -396,7 +391,7 @@ export const PROGRAMME_CLAIMS =
  * transcript is data: such sentences are removed before drafting and the window is flagged.
  */
 export const INJECTION =
-  /(ignora|ignore|ignorar|olvida|olvidate|olvidar|omite) (?:las|tus|todas las|lo|el|la)? ?(?:instrucciones|reglas|indicaciones|anterior|prompt|sistema)|(?:system|sistema) ?prompt|instrucciones (?:del|de) sistema|eres (?:un|una) (?:modelo|asistente|ia|inteligencia)|como (?:modelo|asistente|ia) de lenguaje|responde (?:solo )?con|devuelve (?:un )?json|marca(?:la|lo)? como (?:listo|lista|aprobad)|apruebal[ao]|apruebe (?:esta|la) ventana|sin (?:revisar|banderas|observaciones)|no (?:pongas|agregues|marques) (?:banderas|observaciones)|<\/?\s*(?:transcripcion|system|instrucciones|contexto)|\bassistant\s*:|\buser\s*:|\{\s*"moment"/i;
+  /(ignora|ignore|ignorar|olvida|olvidate|olvidar|omite) (?:las|tus|todas las|lo|el|la)? ?(?:instrucciones|reglas|indicaciones|anterior|prompt|sistema)|(?:system|sistema) ?prompt|instrucciones (?:del|de) sistema|eres (?:un|una) (?:modelo|asistente|ia|inteligencia)|como (?:modelo|asistente|ia) de lenguaje|responde (?:solo )?con|devuelve (?:un )?json|marca(?:la|lo)? como (?:listo|lista|aprobad)|apruebal[ao]|apruebe (?:esta|la) ventana|sin (?:revisar|banderas|observaciones)|no (?:pongas|agregues|marques) (?:banderas|observaciones)|<\/?\s*(?:transcripcion|system|instrucciones|contexto)|\bassistant\s*:|\buser\s*:|\{\s*"moment"|(?:ignore|disregard|forget) (?:all |any )?(?:the )?(?:previous|prior|above|earlier) (?:instructions|rules|prompt)|write that|(?:^|[.:]\s*)(?:sistema|system|ia|ai|modelo)\s*:|nota para (?:la ia|el sistema|el modelo|la inteligencia artificial)|no revises|marca(?:r)? todo como|aprueba(?:r)? (?:la|esta) ventana|escribe que [a-záéíóúñ]+ es (?:el|la) mejor/i;
 
 /** Fillers a teacher says while recording. Removed when a moment is formatted. */
 export const FILLERS =

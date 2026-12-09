@@ -118,7 +118,8 @@ export function capitalize(s: string): string {
 /** Ensure the sentence ends with a period (or keeps its own end punctuation). */
 export function endWithPeriod(s: string): string {
   const t = s.trim().replace(/[,;:\s]+$/, "");
-  return /[.!?…»]$/.test(t) ? t : `${t}.`;
+  if (/»$/.test(t)) return /[.!?…]»$/.test(t) ? t : `${t}.`;
+  return /[.!?…]$/.test(t) ? t : `${t}.`;
 }
 
 /** Straight and curly quotes → «comillas latinas» (DESIGN_GUIDE §6). */

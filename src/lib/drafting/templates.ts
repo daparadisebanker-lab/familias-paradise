@@ -7,6 +7,7 @@ import {
   collapseSpaces,
   endWithPeriod,
   fold,
+  isCapitalized,
   latinQuotes,
   length,
   tokens,
@@ -241,6 +242,11 @@ export function firstVerb(text: string): Verb | null {
     if (!inf && /ó$/.test(t.raw) && t.raw.length >= 4 && !/ió$/.test(t.raw)) {
       inf = `${n.slice(0, -1)}ar`;
     }
+    if (!inf && /aron$/.test(n) && n.length >= 6) inf = `${n.slice(0, -4)}ar`;
+    if (!inf && /ieron$/.test(n) && n.length >= 7) {
+      // "midieron" → "midio" → medir; otherwise -er ("aprendieron").
+      inf = IRREGULAR[`${n.slice(0, -5)}io`] ?? `${n.slice(0, -5)}er`;
+    }
     if (!inf && /ió$/.test(t.raw) && t.raw.length >= 5) {
       // Unknown -ió verb: most are -ir in classroom speech ("dividió", "unió").
       inf = `${n.slice(0, -2)}ir`;
@@ -267,6 +273,11 @@ const DETERMINERS = new Set([
   "tres",
   "cuatro",
   "cinco",
+  "seis",
+  "siete",
+  "ocho",
+  "nueve",
+  "diez",
 ]);
 const PHRASE_STOP = new Set([
   "con",
@@ -285,6 +296,21 @@ const PHRASE_STOP = new Set([
   "en",
   "al",
   "que",
+  "lo",
+  "por",
+  "frente",
+]);
+
+const WEEKDAYS = new Set([
+  "lunes",
+  "martes",
+  "miercoles",
+  "jueves",
+  "viernes",
+  "sabado",
+  "domingo",
+  "dia",
+  "fin",
 ]);
 
 /** The object of the verb: from the first determiner after it, up to five words. */
@@ -292,7 +318,14 @@ export function objectAfter(text: string, verb: Verb): string | null {
   const toks = tokens(text);
   let start = -1;
   for (let i = verb.index + 1; i < Math.min(toks.length, verb.index + 7); i++) {
-    if (DETERMINERS.has(toks[i]!.norm)) {
+    const next = toks[i + 1];
+    // Skip "el lunes" and "el Benja" (a time, or a person: never the object).
+    if (
+      DETERMINERS.has(toks[i]!.norm) &&
+      next &&
+      !WEEKDAYS.has(next.norm) &&
+      !isCapitalized(next.raw)
+    ) {
       start = i;
       break;
     }
@@ -304,10 +337,14 @@ export function objectAfter(text: string, verb: Verb): string | null {
     if (words.length >= 2 && PHRASE_STOP.has(t.norm)) break;
     const between = text.slice(toks[i - 1]!.end, t.start);
     if (i > start && /[,.;:!?]/.test(between)) break;
+    if (i > start && (isCapitalized(t.raw) || WEEKDAYS.has(t.norm))) break;
     words.push(t.raw);
   }
   // Do not end on a preposition or article.
-  while (words.length > 1 && /^(de|del|la|el|los|las|un|una|su|sus|y|a)$/i.test(words.at(-1)!))
+  while (
+    words.length > 1 &&
+    /^(de|del|la|el|los|las|un|una|su|sus|y|a|lo|que|por)$/i.test(words.at(-1)!)
+  )
     words.pop();
   return words.length >= 2 ? words.join(" ") : null;
 }

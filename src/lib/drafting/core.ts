@@ -408,6 +408,19 @@ export async function decide({ ctx, transcript, drafter }: DecideInput): Promise
   const push = (f: CheckFlag | null) => {
     if (f) flags.push(f);
   };
+  // First, so it is the reason shown for hecho_concreto (one flag per check is kept).
+  if (injectionFound) {
+    push({
+      check: "hecho_concreto",
+      message: studentWritten
+        ? "El texto incluye instrucciones para el sistema."
+        : "La grabación incluía instrucciones para el sistema; se ignoraron.",
+      suggestion: studentWritten
+        ? "Converse con el estudiante: la ventana cuenta solo lo que pasó en clase."
+        : "Revise que el texto diga solo lo que pasó en clase.",
+      source: "rule",
+    });
+  }
   if (studentWritten && !moment) {
     push({
       check: "hecho_concreto",
@@ -421,7 +434,14 @@ export async function decide({ ctx, transcript, drafter }: DecideInput): Promise
   push(
     checkForbidden(
       fields,
-      `${transcript}\n${ctx.studentText?.moment ?? ""}\n${ctx.studentText?.question ?? ""}`,
+      // Figures may come from what was said or from the cited school records.
+      [
+        transcript,
+        ctx.studentText?.moment ?? "",
+        ctx.studentText?.question ?? "",
+        ...ctx.units.flatMap((u) => [u.title, ...u.outcomes.map((o) => o.text)]),
+        ...ctx.goals.map((g) => g.text),
+      ].join("\n"),
     ),
   );
   push(checkOtroEstudiante(fields, index));
@@ -435,14 +455,9 @@ export async function decide({ ctx, transcript, drafter }: DecideInput): Promise
       firstUnit,
     ),
   );
-  if (!(studentWritten && !moment)) push(checkPregunta(question, moment, ctx.stage));
-  if (injectionFound) {
-    push({
-      check: "hecho_concreto",
-      message: "La grabación incluía instrucciones para el sistema; se ignoraron.",
-      suggestion: "Revise que el texto diga solo lo que pasó en clase.",
-      source: "rule",
-    });
+  // A student's own question is theirs: only its form is checked, not its topic.
+  if (!(studentWritten && !moment)) {
+    push(checkPregunta(question, moment, ctx.stage, { requireReference: !studentWritten }));
   }
   if (dropped > 0 && !flags.some((f) => f.check === "aprendizaje_vinculado") && rows.length === 0) {
     push({

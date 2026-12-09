@@ -199,8 +199,16 @@ export function buildRosterIndex(
   };
 }
 
-function readsAsName(t: Token, prev: Token | undefined, next: Token | undefined): boolean {
+function readsAsName(
+  t: Token,
+  prev: Token | undefined,
+  next: Token | undefined,
+  shortForm = false,
+): boolean {
   if (!isCapitalized(t.raw)) return false;
+  // "la Pau", "el Leo": in Peru an article before a capitalised short form is a person.
+  if (shortForm && prev && (prev.norm === "la" || prev.norm === "el") && !t.sentenceStart)
+    return true;
   if (prev && WORD_USE_BEFORE.has(prev.norm)) return false;
   if (t.sentenceStart) {
     // "Mía regó…": a capital at the start followed by a verb in the past reads as a name.
@@ -242,7 +250,7 @@ export function findOtherStudents(text: string, index: RosterIndex): Mention[] {
     const hits = index.variants.get(t.norm);
     if (hits && hits.length > 0) {
       const ambiguous = COMMON_WORD_NAMES.has(t.norm) || COMMON_SHORT_FORMS.has(t.norm);
-      if (!ambiguous || readsAsName(t, prev, next)) {
+      if (!ambiguous || readsAsName(t, prev, next, COMMON_SHORT_FORMS.has(t.norm))) {
         const h = hits[0]!;
         // Two different students share this form: the mention is a name, whose is unclear.
         const sid = hits.every((x) => x.entry.studentId === h.entry.studentId)

@@ -15,7 +15,7 @@ import {
   type SensitiveCategory,
 } from "./lexicons";
 import { findOtherStudents, rewriteWithoutOthers, type Mention, type RosterIndex } from "./roster";
-import { questionFromMoment } from "./templates";
+import { firstVerb, questionFromMoment } from "./templates";
 import { STOP_WORDS, clip, contentStems, fold, length, overlap, tokens } from "./text";
 
 /**
@@ -69,9 +69,41 @@ const VERB_FORMS = new Set(
   ).split(/\s+/),
 );
 
+/** Accented words ending in é/í that are not first-person verbs. */
+const NOT_FIRST_PERSON = new Set([
+  "qué",
+  "aquí",
+  "allí",
+  "ahí",
+  "así",
+  "sí",
+  "mí",
+  "tí",
+  "fé",
+  "café",
+  "bebé",
+  "maní",
+  "ají",
+  "rubí",
+  "jabalí",
+  "colibrí",
+  "esquí",
+  "porqué",
+  "aquél",
+  "él",
+]);
+
+/** Generic verbs that say nothing a family can see ("trabajó muy bien", "se portó lindo"). */
+const GENERIC_VERBS =
+  /(?<!\p{L})(?:trabaj\p{L}*|se esforz\p{L}*|esforz\p{L}*|se port\p{L}*|port[oó]|se comport\p{L}*|estuv\p{L}*|est[aá] (?:muy )?\p{L}+)(?!\p{L})/giu;
+
 export function hasAction(text: string): boolean {
   for (const t of tokens(text)) {
     if (/ó$/.test(t.raw) && t.raw.length >= 3) return true;
+    // Student-written (Global Secondary): "entrevisté", "medí", "graficamos", "resolvimos".
+    if (/[éí]$/.test(t.raw) && t.raw.length >= 4 && !NOT_FIRST_PERSON.has(t.raw.toLowerCase()))
+      return true;
+    if (/(?:amos|imos)$/.test(t.norm) && t.norm.length >= 7) return true;
     if (/(aron|ieron|yeron)$/.test(t.norm) && t.norm.length >= 6) return true;
     if (VERB_FORMS.has(t.norm)) return true;
   }
@@ -107,7 +139,7 @@ export function checkHechoConcreto(moment: string | null): CheckFlag | null {
       "Describa solo lo que hizo, sin compararlo con nadie.",
     );
   }
-  const action = hasAction(moment);
+  const action = hasAction(moment.replace(GENERIC_VERBS, " "));
   const anchored = hasWhen(moment) || hasWhatWith(moment);
   const empty = EMPTY_ADJECTIVES.exec(f);
   if (empty && !(action && anchored)) {
@@ -198,10 +230,19 @@ export function isOpenQuestion(q: string): boolean {
   return OPENERS.some((o) => inner === o || inner.startsWith(`${o} `) || inner.startsWith(`${o}?`));
 }
 
+/** Content stems of a moment plus its verb's infinitive ("leyó" → "leer"). */
+function momentStems(moment: string): Set<string> {
+  const stems = contentStems(moment);
+  const verb = firstVerb(moment);
+  if (verb) for (const x of contentStems(verb.infinitive)) stems.add(x);
+  return stems;
+}
+
 export function checkPregunta(
   question: string | null,
   moment: string | null,
   stage: Stage,
+  options: { requireReference?: boolean } = {},
 ): CheckFlag | null {
   const suggestion = moment ? questionFromMoment(moment, stage) : null;
   if (!question) {
@@ -233,7 +274,11 @@ export function checkPregunta(
       );
     }
   }
-  if (moment && overlap(contentStems(question), contentStems(moment)).length === 0) {
+  if (
+    options.requireReference !== false &&
+    moment &&
+    overlap(contentStems(question), momentStems(moment)).length === 0
+  ) {
     return flag("pregunta_abierta", "No se refiere al momento.", suggestion);
   }
   return null;
