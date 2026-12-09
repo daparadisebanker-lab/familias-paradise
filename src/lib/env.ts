@@ -34,7 +34,12 @@ const schema = z.object({
 
   // Ports and adapters (src/lib/ports). Only fixture/local adapters exist today.
   TRANSCRIBER: z.enum(["fixture"]).default("fixture"),
-  DRAFTER: z.enum(["fixture"]).default("fixture"),
+  DRAFTER: z.enum(["fixture", "claude"]).default("fixture"),
+  // Claude drafter (DRAFTER=claude). Off by default; see docs/DRAFTING.md.
+  ANTHROPIC_API_KEY: optional(z.string().min(20)),
+  DRAFTER_MODEL: z.string().min(3).max(80).default("claude-opus-5-5"),
+  DRAFTER_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).default("medium"),
+  DRAFTER_TIMEOUT_MS: z.coerce.number().int().min(5_000).max(60_000).default(30_000),
   MESSENGER: z.enum(["fixture"]).default("fixture"),
   MEDIA_STORE: z.enum(["local"]).default("local"),
   MEDIA_DIR: z.string().default(".data/media"),
