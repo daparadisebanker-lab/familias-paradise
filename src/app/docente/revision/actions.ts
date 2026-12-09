@@ -1,11 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { ZodError } from "zod";
 
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { errorCode, log } from "@/lib/log";
 import { formatDateTime } from "@/lib/format";
+import { processReviewRequest } from "@/lib/drafting/pipeline";
 import { requestClock } from "@/lib/request-clock";
 import {
   acceptSuggestion,
@@ -65,6 +67,20 @@ async function run<T>(
 
 const staff = () => requireStaff(AREA_ROLES.docente);
 const now = async () => (await requestClock()).now();
+
+/**
+ * After an edit, Drafting resolves the 'revisar' request the review recorded (model layer
+ * when the drafter has one). Best effort: the drafting sweep picks up anything this misses.
+ */
+function resolveRevisarAfter(windowId: string) {
+  after(async () => {
+    try {
+      await processReviewRequest(windowId, { trigger: "review" });
+    } catch (error) {
+      log.error("review.revisar_after.failed", error, { windowId });
+    }
+  });
+}
 
 const when = (iso: string | null) => (iso ? formatDateTime(new Date(iso)) : "");
 
@@ -130,7 +146,11 @@ export async function editAction(input: {
   const at = await now();
   return run(
     "edit",
-    () => editWindow(actor, input, at),
+    async () => {
+      const r = await editWindow(actor, input, at);
+      resolveRevisarAfter(input.windowId);
+      return r;
+    },
     (r) => ({
       ok: true,
       message:
@@ -147,7 +167,11 @@ export async function acceptSuggestionAction(windowId: string, flagId: string, s
   const at = await now();
   return run(
     "accept_suggestion",
-    () => acceptSuggestion(actor, { windowId, flagId, seenHash }, at),
+    async () => {
+      const r = await acceptSuggestion(actor, { windowId, flagId, seenHash }, at);
+      resolveRevisarAfter(windowId);
+      return r;
+    },
     (r) => ({
       ok: true,
       message:

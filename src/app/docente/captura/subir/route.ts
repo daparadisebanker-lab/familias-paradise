@@ -1,7 +1,10 @@
+import { after } from "next/server";
+
 import { AREA_ROLES, getActor } from "@/lib/auth/guards";
 import { CaptureError, isPermanent } from "@/lib/capture/errors";
 import { MAX_UPLOAD_BYTES } from "@/lib/capture/rules";
 import { saveCapture, signedCaptureMedia } from "@/lib/capture/service";
+import { processCapture } from "@/lib/drafting/pipeline";
 import { isDemo } from "@/lib/env";
 import { errorCode, log } from "@/lib/log";
 import { getMediaStore } from "@/lib/ports";
@@ -77,6 +80,18 @@ export async function POST(request: Request) {
     );
     const urls = await signedCaptureMedia(actor, result.captureId, media);
     log.info("capture.saved", { duplicate: result.duplicate, window: result.windowStatus });
+    if (!result.duplicate) {
+      // Drafting starts once the teacher has the answer; the redactar-capturas sweep catches
+      // anything this misses (after() is best effort). Idempotent per capture.
+      const captureId = result.captureId;
+      after(async () => {
+        try {
+          await processCapture(captureId, { trigger: "capture" });
+        } catch (error) {
+          log.error("capture.draft_after.failed", error);
+        }
+      });
+    }
     return json({ ok: true, ...result, audioUrl: urls?.audio ?? null }, 200);
   } catch (error) {
     if (error instanceof CaptureError) {

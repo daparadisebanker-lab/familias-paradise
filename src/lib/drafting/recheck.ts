@@ -2,7 +2,7 @@ import type { Tx } from "@/lib/db";
 import type { Stage } from "@/lib/domain/enums";
 
 import { runWindowChecks, type CheckFlag } from "./checks";
-import { loadRecords } from "./pipeline";
+import { loadRecords } from "./records";
 import { buildRosterIndex } from "./roster";
 
 /**

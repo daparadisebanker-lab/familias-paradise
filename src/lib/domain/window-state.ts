@@ -5,6 +5,7 @@ import type { DraftedBy, StageVariant, WindowStatus } from "./enums";
  *
  *   sin_momento → capturado → transcrito → borrador → (marcado | listo) → aprobado
  *     → programado → entregado → abierto → respondido
+ *   borrador | marcado | listo → capturado: a re-recording asked for in the review
  *   side states: dificil (tutor writes; no automatic draft), descartado, fallido
  *
  * The database holds the same table (app.window_transitions, migration 0004) and enforces
@@ -15,9 +16,10 @@ export const WINDOW_TRANSITIONS: Readonly<Record<WindowStatus, readonly WindowSt
   sin_momento: ["capturado", "dificil", "descartado"],
   capturado: ["transcrito", "dificil", "descartado"],
   transcrito: ["borrador", "dificil", "descartado"],
-  borrador: ["marcado", "listo", "dificil", "descartado"],
-  marcado: ["listo", "borrador", "dificil", "descartado"],
-  listo: ["aprobado", "marcado", "borrador", "dificil", "descartado"],
+  // → capturado: a re-recording answering a 'regrabar' request restarts the pipeline (0200).
+  borrador: ["marcado", "listo", "dificil", "descartado", "capturado"],
+  marcado: ["listo", "borrador", "dificil", "descartado", "capturado"],
+  listo: ["aprobado", "marcado", "borrador", "dificil", "descartado", "capturado"],
   dificil: ["aprobado", "descartado"],
   aprobado: ["programado", "borrador", "dificil", "descartado"],
   programado: ["entregado", "fallido", "borrador", "dificil", "descartado"],

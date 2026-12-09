@@ -1,11 +1,13 @@
 import { asSystem, type Tx } from "@/lib/db";
-import type { PdpQuestion, Stage } from "@/lib/domain/enums";
+import type { Stage } from "@/lib/domain/enums";
 import { env } from "@/lib/env";
 import { limaParts } from "@/lib/format";
 import { runJob, type JobOutcome } from "@/lib/jobs/run";
 import { errorCode, log } from "@/lib/log";
 import { getClock, getDrafter, getMessenger, getTranscriber } from "@/lib/ports";
+import type { DraftUsage } from "@/lib/ports/drafter";
 
+import { sortFlags, type CheckFlag } from "./checks";
 import {
   ScreenUnavailableError,
   decide,
@@ -13,7 +15,8 @@ import {
   type Decision,
   type DraftContext,
 } from "./core";
-import type { GoalRef, RutaRef, UnitRef } from "./linking";
+import { loadRecords } from "./records";
+import { recheckWindow } from "./recheck";
 import { clip } from "./text";
 
 /**
@@ -38,12 +41,14 @@ import { clip } from "./text";
 export const DRAFTING_JOB = "redactar-capturas";
 export const CAPTURE_JOB = "redactar-captura";
 export const STUDENT_JOB = "revisar-ventana-estudiante";
+export const REVIEW_JOB = "revisar-edicion";
 
 /** After this many failed runs for one capture the sweep stops retrying it. */
 export const MAX_ERROR_RUNS = 3;
 const STALE_CLAIM_MINUTES = 10;
 
-export type Trigger = "job" | "capture" | "student" | "manual";
+/** What started a run. "review": a tutor edited the text and the review asked for a re-check. */
+export type Trigger = "job" | "capture" | "student" | "manual" | "review";
 
 type CaptureRow = {
   capture_id: string;
@@ -53,6 +58,10 @@ type CaptureRow = {
   audio_path: string | null;
   transcript: string | null;
   observed_on: string;
+  photo_path: string | null;
+  child_audio_path: string | null;
+  child_audio_seconds: string | null;
+  drawing_path: string | null;
   window_id: string | null;
   status: string | null;
   stage_variant: string | null;
@@ -68,6 +77,8 @@ type CaptureRow = {
 const CAPTURE_SQL = `
   select c.id as capture_id, c.student_id, c.staff_id, c.week_id, c.audio_path, c.transcript,
          to_char(c.observed_on, 'YYYY-MM-DD') as observed_on,
+         c.photo_path, c.child_audio_path, c.child_audio_seconds::text as child_audio_seconds,
+         c.drawing_path,
          w.id as window_id, w.status::text as status, w.stage_variant::text as stage_variant,
          s.first_name, s.section_id, sec.stage::text as stage, sec.grade_label, sec.tutor_staff_id,
          wk.school_year, wk.number as week_number
@@ -82,94 +93,6 @@ const CAPTURE_SQL = `
        limit 1
     ) w on true
    where c.id = $1`;
-
-/** Bimester of a school week (assumption until the school calendar is loaded: 10 weeks each). */
-export function bimesterOfWeek(week: number): number {
-  return Math.min(4, Math.max(1, Math.ceil(week / 10)));
-}
-
-export async function loadRecords(
-  tx: Tx,
-  args: {
-    sectionId: string;
-    studentId: string;
-    observedOn: string | null;
-    schoolYear: number;
-    weekNumber: number;
-  },
-): Promise<Pick<DraftContext, "roster" | "staffFirstNames" | "units" | "goals" | "ruta">> {
-  const roster = await tx.query<{ id: string; first_name: string; last_name: string }>(
-    "select id, first_name, last_name from public.students where section_id = $1 and active order by first_name",
-    [args.sectionId],
-  );
-  const staff = await tx.query<{ display_name: string }>("select display_name from public.staff");
-  const staffFirstNames = staff
-    .map((s) =>
-      s.display_name
-        .split(/\s+/)
-        .find((p) => p.length > 2 && !/^(prof|miss|ps|mr|mrs)\.?$/i.test(p)),
-    )
-    .filter((x): x is string => Boolean(x));
-
-  const unitRows = await tx.query<{
-    id: string;
-    area: string;
-    title: string;
-    bimester: number;
-    outcomes: { code: string; text: string }[];
-    starts_on: string | null;
-    ends_on: string | null;
-  }>(
-    `select id, area, title, bimester, outcomes,
-            to_char(starts_on, 'YYYY-MM-DD') as starts_on, to_char(ends_on, 'YYYY-MM-DD') as ends_on
-       from public.syllabus_units where section_id = $1 order by bimester desc, area, unit`,
-    [args.sectionId],
-  );
-  const bimester = bimesterOfWeek(args.weekNumber);
-  const d = args.observedOn;
-  const current = (u: (typeof unitRows)[number]) =>
-    d && u.starts_on && u.ends_on ? u.starts_on <= d && d <= u.ends_on : u.bimester === bimester;
-  // Current units first, then earlier ones (a moment can draw on what was learnt before).
-  const units: UnitRef[] = [
-    ...unitRows.filter(current),
-    ...unitRows.filter(
-      (u) => !current(u) && (u.starts_on && d ? u.starts_on <= d : u.bimester <= bimester),
-    ),
-  ]
-    .slice(0, 12)
-    .map((u) => ({
-      id: u.id,
-      area: u.area,
-      title: u.title,
-      bimester: u.bimester,
-      outcomes: u.outcomes ?? [],
-    }));
-
-  // E3-04: only goals the student shared with the family may reach family-facing text.
-  const goals = await tx.query<{ id: string; question: PdpQuestion; text: string }>(
-    `select id, question::text as question, text from public.mapa_goals
-      where student_id = $1 and shared_with_family order by updated_at desc limit 6`,
-    [args.studentId],
-  );
-  const month = d ? Number(d.slice(5, 7)) : null;
-  const ruta = month
-    ? await tx.maybeOne<RutaRef>(
-        "select id, title, practice from public.ruta_practices where school_year = $1 and month = $2",
-        [args.schoolYear, month],
-      )
-    : null;
-  return {
-    roster: roster.map((r) => ({
-      studentId: r.id,
-      firstName: r.first_name,
-      lastName: r.last_name,
-    })),
-    staffFirstNames,
-    units,
-    goals: goals as GoalRef[],
-    ruta,
-  };
-}
 
 function mimeOf(path: string): string {
   const ext = path.split(".").pop()?.toLowerCase();
@@ -284,6 +207,18 @@ async function writeContent(
     draftedBy: "pipeline" | "student";
     authorStaffId: string | null;
     observedOn: string | null;
+    /**
+     * The capture's media, copied to the window (photo; Early Years: the child's voice and
+     * drawing). Each one only while its consent is in force now; the window trigger checks
+     * again. Omitted for student-written text (no capture media).
+     */
+    media?: {
+      photoPath: string | null;
+      childAudioPath: string | null;
+      childAudioSeconds: string | null;
+      drawingPath: string | null;
+      firstName: string;
+    };
   },
 ): Promise<boolean> {
   const d = args.decision;
@@ -362,6 +297,31 @@ async function writeContent(
       args.observedOn,
     ],
   );
+  if (args.media) {
+    const m = args.media;
+    const moment = c?.moment ?? null;
+    await tx.query(
+      `update public.windows w
+          set photo_path = case when app.student_has_consent(w.student_id, 'imagen') then $2 end,
+              photo_alt = case when app.student_has_consent(w.student_id, 'imagen') and $2::text is not null
+                               then $3 end,
+              child_audio_path = case when app.student_has_consent(w.student_id, 'voz') then $4 end,
+              child_audio_seconds = case when app.student_has_consent(w.student_id, 'voz') and $4::text is not null
+                                         then $5::numeric end,
+              drawing_path = $6, drawing_alt = case when $6::text is not null then $7 end
+        where w.id = $1`,
+      [
+        args.windowId,
+        m.photoPath,
+        // Alt text written from the moment (DESIGN_GUIDE §7).
+        clip(moment ? `Foto del momento: ${moment}` : `Foto de ${m.firstName} en clase.`, 200),
+        m.childAudioPath,
+        m.childAudioSeconds,
+        m.drawingPath,
+        clip(`Dibujo de ${m.firstName}.`, 200),
+      ],
+    );
+  }
   await tx.query("delete from public.window_behind where window_id = $1", [args.windowId]);
   for (const [i, r] of rows.entries()) {
     await tx.query(
@@ -482,6 +442,13 @@ async function draftCapture(captureId: string, trigger: Trigger): Promise<Proces
         draftedBy: row.stage === "global_secondary" ? "student" : "pipeline",
         authorStaffId: row.staff_id,
         observedOn: row.observed_on,
+        media: {
+          photoPath: row.photo_path,
+          childAudioPath: row.stage === "early_years" ? row.child_audio_path : null,
+          childAudioSeconds: row.stage === "early_years" ? row.child_audio_seconds : null,
+          drawingPath: row.stage === "early_years" ? row.drawing_path : null,
+          firstName: row.first_name,
+        },
       });
       if (!ok) throw new Error("drafting_conflict: window changed during drafting");
       await recordRun(tx, { windowId, captureId, decision, transcribeMs, error: null, trigger });
@@ -694,9 +661,209 @@ export async function processStudentWindow(
   return { ...outcome, result };
 }
 
+// ── Review → Drafting: a tutor edited the text ('revisar') ─────────────────────────────
+type RevisarRow = {
+  request_id: string;
+  window_id: string;
+  status: string;
+  stage_variant: string;
+  hash: string;
+  first_name: string;
+  student_id: string;
+  section_id: string;
+  stage: Stage;
+  moment: string | null;
+  question: string | null;
+  child_words: string | null;
+  tutor_line: string | null;
+  transcript: string | null;
+};
+
+const REVISAR_SQL = `
+  select r.id as request_id, w.id as window_id, w.status::text as status,
+         w.stage_variant::text as stage_variant, app.window_content_hash(w) as hash,
+         s.first_name, s.id as student_id, s.section_id, sec.stage::text as stage,
+         w.moment, w.question, w.child_words, w.tutor_line, c.transcript
+    from public.review_requests r
+    join public.windows w on w.id = r.window_id
+    join public.students s on s.id = w.student_id
+    join public.sections sec on sec.id = s.section_id
+    left join public.captures c on c.id = w.capture_id
+   where r.window_id = $1 and r.kind = 'revisar' and r.resolved_at is null`;
+
+const ZERO_USAGE: DraftUsage = {
+  inputTokens: 0,
+  outputTokens: 0,
+  costUsdMicros: 0,
+  cacheReadTokens: 0,
+  cacheWriteTokens: 0,
+};
+
+/**
+ * Resolve the review's 'revisar' request for a window (E4-02 seam). The review already ran
+ * the deterministic checks on the tutor's text in the same transaction as the edit; here
+ * Drafting runs them again together with its model layer (Drafter.review: nicknames and
+ * indirect references) when the drafter has one, replaces the open flags, sets `listo` or
+ * `marcado`, records the run, and resolves the request. If the window changed meanwhile
+ * (another edit, an approval), nothing is written and the newer request, if any, is the one
+ * that counts; a request on a window no longer in review is resolved without changes.
+ */
+async function resolveRevisar(windowId: string, trigger: Trigger): Promise<ProcessResult> {
+  const row = await asSystem("drafting.load", (tx) =>
+    tx.maybeOne<RevisarRow>(REVISAR_SQL, [windowId]),
+  );
+  if (!row) return { windowId, outcome: "skipped", reason: "no_open_request" };
+  if (row.stage_variant === "dificil" || !["listo", "marcado"].includes(row.status)) {
+    await asSystem("drafting.revisar.moot", (tx) =>
+      tx.query(
+        "update public.review_requests set resolved_at = $2 where id = $1 and resolved_at is null",
+        [row.request_id, getClock().now()],
+      ),
+    );
+    return { windowId, outcome: "skipped", reason: `status_${row.status}` };
+  }
+
+  const drafter = getDrafter();
+  const modelFlags: CheckFlag[] = [];
+  let usage = ZERO_USAGE;
+  let promptVersion = "recheck-1";
+  let model = drafter.name === "fixture" ? "fixture" : "none";
+  if (drafter.review) {
+    const behind = await asSystem("drafting.load", (tx) =>
+      tx.query<{ kind: string; text: string }>(
+        "select kind::text as kind, text from public.window_behind where window_id = $1 order by position",
+        [windowId],
+      ),
+    );
+    const roster = await asSystem("drafting.load", (tx) =>
+      tx.query<{ first_name: string }>(
+        "select first_name from public.students where section_id = $1 and active and id <> $2",
+        [row.section_id, row.student_id],
+      ),
+    );
+    try {
+      const r = await drafter.review({
+        transcript: row.transcript ?? "",
+        student: { firstName: row.first_name, stage: row.stage },
+        rosterFirstNames: roster.map((x) => x.first_name),
+        draft: {
+          moment: row.moment,
+          question: row.question,
+          child_words: row.child_words,
+          tutor_line: row.tutor_line,
+          behind,
+        },
+      });
+      usage = r.usage;
+      promptVersion = `recheck-1+${r.promptVersion}`;
+      model = r.model;
+      for (const f of r.flags) {
+        modelFlags.push({
+          check: f.check,
+          message: clip(f.message, 160),
+          suggestion: f.suggestion ? clip(f.suggestion, 220) : null,
+          source: "model",
+        });
+      }
+    } catch {
+      // Closed, as in the pipeline: the tutor reads it with that in mind.
+      modelFlags.push({
+        check: "otro_estudiante",
+        message: "No se pudo revisar si nombra a otra persona por un apodo.",
+        suggestion: "Lea el momento antes de aprobar: solo debe hablar de este estudiante.",
+        source: "rule",
+      });
+    }
+  }
+
+  return asSystem("drafting.revisar", async (tx) => {
+    const still = await tx.maybeOne<{ id: string }>(
+      `select w.id from public.windows w
+        where w.id = $1 and w.status::text = $2 and app.window_content_hash(w) = $3
+        for update`,
+      [windowId, row.status, row.hash],
+    );
+    if (!still) return { windowId, outcome: "conflict" as const };
+    const flags = sortFlags([...(await recheckWindow(tx, windowId)), ...modelFlags]);
+    const outcome = flags.length > 0 ? ("marcado" as const) : ("listo" as const);
+    await tx.query(
+      "update public.window_flags set resolved_at = now() where window_id = $1 and resolved_at is null",
+      [windowId],
+    );
+    for (const f of flags) {
+      await tx.query(
+        'insert into public.window_flags (window_id, "check", message, suggestion) values ($1, $2, $3, $4)',
+        [windowId, f.check, f.message, f.suggestion],
+      );
+    }
+    if (row.status !== outcome) {
+      await tx.query("update public.windows set status = $2 where id = $1", [windowId, outcome]);
+    }
+    await recordRun(tx, {
+      windowId,
+      captureId: null,
+      decision: {
+        outcome,
+        content: null,
+        flags,
+        checks: Object.fromEntries(
+          (
+            [
+              "hecho_concreto",
+              "aprendizaje_vinculado",
+              "pregunta_abierta",
+              "otro_estudiante",
+              "tema_sensible",
+            ] as const
+          ).map((c) => [c, flags.some((f) => f.check === c) ? "fail" : "pass"]),
+        ) as Decision["checks"],
+        reason: flags[0]?.message ?? null,
+        suggestion: flags[0]?.suggestion ?? null,
+        sensitive: null,
+        injectionFound: false,
+        drafterCalled: false,
+        droppedRows: 0,
+        run: { promptVersion, model, usage, latencyMs: 0 },
+      },
+      transcribeMs: null,
+      error: null,
+      trigger,
+    });
+    await tx.query(
+      "update public.review_requests set resolved_at = $2 where id = $1 and resolved_at is null",
+      [row.request_id, getClock().now()],
+    );
+    return { windowId, outcome, reason: flags[0]?.message };
+  });
+}
+
+/**
+ * Re-check a window the tutor edited (the review's 'revisar' request). Keyed by the window's
+ * content: the same text is checked once; a new edit is checked again.
+ */
+export async function processReviewRequest(
+  windowId: string,
+  options: { trigger?: Trigger } = {},
+): Promise<JobOutcome & { result?: ProcessResult }> {
+  const key = await asSystem("drafting.load", (tx) =>
+    tx.maybeOne<{ k: string }>(
+      "select app.window_content_hash(w) as k from public.windows w where w.id = $1",
+      [windowId],
+    ),
+  );
+  if (!key) throw new Error("window_not_found");
+  let result: ProcessResult | undefined;
+  const outcome = await runJob(REVIEW_JOB, `${windowId}:${key.k}`, async () => {
+    result = await resolveRevisar(windowId, options.trigger ?? "review");
+    return { outcome: result.outcome, window_id: windowId };
+  });
+  return { ...outcome, result };
+}
+
 export interface PendingSummary extends Record<string, unknown> {
   captures: number;
   studentWindows: number;
+  reviewRequests: number;
   outcomes: Record<string, number>;
   failed: number;
   released: number;
@@ -704,39 +871,49 @@ export interface PendingSummary extends Record<string, unknown> {
 
 /**
  * The job `redactar-capturas`: release stale claims, then draft every capture waiting
- * (`capturado`, `transcrito`) and check every student-written window in `borrador`.
+ * (`capturado`, `transcrito`), check every student-written window in `borrador`, and
+ * resolve every open 'revisar' request from the review.
  */
 export async function processPending(options: { limit?: number } = {}): Promise<PendingSummary> {
   const limit = options.limit ?? 50;
-  const { released, captures, studentWindows } = await asSystem("drafting.sweep", async (tx) => {
-    const releasedRows = await tx.query(
-      `update public.job_runs set status = 'failed', finished_at = now(), error = 'stale_claim'
-        where job in ($1, $2) and status = 'running' and started_at < now() - make_interval(mins => $3)
+  const { released, captures, studentWindows, reviewRequests } = await asSystem(
+    "drafting.sweep",
+    async (tx) => {
+      const releasedRows = await tx.query(
+        `update public.job_runs set status = 'failed', finished_at = now(), error = 'stale_claim'
+        where job in ($1, $2, $4) and status = 'running' and started_at < now() - make_interval(mins => $3)
         returning id`,
-      [CAPTURE_JOB, STUDENT_JOB, STALE_CLAIM_MINUTES],
-    );
-    const caps = await tx.query<{ id: string }>(
-      `select c.id from public.windows w join public.captures c on c.id = w.capture_id
+        [CAPTURE_JOB, STUDENT_JOB, STALE_CLAIM_MINUTES, REVIEW_JOB],
+      );
+      const caps = await tx.query<{ id: string }>(
+        `select c.id from public.windows w join public.captures c on c.id = w.capture_id
         where w.status in ('capturado', 'transcrito') and w.stage_variant <> 'dificil'
           and (select count(*) from public.draft_runs d where d.capture_id = c.id and d.outcome = 'error') < $2
         order by c.created_at limit $1`,
-      [limit, MAX_ERROR_RUNS],
-    );
-    const students = await tx.query<{ id: string }>(
-      `select w.id from public.windows w
+        [limit, MAX_ERROR_RUNS],
+      );
+      const students = await tx.query<{ id: string }>(
+        `select w.id from public.windows w
          join public.students s on s.id = w.student_id
          join public.sections sec on sec.id = s.section_id
         where w.status = 'borrador' and w.drafted_by = 'student' and w.moment is not null
           and sec.stage = 'global_secondary'
         order by w.updated_at limit $1`,
-      [limit],
-    );
-    return {
-      released: releasedRows.length,
-      captures: caps.map((c) => c.id),
-      studentWindows: students.map((s) => s.id),
-    };
-  });
+        [limit],
+      );
+      const revisar = await tx.query<{ window_id: string }>(
+        `select window_id from public.review_requests
+        where kind = 'revisar' and resolved_at is null order by created_at limit $1`,
+        [limit],
+      );
+      return {
+        released: releasedRows.length,
+        captures: caps.map((c) => c.id),
+        studentWindows: students.map((s) => s.id),
+        reviewRequests: revisar.map((r) => r.window_id),
+      };
+    },
+  );
 
   const outcomes: Record<string, number> = {};
   let failed = 0;
@@ -747,9 +924,11 @@ export async function processPending(options: { limit?: number } = {}): Promise<
   };
   for (const id of captures) count(await processCapture(id, { trigger: "job" }));
   for (const id of studentWindows) count(await processStudentWindow(id, { trigger: "job" }));
+  for (const id of reviewRequests) count(await processReviewRequest(id, { trigger: "job" }));
   return {
     captures: captures.length,
     studentWindows: studentWindows.length,
+    reviewRequests: reviewRequests.length,
     outcomes,
     failed,
     released,

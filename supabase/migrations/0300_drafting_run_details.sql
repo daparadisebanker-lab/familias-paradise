@@ -20,7 +20,8 @@ alter table public.draft_runs
   add column dropped_rows smallint not null default 0 check (dropped_rows between 0 and 10),
   add column injection_found boolean not null default false,
   add column drafter_called boolean not null default false,
-  add column trigger text not null default 'job' check (trigger in ('job', 'capture', 'student', 'manual'));
+  add column trigger text not null default 'job'
+    check (trigger in ('job', 'capture', 'student', 'manual', 'review'));
 
 -- Retries look up failed runs per capture.
 create index draft_runs_capture_idx on public.draft_runs (capture_id, outcome);

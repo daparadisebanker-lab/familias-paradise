@@ -78,3 +78,11 @@ $$;
 
 revoke all on function app.captures_guard() from public;
 grant execute on function app.captures_guard() to authenticated, service_role;
+
+-- ── Re-record (E4-02 → E2): a new capture restarts the pipeline ───────────────────────
+-- When the tutor asks for a new 30 s recording ('regrabar'), the capture that answers it
+-- moves the window back to `capturado` so drafting runs again on the new transcript. An
+-- approved window is first sent back to `borrador` (its approval no longer matches), so
+-- nothing approved is ever re-drafted in place. Mirrored in src/lib/domain/window-state.ts.
+insert into app.window_transitions (from_status, to_status) values
+  ('borrador', 'capturado'), ('marcado', 'capturado'), ('listo', 'capturado');

@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { withActor, type Actor, type Tx } from "@/lib/db";
-import type { Stage } from "@/lib/domain/enums";
+import type { Stage, WindowStatus } from "@/lib/domain/enums";
 import { canTransition } from "@/lib/domain/window-state";
 import { limaDateKey } from "@/lib/format";
 import { errorCode, log } from "@/lib/log";
@@ -21,7 +21,10 @@ import { weekStateAt } from "./week";
  *   and the student's window for that week moved `sin_momento → capturado` through the
  *   state machine (or created as `capturado`), with `windows.capture_id` pointing at it.
  *
- * Drafting picks captures up from the database on its own; nothing here calls it.
+ * The upload route then starts drafting for it (`processCapture` in `after()`); the
+ * `redactar-capturas` sweep is the safety net. A capture that answers an open 'regrabar'
+ * request (the review asked for a new recording) resolves it in the teacher's own name and
+ * sends the window back to `capturado`, so the new recording is drafted again.
  *
  * Every read and write runs under withActor, so row-level security decides whether this
  * teacher may capture for this student; the database triggers enforce consent and the photo
@@ -271,7 +274,7 @@ export async function saveCapture(
           hasPhoto: prior.photo_path !== null,
         };
       }
-      const status = await attachToWindow(tx, inserted.id, student, week.id);
+      const status = await attachToWindow(tx, inserted.id, student, week.id, actor.id, now);
       return {
         captureId: inserted.id,
         duplicate: false,
@@ -295,17 +298,21 @@ export async function saveCapture(
 /**
  * Move the student's window for the week to `capturado` (spec §3). Only a window that has
  * no moment yet is moved; a window already further along keeps its state, and the capture
- * stays on record for the tutor. A window still waiting for transcription points at the
- * newest capture, so a re-recorded moment replaces the first one.
+ * stays on record for the tutor, unless the review asked for this recording: then the open
+ * 'regrabar' request is resolved and the window restarts from `capturado` with the new
+ * capture (an approved window first goes back to `borrador`: its approval is void). A window
+ * still waiting for transcription points at the newest capture.
  */
 async function attachToWindow(
   tx: Tx,
   captureId: string,
   student: StudentRow,
   weekId: string,
+  staffId: string,
+  now: Date,
 ): Promise<string> {
-  const window = await tx.maybeOne<{ id: string; status: string }>(
-    "select id, status from public.windows where student_id = $1 and week_id = $2 for update",
+  const window = await tx.maybeOne<{ id: string; status: WindowStatus; stage_variant: string }>(
+    "select id, status, stage_variant from public.windows where student_id = $1 and week_id = $2 for update",
     [student.id, weekId],
   );
   if (!window) {
@@ -316,6 +323,12 @@ async function attachToWindow(
     );
     return created.status;
   }
+  const answered = await tx.query<{ id: string }>(
+    `update public.review_requests set resolved_at = $3, resolved_by = $4
+      where window_id = $1 and kind = 'regrabar' and resolved_at is null and student_id = $2
+      returning id`,
+    [window.id, student.id, now, staffId],
+  );
   if (window.status === "sin_momento" && canTransition("sin_momento", "capturado")) {
     const moved = await tx.one<{ status: string }>(
       "update public.windows set status = 'capturado', capture_id = $2 where id = $1 returning status",
@@ -328,9 +341,35 @@ async function attachToWindow(
       window.id,
       captureId,
     ]);
+    return window.status;
+  }
+  if (
+    answered.length > 0 &&
+    window.stage_variant !== "dificil" &&
+    RERECORDABLE.has(window.status)
+  ) {
+    if (!canTransition(window.status, "capturado")) {
+      // aprobado / programado / fallido → borrador (the approval no longer applies).
+      await tx.query("update public.windows set status = 'borrador' where id = $1", [window.id]);
+    }
+    const moved = await tx.one<{ status: string }>(
+      "update public.windows set status = 'capturado', capture_id = $2 where id = $1 returning status",
+      [window.id, captureId],
+    );
+    return moved.status;
   }
   return window.status;
 }
+
+/** Windows a re-recording may restart: not delivered, not withdrawn, not a hard week. */
+const RERECORDABLE: ReadonlySet<WindowStatus> = new Set([
+  "borrador",
+  "marcado",
+  "listo",
+  "aprobado",
+  "programado",
+  "fallido",
+]);
 
 /**
  * Short-lived signed URLs (E2-07) for a capture's media, minted only after the capture was
