@@ -11,6 +11,15 @@ import {
 import { backoffMinutes } from "@/lib/delivery/policy";
 import { isQuiet, nextAllowed, quietHoursFor } from "@/lib/delivery/quiet-hours";
 import { fixedClock } from "@/lib/ports/clock";
+import {
+  CHAT_TEMPLATES,
+  createFixtureMessenger,
+  isWhatsAppTemplate,
+  STAFF_EMAIL_TEMPLATES,
+  TEMPLATES,
+  type TemplateName,
+} from "@/lib/ports/messenger";
+import { buildWhatsAppRequest } from "@/lib/delivery/adapters/whatsapp";
 
 const TOKEN = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde";
 const URL_ = `https://familias.example.com/e/${TOKEN}`;
@@ -89,6 +98,96 @@ describe("message wording (E5-05)", () => {
   it("extracts the token for the WhatsApp URL button", () => {
     expect(linkSuffix(URL_)).toBe(TOKEN);
     expect(() => linkSuffix("https://familias.example.com/ventana/1")).toThrow(/link_malformed/);
+  });
+});
+
+/** Sample values for every variable any template takes (fictional). */
+const SAMPLE: Record<string, string> = {
+  ...one,
+  code: "482913",
+  minutes: "10",
+  section: "4.º B",
+  week: "Sem 12 · 17–21 may",
+  coverage: "18 de 20",
+  opened: "80 %",
+  replied: "6",
+  equity: "2",
+};
+const only = (t: TemplateName) =>
+  Object.fromEntries(TEMPLATES[t].map((k) => [k, SAMPLE[k]!])) as Record<string, string>;
+const ALL = Object.keys(TEMPLATES) as TemplateName[];
+
+describe("every template has a rendering on every channel it allows", () => {
+  it("the template list is the union of chat and staff templates, with no overlap", () => {
+    expect(ALL.sort()).toEqual(
+      [...Object.keys(CHAT_TEMPLATES), ...Object.keys(STAFF_EMAIL_TEMPLATES)].sort(),
+    );
+  });
+
+  it.each(ALL)("%s: e-mail renders from its own variables only, in the voice", (t) => {
+    const e = renderEmail(t, only(t));
+    const words = `${e.subject} ${e.preheader} ${e.text}`;
+    expect(words).not.toMatch(/[!¡]/);
+    expect(words).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(words).not.toMatch(/(^|[\s¿])(tú|tu|te|tus)[\s.,?]/i); // usted, never tú
+    expect(e.text).not.toContain("undefined");
+    expect(e.html).not.toMatch(/<img/i);
+    // A missing variable is refused, never rendered as blank.
+    for (const k of TEMPLATES[t]) {
+      const rest = { ...only(t) };
+      delete rest[k];
+      expect(() => renderEmail(t, rest)).toThrow(/template_variables_missing/);
+    }
+  });
+
+  it.each(ALL)("%s: WhatsApp only for chat templates; staff notices are e-mail only", (t) => {
+    if (isWhatsAppTemplate(t)) {
+      const w = renderWhatsApp(t, only(t));
+      expect(w.body).not.toContain("{{");
+      expect(w.body).not.toContain("undefined");
+    } else {
+      expect(() => renderWhatsApp(t, only(t))).toThrow(/template_channel_not_allowed/);
+      expect(() =>
+        buildWhatsAppRequest(
+          {
+            channel: "whatsapp",
+            to: "+51900000000",
+            template: t,
+            variables: only(t),
+            idempotencyKey: "k",
+          },
+          { phoneNumberId: "1", accessToken: "x", apiVersion: "v23.0", languageCode: "es" },
+        ),
+      ).toThrow(/template_channel_not_allowed/);
+    }
+  });
+
+  it("the fixture Messenger refuses a staff notice on WhatsApp", async () => {
+    const m = createFixtureMessenger();
+    const tx = { query: async () => [], one: async () => ({}), maybeOne: async () => null };
+    await expect(
+      m.send(
+        {
+          channel: "whatsapp",
+          to: "+51900000000",
+          template: "aviso_semana_dificil",
+          variables: { url: URL_ },
+          idempotencyKey: "k",
+        },
+        tx as never,
+      ),
+    ).rejects.toThrow(/template_channel_not_allowed/);
+  });
+
+  it("staff notices carry counts and a link, never a child's name, and agree in number", () => {
+    const one1 = renderEmail("recordatorio_captura", { section: "4.º B", count: "1", url: URL_ });
+    expect(one1.text).toContain("1 estudiante aún no tiene");
+    const many = renderEmail("respuesta_pendiente", { count: "3", url: URL_ });
+    expect(many.subject).toBe("3 respuestas de familias por leer");
+    for (const t of Object.keys(STAFF_EMAIL_TEMPLATES) as TemplateName[]) {
+      expect(TEMPLATES[t]).not.toContain("firstNames");
+      expect(TEMPLATES[t]).not.toContain("guardianName");
+    }
   });
 });
 

@@ -1,4 +1,4 @@
-import type { SendInput, SendResult } from "@/lib/ports/messenger";
+import { templateAllowsChannel, type SendInput, type SendResult } from "@/lib/ports/messenger";
 
 import { MessengerError, networkError } from "../errors";
 import { linkSuffix, renderWhatsApp, whatsappTemplateFor } from "../messages";
@@ -30,6 +30,8 @@ export interface WhatsAppConfig {
 
 export function buildWhatsAppRequest(input: SendInput, config: WhatsAppConfig) {
   if (input.channel !== "whatsapp") throw new MessengerError("wrong_channel", false);
+  if (!templateAllowsChannel(input.template, "whatsapp"))
+    throw new MessengerError("template_channel_not_allowed", false);
   const spec = whatsappTemplateFor(input.template, input.variables);
   const rendered = renderWhatsApp(input.template, input.variables);
   const components: unknown[] = [

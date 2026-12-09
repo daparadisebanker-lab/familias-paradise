@@ -1,4 +1,9 @@
-import type { TemplateName } from "@/lib/ports/messenger";
+import {
+  isWhatsAppTemplate,
+  type TemplateName,
+  type TemplateVariable,
+  type WhatsAppTemplateName,
+} from "@/lib/ports/messenger";
 
 /**
  * What a family receives (E5-05): the WhatsApp template text and the e-mail (HTML and plain
@@ -6,7 +11,13 @@ import type { TemplateName } from "@/lib/ports/messenger";
  * here, so the demo shows exactly what would be sent.
  *
  * Rule: no content about the child beyond the first name. The content lives behind the
- * personal link. Voice: usted, no exclamation marks, no emoji (DESIGN_GUIDE §6).
+ * personal link. Staff notices carry counts and a link only. Voice: usted, no exclamation
+ * marks, no emoji (DESIGN_GUIDE §6).
+ *
+ * Every template in the Messenger port has an e-mail rendering (EMAILS) and every
+ * WhatsApp-capable template has a Meta template (WHATSAPP_FOR): both are mapped types over
+ * the port's template names, so adding a template without its rendering does not compile.
+ * tests/delivery/messages.test.ts renders every template on every channel it allows.
  */
 
 export const SCHOOL_LINE = "Paradise International College · Tacna";
@@ -78,52 +89,30 @@ export const WHATSAPP_TEMPLATES = {
     body: "*{{1}}* es tu código de verificación. Por tu seguridad, no lo compartas. Este código caduca en {{2}} minutos.",
     bodyVars: ["code", "minutes"],
   },
-  // Staff reminders. They carry counts and a link only, never a student's name.
-  recordatorio_captura: {
-    name: "recordatorio_captura",
-    category: "UTILITY",
-    body: "Recordatorio de {{1}}: {{2}} estudiantes aún no tienen un momento esta semana. La captura cierra el viernes a las 3:00 p. m.",
-    bodyVars: ["section", "count"],
-    footer: SCHOOL_LINE,
-  },
-  respuesta_pendiente: {
-    name: "respuesta_pendiente",
-    category: "UTILITY",
-    body: "Tiene {{1}} respuestas de familias por leer en Familias Paradise.",
-    bodyVars: ["count"],
-    footer: SCHOOL_LINE,
-  },
-  informe_direccion: {
-    name: "informe_direccion",
-    category: "UTILITY",
-    body: "Resumen de la {{1}}. Cobertura: {{2}}. Abiertas antes del lunes: {{3}}. Con respuesta: {{4}}. Estudiantes con dos semanas o más sin ventana: {{5}}.",
-    bodyVars: ["week", "coverage", "opened", "replied", "equity"],
-    footer: SCHOOL_LINE,
-  },
 } as const satisfies Record<string, WhatsAppTemplateSpec>;
 
 export type WhatsAppTemplateKey = keyof typeof WHATSAPP_TEMPLATES;
 
+const WHATSAPP_FOR: {
+  [K in WhatsAppTemplateName]: (variables: Record<string, string>) => WhatsAppTemplateSpec;
+} = {
+  ventana_lista: (v) =>
+    Number(v.count ?? "1") > 1
+      ? WHATSAPP_TEMPLATES.ventanas_semana
+      : WHATSAPP_TEMPLATES.ventana_semana,
+  enlace_acceso: () => WHATSAPP_TEMPLATES.enlace_nuevo,
+  codigo_acceso: () => WHATSAPP_TEMPLATES.codigo_acceso,
+};
+
+/** The Meta template for a message. Staff notices have none: they are e-mail only. */
 export function whatsappTemplateFor(
   template: TemplateName,
   variables: Record<string, string>,
 ): WhatsAppTemplateSpec {
-  switch (template) {
-    case "ventana_lista":
-      return Number(variables.count ?? "1") > 1
-        ? WHATSAPP_TEMPLATES.ventanas_semana
-        : WHATSAPP_TEMPLATES.ventana_semana;
-    case "enlace_acceso":
-      return WHATSAPP_TEMPLATES.enlace_nuevo;
-    case "codigo_acceso":
-      return WHATSAPP_TEMPLATES.codigo_acceso;
-    case "recordatorio_captura":
-      return WHATSAPP_TEMPLATES.recordatorio_captura;
-    case "respuesta_pendiente":
-      return WHATSAPP_TEMPLATES.respuesta_pendiente;
-    case "informe_direccion":
-      return WHATSAPP_TEMPLATES.informe_direccion;
+  if (!isWhatsAppTemplate(template)) {
+    throw new Error(`template_channel_not_allowed: ${template} is e-mail only`);
   }
+  return WHATSAPP_FOR[template](variables);
 }
 
 /** WhatsApp parameters may not hold new lines, tabs or more than four spaces in a row. */
@@ -312,107 +301,145 @@ const NOTE_PERSONAL = "No reenvíe este correo: el enlace abre su cuenta de Fami
 const NOTE_WHY =
   "Recibe este correo porque la escuela tiene registrada esta dirección. Si no lo esperaba, avise a la oficina de la escuela.";
 
+const NOTE_STAFF =
+  "Recibe este aviso por su trabajo en Familias Paradise. No incluye nombres ni contenido sobre estudiantes.";
+
+/** "1 estudiante", "3 estudiantes". */
+function count(n: string, one: string, many: string): string {
+  return `${n} ${n === "1" ? one : many}`;
+}
+
+type Get<K extends TemplateName> = (key: TemplateVariable<K>) => string;
+
+const EMAILS: { [K in TemplateName]: (v: Get<K>) => EmailParts } = {
+  ventana_lista: (v) => {
+    const plural = Number(v("count")) > 1;
+    const names = v("firstNames");
+    return {
+      subject: plural
+        ? `Las ventanas de la semana de ${names}`
+        : `La ventana de la semana de ${names}`,
+      preheader: `Su enlace personal vence el ${v("expiresOn")}.`,
+      eyebrow: "Ventana de la semana",
+      greeting: `Hola, ${v("guardianName")}.`,
+      headline: plural
+        ? `Ya están listas las ventanas de la semana de ${names}.`
+        : `Ya está lista la ventana de la semana de ${names}.`,
+      lines: [
+        plural
+          ? "Hay una para cada uno. Ábralas con su enlace personal."
+          : "Ábrala con su enlace personal.",
+        `El enlace es solo para usted y vence el ${v("expiresOn")}. Puede responder desde la ventana.`,
+      ],
+      action: { label: plural ? "Abrir las ventanas" : "Abrir la ventana", url: safeUrl(v("url")) },
+      notes: [NOTE_PERSONAL, NOTE_WHY],
+    };
+  },
+  enlace_acceso: (v) => ({
+    subject: "Su enlace nuevo para Familias Paradise",
+    preheader: `Vence el ${v("expiresOn")}.`,
+    eyebrow: "Enlace nuevo",
+    greeting: `Hola, ${v("guardianName")}.`,
+    headline: "Aquí tiene un enlace nuevo para entrar.",
+    lines: [
+      `Es solo para usted y vence el ${v("expiresOn")}.`,
+      "Si usted no lo pidió, puede ignorar este correo.",
+    ],
+    action: { label: "Entrar", url: safeUrl(v("url")) },
+    notes: [NOTE_PERSONAL, NOTE_WHY],
+  }),
+  codigo_acceso: (v) => ({
+    subject: "Su código para entrar a Familias Paradise",
+    preheader: `Vence en ${v("minutes")} minutos.`,
+    eyebrow: "Código para entrar",
+    greeting: "Hola.",
+    headline: "Este es su código para entrar.",
+    lines: [`Escríbalo en la pantalla donde lo pidió. Vence en ${v("minutes")} minutos.`],
+    code: v("code"),
+    notes: [
+      "Nadie de la escuela le pedirá este código. Si usted no lo pidió, ignore este correo.",
+      NOTE_WHY,
+    ],
+  }),
+  // ── Staff notices (e-mail only) ──
+  recordatorio_captura: (v) => {
+    const n = v("count");
+    const missing =
+      n === "1"
+        ? "1 estudiante aún no tiene un momento esta semana"
+        : `${n} estudiantes aún no tienen un momento esta semana`;
+    return {
+      subject: `${v("section")}: ${count(n, "estudiante", "estudiantes")} sin momento esta semana`,
+      preheader: "La captura cierra el viernes a las 3:00 p. m.",
+      eyebrow: `Captura · ${v("section")}`,
+      greeting: "Hola.",
+      headline: `En ${v("section")}, ${missing}.`,
+      lines: [
+        "La captura cierra el viernes a las 3:00 p. m.",
+        "Sin un momento, ese estudiante no recibe ventana esta semana: no enviamos ventanas de relleno.",
+      ],
+      action: { label: "Grabar un momento", url: safeUrl(v("url")) },
+      notes: [NOTE_STAFF],
+    };
+  },
+  respuesta_pendiente: (v) => {
+    const n = v("count");
+    const one = n === "1";
+    return {
+      subject: one ? "Una respuesta de familia por leer" : `${n} respuestas de familias por leer`,
+      preheader: "Las familias esperan que su respuesta se lea en 24 horas.",
+      eyebrow: "Respuestas de familias",
+      greeting: "Hola.",
+      headline: one
+        ? "Tiene 1 respuesta de una familia por leer."
+        : `Tiene ${n} respuestas de familias por leer.`,
+      lines: [
+        "La escuela se compromete con las familias a leer cada respuesta en 24 horas.",
+        "El contenido está en Familias Paradise, no en este correo.",
+      ],
+      action: { label: one ? "Leer la respuesta" : "Leer las respuestas", url: safeUrl(v("url")) },
+      notes: [NOTE_STAFF],
+    };
+  },
+  informe_direccion: (v) => ({
+    subject: `Resumen semanal · ${v("week")}`,
+    preheader: `Estudiantes con ventana: ${v("coverage")}.`,
+    eyebrow: `Resumen semanal · ${v("week")}`,
+    greeting: "Hola.",
+    headline: "Así llegó la ventana de la semana a las familias.",
+    lines: [
+      `Estudiantes con ventana: ${v("coverage")}.`,
+      `Ventanas abiertas antes del lunes: ${v("opened")}.`,
+      `Ventanas con respuesta de la familia: ${v("replied")}.`,
+      `Estudiantes con dos semanas seguidas o más sin ventana: ${v("equity")}.`,
+    ],
+    action: { label: "Abrir el tablero", url: safeUrl(v("url")) },
+    notes: ["Solo conteos: sin nombres ni contenido de ventanas o respuestas.", NOTE_STAFF],
+  }),
+  aviso_semana_dificil: (v) => ({
+    subject: "Una ventana de esta semana necesita sus palabras",
+    preheader: "No preparamos borradores cuando una captura toca un tema delicado.",
+    eyebrow: "Semana difícil",
+    greeting: "Hola.",
+    headline: "Una ventana de esta semana necesita sus palabras.",
+    lines: [
+      "Una captura toca un tema delicado. En ese caso no preparamos un borrador: la ventana la escribe usted, palabra por palabra, y termina en una conversación con la familia.",
+      "La encontrará en la revisión del viernes, marcada como semana difícil.",
+    ],
+    action: { label: "Abrir la revisión", url: safeUrl(v("url")) },
+    notes: [NOTE_STAFF],
+  }),
+};
+
 export function renderEmail(
   template: TemplateName,
   variables: Record<string, string>,
 ): RenderedEmail {
-  const v = (k: string) => {
+  const get = (k: string): string => {
     const value = variables[k];
     if (value === undefined) throw new Error(`template_variables_missing: ${k}`);
     return value;
   };
-  switch (template) {
-    case "ventana_lista": {
-      const plural = Number(v("count")) > 1;
-      const names = v("firstNames");
-      const url = safeUrl(v("url"));
-      return layout({
-        subject: plural
-          ? `Las ventanas de la semana de ${names}`
-          : `La ventana de la semana de ${names}`,
-        preheader: `Su enlace personal vence el ${v("expiresOn")}.`,
-        eyebrow: "Ventana de la semana",
-        greeting: `Hola, ${v("guardianName")}.`,
-        headline: plural
-          ? `Ya están listas las ventanas de la semana de ${names}.`
-          : `Ya está lista la ventana de la semana de ${names}.`,
-        lines: [
-          plural
-            ? "Hay una para cada uno. Ábralas con su enlace personal."
-            : "Ábrala con su enlace personal.",
-          `El enlace es solo para usted y vence el ${v("expiresOn")}. Puede responder desde la ventana.`,
-        ],
-        action: { label: plural ? "Abrir las ventanas" : "Abrir la ventana", url },
-        notes: [NOTE_PERSONAL, NOTE_WHY],
-      });
-    }
-    case "enlace_acceso": {
-      const url = safeUrl(v("url"));
-      return layout({
-        subject: "Su enlace nuevo para Familias Paradise",
-        preheader: `Vence el ${v("expiresOn")}.`,
-        eyebrow: "Enlace nuevo",
-        greeting: `Hola, ${v("guardianName")}.`,
-        headline: "Aquí tiene un enlace nuevo para entrar.",
-        lines: [
-          `Es solo para usted y vence el ${v("expiresOn")}.`,
-          "Si usted no lo pidió, puede ignorar este correo.",
-        ],
-        action: { label: "Entrar", url },
-        notes: [NOTE_PERSONAL, NOTE_WHY],
-      });
-    }
-    case "codigo_acceso":
-      return layout({
-        subject: "Su código para entrar a Familias Paradise",
-        preheader: `Vence en ${v("minutes")} minutos.`,
-        eyebrow: "Código para entrar",
-        greeting: "Hola.",
-        headline: "Este es su código para entrar.",
-        lines: [`Escríbalo en la pantalla donde lo pidió. Vence en ${v("minutes")} minutos.`],
-        code: v("code"),
-        notes: [
-          "Nadie de la escuela le pedirá este código. Si usted no lo pidió, ignore este correo.",
-          NOTE_WHY,
-        ],
-      });
-    case "recordatorio_captura":
-      return layout({
-        subject: `Momentos por grabar en ${v("section")}`,
-        preheader: `${v("count")} estudiantes aún no tienen un momento esta semana.`,
-        eyebrow: "Recordatorio",
-        greeting: "Hola.",
-        headline: `${v("count")} estudiantes de ${v("section")} aún no tienen un momento esta semana.`,
-        lines: ["La captura cierra el viernes a las 3:00 p. m."],
-        action: { label: "Grabar un momento", url: safeUrl(v("url")) },
-        notes: [NOTE_WHY],
-      });
-    case "respuesta_pendiente":
-      return layout({
-        subject: "Respuestas de familias por leer",
-        preheader: `${v("count")} respuestas esperan su lectura.`,
-        eyebrow: "Respuestas",
-        greeting: "Hola.",
-        headline: `Tiene ${v("count")} respuestas de familias por leer.`,
-        lines: ["La escuela se compromete a leer cada respuesta en 24 horas."],
-        action: { label: "Leer las respuestas", url: safeUrl(v("url")) },
-        notes: [NOTE_WHY],
-      });
-    case "informe_direccion":
-      return layout({
-        subject: `Resumen de la ${v("week")}`,
-        preheader: `Cobertura: ${v("coverage")}.`,
-        eyebrow: "Resumen semanal",
-        greeting: "Hola.",
-        headline: `Resumen de la ${v("week")}.`,
-        lines: [
-          `Cobertura: ${v("coverage")}.`,
-          `Abiertas antes del lunes: ${v("opened")}.`,
-          `Con respuesta: ${v("replied")}.`,
-          `Estudiantes con dos semanas o más sin ventana: ${v("equity")}.`,
-        ],
-        action: { label: "Abrir el tablero", url: safeUrl(v("url")) },
-        notes: ["Este resumen contiene solo conteos.", NOTE_WHY],
-      });
-  }
+  const render = EMAILS[template] as (v: Get<TemplateName>) => EmailParts;
+  return layout(render(get));
 }
