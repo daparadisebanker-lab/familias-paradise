@@ -1,9 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 
 import type { Actor } from "@/lib/db";
 import { JOBS } from "@/lib/jobs";
 import { runJob } from "@/lib/jobs/run";
-import { acknowledgeReply, loadInbox } from "@/lib/replies/inbox";
+import { createConversationRequest } from "@/lib/family/replies";
+import { acknowledgeConversation, acknowledgeReply, loadInbox } from "@/lib/replies/inbox";
 import { REPLY_REMINDER_JOB, replyReminderKey, sendReplyReminders } from "@/lib/replies/reminders";
 
 import { freshDb, SEED, type TestDb } from "../helpers/db";
@@ -56,6 +59,42 @@ describe("tutor inbox (E7-03)", () => {
       ),
     );
     expect(row.acknowledged_by).toBe(SEED.staff.lucia);
+  });
+});
+
+describe("conversation requests reach the tutor's inbox (E6-04, E6-10)", () => {
+  it("a guardian's request shows for the section's tutor only, who takes it up once", async () => {
+    const windowId = SEED.window("valentina", 12);
+    expect(
+      await createConversationRequest(db.actors.guardian("rosa_torres"), windowId, "conversacion"),
+    ).toBe(true);
+    const inbox = await loadInbox(staff("lucia"), SATURDAY_NOON);
+    const talk = inbox.conversations.waiting.find((c) => c.windowId === windowId);
+    expect(talk).toMatchObject({
+      kind: "conversacion",
+      studentName: "Valentina Q.",
+      acknowledgedAt: null,
+    });
+    expect(talk!.guardianName).toBeTruthy();
+
+    for (const who of ["diego", "teresa", "mariela"]) {
+      const other = await loadInbox(staff(who), SATURDAY_NOON);
+      expect(other.conversations.waiting.some((c) => c.id === talk!.id)).toBe(false);
+      await expect(
+        acknowledgeConversation(staff(who), { requestId: talk!.id }, SATURDAY_NOON),
+      ).rejects.toThrow(/not_found/);
+    }
+    expect(
+      await acknowledgeConversation(staff("lucia"), { requestId: talk!.id }, SATURDAY_NOON),
+    ).toEqual({ acknowledged: true });
+    expect(
+      await acknowledgeConversation(staff("lucia"), { requestId: talk!.id }, SATURDAY_6PM),
+    ).toEqual({ acknowledged: false });
+    const after = await loadInbox(staff("lucia"), SATURDAY_6PM);
+    expect(after.conversations.waiting.some((c) => c.id === talk!.id)).toBe(false);
+    expect(after.conversations.acknowledged.find((c) => c.id === talk!.id)?.acknowledgedAt).toBe(
+      SATURDAY_NOON.toISOString(),
+    );
   });
 });
 

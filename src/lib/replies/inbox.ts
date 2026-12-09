@@ -32,9 +32,29 @@ export interface InboxReply {
   promise: PromiseState;
 }
 
+/**
+ * A guardian asked for a conversation ("Hablar con su tutora esta semana") or accepted the
+ * tutor's proposal on a hard week (conversation_requests, written by the family pages).
+ */
+export interface InboxConversation {
+  id: string;
+  windowId: string;
+  kind: "conversacion" | "acepta_propuesta";
+  hardWeek: boolean;
+  studentName: string;
+  sectionName: string;
+  guardianName: string;
+  relationship: string | null;
+  weekLabel: string;
+  createdAt: string;
+  acknowledgedAt: string | null;
+  acknowledgedBy: string | null;
+}
+
 export interface Inbox {
   waiting: InboxReply[];
   acknowledged: InboxReply[];
+  conversations: { waiting: InboxConversation[]; acknowledged: InboxConversation[] };
 }
 
 const iso = (v: unknown) => (v instanceof Date ? v : new Date(String(v))).toISOString();
@@ -92,7 +112,48 @@ export async function loadInbox(actor: Actor & { kind: "staff" }, now: Date): Pr
         promise: promiseState(created, acknowledgedAt != null, now),
       };
     });
+    const talks = await tx.query<Record<string, unknown>>(
+      `select c.id, c.window_id, c.kind, c.created_at, c.acknowledged_at,
+              ack.display_name as acknowledged_by, w.stage_variant = 'dificil' as hard_week,
+              st.first_name, st.last_name, sec.name as section_name,
+              coalesce(g.preferred_name, split_part(g.full_name, ' ', 1)) as guardian_name,
+              gs.relationship, wk.number as week_number, wk.ends_on
+         from public.conversation_requests c
+         join public.windows w on w.id = c.window_id
+         join public.weeks wk on wk.id = w.week_id
+         join public.students st on st.id = c.student_id
+         join public.sections sec on sec.id = st.section_id
+         left join public.guardians g on g.id = c.guardian_id
+         left join public.guardian_students gs on gs.guardian_id = c.guardian_id and gs.student_id = st.id
+         left join public.staff ack on ack.id = c.acknowledged_by
+        order by (c.acknowledged_at is null) desc, (w.stage_variant = 'dificil') desc, c.created_at asc`,
+    );
+    const conversations: InboxConversation[] = talks.map((c) => {
+      const endsOn =
+        c.ends_on instanceof Date ? c.ends_on.toISOString().slice(0, 10) : String(c.ends_on);
+      return {
+        id: String(c.id),
+        windowId: String(c.window_id),
+        kind: c.kind as InboxConversation["kind"],
+        hardWeek: Boolean(c.hard_week),
+        studentName: studentShortName(String(c.first_name), String(c.last_name)),
+        sectionName: String(c.section_name),
+        guardianName: String(c.guardian_name ?? ""),
+        relationship: (c.relationship as string | null) ?? null,
+        weekLabel: formatThreadLabel({ number: Number(c.week_number), ends_on: endsOn }),
+        createdAt: iso(c.created_at),
+        acknowledgedAt: c.acknowledged_at ? iso(c.acknowledged_at) : null,
+        acknowledgedBy: (c.acknowledged_by as string | null) ?? null,
+      };
+    });
     return {
+      conversations: {
+        waiting: conversations.filter((c) => !c.acknowledgedAt),
+        acknowledged: conversations
+          .filter((c) => c.acknowledgedAt)
+          .sort((a, b) => b.acknowledgedAt!.localeCompare(a.acknowledgedAt!))
+          .slice(0, 20),
+      },
       waiting: all.filter((r) => !r.acknowledgedAt),
       acknowledged: all
         .filter((r) => r.acknowledgedAt)
@@ -122,6 +183,34 @@ export async function acknowledgeReply(
     );
     if (rows.length > 0) return { acknowledged: true };
     const seen = await tx.maybeOne("select 1 from public.replies where id = $1", [replyId]);
+    if (!seen) throw new Error("not_found");
+    return { acknowledged: false };
+  });
+}
+
+export const acknowledgeConversationInput = z.object({ requestId: z.uuid() });
+
+/**
+ * The tutor confirms they will take up the family's request (a conversation, or the hard
+ * week's proposal). Only the acknowledgement changes (conversation_requests_guard).
+ * Idempotent: a second acknowledgement keeps the first.
+ */
+export async function acknowledgeConversation(
+  actor: Actor & { kind: "staff" },
+  raw: unknown,
+  now: Date,
+): Promise<{ acknowledged: boolean }> {
+  const { requestId } = acknowledgeConversationInput.parse(raw);
+  return withActor(actor, async (tx) => {
+    const rows = await tx.query(
+      `update public.conversation_requests set acknowledged_by = $2, acknowledged_at = $3
+        where id = $1 and acknowledged_at is null returning id`,
+      [requestId, actor.id, now],
+    );
+    if (rows.length > 0) return { acknowledged: true };
+    const seen = await tx.maybeOne("select 1 from public.conversation_requests where id = $1", [
+      requestId,
+    ]);
     if (!seen) throw new Error("not_found");
     return { acknowledged: false };
   });

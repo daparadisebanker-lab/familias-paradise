@@ -1,19 +1,23 @@
 import { AudioPlayButton, Button, EmptyState, Eyebrow, Record, cn } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { formatDateTime, numberWord } from "@/lib/format";
-import { loadInbox, type InboxReply } from "@/lib/replies/inbox";
+import { loadInbox, type InboxConversation, type InboxReply } from "@/lib/replies/inbox";
 import { requestClock } from "@/lib/request-clock";
 
-import { acknowledgeAction } from "./actions";
+import { acknowledgeAction, acknowledgeConversationAction } from "./actions";
 
 export const metadata = { title: "Respuestas" };
 
-/** Family replies waiting for the tutor (E7-03), with the 24-hour promise (E7-04). */
+/**
+ * Family replies waiting for the tutor (E7-03), with the 24-hour promise (E7-04), and the
+ * families who asked for a conversation or accepted a hard week's proposal (first).
+ */
 export default async function Page() {
   const actor = await requireStaff(AREA_ROLES.docente);
   const now = (await requestClock()).now();
   const inbox = await loadInbox(actor, now);
   const n = inbox.waiting.length;
+  const talks = inbox.conversations;
 
   return (
     <main className="flex max-w-[880px] flex-col gap-12 px-6 pt-12 pb-16">
@@ -32,7 +36,20 @@ export default async function Page() {
         </p>
       </header>
 
-      {n === 0 && inbox.acknowledged.length === 0 ? (
+      {talks.waiting.length > 0 ? (
+        <section aria-labelledby="talks" className="flex flex-col">
+          <Eyebrow as="h2" className="pb-3">
+            <span id="talks">Piden conversar con usted</span>
+          </Eyebrow>
+          <ul className="m-0 list-none border-b border-line p-0">
+            {talks.waiting.map((c) => (
+              <ConversationRow key={c.id} request={c} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {n === 0 && inbox.acknowledged.length === 0 && talks.waiting.length === 0 ? (
         <EmptyState title="Todavía no hay respuestas.">
           Cuando una familia responda a la pregunta de la semana, la verá aquí.
         </EmptyState>
@@ -63,7 +80,59 @@ export default async function Page() {
           </ul>
         </section>
       ) : null}
+
+      {talks.acknowledged.length > 0 ? (
+        <section aria-labelledby="talks-done" className="flex flex-col">
+          <Eyebrow as="h2" className="pb-3">
+            <span id="talks-done">Conversaciones atendidas</span>
+          </Eyebrow>
+          <ul className="m-0 list-none border-b border-line p-0">
+            {talks.acknowledged.map((c) => (
+              <ConversationRow key={c.id} request={c} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </main>
+  );
+}
+
+function ConversationRow({ request: c }: { request: InboxConversation }) {
+  const who = `${c.guardianName}${c.relationship ? `, ${c.relationship}` : ""}`;
+  return (
+    <li className="flex flex-col gap-3 border-t border-line py-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="m-0 text-16 font-semibold">
+          {c.studentName} <span className="font-normal text-muted">· {who}</span>
+        </h3>
+        {c.acknowledgedAt ? (
+          <Record>
+            Atendida · {formatDateTime(c.acknowledgedAt)}
+            {c.acknowledgedBy ? ` · ${c.acknowledgedBy}` : ""}
+          </Record>
+        ) : c.hardWeek ? (
+          <Record tone="inherit" className="font-medium text-gp-deep">
+            Semana difícil
+          </Record>
+        ) : null}
+      </div>
+      <p className="m-0 text-[17px]">
+        {c.kind === "acepta_propuesta"
+          ? "Acepta la propuesta que usted le hizo en la ventana."
+          : "Pide hablar con usted esta semana."}
+      </p>
+      <Record>
+        {c.weekLabel} · lo pidió el {formatDateTime(c.createdAt)}
+      </Record>
+      {!c.acknowledgedAt ? (
+        <form action={acknowledgeConversationAction} className="pt-1">
+          <input type="hidden" name="requestId" value={c.id} />
+          <Button type="submit" variant="secondary">
+            Ya lo atiendo
+          </Button>
+        </form>
+      ) : null}
+    </li>
   );
 }
 
