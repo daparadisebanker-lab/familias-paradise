@@ -53,7 +53,8 @@ tutor approves ──► window 'aprobado' ──(send_at reached)──► 'pro
 
 | What | Where | For |
 | --- | --- | --- |
-| `app.delivery_issues(week)` / `deliveryIssues(actor, weekId)` | `0500_delivery.sql`, `src/lib/delivery/issues.ts` | E5-08 screens (tutor: own sections; coordinator and admin: school). Kinds: `sin_canal`, `fallido`, `incierto`, `reintentando`. Copy: `DELIVERY_ISSUE_COPY`. |
+| `app.delivery_issues(week)` / `deliveryIssues(actor, weekId)`, `recentDeliveryIssues(actor, now)` (the two latest started weeks, with `weekNumber`) | `0500_delivery.sql`, `src/lib/delivery/issues.ts` | The one definition of a delivery problem (`app.delivery_issues_in`). Columns: `window_id`, `student_id`, `student_first_name`, `section_name`, `guardian_id`, `guardian_name`, `issue`, `channel`, `attempts`, `error_code`, `since`. Kinds: `sin_autorizacion` (no `datos` consent: never sent until the family answers), `sin_canal` (no authorised WhatsApp and no e-mail; shown from approval on so the office can fix it before Friday), `fallido`, `incierto` (never re-sent automatically), `reintentando` (a retry or the e-mail fallback is waiting after a failed attempt). Readers: the tutor's panel (own section), `/admin/envios` and the office's Pendientes (school). Copy: `DELIVERY_ISSUE_COPY`. |
+| `app.delivery_issue_counts(week)` | `0500_delivery.sql` | `/direccion` attention lines: `(section_name, issue, n)` only, for coordination, leadership and the office. |
 | `getNotificationPreferences` / `setNotificationPreferences` | `src/lib/delivery/preferences.ts` | The `/cuenta` settings screen (Account area). Guardian only; zod-validated. |
 | `markWindowOpened(actor, windowId)` | `src/lib/delivery/access.ts` | E5-06: first open only, via `app.mark_window_opened`. The link page calls it; the window page may call it too (idempotent). |
 | `insertAccessLink(tx, …)` | `src/lib/auth/links.ts` | Any area that needs to issue a personal link inside its own transaction. |
@@ -95,6 +96,19 @@ in WhatsApp Manager.
 E-mail versions of the same three messages: subjects «La ventana de la semana de Valentina» /
 «Las ventanas de la semana de …», «Su enlace nuevo para Familias Paradise», «Su código para
 entrar a Familias Paradise».
+
+### Staff notices (e-mail only)
+
+`STAFF_EMAIL_TEMPLATES` in `src/lib/ports/messenger.ts`; the Messenger refuses them on WhatsApp
+(`templateAllowsChannel`). Rendered by the same `renderEmail` as the family messages, so the
+outbox shows them too. None carries a family's words or a child's content: only counts and a link.
+
+| Template | Sent by | Variables |
+| --- | --- | --- |
+| `recordatorio_captura` | `recordatorio-jueves` (Capture), Thursday, to a tutor with windows still empty | `section`, `count`, `url` |
+| `respuesta_pendiente` | `recordatorio-respuestas` (Replies), hourly, replies close to the 24 h promise | `count`, `url` |
+| `informe_direccion` | `informe-direccion` (Insights), Monday, to coordination and leadership | `week`, `coverage`, `opened`, `replied`, `equity`, `url` |
+| `aviso_semana_dificil` | Drafting, when a capture goes to the hard-week path; to the section tutor | `url` |
 
 ## 4. Signed links (E5-04, E6-09)
 

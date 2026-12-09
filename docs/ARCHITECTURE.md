@@ -53,23 +53,39 @@ Both run `fn` inside one transaction and hand it a `Tx` with `query`, `one` and 
 
 ## 3. Ownership map
 
-One owner per area; touching another area's files means a heads-up to its owner. Shared files (§3.1) change through a small PR of their own.
+One owner per area; touching another area's files means a heads-up to its owner. Shared files (§3.2) change through a small PR of their own.
 
 | Area | Backlog | Routes | Server code | Tables it owns (writes) |
 |---|---|---|---|---|
 | Foundations | E0, E1-01/02, auth primitives of E1-04/05/06 | `/entrar`, `/e/[token]`, `/cuenta` (sign out), `/dev/*`, `/media/*`, `/api/cron/*`, `/offline` | `src/lib/{db,auth,domain,format,ports,jobs}`, `src/components/ui`, `src/proxy.ts` | schema 0001–0006, `sessions`, `auth_codes`, `access_links`, `outbox`, `job_runs`, `audit_log` |
 | Capture | E2 | `/docente/captura` | `src/lib/capture/` | `captures` |
 | Drafting | E3 | (none; runs as jobs) | `src/lib/drafting/`, real Transcriber and Drafter adapters | `draft_runs`, `windows` (draft fields), `window_behind`, `window_flags`, `syllabus_units` |
-| Review | E4 | `/docente/revision`, `/direccion` (coordinator view) | `src/lib/review/` | `approvals`, `approval_delegations`, `psychology_referrals`, `windows` (status) |
-| Delivery | E5 | (job `entregar-ventanas`) | `src/lib/delivery/`, real Messenger adapter | `deliveries`, `access_links` (issue) |
+| Review | E4 | `/docente/revision`, `/docente/panel` (section panel, patterns) | `src/lib/review/` | `approvals`, `approval_delegations`, `psychology_referrals`, `windows` (status), `thread_patterns` (review) |
+| Delivery | E5 | (job `entregar-ventanas`), `/admin/envios` (issue list) | `src/lib/delivery/`, real Messenger adapter | `deliveries`, `access_links` (issue); `app.delivery_issues*` (the one definition of a delivery problem) |
 | Family | E6, E7, E8, E11 | `/`, `/ventana/[id]` (+ `/medio/[kind]`), `/ventana/[id]/responder` (+ `/enviar`), `/hilo/[studentId]` | `src/lib/family/` | `replies` (+ audio under `respuestas/<windowId>/` in the MediaStore), `conversation_requests`, `windows.opened_at` (via `app.mark_window_opened`); schema 0600 adds `thread_patterns`, `students.family_pronoun`, `sections.tutor_title` |
-| Tutor replies | E7-03/04 | `/docente/respuestas` | `src/lib/replies/` | `replies` (acknowledge) |
+| Tutor replies | E7-03/04 | `/docente/respuestas` | `src/lib/replies/` | `replies` (acknowledge), `conversation_requests` (acknowledge) |
 | Student | E9 | `/estudiante` | `src/lib/student/` | `student_submissions`, `mapa_goals` |
 | Account and admin | E1-03, E1-07…E1-10, E12 | `/cuenta`, `/admin` | `src/lib/admin/`, `src/lib/consent/` | `consents`, roster tables, `weeks`, `week_markers` |
-| Leadership | E12, E14 | `/direccion`, `/docente/panel` | `src/lib/insights/` | none (reads via `app.week_coverage`, `app.equity_gaps`) |
+| Leadership | E12, E14 | `/direccion` | `src/lib/insights/` | none (reads via the 0800 functions, `app.review_late_sections` and `app.delivery_issue_counts`) |
 | Assistant | E10 | later | later | later |
 
-### 3.1 Shared files (change with care, small PRs)
+### 3.1 Seams between areas (closed in the integration branch)
+
+Each seam has a test that crosses it; the weekly loop as a whole runs in a browser in `tests/e2e/weekly-loop.e2e.mjs`.
+
+| Seam | How it is connected | Proof |
+|---|---|---|
+| Capture → Drafting | The upload route calls `after(processCapture)`; the `redactar-capturas` sweep (every 5 min) drafts anything missed. Media (photo, drawing, the child's voice) is copied to the window by the pipeline, gated by consent. | `tests/drafting/seams.test.ts`, e2e |
+| Review → Drafting | An edit or accepted suggestion records a «revisar» request; `after(processReviewRequest)` re-checks it (job `revisar-edicion`, keyed by window and content hash), the sweep resolves leftovers. «Volver a grabar» walks the window back to `capturado` and links `/docente/captura?estudiante=<id>`, which preselects that student. | `tests/drafting/seams.test.ts`, `tests/capture/screen.test.ts`, e2e |
+| Student → Drafting → Review | `sendToTutor` returns the window; `after(processStudentWindow)` runs the checks (sensitive topics included) without rewriting the text. Review shows the student's authorship and a decline with `tutor_may_send_line`. Child words (`ChildWordsCapture`) are mounted in review for Global Primary and re-check an already drafted window. | `tests/student/review-seam.test.ts`, `tests/student/goals-codes-words.test.ts`, e2e |
+| Review → Delivery → Family → Tutor inbox | Approval gate in the database; the Friday job sends one message per guardian (siblings together); the family reply and the hard-week `conversation_requests` reach `/docente/respuestas`, hard weeks first, each acknowledged once. | `tests/delivery/*`, `tests/replies/inbox.test.ts`, e2e |
+| Consent → Family | `(familia)` layout, pages and actions call `requireConsentedGuardian()`; route handlers use `consentedGuardianOrNull()`. Media goes through `app.window_media_allowed` on every read, so a revocation hides the photo at once. | `tests/consent/media-seams.test.ts`, e2e |
+| Delivery problems | One definition: `app.delivery_issues_in`. Tutors see their section's in the panel, the office the school's at `/admin/envios` (and in Pendientes), leadership only counts (`app.delivery_issue_counts`). | `tests/review/panel.test.ts`, `tests/insights/insights.test.ts`, `tests/delivery/account-seams.test.ts` |
+| Patterns → Family thread | Tutors approve, dismiss or withdraw proposed `thread_patterns` in the panel; families see approved ones only. | `tests/review/panel.test.ts` |
+| Roster → Family copy | `students.family_pronoun` and `sections.tutor_title` are set in `/admin` and by CSV import (`pronombre`, `tutor_titulo`; an empty cell keeps the stored value). | `tests/admin/import.test.ts`, `tests/admin/console.test.ts` |
+| Jobs → Cron | Every job in `JOBS` has a `vercel.json` schedule and a row in `docs/DELIVERY.md` §6. | `tests/lib/job-schedule.test.ts` |
+
+### 3.2 Shared files (change with care, small PRs)
 
 `src/lib/db/*`, `src/lib/auth/*`, `src/lib/env.ts`, `.env.example`, `src/lib/domain/enums.ts`, `src/lib/domain/window-state.ts` (and `app.window_transitions` with it), `src/components/ui/*`, `src/app/globals.css`, `src/app/layout.tsx`, `src/proxy.ts`, `next.config.ts`, `package.json` / `pnpm-lock.yaml`, `tests/helpers/*`, `tests/rls/tables.ts`, `src/seed/*`.
 
@@ -117,14 +133,14 @@ To add a real adapter: implement the interface in the port's file (or a sibling)
 
 `src/lib/jobs/run.ts` → `runJob(job, key, fn)` claims a `job_runs` row for `(job, key)`; a second run with the same key returns `skipped` unless the first one failed. Keys are the Lima date or week, so a retry from the scheduler cannot send twice. Jobs run under `asSystem`.
 
-`/api/cron/[job]` checks `Authorization: Bearer $CRON_SECRET` (constant-time) and runs a job from `JOBS` in `src/lib/jobs/index.ts`. Registered: `entregar-ventanas` (E5-02, real: every five minutes, acts from Friday 16:00 Lima) and `recordatorio-jueves` (E2-08, placeholder). Schedules are in `vercel.json`, in UTC (Lima is UTC−5 all year); `docs/DELIVERY.md` §6 lists them and the jobs still to be added.
+`/api/cron/[job]` checks `Authorization: Bearer $CRON_SECRET` (constant-time) and runs a job from `JOBS` in `src/lib/jobs/index.ts`: `entregar-ventanas`, `redactar-capturas`, `recordatorio-jueves`, `recordatorio-respuestas`, `informe-direccion` and `retencion-audio`. Each one carries its schedule in a comment; `vercel.json` holds the schedules (UTC; Lima is UTC−5 all year) and `docs/DELIVERY.md` §6 explains them; `tests/lib/job-schedule.test.ts` keeps the three in step. Work that should not wait for the next sweep (drafting a fresh capture, re-checking an edit or a student's text) also runs right after the response with `after()`; it is best effort, and the sweep is the backstop. In demo mode `/dev` runs any job on demand at the browser's demo time.
 
 ## 7. Areas, routes and guards
 
 | Area | Path | Guard (in `layout.tsx`) | Who |
 |---|---|---|---|
 | Access | `(acceso)/entrar`, `(acceso)/e/[token]` | none | anyone |
-| Family | `(familia)/`, `ventana/[id]`, `ventana/[id]/responder`, `hilo/[studentId]` | `requireGuardian()` | verified guardians |
+| Family | `(familia)/(inicio)`, `ventana/[id]`, `ventana/[id]/responder`, `hilo/[studentId]` | `requireConsentedGuardian()` (consent step first) | verified guardians who answered the consent step |
 | Account | `/cuenta` | `getActor()` signed in | anyone signed in |
 | Teacher | `/docente/*` | `requireStaff(AREA_ROLES.docente)` | teacher, tutor, coordinator, psychology |
 | Leadership | `/direccion` | `requireStaff(AREA_ROLES.direccion)` | coordinator, leadership |
@@ -134,14 +150,14 @@ To add a real adapter: implement the interface in the port's file (or a sibling)
 
 Signed-out people are redirected to `/entrar`; signed-in people in the wrong area get a 404 (`notFound()`), not a hint that the area exists. Pages that load a record by id must also read it under `withActor` and `notFound()` when RLS returns nothing.
 
-**Keep `loading.tsx` inside each area, never at the root.** A loading boundary makes the response stream before what it wraps has run. The area guards live in the area `layout.tsx`, above the area's `loading.tsx`, so they answer with real 307 and 404 statuses; a root boundary would turn them into a 200 with a meta refresh. A `notFound()` from a page (inside the boundary) streams a 200 with the not-found screen and `noindex`: the same response for another family's id and for an id that does not exist, so nothing leaks. If a route needs a real 404 status, do the check in a layout above the boundary.
+**Keep `loading.tsx` inside each area, never at the root.** A loading boundary makes the response stream before what it wraps has run. The area guards live in the area `layout.tsx`, above the area's `loading.tsx`, so they answer with real 307 and 404 statuses; a root boundary would turn them into a 200 with a meta refresh. In the family area the boundaries sit one level lower: Inicio is in the route group `(familia)/(inicio)` with its own `loading.tsx`, and `ventana/[id]/layout.tsx` and `hilo/[studentId]/layout.tsx` check the id under the guardian's RLS (`familyWindowExists`, `familyStudentExists`) and call `notFound()` before their `loading.tsx` streams. Another family's window, media, thread or reply page, and an id that does not exist, all answer the same real 404 (`tests/e2e`). Do the same for any new route that loads a record by id.
 
 Each placeholder page names its backlog items; replace the `Placeholder` with the real screen. Families see `FamilyScreen` (560 px column, `data-stage` for the stage colour); staff see `StaffShell`.
 
 ## 8. Design system in code
 
 - Tokens: `design/tokens.css` (imported in `globals.css` in `layer(base)`) and the Tailwind v4 `@theme` in `globals.css`, which resets every namespace so only the guide's values exist: the palette, type sizes 11–76, spacing on a 4 px base, `rounded-sm` = 2 px, no shadows. Stage colours are backgrounds only.
-- Fonts: `next/font/local` with the vendored Latin woff2 files (`src/app/fonts/`, OFL), exposed as `--font-cormorant` (voice), `--font-hanken` (ui), `--font-dm-mono` (mono). D-11 may swap Hanken for Uncut Sans: change `src/app/fonts.ts` only.
+- Fonts: `next/font/local` with the vendored Latin woff2 files (`src/app/fonts/`, OFL), exposed as `--font-cormorant` (voice), `--font-hanken` (ui), `--font-dm-mono` (mono). D-11 may swap Hanken for Uncut Sans: change `src/app/fonts.ts` only. **No family is preloaded** (decision and reasons in `src/app/fonts.ts`): preload applies to every file of a family, ~165 KB on every route; with `display: swap` text paints at once and the browser fetches only the faces in use. Measured by the e2e suite on a V01 window with a photo, cold cache, production build: about 293 KB before the photo (HTML, CSS, JS and seven faces, ~123 KB of them fonts), under the 300 KB budget but close; a new face or a large client component will cross it, and the e2e check will fail.
 - Components: `src/components/ui/`, imported from `@/components/ui`. Every one is shown at `/dev/galeria`; `/dev/galeria/ventana` renders V01 from components (`?foto=0` for the no-photo variant) and matches `design/reference` at 390 px.
 - Motion: one animation only, the window opening (`WindowHero`, once per visit via `sessionStorage`, off with `prefers-reduced-motion`). The name block's rise is part of it.
 - Interface copy: Spanish (es-PE), "usted", no exclamation marks, no emoji. Dates and times through `src/lib/format` (America/Lima, es-PE).
@@ -168,9 +184,17 @@ db.clock.set("2027-05-28T16:00:00-05:00");
 | `tests/auth` | codes (expiry, attempts, rate limits, unknown destinations), links, sessions, verification |
 | `tests/format`, `tests/lib` | Lima formatting, logging scrubber, media signing, env and demo gate, jobs |
 
-Write tests for your area next to these (`tests/<area>/…`). An RLS change without a refused-case test will not be merged. `pnpm test:e2e` is a placeholder: browser tests (Playwright) come with the first real screens.
+Write tests for your area next to these (`tests/<area>/…`). An RLS change without a refused-case test will not be merged.
 
-CI: `.github/workflows/familias.yml` runs on changes under `familias/**`: frozen install, typecheck, lint, `format:check`, test, build.
+`pnpm test:e2e` runs `tests/e2e/run.mjs`: it starts the production build (building first if there is none; `E2E_BUILD=1` forces a rebuild after code changes) in demo mode on a free port with a throw-away PGlite database under `.data/` and fixture adapters, then runs every `tests/e2e/*.e2e.mjs` in a real Chromium (Playwright, pre-installed in the environment and installed outside the lockfile in CI; never an app dependency). Each script resets the demo data first.
+
+| Script | What it proves |
+|---|---|
+| `weekly-loop.e2e.mjs` | Spec §15 with the demo clock: dictated captures drafted on their own, the classmate flag, the sensitive path with no draft, a student's own text, Friday review (fix, bulk approval without the flagged ones, the hard week by hand), the 4:00 p. m. job (one message per guardian, siblings together, nothing unapproved, idempotent), the family link, the window opening once, a text reply, the tutor inbox (reply and hard-week request acknowledged), guardian B refused by URL with real 404s, consent revoked → photo gone, leadership counts without content, the 300 KB budget |
+| `navigation.e2e.mjs` | Every `/dev` persona reaches each of its areas; the staff nav lists every staff page at 44 px; families reach Inicio, the thread and their account; `/entrar` links `/clase`; unknown ids are 404 |
+| `capture.e2e.mjs` | The capture screen with a fake microphone: upload, offline queue, retries without duplicates, consent, keyboard, permission denied, Early Years |
+
+CI: `.github/workflows/familias.yml` runs on changes under `familias/**`: frozen install, typecheck, lint, `format:check`, test, the drafting evaluation (`scripts/drafting/eval.ts`, fixture drafter), build, then the e2e suite.
 
 ## 10. Environment variables
 
@@ -199,7 +223,7 @@ Vendor keys (Anthropic, WhatsApp, speech-to-text, monitoring) are added by the a
 
 ## 11. Demo mode
 
-`FAMILIAS_DEMO=1` turns on `/dev`: persona switcher (sign in as any seeded guardian, student or staff member without a code), time travel (sets the demo clock; Lima wall-clock), the outbox (codes and links the fixture Messenger "sent"), the component gallery and a reset (PGlite only: deletes the local database and media and reseeds on next request).
+`FAMILIAS_DEMO=1` turns on `/dev`: persona switcher (sign in as any seeded guardian, student or staff member without a code, straight into any area of their role; a refused sign-in such as an unverified link is shown there), time travel (one click to each moment of the demo week, or any Lima wall-clock time; per browser), every scheduled job on demand at that browser's demo time (same `runJob` and keys as cron), the outbox (codes and links the fixture Messenger "sent"), the component gallery and a reset (PGlite only: deletes the local database and media and reseeds on next request). `familias/README.md` walks the weekly loop by hand.
 
 Three gates keep it out of production: `isDemo()` in `src/lib/env.ts` refuses demo in a production runtime with a `DATABASE_URL` unless `FAMILIAS_DEMO_ALLOW_REAL_DATABASE=1`; `src/proxy.ts` 404s `/dev` when demo is off; every `/dev` layout, page and action calls `requireDemo()`. Seed data is fictional (`src/seed/data.ts`): no real person, staff name, figure or claim.
 
@@ -223,23 +247,26 @@ The build follows each recommendation until the school decides otherwise.
 | D-02 | Pilot scope | Seed has one section per stage; nothing limits sections in code | Admin (which sections are active) |
 | D-03 | Delivery channel | WhatsApp link to the web app, e-mail fallback; consent and opt-in for WhatsApp enforced by `deliveries_guard` | Delivery |
 | D-04 | Photo policy | Image consent required by trigger; private media, no download, short signed URLs | Capture, Family |
-| D-05 | Teacher time | Thursday reminder job placeholder; Friday review; specialist teachers can capture (role `teacher` is in `/docente`) | Capture, Review |
+| D-05 | Teacher time | Thursday 9:00 a. m. reminder to tutors with windows still empty; review closes Friday 3:00 p. m.; specialist teachers can capture (role `teacher` is in `/docente`) | Capture, Review |
 | D-06 | Hard-news protocol | `dificil` windows never get automatic drafts; tutor writes them; approvers can refer to Psicología | Drafting, Review |
 | D-07 | Secondary authorship | `student_submissions`; the tutor approves like any other window | Student, Review |
 | D-08 | Assistant name and persona | Not built | Assistant |
 | D-09 | Vendors and data location | Supabase and Vercel; transcription and LLM behind ports with fixtures only | Drafting |
-| D-10 | Retention | Not enforced yet; the data model supports deleting capture audio (`captures.audio_path`) | Account and admin (retention job) |
+| D-10 | Retention | `retencion-audio` runs daily in `simulacion` (counts only) until counsel confirms and the office sets `activo` | Account and admin (retention job) |
 | D-11 | Brand typeface | Hanken Grotesk | `src/app/fonts.ts` |
 | D-12 | Budget and owner | Not built; cost per window belongs to `draft_runs` (E3-08) | Drafting, Leadership |
 
 ## 13a. Open items
 
 - Staff SSO with school accounts (E1-05): staff sign in with a one-time code to their school e-mail until SSO is chosen. The session model does not change.
-- Real adapters for every port (§5) and the `vercel.json` cron schedule (§6).
+- Real adapters for every port (§5); none has run against a live service. `familias/README.md` lists them.
 - Roster import (E1-03) before any real data, and legal items L-01…L-05 before real families.
 - Error monitoring vendor (E0-07): `Monitor` is console only.
 - Install prompt for the PWA (E0-09): manifest, icons, service worker and offline page exist; the prompt does not.
-- Family seams (migration 0600). **Tutor inbox (E6-10, E7-03):** read `public.conversation_requests` (one row per guardian, window and `kind`: `conversacion` = "Hablar con su tutora esta semana", `acepta_propuesta` = accepts the hard-week «propuesta»); `student_id` is set from the window; acknowledge with `acknowledged_by = <self>, acknowledged_at = now()` (section staff only, nothing else may change). **Pattern proposer (E8-02):** insert into `public.thread_patterns` with `status = 'propuesto'`, `proposed_by = 'system'` as `service_role`; a section tutor approves with `status = 'aprobado', reviewed_by = <self>`. Families see only approved rows. No UI for proposing or reviewing patterns exists yet. **Roster/admin:** `students.family_pronoun` (`el`/`ella`) and `sections.tutor_title` (`tutora`/`tutor`/`maestra`/`maestro`) drive gendered copy; null gives neutral wording.
+- **Pattern proposer (E8-02).** Tutors review proposed `thread_patterns` in the panel, but nothing proposes them yet: the proposer (insert `status = 'propuesto'`, `proposed_by = 'system'` as `service_role`) is not built.
+- **A declined student's tutor line alone.** Review shows the student's choice (`tutor_may_send_line`); sending a window with only the tutor's line is not built.
+- **Sensitive-topic lexicon.** Keyword based (`src/lib/drafting/lexicons.ts`); it misses paraphrases such as «mi papá se fue de la casa». The tutor's review is the backstop; widen the lexicon with Psicología before a pilot.
+- **Insights duplicates.** Section rows on `/direccion` still count failed and channel-less deliveries with their own definition in `0800` (`insights_rows`); the attention lines use `app.delivery_issue_counts`. Move the section rows onto it.
 
 ## 13b. Student authorship and leadership insights (E9, E12)
 
@@ -247,14 +274,14 @@ The build follows each recommendation until the school decides otherwise.
 
 **What a student's send emits (E9-01).** `student_submissions.status = 'enviado'`, `share_with_family = true`, `window_id` and `sent_at` set by the trigger, and the week's window in `borrador` with `drafted_by = 'student'`, `stage_variant = 'global_secondary'`, moment, question and `observed_on` copied, author = section tutor. An existing pipeline window is walked to `borrador` through `app.window_transitions` (the state machine is unchanged). A `dificil` window is never touched (the submission stays unlinked, the student sees "con tutoría"); a delivered window refuses (`submission_locked`). Withdraw (`retirado`) moves a student-drafted window to `descartado`. Decline: `declined_at`, `share_with_family = false`, no window, the draft text cleared, `tutor_may_send_line` records whether the tutor may send their own line alone. Student progress is read through `app.student_week_progress()`.
 
-**Seams for other areas.** Drafting: run the checks (including the sensitive-topic route) on `drafted_by = 'student'` `borrador` windows without rewriting the student's text. Review: show `declined_at` / `tutor_may_send_line` from `student_submissions` and the student's authorship. Capture/review (E9-02): mount `src/components/student/ChildWordsCapture.tsx` (server action `src/lib/student/child-words-action.ts`). Docente nav: link `/docente/estudiantes`. Sign-in page: link `/clase` for students.
+**Seams for other areas** (all connected; §3.1): Drafting checks `drafted_by = 'student'` windows without rewriting them; Review shows authorship and the decline; `ChildWordsCapture` is mounted in review; the docente nav links `/docente/estudiantes` and `/entrar` links `/clase`.
 
 **Insights (E12-02, E12-04, E14-07).** `/direccion` reads only the security-definer functions in 0800 (counts per week and section; see SECURITY_MODEL §4). Coordinators see their `coordinator_stages`; leadership all stages. The weekly report job `informe-direccion` (Monday, `reportJobKey`) sends each coordinator and leader an aggregate-only e-mail through the Messenger port (template `informe_direccion`), idempotent per week and recipient. Cost sums recorded `draft_runs.cost_usd_micros` for windows of weeks sent in the month, against `FAMILIAS_MONTHLY_COST_CEILING_USD` when set; no price is assumed.
 
 ## 13c. Account, consent and admin: seams for other areas (0100)
-- **Consent gate (E1-07).** `requireConsentedGuardian()` in `src/lib/consent/guard.ts` works like `requireGuardian()` but sends the guardian to `/cuenta/autorizaciones?desde=acceso` while any consent text in force is unanswered for a verified child, or the `datos` consent is missing. It is not wired yet: the Family owner replaces `requireGuardian()` with it in `src/app/(familia)/layout.tsx` (one line) and in family server actions.
-- **Media consent.** `app.window_media_allowed(window_id, 'foto' | 'dibujo' | 'audio')` answers whether the caller may see a window's media now (section staff always; families and students only on delivered windows while imagen, or voz for audio, is in force). The Family and Media owners call it before signing a media URL, so a revocation takes effect on the next read.
+- **Consent gate (E1-07).** `requireConsentedGuardian()` in `src/lib/consent/guard.ts` works like `requireGuardian()` but sends the guardian to `/cuenta/autorizaciones?desde=acceso` while any consent text in force is unanswered for a verified child, or the `datos` consent is missing. Wired in the `(familia)` layout, every family page and action; route handlers use `consentedGuardianOrNull()`. `/cuenta/autorizaciones` uses `requireGuardian()`, so there is no loop.
+- **Media consent.** `app.window_media_allowed(window_id, 'foto' | 'dibujo' | 'audio')` answers whether the caller may see a window's media now (section staff always; families and students only on delivered windows while imagen, or voz for audio, is in force). The family window and the media route call it on every read, so a revocation takes effect on the next read.
 - **Delivery.** `deliveries_require_data_consent` refuses a delivery without the guardian's `datos` consent for that child (`consent_required: datos`). Channel and quiet hours are in `notification_preferences` (`guardian_id`, `channel` `whatsapp`|`email`, `quiet_hours_start`, `quiet_hours_end`, Lima wall-clock `time`); the Delivery owner reads them under `asSystem` when scheduling.
-- **Retention job (D-10).** `retencion-audio` is registered in `JOBS` (key: Lima date). It runs in `simulacion` (counts only) until the office sets `activo`, which the database allows only with a recorded legal confirmation. It still needs a `vercel.json` schedule (§6).
+- **Retention job (D-10).** `retencion-audio` runs daily at 3:17 a. m. Lima (key: Lima date). It runs in `simulacion` (counts only) until the office sets `activo`, which the database allows only with a recorded legal confirmation.
 - **Roster import (D-01).** CSV import is built; the SIEWEB adapter seam is in `docs/ROSTER_IMPORT.md`.
 - **Data requests.** `data_requests` holds deletion requests (resolved by hand) and a record of each data download.

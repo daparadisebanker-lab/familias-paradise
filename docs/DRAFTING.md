@@ -58,11 +58,29 @@ Question bank (E3-09): `question-bank.ts`, **placeholder** entries marked
 |---|---|---|
 | `processCapture(captureId, { trigger })` | one capture through the whole flow | `runJob("redactar-captura", captureId)`: a second call while running or after success is `skipped`; after a failure it runs again |
 | `processStudentWindow(windowId)` | Global Secondary: checks on the student's text (window in `borrador`, `drafted_by = 'student'`) | `runJob("revisar-ventana-estudiante", "<windowId>:<md5 of moment|question>")`: an edit by the student is checked again, a retry is not |
-| `processPending({ limit })` = job **`redactar-capturas`** in `JOBS` | releases claims stuck in `running` for > 10 min, then every capture waiting (`capturado`/`transcrito`, fewer than 3 error runs) and every student window in `borrador` | job key = Lima minute (`sweepKey`) |
+| `processReviewRequest(windowId, { trigger })` | the tutor edited the window or accepted a suggestion in review: resolves the open «revisar» request by re-running the checks on the tutor's text (never rewriting it) | `runJob("revisar-edicion", "<windowId>:<app.window_content_hash>")`: the same text is checked once, a new edit again |
+| `processPending({ limit })` = job **`redactar-capturas`** in `JOBS` | releases claims stuck in `running` for > 10 min, then every capture waiting (`capturado`/`transcrito`, fewer than 3 error runs), every student window in `borrador` and every open «revisar» request | job key = Lima minute (`sweepKey`) |
 
-Call `processCapture` right after a capture is stored (for example in `after()` in the
-capture server action) and let the job catch anything missed. The cron schedule is not set
-here (Delivery owns `vercel.json`); every 5 minutes is enough.
+Where they are called: the capture upload route (`/docente/captura/subir`) runs
+`after(processCapture)`; the student's send runs `after(processStudentWindow)`; the review's
+edit and accept-suggestion actions, and the child-words action on an already drafted window,
+run `after(processReviewRequest)`. `after()` is best effort (it runs once the response is sent;
+a crash or a cold stop can drop it), so the sweep, every 5 minutes in `vercel.json`, is the
+backstop. Everything is idempotent, so the two never draft twice.
+
+**Re-record («Volver a grabar», `regrabar`).** The review records a `regrabar` request; the
+next capture for that student and week resolves it (`src/lib/capture/service.ts`) and walks
+the window back to `capturado` (`borrador`/`marcado`/`listo → capturado`, in both
+`app.window_transitions` and `window-state.ts`), so it is drafted again from the new
+recording. A hard week is never walked back. The review links the tutor straight to
+`/docente/captura?estudiante=<id>`, which preselects that student.
+
+**School records (`src/lib/drafting/records.ts`).** `loadRecords(tx, …)` reads, in the
+caller's transaction, what a draft and a re-check may draw on: the section roster (for the
+«otro estudiante» check), staff first names (a signature is not another student), the
+syllabus units for the observed day, the goals the student shared with the family and the
+month's Ruta de familias practice. The pipeline and the re-check use the same function, so
+a draft and its re-check see the same records.
 
 Every write is a compare-and-set on the window: `transcrito → borrador` only if still
 `transcrito` (for student text: only if the moment and question are unchanged), then the
