@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Docente: viernes, revisar y aprobar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.row{font:inherit;text-align:left;width:100%;box-sizing:border-box;border:0;border-top:1px solid #D8D3C5;padding:16px 12px;display:grid;grid-template-columns:112px 1fr 40px 40px 40px 128px;gap:12px;align-items:center;color:#28282B;cursor:pointer}
+.row:hover{background:#FAF7EF}
+.m{font-family:'DM Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5D61}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F1ECE0; color: #28282B; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.5; padding: 0 48px 48px; display: flex; flex-direction: column">
+
+<div style="height: 64px; display: flex; align-items: center; justify-content: space-between">
+<div style="font-size: 16px; font-weight: 600; letter-spacing: -0.01em">Paradise · Docentes</div>
+<div class="m" style="font-weight: 500; letter-spacing: 0.1em">Vie 21 may · 2:40 p. m. · se envían a las 4:00 p. m.</div>
+</div>
+
+<div style="padding-top: 32px; display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 720px">
+<div class="m" style="display: flex; align-items: center; gap: 8px; font-weight: 500; letter-spacing: 0.1em"><span style="width: 20px; height: 1px; background: currentColor; display: block"></span>4.º B · semana 12 · Prof. Lucía M.</div>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 60px; font-weight: 600; line-height: 0.98; letter-spacing: -0.03em">Dieciocho ventanas, una revisión.</h1>
+<div style="font-size: 18px; color: #5A5D61">Usted ya vio los momentos durante la semana. Hoy solo confirma que cada ventana dice algo verdadero.</div>
+</div>
+<div style="display: flex; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 60px; font-weight: 600; line-height: 1">{{ nOk }}</div><div class="m">Pasan los tres controles</div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 60px; font-weight: 600; line-height: 1; color: #A82A2F">{{ nFlag }}</div><div class="m">Por revisar</div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 60px; font-weight: 600; line-height: 1">1</div><div class="m">La escribe usted</div></div>
+</div>
+</div>
+
+<div style="margin-top: 48px; display: flex; gap: 48px; align-items: flex-start">
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+<div class="m" style="display: grid; grid-template-columns: 112px 1fr 40px 40px 40px 128px; gap: 12px; padding: 0 12px 12px">
+<span>Estudiante</span><span>El momento, en borrador</span><span title="Hecho concreto">Hecho</span><span title="Aprendizaje vinculado">Apr.</span><span title="Pregunta abierta">Preg.</span><span>Estado</span>
+</div>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<button type="button" class="row" onClick="{{ r.pick }}" aria-pressed="{{ r.pressed }}" style="background: {{ r.bg }}">
+<span style="font-weight: 600">{{ r.name }}</span>
+<span style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; font-weight: 500; line-height: 1.2">{{ r.text }}</span>
+<span style="width: 12px; height: 12px; box-sizing: border-box; display: block; background: {{ r.c1bg }}; border: 2px solid {{ r.c1bd }}"></span>
+<span style="width: 12px; height: 12px; box-sizing: border-box; display: block; background: {{ r.c2bg }}; border: 2px solid {{ r.c2bd }}"></span>
+<span style="width: 12px; height: 12px; box-sizing: border-box; display: block; background: {{ r.c3bg }}; border: 2px solid {{ r.c3bd }}"></span>
+<span class="m" style="color: {{ r.stColor }}; font-weight: 500">{{ r.status }}</span>
+</button>
+</sc-for>
+<div class="m" style="border-top: 1px solid #D8D3C5; padding: 16px 12px 0">Y diez más que pasan los tres controles · ■ cumple · □ falta</div>
+</div>
+
+<div style="flex: none; width: 400px; box-sizing: border-box; background: #FAF7EF; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+<div class="m" style="display: flex; align-items: center; gap: 8px; font-weight: 500; letter-spacing: 0.1em"><span style="width: 20px; height: 1px; background: currentColor; display: block"></span>Así la recibe la familia</div>
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 48px; font-weight: 600; line-height: 0.95; letter-spacing: -0.02em">{{ pName }}</div>
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-weight: 600; line-height: 1.15">{{ pText }}</div>
+<div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #D8D3C5; padding-top: 12px">
+<div class="m">Lo que hay detrás</div>
+<div style="font-size: 15px">{{ pLearn }}</div>
+</div>
+<div style="background: #28282B; color: #F1ECE0; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+<div class="m" style="color: #DAD6CB">Pregunta para la cena</div>
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 24px; font-weight: 500; line-height: 1.15">{{ pQuestion }}</div>
+</div>
+<sc-if value="{{ pHasFlag }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FBE9C8; color: #4A2F00; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-weight: 600">{{ pFlag }}</div>
+<div style="font-size: 15px">{{ pHelp }}</div>
+<button type="button" onClick="{{ fix }}" style="align-self: flex-start; font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 0 16px; border: 0; border-radius: 2px; background: #28282B; color: #F1ECE0">{{ pFixLabel }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ pIsOk }}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 14px; color: #1F4A38; display: flex; align-items: center; gap: 8px"><span style="flex: none; width: 12px; height: 12px; background: #75BC9C; display: block"></span>Un hecho que se puede ver, un aprendizaje y una pregunta abierta.</div>
+</sc-if>
+</div>
+
+</div>
+
+<div style="margin-top: auto; padding-top: 48px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<sc-if value="{{ notApproved }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ approve }}" style="font: inherit; font-weight: 600; min-height: 56px; padding: 0 32px; border: 0; border-radius: 2px; background: #28282B; color: #F1ECE0">{{ approveLabel }}</button>
+</sc-if>
+<sc-if value="{{ approved }}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 56px; padding: 0 24px; background: #75BC9C; display: flex; align-items: center; font-weight: 600">{{ approvedLabel }}</div>
+</sc-if>
+<div class="m" style="max-width: 560px; line-height: 1.6">Nada llega a una familia sin su aprobación. Lo que no apruebe hoy no se envía: se queda para el lunes.</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1340}}'>
+class Component extends DCLogic {
+renderVals() {
+var self = this;
+var st = this.state || {};
+var fixed = st.fixed || {};
+var sel = st.sel || 'Camila R.';
+var Q = function (s) { return '«' + s + '»'; };
+var data = [
+{ name: 'Valentina Q.', text: 'Explicó el gráfico de las plumas a toda la clase, sin leer sus apuntes.', c: [1, 1, 1], learn: 'Matemática · representar datos en un gráfico de barras.', q: Q('¿Qué descubriste al medir las plumas?') },
+{ name: 'Samuel T.', text: 'Trabajó muy bien esta semana.', c: [0, 1, 1], learn: 'Comunicación · escribir un texto instructivo.', q: Q('¿Qué instrucción fue la más difícil de escribir?'), flag: 'Adjetivo sin hecho: «muy bien».', help: '¿Qué hizo exactamente, qué día y con qué? Treinta segundos más bastan.', fixLabel: 'Regrabar 30 s', fixText: 'El martes reescribió tres veces el paso 4 de su receta hasta que un compañero pudo seguirlo.' },
+{ name: 'Camila R.', text: 'Ayudó a Joaquín a terminar su maqueta cuando él se atrasó.', c: [1, 1, 1], learn: 'Ciencia y Tecnología · maqueta del ciclo del agua.', q: Q('¿Cómo supiste que alguien necesitaba ayuda?'), flag: 'Nombra a otro estudiante.', help: 'La ventana habla solo de su hijo o hija. Sugerencia: «Ayudó a un compañero a terminar su maqueta cuando se atrasó.»', fixLabel: 'Aceptar la sugerencia', fixText: 'Ayudó a un compañero a terminar su maqueta cuando se atrasó.' },
+{ name: 'Joaquín P.', text: 'Midió tres veces la sombra del poste antes de anotar el dato.', c: [1, 1, 1], learn: 'Ciencia y Tecnología · medir y registrar con precisión.', q: Q('¿Por qué mediste tres veces?') },
+{ name: 'Ariana L.', text: 'Reescribió su conclusión después de escuchar una objeción.', c: [1, 1, 1], learn: 'Comunicación · argumentar y revisar un texto.', q: Q('¿Qué te hizo cambiar de idea?') },
+{ name: 'Bruno M.', text: 'Semana difícil. Sin borrador automático.', c: [2, 2, 2], hard: true, learn: 'Esta ventana no tiene borrador: la escribe usted, palabra por palabra.', q: 'La pregunta también la decide usted.' },
+{ name: 'Emilia F.', text: 'Organizó el turno de riego del huerto sin que nadie se lo pidiera.', c: [1, 1, 1], learn: 'Desarrollo Personal · Carácter: cumplir un cargo.', q: Q('¿Cómo decidiste a quién le tocaba?') },
+{ name: 'Nicolás A.', text: 'Encontró su error en la tabla de datos y lo corrigió solo.', c: [1, 1, 1], learn: 'Matemática · organizar datos en tablas.', q: Q('¿Cómo te diste cuenta del error?') }
+];
+var nFlag = 0;
+var rows = data.map(function (d) {
+var isFixed = !!fixed[d.name];
+var flagged = !!d.flag && !isFixed;
+if (flagged) nFlag++;
+var c = isFixed ? [1, 1, 1] : d.c;
+var box = function (v) { return v === 1 ? ['#75BC9C', '#75BC9C'] : v === 0 ? ['transparent', '#A82A2F'] : ['transparent', 'transparent']; };
+return {
+name: d.name, text: isFixed ? d.fixText : d.text, d: d, flagged: flagged,
+pick: function () { self.setState({ sel: d.name }); },
+pressed: d.name === sel ? 'true' : 'false',
+bg: d.name === sel ? '#FAF7EF' : 'transparent',
+c1bg: box(c[0])[0], c1bd: box(c[0])[1], c2bg: box(c[1])[0], c2bd: box(c[1])[1], c3bg: box(c[2])[0], c3bd: box(c[2])[1],
+status: d.hard ? 'La escribe usted' : flagged ? 'Por revisar' : 'Lista',
+stColor: flagged ? '#A82A2F' : d.hard ? '#28282B' : '#1F4A38'
+};
+});
+var cur = rows.filter(function (r) { return r.name === sel; })[0] || rows[0];
+var nOk = 17 - nFlag;
+return {
+rows: rows, nOk: String(nOk), nFlag: String(nFlag),
+pName: cur.name, pText: cur.text, pLearn: cur.d.learn, pQuestion: cur.d.q,
+pHasFlag: cur.flagged, pIsOk: !cur.flagged && !cur.d.hard,
+pFlag: cur.d.flag || '', pHelp: cur.d.help || '', pFixLabel: cur.d.fixLabel || '',
+fix: function () { var f = {}; Object.keys(fixed).forEach(function (k) { f[k] = true; }); f[cur.name] = true; self.setState({ fixed: f, approved: false }); },
+notApproved: !st.approved, approved: !!st.approved,
+approve: function () { self.setState({ approved: true }); },
+approveLabel: 'Aprobar las ' + nOk + ' que pasan',
+approvedLabel: nOk + ' ventanas aprobadas. Salen hoy a las 4:00 p. m.'
+};
+}
+}
+</script>
+</body>
+</html>

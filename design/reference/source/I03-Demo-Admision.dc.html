@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Demo para admisión: cercanía que se puede ver</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#041E41}a:hover{color:#28282B}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F1ECE0; color: #28282B; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.45; padding: 40px 48px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; flex-direction: column; gap: 6px; max-width: 900px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">Recorrido · monitor de la familia</div>
+<h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700">Cercanía que se puede ver</h1>
+<p style="margin: 0; font-size: 18px; color: #5A5D61">Así acompañará Paradise a su familia desde la primera semana. Es una familia de demostración: ningún dato pertenece a un estudiante real.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; align-items: start">
+
+<section style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">1 · Cada viernes</div>
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Una ventana a la semana de su hijo</h2>
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; background: #DFE1E0; border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5A5D61">Foto de aula</div>
+<div>Armó con su equipo una maqueta del riego por goteo y explicó por qué ahorra agua.</div>
+<div style="font-size: 14px; color: #5A5D61">Escrita por su tutor, en un aula de 15 a 20 estudiantes.</div>
+<div style="background: #F1ECE0; border-radius: 2px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Pregunta para la cena</div>
+<div style="font-weight: 600">«¿Por qué el goteo gasta menos agua?»</div>
+</div>
+</section>
+
+<section style="background: #28282B; color: #F1ECE0; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #DAD6CB">2 · Cuando tenga una pregunta</div>
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Pregunte y vea cómo responde</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ questions }}" as="q" hint-placeholder-count="3">
+<button type="button" onClick="{{ q.pick }}" style="font: inherit; font-size: 15px; font-weight: 600; text-align: left; padding: 10px 14px; min-height: 48px; border-radius: 2px; border: 1px solid #F1ECE0; background: {{ q.bg }}; color: {{ q.fg }}">{{ q.label }}</button>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; color: #28282B; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-height: 148px; box-sizing: border-box">
+<div style="font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">Asistente Paradise</div>
+<div>{{ answer }}</div>
+<div style="font-size: 13.5px; color: #5A5D61">{{ source }}</div>
+</div>
+<div style="font-size: 14px; color: #DAD6CB">También por nota de voz en WhatsApp, a cualquier hora.</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">3 · Todo el año</div>
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Lo que su familia recibe</h2>
+<div style="display: flex; gap: 14px">
+<div style="flex: 0 0 104px; font-weight: 600">Cada semana</div>
+<div style="min-width: 0">La ventana de su hijo y una práctica para la casa.</div>
+</div>
+<div style="display: flex; gap: 14px; border-top: 1px solid #E3E0D6; padding-top: 12px">
+<div style="flex: 0 0 104px; font-weight: 600">Cada bimestre</div>
+<div style="min-width: 0">Informe de progreso y resumen de todo lo recibido.</div>
+</div>
+<div style="display: flex; gap: 14px; border-top: 1px solid #E3E0D6; padding-top: 12px">
+<div style="flex: 0 0 104px; font-weight: 600">Cada año</div>
+<div style="min-width: 0">Una conferencia dirigida por su hijo, con su Mapa Personal.</div>
+</div>
+<div style="display: flex; gap: 14px; border-top: 1px solid #E3E0D6; padding-top: 12px">
+<div style="flex: 0 0 104px; font-weight: 600">Siempre</div>
+<div style="min-width: 0">Respuesta de una persona en menos de 24 horas.</div>
+</div>
+</section>
+
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #28282B; border-radius: 2px; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<div style="width: 84px; height: 84px; flex: 0 0 84px; box-sizing: border-box; border: 2px dashed #5A5D61; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #5A5D61">QR</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 20px; font-weight: 600">Llévese este recorrido a casa</div>
+<div style="color: #5A5D61">Su resumen personal queda en un enlace privado durante 90 días.</div>
+</div>
+<a href="https://paradise-tacna.vercel.app/admision/visita" style="display: flex; align-items: center; padding: 12px 20px; min-height: 48px; box-sizing: border-box; border-radius: 2px; background: #28282B; color: #F1ECE0; text-decoration: none; font-weight: 700">Agende su visita de aula</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+renderVals() {
+var self = this;
+var qa = [
+{ label: '¿Cómo va mi hijo en inglés?', answer: 'Va en camino a su meta del año, Movers. Esta semana logró 4 de 5 en la práctica de listening.', source: 'Fuente: registro de Inglés, 20 de mayo.' },
+{ label: '¿Llegó bien hoy al colegio?', answer: 'Sí. Llegó a las 7:41 a. m. y su asistencia del bimestre está completa.', source: 'Fuente: registro de asistencia de hoy.' },
+{ label: '¿Qué temas entran en la evaluación?', answer: 'Ese dato aún no está registrado y prefiero no adivinar. Le paso su pregunta al tutor: tendrá respuesta en menos de 24 horas.', source: 'Sin fuente: pregunta derivada a una persona.' }
+];
+var picked = (this.state && this.state.picked) || 0;
+return {
+questions: qa.map(function (q, i) {
+return {
+label: q.label,
+pick: function () { self.setState({ picked: i }); },
+bg: i === picked ? '#F1ECE0' : 'transparent',
+fg: i === picked ? '#28282B' : '#F1ECE0'
+};
+}),
+answer: qa[picked].answer,
+source: qa[picked].source
+};
+}
+}
+</script>
+</body>
+</html>

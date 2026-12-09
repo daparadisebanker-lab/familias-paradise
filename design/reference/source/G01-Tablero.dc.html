@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dirección: tablero de cercanía</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#041E41}a:hover{color:#28282B}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:10px 10px;border-bottom:1px solid #E3E0D6;text-align:left;vertical-align:top}
+.t tfoot th,.t tfoot td{border-bottom:0;border-top:1px solid #28282B;font-weight:700}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F1ECE0; color: #28282B; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 1.45; padding: 36px 40px 40px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">Dirección · semana del 17 al 21 de mayo</div>
+<h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700">La cercanía del colegio, medida cada semana</h1>
+</div>
+<span style="font-size: 12.5px; font-weight: 600; color: #5A5D61; border: 1px dashed #ABAFB2; padding: 4px 8px; border-radius: 2px">Datos de ejemplo</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px">
+<div style="background: #28282B; color: #F1ECE0; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #DAD6CB">Estudiantes con ventana esta semana</div>
+<div style="font-size: 30px; font-weight: 700; line-height: 1.15">372 de 400</div>
+<div style="font-size: 13.5px; color: #DAD6CB">93 %. La semana pasada, 90 %.</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Familias que la leyeron</div>
+<div style="font-size: 30px; font-weight: 700; line-height: 1.15">81 %</div>
+<div style="font-size: 13.5px; color: #5A5D61">Sube seis semanas seguidas.</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Respuestas dentro de 24 horas</div>
+<div style="font-size: 30px; font-weight: 700; line-height: 1.15">97 %</div>
+<div style="font-size: 13.5px; color: #5A5D61">Tiempo habitual de respuesta: 5 horas.</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Consultas al asistente</div>
+<div style="font-size: 30px; font-weight: 700; line-height: 1.15">214</div>
+<div style="font-size: 13.5px; color: #5A5D61">156 resueltas al instante; 58 pasaron a una persona.</div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<div style="flex: 2 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<section style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Por etapa</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 600px">
+<thead>
+<tr>
+<th scope="col" style="width: 26%; font-size: 12.5px; color: #5A5D61">Etapa</th>
+<th scope="col" style="width: 14%; font-size: 12.5px; color: #5A5D61; text-align: right">Estudiantes</th>
+<th scope="col" style="width: 18%; font-size: 12.5px; color: #5A5D61; text-align: right">Con ventana</th>
+<th scope="col" style="width: 14%; font-size: 12.5px; color: #5A5D61; text-align: right">Leídas</th>
+<th scope="col" style="width: 14%; font-size: 12.5px; color: #5A5D61; text-align: right">En 24 h</th>
+<th scope="col" style="width: 14%; font-size: 12.5px; color: #5A5D61; text-align: right">A tutores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; background: #75BC9C; display: block"></span>Early Years</span></th>
+<td style="text-align: right">96</td><td style="text-align: right">94 · 98 %</td><td style="text-align: right">88 %</td><td style="text-align: right">100 %</td><td style="text-align: right">9</td>
+</tr>
+<tr>
+<th scope="row"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; background: #E34B50; display: block"></span>Global Primary</span></th>
+<td style="text-align: right">184</td><td style="text-align: right">172 · 93 %</td><td style="text-align: right">83 %</td><td style="text-align: right">97 %</td><td style="text-align: right">27</td>
+</tr>
+<tr>
+<th scope="row"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; background: #F5B560; display: block"></span>Global Secondary</span></th>
+<td style="text-align: right">120</td><td style="text-align: right">106 · 88 %</td><td style="text-align: right">72 %</td><td style="text-align: right">95 %</td><td style="text-align: right">22</td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<th scope="row">Colegio</th>
+<td style="text-align: right">400</td><td style="text-align: right">372 · 93 %</td><td style="text-align: right">81 %</td><td style="text-align: right">97 %</td><td style="text-align: right">58</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Familias que leen la ventana, últimas seis semanas</h2>
+<div style="display: flex; align-items: flex-end; gap: 16px; height: 150px">
+<div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: 600">64 %</span><div style="width: 100%; height: 77px; background: #ABAFB2"></div></div>
+<div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: 600">70 %</span><div style="width: 100%; height: 84px; background: #ABAFB2"></div></div>
+<div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: 600">74 %</span><div style="width: 100%; height: 89px; background: #ABAFB2"></div></div>
+<div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: 600">77 %</span><div style="width: 100%; height: 92px; background: #ABAFB2"></div></div>
+<div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: 600">79 %</span><div style="width: 100%; height: 95px; background: #ABAFB2"></div></div>
+<div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: 600">81 %</span><div style="width: 100%; height: 97px; background: #28282B"></div></div>
+</div>
+<div style="display: flex; gap: 16px; font-size: 13px; color: #5A5D61; text-align: center">
+<div style="flex: 1 1 0">12 abr</div><div style="flex: 1 1 0">19 abr</div><div style="flex: 1 1 0">26 abr</div><div style="flex: 1 1 0">3 may</div><div style="flex: 1 1 0">10 may</div><div style="flex: 1 1 0">17 may</div>
+</div>
+</section>
+
+</div>
+
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<section style="background: #FBE9C8; border: 1px solid #E2C078; border-radius: 2px; padding: 20px; color: #4A2F00; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Aulas que necesitan apoyo</h2>
+<div><b>2.º A de Global Secondary.</b> 9 de 20 ventanas. El tutor empezó este mes.</div>
+<div><b>5.º B de Global Primary.</b> 3 preguntas de familias pasaron las 24 horas.</div>
+<button type="button" style="align-self: flex-start; font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; min-height: 44px; border-radius: 2px; border: 1px solid #4A2F00; background: transparent; color: #4A2F00">Avisar a coordinación</button>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Señales de permanencia</h2>
+<div>12 familias no abren una ventana hace tres semanas.</div>
+<div style="font-size: 13.5px; color: #5A5D61">Una llamada del tutor a tiempo vale más que una campaña de matrícula.</div>
+<button type="button" style="align-self: flex-start; font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; min-height: 44px; border-radius: 2px; border: 1px solid #28282B; background: #28282B; color: #F1ECE0">Ver las 12 familias</button>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Carga docente</h2>
+<div>Doce minutos por aula a la semana para grabar las ventanas.</div>
+<div style="font-size: 13.5px; color: #5A5D61">Si un aula pasa de veinte minutos, el tablero avisa.</div>
+</section>
+
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

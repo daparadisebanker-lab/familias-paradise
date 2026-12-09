@@ -1,0 +1,459 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-09T17:35:00Z"
+ },
+ "title": "Familias Paradise: wireframes del ecosistema",
+ "launch": {
+  "view": "canvas",
+  "page": "ventana"
+ },
+ "pages": [
+  {
+   "id": "wire",
+   "name": "Wireframes del ecosistema"
+  },
+  {
+   "id": "ventana",
+   "name": "Ventana de la semana"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1320,
+   "title": "00 · Mapa del ecosistema",
+   "expand": "fill"
+  },
+  "F01-Inicio.dc.html": {
+   "x": 0,
+   "y": 1740,
+   "w": 1280,
+   "h": 1160,
+   "title": "01 · Inicio",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "F02-Bienestar.dc.html": {
+   "x": 1360,
+   "y": 1740,
+   "w": 1280,
+   "h": 1100,
+   "title": "02 · Bienestar",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "F03-Aprendizajes.dc.html": {
+   "x": 2720,
+   "y": 1740,
+   "w": 1280,
+   "h": 1260,
+   "title": "03 · Aprendizajes",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "F04-Mapa-Personal.dc.html": {
+   "x": 4080,
+   "y": 1740,
+   "w": 1280,
+   "h": 1240,
+   "title": "04 · Mapa Personal",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "F05-Futuro.dc.html": {
+   "x": 5440,
+   "y": 1740,
+   "w": 1280,
+   "h": 1140,
+   "title": "05 · Futuro y Paradise Ascend",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "F06-Comunicacion.dc.html": {
+   "x": 0,
+   "y": 3400,
+   "w": 1280,
+   "h": 900,
+   "title": "06 · Comunicación",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "F07-Resumen-Bimestre.dc.html": {
+   "x": 1360,
+   "y": 3400,
+   "w": 1280,
+   "h": 940,
+   "title": "07 · Resumen del bimestre",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "F08-Ruta-Familias.dc.html": {
+   "x": 2720,
+   "y": 3400,
+   "w": 1280,
+   "h": 1080,
+   "title": "08 · Ruta de familias",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "F09-Comunidad.dc.html": {
+   "x": 4080,
+   "y": 3400,
+   "w": 1280,
+   "h": 1120,
+   "title": "09 · Comunidad",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "F10-Cuenta-Privacidad.dc.html": {
+   "x": 5440,
+   "y": 3400,
+   "w": 1280,
+   "h": 1200,
+   "title": "10 · Cuenta y privacidad",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "A01-Como-Responde.dc.html": {
+   "x": 0,
+   "y": 5000,
+   "w": 1280,
+   "h": 1060,
+   "title": "Asistente · cómo responde",
+   "expand": "fill"
+  },
+  "A02-Voz-Respuesta.dc.html": {
+   "x": 1360,
+   "y": 5000,
+   "w": 390,
+   "h": 844,
+   "title": "Asistente · pregunta por voz"
+  },
+  "A03-Sin-Dato.dc.html": {
+   "x": 1830,
+   "y": 5000,
+   "w": 390,
+   "h": 844,
+   "title": "Asistente · cuando no tiene el dato"
+  },
+  "A04-Tema-Sensible.dc.html": {
+   "x": 2300,
+   "y": 5000,
+   "w": 390,
+   "h": 844,
+   "title": "Asistente · tema sensible"
+  },
+  "A05-Ventana-Semanal.dc.html": {
+   "x": 2770,
+   "y": 5000,
+   "w": 390,
+   "h": 844,
+   "title": "Asistente · ventana de la semana"
+  },
+  "A06-Llamada-Voz.dc.html": {
+   "x": 3240,
+   "y": 5000,
+   "w": 390,
+   "h": 844,
+   "title": "Asistente · conversación por voz"
+  },
+  "D01-Captura-Voz.dc.html": {
+   "x": 0,
+   "y": 6460,
+   "w": 390,
+   "h": 844,
+   "title": "Docente · nota de voz"
+  },
+  "D02-Borrador.dc.html": {
+   "x": 470,
+   "y": 6460,
+   "w": 390,
+   "h": 844,
+   "title": "Docente · borrador y aprobación"
+  },
+  "D03-Panel-Tutor.dc.html": {
+   "x": 940,
+   "y": 6460,
+   "w": 1280,
+   "h": 960,
+   "title": "Docente · panel del tutor",
+   "expand": "fill"
+  },
+  "G01-Tablero.dc.html": {
+   "x": 0,
+   "y": 7820,
+   "w": 1280,
+   "h": 1040,
+   "title": "Dirección · tablero",
+   "expand": "fill"
+  },
+  "G02-Preguntas-Familias.dc.html": {
+   "x": 1360,
+   "y": 7820,
+   "w": 1280,
+   "h": 1100,
+   "title": "Dirección · lo que preguntan las familias",
+   "expand": "fill"
+  },
+  "G03-Control-Asistente.dc.html": {
+   "x": 2720,
+   "y": 7820,
+   "w": 1280,
+   "h": 1000,
+   "title": "Dirección · control del asistente",
+   "expand": "fill"
+  },
+  "I01-Conferencia.dc.html": {
+   "x": 0,
+   "y": 9320,
+   "w": 1280,
+   "h": 720,
+   "title": "Conferencia dirigida por el estudiante"
+  },
+  "I02-Mi-Anio.dc.html": {
+   "x": 1360,
+   "y": 9320,
+   "w": 390,
+   "h": 844,
+   "title": "Mi año en Paradise"
+  },
+  "I03-Demo-Admision.dc.html": {
+   "x": 1830,
+   "y": 9320,
+   "w": 1280,
+   "h": 980,
+   "title": "Demo para admisión (Recorrido)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "I04-Pantalla-Campus.dc.html": {
+   "x": 3190,
+   "y": 9320,
+   "w": 1280,
+   "h": 720,
+   "title": "Pantalla del campus"
+  },
+  "V00-Concepto.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 2130,
+   "title": "Ventana · concepto y estándar",
+   "page": "ventana",
+   "expand": "fill"
+  },
+  "V09-Sistema.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 2330,
+   "title": "Ventana · sistema de diseño",
+   "page": "ventana",
+   "expand": "fill"
+  },
+  "V01-Ventana-Primary.dc.html": {
+   "x": 0,
+   "y": 2860,
+   "w": 390,
+   "h": 2264,
+   "title": "La ventana · Global Primary",
+   "page": "ventana",
+   "is_interactive": true
+  },
+  "V02-Responder.dc.html": {
+   "x": 470,
+   "y": 2860,
+   "w": 390,
+   "h": 844,
+   "title": "Responder después de la cena",
+   "page": "ventana",
+   "is_interactive": true
+  },
+  "V03-Hilo.dc.html": {
+   "x": 940,
+   "y": 2860,
+   "w": 390,
+   "h": 1608,
+   "title": "El hilo del año",
+   "page": "ventana",
+   "is_interactive": true
+  },
+  "V04-Early-Years.dc.html": {
+   "x": 1410,
+   "y": 2860,
+   "w": 390,
+   "h": 2248,
+   "title": "La ventana · Early Years",
+   "page": "ventana"
+  },
+  "V05-Global-Secondary.dc.html": {
+   "x": 1880,
+   "y": 2860,
+   "w": 390,
+   "h": 1900,
+   "title": "La ventana · Global Secondary",
+   "page": "ventana"
+  },
+  "V06-Semana-Dificil.dc.html": {
+   "x": 2350,
+   "y": 2860,
+   "w": 390,
+   "h": 1572,
+   "title": "La ventana · una semana difícil",
+   "page": "ventana"
+  },
+  "V07-Docente-Captura.dc.html": {
+   "x": 0,
+   "y": 5720,
+   "w": 390,
+   "h": 844,
+   "title": "Docente · captura en el momento",
+   "page": "ventana",
+   "is_interactive": true
+  },
+  "V08-Docente-Viernes.dc.html": {
+   "x": 470,
+   "y": 5720,
+   "w": 1280,
+   "h": 1340,
+   "title": "Docente · viernes, revisar y aprobar",
+   "page": "ventana",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "F01-Inicio.dc.html",
+  "F02-Bienestar.dc.html",
+  "F03-Aprendizajes.dc.html",
+  "F04-Mapa-Personal.dc.html",
+  "F05-Futuro.dc.html",
+  "F06-Comunicacion.dc.html",
+  "F07-Resumen-Bimestre.dc.html",
+  "F08-Ruta-Familias.dc.html",
+  "F09-Comunidad.dc.html",
+  "F10-Cuenta-Privacidad.dc.html",
+  "A01-Como-Responde.dc.html",
+  "A02-Voz-Respuesta.dc.html",
+  "A03-Sin-Dato.dc.html",
+  "A04-Tema-Sensible.dc.html",
+  "A05-Ventana-Semanal.dc.html",
+  "A06-Llamada-Voz.dc.html",
+  "D01-Captura-Voz.dc.html",
+  "D02-Borrador.dc.html",
+  "D03-Panel-Tutor.dc.html",
+  "G01-Tablero.dc.html",
+  "G02-Preguntas-Familias.dc.html",
+  "G03-Control-Asistente.dc.html",
+  "I01-Conferencia.dc.html",
+  "I02-Mi-Anio.dc.html",
+  "I03-Demo-Admision.dc.html",
+  "I04-Pantalla-Campus.dc.html",
+  "V00-Concepto.dc.html",
+  "V09-Sistema.dc.html",
+  "V01-Ventana-Primary.dc.html",
+  "V02-Responder.dc.html",
+  "V03-Hilo.dc.html",
+  "V04-Early-Years.dc.html",
+  "V05-Global-Secondary.dc.html",
+  "V06-Semana-Dificil.dc.html",
+  "V07-Docente-Captura.dc.html",
+  "V08-Docente-Viernes.dc.html"
+ ],
+ "notes": {
+  "s-leer": {
+   "x": 1520,
+   "y": 0,
+   "w": 460,
+   "fill": "blue",
+   "text": "Cómo leer este lienzo\n\n1. Mapa: el ecosistema completo en una pantalla.\n2. Familias Paradise: diez pantallas, una por módulo. Pulse Play en cualquiera y navegue con el menú lateral.\n3. Asistente, docentes y dirección: cómo se alimenta y cómo se supervisa.\n4. Innovación que se ve: donde el colegio muestra lo que hace.\n\nTodos los nombres, fechas y cifras son datos de ejemplo.\n\nOrigen: el mapa mental «What's at stake for Paradise parents», https://claude.ai/artifact/CNW5pDXtohHegsVRtgcMi7"
+  },
+  "s-decisiones": {
+   "x": 1520,
+   "y": 680,
+   "w": 460,
+   "fill": "orange",
+   "text": "Decisiones abiertas para la dirección\n\n1. SIEWEB: ¿se integra como registro oficial o se reemplaza por etapas?\n2. Nombre del asistente. Opción de marca: Pavito, la mascota que ya «escucha» en la web.\n3. Qué etapa hace el piloto en marzo de 2027.\n4. Consentimiento de datos (Ley 29733): revisión legal antes de lanzar."
+  },
+  "t-b1": {
+   "x": 0,
+   "y": 1480,
+   "kind": "title1",
+   "maxW": 6720,
+   "text": "Familias Paradise · lo que la familia ve de su hijo"
+  },
+  "t-b2": {
+   "x": 0,
+   "y": 3140,
+   "kind": "title1",
+   "maxW": 6720,
+   "text": "Familias Paradise · lo que la familia recibe y aporta"
+  },
+  "t-c": {
+   "x": 0,
+   "y": 4740,
+   "kind": "title1",
+   "maxW": 3630,
+   "text": "El asistente · responde solo con lo que el colegio registró"
+  },
+  "t-d": {
+   "x": 0,
+   "y": 6200,
+   "kind": "title1",
+   "maxW": 2220,
+   "text": "Docentes · 30 segundos por estudiante"
+  },
+  "t-e": {
+   "x": 0,
+   "y": 7560,
+   "kind": "title1",
+   "maxW": 4000,
+   "text": "Dirección · escuchar a todas las familias"
+  },
+  "t-f": {
+   "x": 0,
+   "y": 9060,
+   "kind": "title1",
+   "maxW": 4470,
+   "text": "Innovación que se ve"
+  },
+  "v-t0": {
+   "x": 0,
+   "y": -300,
+   "kind": "title1",
+   "maxW": 2640,
+   "page": "ventana",
+   "text": "Ventana de la semana · una historia de aprendizaje, no una notificación"
+  },
+  "v-t1": {
+   "x": 0,
+   "y": 2600,
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "ventana",
+   "text": "Lo que recibe la familia, etapa por etapa"
+  },
+  "v-t2": {
+   "x": 0,
+   "y": 5460,
+   "kind": "title1",
+   "maxW": 1750,
+   "page": "ventana",
+   "text": "Lo que hace el docente"
+  },
+  "v-s1": {
+   "x": 2720,
+   "y": 0,
+   "w": 460,
+   "fill": "green",
+   "page": "ventana",
+   "text": "Cómo usar esta página\n\n1. Pulse Play en «La ventana · Global Primary» y siga el recorrido: ventana, respuesta por voz, hilo del año.\n2. También son interactivas las dos pantallas del docente: grabe un momento y apruebe el viernes.\n3. Las fotos son espacios vacíos: suelte una foto real sobre cada uno.\n4. «Concepto y estándar» y «Sistema de diseño» fijan el nivel para replicarlo en los demás módulos. La guía completa y el backlog van en el paquete para Claude Code.\n\nNombres, fechas y cifras: datos de ejemplo."
+  }
+ },
+ "designSystems": []
+}

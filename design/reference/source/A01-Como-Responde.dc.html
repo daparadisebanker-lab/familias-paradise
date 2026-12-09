@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Asistente Paradise: cómo responde</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#041E41}a:hover{color:#28282B}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F1ECE0; color: #28282B; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 1.45; padding: 44px 48px; display: flex; flex-direction: column; gap: 22px">
+
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 860px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">Asistente Paradise</div>
+<h1 style="margin: 0; font-size: 36px; line-height: 1.1; font-weight: 700">Responde solo con lo que el colegio registró</h1>
+<p style="margin: 0; font-size: 17px; color: #5A5D61">Por voz o por escrito, en WhatsApp y en la web. Cada respuesta dice de dónde sale. Lo que no sabe, se lo pasa a una persona.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">El recorrido de cada pregunta</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Paso 1</div>
+<div style="font-size: 17px; font-weight: 600">Escucha</div>
+<div style="font-size: 14px; color: #5A5D61">La familia pregunta con una nota de voz o un mensaje, a cualquier hora.</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Paso 2</div>
+<div style="font-size: 17px; font-weight: 600">Verifica</div>
+<div style="font-size: 14px; color: #5A5D61">Confirma que el número pertenece a un apoderado de ese estudiante.</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Paso 3</div>
+<div style="font-size: 17px; font-weight: 600">Busca</div>
+<div style="font-size: 14px; color: #5A5D61">Solo en el perfil de ese estudiante: notas, asistencia y ventanas ya aprobadas por el docente.</div>
+</div>
+<div style="background: #28282B; color: #F1ECE0; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12.5px; font-weight: 600; color: #DAD6CB">Paso 4</div>
+<div style="font-size: 17px; font-weight: 600">Elige uno de tres caminos</div>
+<div style="font-size: 14px; color: #DAD6CB">Según lo que encontró y el tema de la pregunta.</div>
+</div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px">
+<section style="background: #FFFFFF; border: 1px solid #28282B; border-radius: 2px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">Camino A</div>
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Tiene el dato</h2>
+<div>Responde en lenguaje claro, con la fuente y la fecha.</div>
+<div style="background: #F1ECE0; border-radius: 2px; padding: 10px 12px; font-size: 14px">«¿Cómo va en matemática?» Responde con la nota del bimestre y el aviso de la tutora.</div>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #28282B; border-radius: 2px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">Camino B</div>
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">No tiene el dato</h2>
+<div>Lo dice sin inventar y pasa la pregunta al tutor, que responde en menos de 24 horas.</div>
+<div style="background: #F1ECE0; border-radius: 2px; padding: 10px 12px; font-size: 14px">«¿Qué temas entran en la evaluación?» Lo deriva a la tutora y avisa cuándo responderá.</div>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #28282B; border-radius: 2px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">Camino C</div>
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Es un tema sensible</h2>
+<div>Conducta, ánimo, salud o un conflicto: no opina. Ofrece una conversación con el tutor o con Psicología.</div>
+<div style="background: #F1ECE0; border-radius: 2px; padding: 10px 12px; font-size: 14px">«Lo noto triste, ¿pasó algo?» Propone una entrevista y avisa a la tutora hoy.</div>
+</section>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 12px">
+<section style="background: #28282B; color: #F1ECE0; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Lo que nunca hace</h2>
+<div style="font-size: 14.5px; color: #DAD6CB">Hablar de otro estudiante o comparar a un hijo con sus compañeros.</div>
+<div style="font-size: 14.5px; color: #DAD6CB">Dar una nota o un dato que un docente no registró y aprobó.</div>
+<div style="font-size: 14.5px; color: #DAD6CB">Diagnosticar, aconsejar sobre salud o dar una mala noticia.</div>
+<div style="font-size: 14.5px; color: #DAD6CB">Mostrar del Mapa Personal lo que el estudiante no comparte.</div>
+<div style="font-size: 14.5px; color: #DAD6CB">Decidir: las decisiones las toma una persona del colegio.</div>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Lo que gana el colegio</h2>
+<div style="font-size: 14.5px">Cada pregunta queda registrada: la dirección sabe, semana a semana, qué preocupa a las familias.</div>
+<div style="font-size: 14.5px">Tutores y secretaría dejan de responder la misma consulta muchas veces.</div>
+<div style="font-size: 14.5px">Cada respuesta puede auditarse: qué se preguntó, qué fuente se usó y quién la corrigió.</div>
+<div style="font-size: 14.5px">La cercanía que la web promete se comprueba a diario, también a las nueve de la noche.</div>
+</section>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

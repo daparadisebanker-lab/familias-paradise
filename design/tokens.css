@@ -1,0 +1,62 @@
+/* Familias Paradise — design tokens v1. Source of truth for colour, type and space. */
+:root {
+  /* Surfaces and ink */
+  --ground: #F1ECE0;
+  --paper: #FAF7EF;
+  --night: #28282B;
+  --night-soft: #3A3A3E;
+  --muted: #5A5D61;
+  --on-night: #F1ECE0;
+  --on-night-muted: #DAD6CB;
+  --line: #D8D3C5;
+  --alert-bg: #FBE9C8;
+  --alert-ink: #4A2F00;
+  --danger: #A82A2F;
+
+  /* Stage colours: set data-stage on the screen root */
+  --ey: #75BC9C;  --ey-tint: #A9D6C1;  --ey-deep: #1F4A38;
+  --gp: #E34B50;  --gp-tint: #F0A9A6;  --gp-deep: #A82A2F;
+  --gs: #F5B560;  --gs-tint: #FAD9A8;  --gs-deep: #6B4300;
+  --stage: var(--gp); --stage-tint: var(--gp-tint); --stage-deep: var(--gp-deep);
+
+  /* Type */
+  --font-voice: 'Cormorant Garamond', Georgia, serif;      /* the human voice */
+  --font-ui: 'Hanken Grotesk', system-ui, sans-serif;      /* the interface (stands in for Uncut Sans) */
+  --font-mono: 'DM Mono', ui-monospace, monospace;         /* the record */
+  --t-11: 11px; --t-12: 12px; --t-14: 14px; --t-16: 16px; --t-20: 20px; --t-24: 24px;
+  --t-30: 30px; --t-38: 38px; --t-48: 48px; --t-60: 60px; --t-76: 76px;
+
+  /* Space (8-point grid) */
+  --s-4: 4px; --s-8: 8px; --s-12: 12px; --s-16: 16px; --s-24: 24px; --s-32: 32px;
+  --s-48: 48px; --s-64: 64px; --s-96: 96px;
+
+  /* Shape and motion */
+  --radius: 2px;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --t-state: 150ms;
+  --t-shutter: 1.1s;
+  --t-rise: .7s;
+}
+[data-stage="early-years"]      { --stage: var(--ey); --stage-tint: var(--ey-tint); --stage-deep: var(--ey-deep); }
+[data-stage="global-primary"]   { --stage: var(--gp); --stage-tint: var(--gp-tint); --stage-deep: var(--gp-deep); }
+[data-stage="global-secondary"] { --stage: var(--gs); --stage-tint: var(--gs-tint); --stage-deep: var(--gs-deep); }
+
+body { margin: 0; background: var(--ground); color: var(--night); font: 400 var(--t-16)/1.5 var(--font-ui); }
+
+.eyebrow { display: flex; align-items: center; gap: var(--s-8); font: 500 var(--t-11)/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.eyebrow::before { content: ""; width: 20px; height: 1px; background: currentColor; }
+.record { font: 400 var(--t-11)/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.voice-name { font: 600 var(--t-76)/.95 var(--font-voice); letter-spacing: -.03em; margin: 0; }
+.voice-moment { font: 600 var(--t-30)/1.15 var(--font-voice); letter-spacing: -.01em; margin: 0; }
+.voice-question { font: italic 500 var(--t-38)/1.08 var(--font-voice); letter-spacing: -.01em; margin: 0; }
+.btn-primary { font: 600 var(--t-16)/1 var(--font-ui); min-height: 56px; padding: 0 var(--s-32); border: 0; border-radius: var(--radius); background: var(--night); color: var(--on-night); }
+.btn-secondary { font: 500 15px/1 var(--font-ui); min-height: 48px; padding: 0 var(--s-24); border: 1px solid var(--night); border-radius: var(--radius); background: transparent; color: var(--night); }
+:focus-visible { outline: 2px solid var(--night); outline-offset: 2px; }
+
+@keyframes openL { to { transform: translateX(-101%); } }
+@keyframes openR { to { transform: translateX(101%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.shutter-l { animation: openL var(--t-shutter) var(--ease) .35s both; }
+.shutter-r { animation: openR var(--t-shutter) var(--ease) .35s both; }
+.rise { animation: rise var(--t-rise) var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .shutter-l, .shutter-r, .rise { animation-duration: .01ms; animation-delay: 0s; } }

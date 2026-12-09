@@ -1,0 +1,300 @@
+# Familias Paradise — Design Guide v1
+
+The standard for every screen in the Familias Paradise ecosystem. It was set by the weekly window ("Ventana de la semana"). Any model or developer extending the product reads this first, then opens the reference screens in `design/reference/`.
+
+Interface language is Spanish (Peru), formal address ("usted"). This guide is in English; all UI copy examples are in Spanish and should be used as written.
+
+---
+
+## 1. The idea in one paragraph
+
+A school's digital layer usually looks like software: cards, badges, dashboards, notifications. Familias Paradise looks like a letter from someone who knows your child. Every screen has one person speaking, one thing to understand and one thing to do. Typography tells you who is speaking, colour tells you which child is being spoken about, and the only thing that moves is the window opening.
+
+Five tests a screen must pass before it ships:
+
+1. **One voice.** Can you say who is speaking in each block (tutor, child, family, school record, interface)?
+2. **One action.** Is there exactly one primary action?
+3. **A fact, not an adjective.** Does every statement about a child rest on something that was seen, with a date and a source?
+4. **Signature.** Is there one element that could only belong to this product (the window, the dinner question, the child's name at 76 px)?
+5. **Subtraction.** If you remove any element, is something lost? If not, remove it.
+
+---
+
+## 2. Tokens
+
+Use `design/tokens.css` (CSS variables) or `design/tailwind-theme.ts` (Tailwind `theme.extend`). Never hard-code a value that has a token.
+
+### Colour
+
+| Token | Hex | Use |
+|---|---|---|
+| `--ground` | `#F1ECE0` | Page background (cream) |
+| `--paper` | `#FAF7EF` | Raised surface: quote block, preview panel |
+| `--night` | `#28282B` | Text, primary button, the inverted "night" block |
+| `--night-soft` | `#3A3A3E` | Surface on night (teacher capture viewfinder) |
+| `--muted` | `#5A5D61` | Secondary text, metadata |
+| `--on-night-muted` | `#DAD6CB` | Secondary text on night |
+| `--line` | `#D8D3C5` | Hairline dividers only |
+| `--alert-bg` / `--alert-ink` | `#FBE9C8` / `#4A2F00` | Needs-attention blocks |
+| `--danger` | `#A82A2F` | Flag text ("Por revisar"), hover on links |
+
+Stage colours. One stage colour per screen, chosen by the child's stage:
+
+| Stage | Accent | Tint | Deep |
+|---|---|---|---|
+| Early Years (jade) | `#75BC9C` | `#A9D6C1` | `#1F4A38` |
+| Global Primary (red) | `#E34B50` | `#F0A9A6` | `#A82A2F` |
+| Global Secondary (yellow) | `#F5B560` | `#FAD9A8` | `#6B4300` |
+
+Rules:
+
+- Surfaces are separated by contrast (ground / paper / night). No borders around cards, no shadows, no gradients.
+- Stage colour says who is being talked about. It is never decoration, never a status colour.
+- Body text on red fails contrast. On red use text of 24 px or larger, or use the tint with `--night` text.
+- Jade also means "passes / done" in staff tools (check squares, approved banner). Red-deep means "needs review".
+- Verified contrast pairs: night on ground, night on paper, ground on night, muted on ground (about 5.6:1), night on jade, night on yellow, night on any tint.
+
+### Type
+
+Three families, three jobs. This is the typographic signature of the product.
+
+| Voice | Family | Weights | Used for |
+|---|---|---|---|
+| The human voice | Cormorant Garamond | 500, 600; roman and italic | Names, what the tutor observed, what the child said, the dinner question, page headlines |
+| The interface | Hanken Grotesk | 400, 500, 600 | Buttons, explanations, navigation, body text |
+| The record | DM Mono | 400, 500 | Dates, sources, eyebrows, labels, statuses. Always 11–12 px, uppercase, letter-spacing 0.06–0.1em |
+
+- Roman serif = something asserted ("Explicó el gráfico…"). Italic serif = something said or asked («¿Qué descubriste?»).
+- Serif never appears on buttons, inputs, table data or numbers in a data table. Large figures in a summary (for example "15") may be serif.
+- Hanken Grotesk stands in for the brand typeface Uncut Sans until a web licence exists. Swap by changing one token.
+- Scale (px): 11 · 12 · 14 · 16 · 20 · 24 · 30 · 38 · 48 · 60 · 76. Nothing in between.
+- Headline settings: line-height 0.95–1.15, letter-spacing −0.01 to −0.03em. Body: 16 px, line-height 1.5.
+- Maximum three weights per family on a screen.
+
+Font loading:
+
+```html
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+```
+
+In Next.js use `next/font/google` with `display: 'swap'` and expose the three families as CSS variables.
+
+### Space and shape
+
+- Spacing values: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96. No other values.
+- Phone: 24 px side margin, 48 px between sections, 56 px top bar.
+- Desktop: 48 px page padding, 48–64 px between sections, 32–48 px column gaps.
+- Radius 2 px on everything (buttons, inputs, chips). Circles only for the record button.
+- Touch targets at least 44 px high. Primary action 56 px. Secondary 48 px.
+- Lines: 1 px `--line`, only as dividers above a row. Never a full box.
+
+---
+
+## 3. Components
+
+All of these exist in the reference screens. Build each once as a component and reuse it.
+
+### Eyebrow
+A 20 px hairline, then a mono label. Opens every section.
+
+```html
+<div class="eyebrow">El momento</div>
+```
+```css
+.eyebrow{display:flex;align-items:center;gap:8px;font:500 11px/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.eyebrow::before{content:"";width:20px;height:1px;background:currentColor}
+```
+
+### The window (hero) — the signature element
+A 400 px-high block (phone) in the stage tint holding the photo, with a cream mullion cross (2 px vertical and horizontal lines through the centre) and two night-coloured shutters that slide apart on load. See section 4 for motion. If there is no photo, the window is omitted and the screen opens with type (see the Secondary and hard-week variants). Never show a stock or placeholder image.
+
+### Name block
+Eyebrow "Ventana de la semana", then the child's first name in serif 600 at 76 px (line-height 0.95, −0.03em), then a stage tag: an 8 px square in the stage accent followed by mono 12 px "4.º B · Global Primary".
+
+### Moment
+Serif 600, 30 px, line-height 1.15. One or two sentences. Followed by a signature row: divider, tutor name in sans 14/500 on the left, date in mono on the right.
+
+### Child's words
+A paper-coloured block (24 px padding) with eyebrow "En sus palabras" and the quote in serif italic 24–30 px, in «comillas». Mono caption: who and consent ("Valentina, 9 años · ella eligió compartirlo"). In Early Years the block is jade, the quote is 38 px, and there is a play button for the recording.
+
+### Data row
+Divider on top, mono 11 px label, then one sans sentence. Used for "Lo que hay detrás": the learning, the Mapa Personal goal, the value.
+
+### Night block
+Full-bleed `--night` with 48 px vertical padding. Eyebrow in `--on-night-muted`, the question in serif italic 38 px, one line of guidance in sans. One per screen. It is where reading ends and the conversation at home begins.
+
+### Buttons
+- Primary: night background, cream text, sans 600 16 px, 56 px high, full width on phone, radius 2.
+- Secondary: 1 px night border, transparent, sans 500 15 px, 48 px high.
+- Text link: underlined, sans 500 15 px. Hover goes to the stage deep colour.
+- Chip (filter / pick a student): 44 px high, 1 px border; selected = filled.
+
+### Staff components
+- Check square: 12 px. Filled jade = passes, 2 px red-deep outline = fails, empty = not applicable.
+- Status in mono: "Lista" (jade deep), "Por revisar" (red deep), "La escribe usted" (night).
+- Flag block: `--alert-bg`, bold statement of the problem, one sentence of help, one action.
+- Big figure: serif 600, 60 px, with a mono label under it.
+- List row (desktop): grid row with a top divider, 16 px vertical padding; hover and selected use paper.
+
+### Picture slots
+Photos are real or absent. A slot is a block in the stage tint with a mono caption at the bottom left. Drawings use `object-fit: contain` on paper; photos use `cover`.
+
+---
+
+## 4. Motion
+
+One animation: the window opens. Nothing else moves except state changes.
+
+```css
+@keyframes openL{to{transform:translateX(-101%)}}
+@keyframes openR{to{transform:translateX(101%)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.shutter-l{animation:openL 1.1s cubic-bezier(.2,0,0,1) .35s both}
+.shutter-r{animation:openR 1.1s cubic-bezier(.2,0,0,1) .35s both}
+.rise{animation:rise .7s cubic-bezier(.2,0,0,1) both} /* delays 1s, 1.08s, 1.16s */
+@media (prefers-reduced-motion:reduce){.shutter-l,.shutter-r,.rise{animation-duration:.01ms;animation-delay:0s}}
+```
+
+- Only `transform` and `opacity`. No layout properties, no scroll-jacking, no parallax, no looping decoration.
+- The window opens once per visit. On return visits in the same session it is already open.
+- State changes (hover, pressed, selected, step change): 150 ms ease-out.
+- The only loop allowed is the recording waveform while the microphone is live.
+- With reduced motion the window is simply open.
+
+---
+
+## 5. Screen anatomy
+
+### A weekly window (family, phone-first)
+1. Top bar: "Paradise" left, week in mono right ("Sem 12 · 17–21 may").
+2. The window (photo) or a type-led hero.
+3. Name block.
+4. El momento, signed and dated.
+5. En sus palabras.
+6. Lo que hay detrás: learning, Mapa Personal, value. Three rows at most.
+7. Night block: the dinner question.
+8. One primary action ("Responder con mi voz"), one quiet link ("Ver las 11 ventanas de este año").
+9. Footer in mono: when the next one arrives; who can see this page.
+
+### Variants by stage
+| | Early Years | Global Primary | Global Secondary |
+|---|---|---|---|
+| Colour | jade | red | yellow |
+| Who writes | The teacher assembles it | The tutor writes, the child adds a sentence | The student writes, the tutor adds one line |
+| Hero | Photo window | Photo window | Type-led: "Esta semana la escribe él" |
+| Child's voice | Recorded audio and a drawing | A quote | The whole text |
+| Home prompt | A task that belongs to the child | A dinner question | "Una pregunta, no un interrogatorio" |
+
+### The hard week
+No photo, no stage colour, no automatic draft. Headline in serif 60 px ("Esta semana le costó."). What happened, what the school did, what the tutor proposes, the link to the child's own goal. Primary action is a conversation with a person ("Hablar con su tutora esta semana"). It is written by the tutor, word for word.
+
+### Staff screens
+Teachers capture on the phone in the night theme (used in a classroom, one hand, glanceable). Review and leadership screens are desktop on ground. Staff screens use the same type and tokens; they earn density with rows, never with cards.
+
+---
+
+## 6. Words
+
+Voice: a professional educator who knows the child. Warm, exact, calm. No hype, no exclamation marks, no emoji, no school jargon.
+
+- Address families as "usted". The school is "nosotros" only when a person signs.
+- Names: the child's first name. Staff as "Prof. Lucía M., su tutora" / "Miss Carla V., su maestra".
+- Dates: "Vie 21 may", "4:00 p. m.". Week: "Sem 12 · 17–21 may".
+- Quotes use «comillas latinas».
+- Buttons say what happens: "Responder con mi voz", "Aprobar las 15 que pasan", "Hablar con su tutora esta semana".
+- Programme names exactly: Early Years, Global Primary, Global Secondary, Currículo Internacional Paradise, Programa de Desarrollo Personal Paradise, Mapa Personal ("Mi camino" in Early Years), Paradise Ascend, Ruta de familias.
+
+Writing a moment (this is also the quality bar the drafting model is held to):
+
+| Weak | Strong |
+|---|---|
+| «Valentina trabajó muy bien esta semana.» | «El miércoles explicó a toda la clase el gráfico de las plumas, sin leer sus apuntes.» |
+| «Participó activamente.» | «Hizo tres preguntas sobre la escala del gráfico.» |
+| «¿Te gustó el proyecto?» | «¿Qué descubriste al medir las plumas?» |
+
+Rules for content about a child:
+
+1. One window, one moment. Not a summary of the week.
+2. A fact someone could have seen: what, when, with what.
+3. No adjective without a fact.
+4. Never name another student.
+5. The dinner question is open and only the child can answer it.
+6. Every statement shows its source and date.
+7. If the school has no data, say so and pass it to a person. Never guess.
+8. Hard news is written by a person and ends in a conversation with a person.
+9. Nothing reaches a family without the tutor's approval.
+10. No religion in any text. Values are presented as universal principles.
+
+Content limits: moment up to 220 characters; child's words up to 160; each "detrás" row up to 120; question up to 80.
+
+---
+
+## 7. Accessibility and responsiveness
+
+- WCAG 2.1 AA. Real `<button>`, `<a>`, `<label>`; visible focus ring (2 px night, 2 px offset); `aria-pressed` on toggles; `aria-live="polite"` on recording state.
+- Every audio item has a transcript. Every photo has alt text written from the moment.
+- Text can scale to 200% without loss; do not fix heights on text containers.
+- Family screens are designed at 390 px and must hold from 320 px. On desktop the window becomes a centred 560 px column; do not stretch it into a dashboard.
+- Many families open the link on mid-range Android phones on mobile data: page weight under 300 KB before the photo, photo served as AVIF/WebP at device width, fonts subset to Latin.
+- Icons are inline stroke SVG (2 px stroke, `currentColor`). No icon fonts, no emoji.
+
+---
+
+## 8. Extending the system to other modules
+
+The wireframes for all modules are on page 1 of the design canvas (F01–F10, A01–A06, D01–D03, G01–G03, I01–I04). They are structure, not style. To bring any of them to the standard:
+
+1. Decide who is speaking in each block and set the typeface accordingly.
+2. Find the one thing the family should understand and make it the largest element, usually in serif.
+3. Find the one action. Demote everything else to a link or remove it.
+4. Replace cards with rows; replace borders with spacing and surface contrast.
+5. Put the source and date on every fact in mono.
+6. Give the screen one inverted night block if, and only if, there is a natural hand-off to the family or to a person.
+7. Use the child's stage colour once, as a field or a tag.
+8. Write the copy to the rules in section 6 before styling anything.
+
+Pattern map:
+
+| Module | Lead element | Night block | Primary action |
+|---|---|---|---|
+| Inicio | This week's window, per child | The dinner question | Open the window |
+| Bienestar | One sentence on how the child is, signed by the tutor | When to talk to a person | Write to the tutor |
+| Aprendizajes | What the child can now do, per area, as rows | What comes next | See the evidence |
+| Mapa Personal | The child's four goals in their own words (serif italic) | The goal for this bimester | Respond to the goal |
+| Futuro (Ascend) | Where the student is in Explora / Compara / Decide | The next decision and its date | Open the plan |
+| Comunicación | The open thread and its 24 h promise | None | Reply |
+| Resumen del bimestre | Three things that changed, with evidence | The conference date | Book the conference |
+| Ruta de familias | This month's home practice | The practice itself | Mark as tried |
+| Comunidad | The next event the family is part of | None | Confirm attendance |
+| Asistente | The answer, with its source | "No tengo ese dato" hand-off | Ask / pass to tutor |
+
+---
+
+## 9. Review checklist
+
+Before any screen is called done:
+
+- [ ] Passes the five tests in section 1.
+- [ ] Only token values; spacing on the scale; radius 2 px; no shadows.
+- [ ] Serif only for human voice and headlines; mono only for the record.
+- [ ] One stage colour; contrast checked.
+- [ ] One primary action, 56 px, verb-first label.
+- [ ] Every fact has a source and date; no other student is named.
+- [ ] Works at 320 px and at 200% text; keyboard and screen reader pass.
+- [ ] Motion limited to the window and 150 ms state changes; reduced motion respected.
+- [ ] Empty, loading, error and "no data" states exist and are written in the same voice.
+- [ ] Copy read aloud once by a Spanish speaker.
+
+---
+
+## 10. Brief to reuse with any model
+
+Paste this, then name the module:
+
+> You are designing a screen for Familias Paradise, the family layer of Paradise International College (Tacna, Peru). Read `docs/DESIGN_GUIDE.md` and open `design/reference/` first. Match the weekly window exactly in tokens, type roles (Cormorant Garamond for the human voice, Hanken Grotesk for the interface, DM Mono for the record), spacing scale, 2 px radius, surfaces by contrast, one stage colour and one primary action. Interface in Spanish with "usted". Start from the wireframe of the module, apply the eight steps in section 8, write the copy to section 6 before styling, and run the checklist in section 9. Use sample data only and label it as such. Deliver the phone layout first, then desktop, plus empty, loading, error and no-data states.
+
+---
+
+## 11. Notes for whoever builds from the design canvas files
+
+The `.dc.html` files in `design/reference/source/` are design-canvas sources, not production code. They use inline styles and a small templating runtime (`{{ }}`, `sc-if`, `sc-for`). Take structure, values and copy from them; implement as React components with the tokens. `design/reference/static-html/` has the static screens as plain HTML that opens in any browser with the real fonts. The PNGs in `design/reference/screens/` were rendered with substitute fonts (Crimson Text, DM Sans) and are for layout only.

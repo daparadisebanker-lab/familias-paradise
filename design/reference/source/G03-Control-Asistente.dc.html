@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dirección: control del asistente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#041E41}a:hover{color:#28282B}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:10px 10px;border-bottom:1px solid #E3E0D6;text-align:left;vertical-align:top}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F1ECE0; color: #28282B; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 1.45; padding: 36px 40px 40px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 820px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">Dirección · control del asistente</div>
+<h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700">Cada respuesta se puede revisar</h1>
+<div style="color: #5A5D61">Qué se preguntó, con qué fuente respondió el asistente y qué hizo una persona después.</div>
+</div>
+<span style="font-size: 12.5px; font-weight: 600; color: #5A5D61; border: 1px dashed #ABAFB2; padding: 4px 8px; border-radius: 2px">Datos de ejemplo</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Consultas de la semana</div>
+<div style="font-size: 28px; font-weight: 700; line-height: 1.15">214</div>
+<div style="font-size: 13.5px; color: #5A5D61">De 131 familias distintas.</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Respondidas por el asistente</div>
+<div style="font-size: 28px; font-weight: 700; line-height: 1.15">156</div>
+<div style="font-size: 13.5px; color: #5A5D61">Todas con fuente y fecha registradas.</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Pasadas a una persona</div>
+<div style="font-size: 28px; font-weight: 700; line-height: 1.15">58</div>
+<div style="font-size: 13.5px; color: #5A5D61">56 respondidas dentro de 24 horas.</div>
+</div>
+<div style="background: #FBE9C8; border: 1px solid #E2C078; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px; color: #4A2F00">
+<div style="font-size: 12.5px; font-weight: 600">Corregidas por un docente</div>
+<div style="font-size: 28px; font-weight: 700; line-height: 1.15">2</div>
+<div style="font-size: 13.5px">En ambas, el dato de origen estaba desactualizado.</div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<section style="flex: 2 1 620px; min-width: 0; background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Registro de respuestas</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 640px; font-size: 14px">
+<thead>
+<tr>
+<th scope="col" style="width: 15%; font-size: 12.5px; color: #5A5D61">Cuándo</th>
+<th scope="col" style="width: 9%; font-size: 12.5px; color: #5A5D61">Aula</th>
+<th scope="col" style="width: 26%; font-size: 12.5px; color: #5A5D61">Pregunta</th>
+<th scope="col" style="width: 27%; font-size: 12.5px; color: #5A5D61">Qué hizo el asistente</th>
+<th scope="col" style="width: 23%; font-size: 12.5px; color: #5A5D61">Qué pasó después</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 400">Jue 9:12 p. m.</th><td>4.º B</td><td>¿Cómo va en matemática?</td><td>Respondió con el registro de notas y el aviso de la tutora.</td><td>Sin observaciones.</td></tr>
+<tr><th scope="row" style="font-weight: 400">Jue 9:14 p. m.</th><td>4.º B</td><td>¿Qué temas entran en la evaluación?</td><td>No tenía el dato. Lo pasó a la tutora.</td><td>Respondida en 10 h 26 min.</td></tr>
+<tr><th scope="row" style="font-weight: 400">Vie 7:05 a. m.</th><td>2.º A</td><td>¿A qué hora sale hoy?</td><td>Respondió con el horario del aula.</td><td style="font-weight: 700">Corregida: el horario había cambiado.</td></tr>
+<tr><th scope="row" style="font-weight: 400">Dom 8:47 p. m.</th><td>4.º B</td><td>Tema sensible. Contenido reservado.</td><td>No respondió. Avisó a la tutora.</td><td>Llamada hecha el lunes.</td></tr>
+<tr><th scope="row" style="font-weight: 400">Lun 6:30 p. m.</th><td>5.º A</td><td>¿Cuánto falta pagar de la pensión?</td><td>Respondió con el estado de pagos.</td><td>Sin observaciones.</td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; min-height: 44px; border-radius: 2px; border: 1px solid #28282B; background: #28282B; color: #F1ECE0">Ver solo las corregidas</button>
+<button type="button" style="font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; min-height: 44px; border-radius: 2px; border: 1px solid #D8D3C5; background: #FFFFFF; color: #28282B">Ver solo las derivadas</button>
+<button type="button" style="font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; min-height: 44px; border-radius: 2px; border: 1px solid #D8D3C5; background: #FFFFFF; color: #28282B">Exportar el registro</button>
+</div>
+</section>
+
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<section style="background: #28282B; color: #F1ECE0; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Reglas que no se pueden apagar</h2>
+<div style="font-size: 14.5px; color: #DAD6CB">Responde solo con datos que un docente registró y aprobó.</div>
+<div style="font-size: 14.5px; color: #DAD6CB">Los temas sensibles van siempre a una persona.</div>
+<div style="font-size: 14.5px; color: #DAD6CB">Del Mapa Personal, solo lo que el estudiante comparte.</div>
+<div style="font-size: 14.5px; color: #DAD6CB">Si nadie responde en 24 horas, avisa a coordinación.</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Revisión mensual a mano</h2>
+<div>Cada mes, una persona revisa 30 respuestas al azar.</div>
+<div style="font-size: 13.5px; color: #5A5D61">Última revisión, abril: 30 de 30 correctas.</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Quién ve qué</h2>
+<div style="font-size: 14.5px">La dirección ve temas, tiempos y fuentes.</div>
+<div style="font-size: 14.5px">El contenido sensible lo ven solo el tutor y Psicología.</div>
+</section>
+
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

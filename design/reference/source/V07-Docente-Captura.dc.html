@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Docente: captura en el momento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes beat{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.b{display:block;width:3px;height:32px;background:#E34B50;animation:beat .9s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.b{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 100vh; box-sizing: border-box; background: #28282B; color: #F1ECE0; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.5; display: flex; flex-direction: column">
+
+<div style="height: 56px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between">
+<div style="font-size: 16px; font-weight: 600; letter-spacing: -0.01em">Paradise · Docentes</div>
+<div style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #DAD6CB">4.º B · Mié 19 may</div>
+</div>
+
+<div style="padding: 16px 24px 0; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #DAD6CB"><span style="width: 20px; height: 1px; background: currentColor; display: block"></span>Un momento, ahora</div>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 48px; font-weight: 600; line-height: 1; letter-spacing: -0.02em">{{ name }}</h1>
+<div style="font-size: 15px; color: #DAD6CB">Diga lo que vio, en treinta segundos. El borrador se arma solo.</div>
+</div>
+
+<div style="position: relative; margin: 24px 24px 0; height: 168px; overflow: hidden; background: #3A3A3E">
+<div data-picture-slot style="position: absolute; inset: 0; background: #3A3A3E; display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; font-family: 'DM Mono', ui-monospace, monospace; font-size: 12px; color: #DAD6CB">Foto opcional</div>
+<div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #F1ECE0; opacity: 0.35; pointer-events: none"></div>
+<div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #F1ECE0; opacity: 0.35; pointer-events: none"></div>
+</div>
+
+<div style="margin: 24px 24px 0; min-height: 88px; display: flex; align-items: center; gap: 16px">
+<sc-if value="{{ isIdle }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ next }}" aria-label="Grabar un momento" style="flex: none; width: 88px; height: 88px; border: 0; border-radius: 50%; background: #E34B50; color: #28282B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 18px; font-weight: 600">Toque y hable</div>
+<div style="font-size: 14px; color: #DAD6CB">Qué hizo, cuándo y con qué. Sin adjetivos.</div>
+</div>
+</sc-if>
+<sc-if value="{{ isRec }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ next }}" aria-label="Terminar la grabación" style="flex: none; width: 88px; height: 88px; border: 2px solid #E34B50; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center"><span style="display: block; width: 24px; height: 24px; background: #E34B50"></span></button>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 4px; height: 32px"><span class="b"></span><span class="b" style="animation-delay: .1s"></span><span class="b" style="animation-delay: .2s"></span><span class="b" style="animation-delay: .3s"></span><span class="b" style="animation-delay: .15s"></span><span class="b" style="animation-delay: .25s"></span><span class="b" style="animation-delay: .05s"></span><span class="b" style="animation-delay: .35s"></span></div>
+<div style="font-family: 'DM Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #DAD6CB">0:12 de 0:30 · toque para terminar</div>
+</div>
+</sc-if>
+<sc-if value="{{ isSaved }}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; width: 88px; height: 88px; border-radius: 50%; background: #75BC9C; color: #28282B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 18px; font-weight: 600">Guardado</div>
+<div style="font-size: 14px; color: #DAD6CB">Usted lo revisa el viernes antes de enviarlo.</div>
+</div>
+</sc-if>
+</div>
+
+<div style="padding: 32px 24px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #DAD6CB"><span style="width: 20px; height: 1px; background: currentColor; display: block"></span>{{ missingLabel }}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+<button type="button" onClick="{{ c.pick }}" style="font: inherit; font-size: 14px; font-weight: 500; min-height: 44px; padding: 0 16px; border: 1px solid {{ c.bd }}; border-radius: 2px; background: {{ c.bg }}; color: {{ c.fg }}">{{ c.label }}</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px; font-size: 14px; color: #FAD9A8"><span style="flex: none; width: 8px; height: 8px; background: #F5B560; display: block"></span>Samuel no tiene una ventana desde hace dos semanas.</div>
+</div>
+
+<div style="margin-top: auto; padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 4px; background: #4A4A4E"><div style="height: 4px; background: #F1ECE0; width: {{ pct }}"></div></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #DAD6CB"><span>{{ progress }}</span><span>Cierre: vie 3:00 p. m.</span></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var self = this;
+var st = this.state || {};
+var names = ['Samuel T.', 'Camila R.', 'Joaquín P.', 'Ariana L.'];
+var saved = st.saved || {};
+var sel = st.sel || names[0];
+var step = st.step || 0;
+var left = names.filter(function (n) { return !saved[n]; });
+var done = 14 + (names.length - left.length);
+return {
+name: sel,
+isIdle: step === 0,
+isRec: step === 1,
+isSaved: step === 2,
+next: function () {
+if (step === 0) { self.setState({ step: 1 }); return; }
+var s = {}; names.forEach(function (n) { if (saved[n]) s[n] = true; }); s[sel] = true;
+self.setState({ step: 2, saved: s });
+},
+chips: names.map(function (n) {
+var isSel = n === sel, isDone = !!saved[n];
+return {
+label: isDone ? n + ' · listo' : n,
+pick: function () { self.setState({ sel: n, step: saved[n] ? 2 : 0 }); },
+bg: isSel ? '#F1ECE0' : 'transparent',
+fg: isSel ? '#28282B' : (isDone ? '#A9D6C1' : '#F1ECE0'),
+bd: isDone && !isSel ? '#75BC9C' : '#F1ECE0'
+};
+}),
+missingLabel: left.length === 0 ? 'Todos tienen su momento' : 'Les falta esta semana · ' + left.length + ' de 18',
+progress: done + ' de 18 con momento',
+pct: Math.round(done / 18 * 100) + '%'
+};
+}
+}
+</script>
+</body>
+</html>

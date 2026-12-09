@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Docente: panel del tutor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#041E41}a:hover{color:#28282B}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:10px 10px;border-bottom:1px solid #E3E0D6;text-align:left;vertical-align:top}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F1ECE0; color: #28282B; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 1.45; padding: 36px 40px 40px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5D61">Panel de la tutora · viernes, 7:30 a. m.</div>
+<h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700">4.º B de Global Primary · 18 estudiantes</h1>
+</div>
+<span style="font-size: 12.5px; font-weight: 600; color: #5A5D61; border: 1px dashed #ABAFB2; padding: 4px 8px; border-radius: 2px">Datos de ejemplo</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Ventanas de la semana</div>
+<div style="font-size: 24px; font-weight: 700">14 de 18</div>
+<div style="font-size: 13.5px; color: #5A5D61">Cierre: hoy a las 3:00 p. m.</div>
+</div>
+<div style="background: #FBE9C8; border: 1px solid #E2C078; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px; color: #4A2F00">
+<div style="font-size: 12.5px; font-weight: 600">Preguntas de familias</div>
+<div style="font-size: 24px; font-weight: 700">3 por responder</div>
+<div style="font-size: 13.5px">La primera vence a las 4:20 p. m.</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Entrevistas</div>
+<div style="font-size: 24px; font-weight: 700">3 esta semana</div>
+<div style="font-size: 13.5px; color: #5A5D61">La próxima: martes 25, 4:30 p. m.</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12.5px; font-weight: 600; color: #5A5D61">Familias que leyeron</div>
+<div style="font-size: 24px; font-weight: 700">16 de 18</div>
+<div style="font-size: 13.5px; color: #5A5D61">La ventana pasada; 5 respondieron.</div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<section style="flex: 2 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Lo que el asistente le pasó</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 560px">
+<thead>
+<tr>
+<th scope="col" style="width: 17%; font-size: 12.5px; color: #5A5D61">Estudiante</th>
+<th scope="col" style="width: 45%; font-size: 12.5px; color: #5A5D61">Lo que pregunta la familia</th>
+<th scope="col" style="width: 16%; font-size: 12.5px; color: #5A5D61">Vence</th>
+<th scope="col" style="width: 22%; font-size: 12.5px; color: #5A5D61">Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Diego F.</th>
+<td>¿Cómo recupera la práctica que perdió el martes?</td>
+<td>Hoy, 4:20 p. m.</td>
+<td><button type="button" style="font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; min-height: 44px; border-radius: 2px; border: 1px solid #28282B; background: #28282B; color: #F1ECE0">Responder</button></td>
+</tr>
+<tr>
+<th scope="row">Valentina Q.</th>
+<td>¿Qué temas entran en la evaluación de fracciones del lunes?</td>
+<td>Hoy, 9:14 p. m.</td>
+<td><button type="button" style="font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; min-height: 44px; border-radius: 2px; border: 1px solid #28282B; background: #28282B; color: #F1ECE0">Responder</button></td>
+</tr>
+<tr>
+<th scope="row">Emilia S.</th>
+<td>Tema sensible. La familia pidió una llamada; el asistente no respondió.</td>
+<td>Hoy</td>
+<td><button type="button" style="font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; min-height: 44px; border-radius: 2px; border: 1px solid #28282B; background: #FFFFFF; color: #28282B">Ver y llamar</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="font-size: 13.5px; color: #5A5D61">Su respuesta queda guardada: la próxima familia que pregunte lo mismo la recibe al instante.</div>
+</section>
+
+<section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Cobertura de la semana</h2>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; font-size: 13px; font-weight: 600; text-align: center">
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">VQ</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">AC</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">CR</div>
+<div style="height: 44px; background: #F5B560; display: flex; align-items: center; justify-content: center">ES</div>
+<div style="height: 44px; box-sizing: border-box; border: 1px solid #5A5D61; display: flex; align-items: center; justify-content: center">DF</div>
+<div style="height: 44px; box-sizing: border-box; border: 1px solid #5A5D61; display: flex; align-items: center; justify-content: center">FT</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">GM</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">HL</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">IP</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">JV</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">KA</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">LB</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">MN</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">NO</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">PS</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">RT</div>
+<div style="height: 44px; background: #CFE6DA; display: flex; align-items: center; justify-content: center">TZ</div>
+<div style="height: 44px; box-sizing: border-box; border: 1px solid #5A5D61; display: flex; align-items: center; justify-content: center">SU</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #5A5D61">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; background: #CFE6DA; display: block"></span>Lista</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; background: #F5B560; display: block"></span>Borrador</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; box-sizing: border-box; border: 1px solid #5A5D61; display: block"></span>Falta</span>
+</div>
+<button type="button" style="font: inherit; font-weight: 600; padding: 10px 16px; min-height: 44px; border-radius: 2px; border: 1px solid #28282B; background: #28282B; color: #F1ECE0">Grabar las 3 que faltan</button>
+</section>
+
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 20px">
+<section style="background: #FFFFFF; border: 1px solid #D8D3C5; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Avisos tempranos activos</h2>
+<div><b>Valentina Q. · Matemática.</b> Propuso refuerzo el miércoles 19. La familia aún no responde.</div>
+<button type="button" style="align-self: flex-start; font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; min-height: 44px; border-radius: 2px; border: 1px solid #D8D3C5; background: #FFFFFF; color: #28282B">Recordárselo por el asistente</button>
+</section>
+<section style="background: #28282B; color: #F1ECE0; border-radius: 2px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Lo que el panel le ahorra</h2>
+<div style="font-size: 14.5px; color: #DAD6CB">El asistente respondió solo 11 consultas de sus familias esta semana, todas con datos que usted ya había registrado.</div>
+<div style="font-size: 14.5px; color: #DAD6CB">El resumen del bimestre y el informe para la familia se arman con estas mismas notas.</div>
+</section>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
