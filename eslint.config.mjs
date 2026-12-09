@@ -5,6 +5,8 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
+  // App Router only: there is no pages/ directory.
+  { rules: { "@next/next/no-html-link-for-pages": "off" } },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "design/**", ".data/**"]),
   {
     // The database drivers are private to src/lib/db. Everything else queries through
@@ -33,8 +35,9 @@ export default defineConfig([
     },
   },
   {
-    // Tests may open the raw driver to assert database-level invariants.
-    files: ["tests/**/*.ts"],
+    // Tests may open the raw driver to assert database-level invariants; the db scripts
+    // (reset, seed) are tooling that opens the database directly.
+    files: ["tests/**/*.ts", "scripts/**/*.ts"],
     rules: { "no-restricted-imports": "off" },
   },
 ]);

@@ -3,8 +3,10 @@
 
 create table public.auth_codes (
   id uuid primary key default gen_random_uuid(),
-  subject_kind public.subject_kind not null,
-  subject_id uuid not null,
+  -- Null subject: the destination is unknown. A row is still written (with a random code
+  -- nobody receives) so rate limits and timing look the same as for a real person.
+  subject_kind public.subject_kind,
+  subject_id uuid,
   channel public.channel not null,
   -- Lowercased, normalised destination digest: rate limits without storing the address twice.
   destination_hash text not null check (destination_hash ~ '^[0-9a-f]{64}$'),
@@ -14,7 +16,8 @@ create table public.auth_codes (
   attempts smallint not null default 0 check (attempts >= 0),
   max_attempts smallint not null default 5 check (max_attempts between 1 and 10),
   consumed_at timestamptz,
-  check (expires_at > created_at)
+  check (expires_at > created_at),
+  check ((subject_kind is null) = (subject_id is null))
 );
 create index auth_codes_subject_idx on public.auth_codes (subject_kind, subject_id, created_at desc);
 create index auth_codes_destination_idx on public.auth_codes (destination_hash, created_at desc);

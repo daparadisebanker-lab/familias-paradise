@@ -232,6 +232,12 @@ declare
   w public.windows;
   current_hash text;
 begin
+  -- Signed-in callers who are not an approver for this window learn nothing about it
+  -- (this trigger runs before the RLS check, with definer rights).
+  if current_setting('role', true) is distinct from 'service_role'
+     and app.approver_capacity(new.window_id) is null then
+    raise exception 'permission denied: not an approver for this window';
+  end if;
   select * into w from public.windows where id = new.window_id for update;
   if not found then
     raise exception 'window_not_found';
@@ -474,6 +480,16 @@ begin
       raise exception 'reply_immutable: only the transcript and acknowledgement may change';
     end if;
     return new;
+  end if;
+  -- Runs before RLS with definer rights: a caller replying outside their own family
+  -- learns nothing about the window.
+  if current_setting('role', true) is distinct from 'service_role'
+     and not (app.is_guardian() and new.guardian_id = auth.uid()
+              and exists (select 1 from public.guardian_students gs
+                          join public.windows w2 on w2.student_id = gs.student_id
+                          where w2.id = new.window_id and gs.guardian_id = auth.uid()
+                            and gs.verified_at is not null and gs.revoked_at is null)) then
+    raise exception 'permission denied: not a guardian of this student';
   end if;
   select * into w from public.windows where id = new.window_id;
   if not app.status_is_delivered(w.status) then

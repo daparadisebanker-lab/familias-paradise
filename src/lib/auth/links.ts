@@ -86,6 +86,6 @@ export async function exchangeAccessLink(rawToken: string, deps: { clock: Clock 
     }
     return { guardianId: link.guardian_id, windowId };
   });
-  if ("error" in outcome) throw new AuthError(outcome.error);
+  if ("error" in outcome && outcome.error) throw new AuthError(outcome.error);
   return outcome;
 }

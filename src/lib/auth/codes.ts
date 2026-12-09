@@ -117,12 +117,9 @@ export async function issueSignInCode(
       throw new AuthError("rate_limited");
     }
 
+    // Unknown destinations get the same treatment (a row, a random code, the same reply)
+    // so neither the response nor the rate limit reveals whether an address exists.
     const subject = await findSubject(tx, id);
-    if (!subject) {
-      // Same response as success; nothing is stored or sent. Counted in logs only.
-      log.info("auth.code.unknown_destination", { channel: id.channel });
-      return;
-    }
     const code = randomDigits(AUTH_POLICY.code.length);
     await tx.query(
       `insert into public.auth_codes
@@ -130,8 +127,8 @@ export async function issueSignInCode(
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [
         challengeId,
-        subject.kind,
-        subject.id,
+        subject?.kind ?? null,
+        subject?.id ?? null,
         id.channel,
         destinationHash,
         codeDigest(challengeId, code),
@@ -140,6 +137,10 @@ export async function issueSignInCode(
         AUTH_POLICY.code.maxAttempts,
       ],
     );
+    if (!subject) {
+      log.info("auth.code.unknown_destination", { channel: id.channel });
+      return;
+    }
     await deps.messenger.send(
       {
         channel: id.channel,
@@ -169,8 +170,8 @@ export async function verifySignInCode(
 
   const outcome = await asSystem("auth.code.verify", async (tx) => {
     const row = await tx.maybeOne<{
-      subject_kind: SubjectKind;
-      subject_id: string;
+      subject_kind: SubjectKind | null;
+      subject_id: string | null;
       code_hash: string;
       expires_at: Date;
       attempts: number;
@@ -185,7 +186,7 @@ export async function verifySignInCode(
     if (row.consumed_at) return { error: "code_used" as const };
     if (row.attempts >= row.max_attempts) return { error: "code_locked" as const };
     if (row.expires_at <= now) return { error: "code_expired" as const };
-    if (!safeEqualHex(row.code_hash, codeDigest(challengeId.data, code.data))) {
+    if (!row.subject_kind || !row.subject_id || !safeEqualHex(row.code_hash, codeDigest(challengeId.data, code.data))) {
       const next = row.attempts + 1;
       await tx.query("update public.auth_codes set attempts = $2 where id = $1", [challengeId.data, next]);
       return { error: next >= row.max_attempts ? ("code_locked" as const) : ("code_invalid" as const) };
@@ -196,6 +197,6 @@ export async function verifySignInCode(
     ]);
     return { subject: { kind: row.subject_kind, id: row.subject_id } satisfies Subject };
   });
-  if ("error" in outcome) throw new AuthError(outcome.error);
+  if ("error" in outcome && outcome.error) throw new AuthError(outcome.error);
   return outcome.subject;
 }

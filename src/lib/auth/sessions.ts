@@ -4,6 +4,7 @@ import { asSystem, withActor, type SignedInActor, type StaffRole } from "@/lib/d
 import type { SubjectKind } from "@/lib/domain/enums";
 import type { Clock } from "@/lib/ports/clock";
 
+import { AuthError } from "./errors";
 import { AUTH_POLICY } from "./policy";
 import { actorFromClaims, signSessionToken, verifySessionToken } from "./tokens";
 
@@ -37,8 +38,25 @@ export async function createSession(
         "select role, active from public.staff where id = $1",
         [subject.id],
       );
-      if (!staff?.active) throw new Error("session_invalid: staff member is not active");
+      if (!staff?.active) throw new AuthError("session_invalid");
       staffRole = staff.role;
+    }
+    if (subject.kind === "guardian") {
+      // Guardian access requires office verification of at least one child (E1-06).
+      const verified = await tx.maybeOne(
+        `select 1 from public.guardian_students
+          where guardian_id = $1 and verified_at is not null and revoked_at is null limit 1`,
+        [subject.id],
+      );
+      if (!verified) throw new AuthError("not_verified");
+    }
+    if (subject.kind === "student") {
+      const student = await tx.maybeOne(
+        `select 1 from public.students st join public.student_accounts sa on sa.student_id = st.id
+          where st.id = $1 and st.active and sa.disabled_at is null`,
+        [subject.id],
+      );
+      if (!student) throw new AuthError("session_invalid");
     }
     await tx.query(
       `insert into public.sessions (id, subject_kind, subject_id, created_via, created_at, expires_at)
