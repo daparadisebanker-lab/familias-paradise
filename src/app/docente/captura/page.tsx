@@ -48,13 +48,21 @@ export default async function Page({
     );
   }
 
-  const header = `${data.section.name} · ${formatShortDate(now)}`;
+  // V07: the section and the day sit in the bar's right slot (placed there by theme.ts).
+  const bar = (
+    <p
+      data-capture-bar
+      className="m-0 font-mono text-11 font-medium tracking-[0.1em] text-on-night-muted uppercase"
+    >
+      {data.section.name} · {formatShortDate(now)}
+    </p>
+  );
   if (data.week.kind !== "open" || data.sectionOff) {
     return (
       <main data-capture-screen data-stage={STAGE_ATTR[data.section.stage]}>
         {theme}
+        {bar}
         <ClosedState
-          header={header}
           reason={data.sectionOff || data.week.kind === "open" ? "sin_clases" : data.week.kind}
           sectionName={data.section.name}
           next={data.week.nextStartsOn ? formatLongDate(data.week.nextStartsOn) : null}
@@ -66,9 +74,9 @@ export default async function Page({
   return (
     <main data-capture-screen data-stage={STAGE_ATTR[data.section.stage]}>
       {theme}
+      {bar}
       <CaptureScreen
         staffId={actor.id}
-        header={header}
         closesLabel={`Cierre: ${formatShortDate(data.week.closesAt!).split(" ")[0]!.toLowerCase()} ${formatTime(data.week.closesAt!)}`}
         section={data.section}
         sections={data.sections}

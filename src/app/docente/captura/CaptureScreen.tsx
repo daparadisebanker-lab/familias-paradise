@@ -38,7 +38,6 @@ type LocalSave = "en_cola" | "enviado";
 
 export interface CaptureScreenProps {
   staffId: string;
-  header: string;
   closesLabel: string;
   section: CaptureSection;
   sections: CaptureSection[];
@@ -405,9 +404,9 @@ export function CaptureScreen(props: CaptureScreenProps) {
         {liveMessage}
       </p>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 pt-4">
-        <Record tone="on-night">{props.header}</Record>
-        {props.sections.length > 1 ? (
+      {/* The section and date sit in the shell's bar (page.tsx); other sections, if any, here. */}
+      {props.sections.length > 1 ? (
+        <div className="flex flex-wrap items-center gap-x-4 px-6 pt-4">
           <nav aria-label="Secciones" className="flex gap-4">
             {props.sections.map((s) => (
               <Link
@@ -423,11 +422,11 @@ export function CaptureScreen(props: CaptureScreenProps) {
               </Link>
             ))}
           </nav>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {selected ? (
-        <section aria-labelledby="capture-name" className="flex flex-col gap-2 px-6 pt-4">
+        <section aria-labelledby="capture-name" className="flex flex-col gap-2 px-6 pt-6">
           <Eyebrow tone="on-night">
             {early ? "Un momento y sus palabras" : "Un momento, ahora"}
           </Eyebrow>

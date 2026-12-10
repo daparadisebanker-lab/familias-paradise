@@ -5,12 +5,10 @@ import { Eyebrow, Record } from "@/components/ui";
  * the whole section has no classes. Says when capture opens again.
  */
 export function ClosedState({
-  header,
   reason,
   sectionName,
   next,
 }: {
-  header: string;
   reason: "closed" | "holiday" | "none" | "sin_clases";
   sectionName: string;
   next: string | null;
@@ -31,8 +29,7 @@ export function ClosedState({
         : "Los momentos se graban de lunes a viernes.";
   return (
     <section className="flex flex-col gap-4 px-6 pt-4 pb-12">
-      <Record tone="on-night">{header}</Record>
-      <Eyebrow as="h1" tone="on-night" className="pt-8">
+      <Eyebrow as="h1" tone="on-night" className="pt-4">
         Captura
       </Eyebrow>
       <p className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em]">
