@@ -77,7 +77,7 @@ export default async function Page({
       {bar}
       <CaptureScreen
         staffId={actor.id}
-        closesLabel={`Cierre: ${formatShortDate(data.week.closesAt!).split(" ")[0]!.toLowerCase()} ${formatTime(data.week.closesAt!)}`}
+        closesLabel={`Cierre: ${formatShortDate(data.week.closesAt!).split(/\s/)[0]!.toLowerCase()} ${formatTime(data.week.closesAt!)}`}
         section={data.section}
         sections={data.sections}
         students={data.students}

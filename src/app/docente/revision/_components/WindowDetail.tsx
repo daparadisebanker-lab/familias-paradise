@@ -85,7 +85,7 @@ export function WindowDetail({
   const sendAt = formatDateTime(new Date(data.week.sendAt));
   const approveLabel = data.week.pastSend
     ? "Aprobar · sale en el próximo envío"
-    : `Aprobar · sale el ${formatLongDate(data.week.sendAt).split(" ")[0]} ${formatTime(data.week.sendAt)}`;
+    : `Aprobar · sale el ${formatLongDate(data.week.sendAt).split(/\s/)[0]} ${formatTime(data.week.sendAt)}`;
   const approvable = canApprove(row);
   const isHard = row.stageVariant === "dificil";
   const hardEditing =
