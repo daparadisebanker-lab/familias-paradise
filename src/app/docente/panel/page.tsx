@@ -12,16 +12,35 @@ import { delegateAction, reviewPatternAction, revokeDelegationAction } from "./a
 
 export const metadata = { title: "Mi sección" };
 
-// The tint and yellow fills are close in lightness and under 3:1 on ground, so each mark
-// also has its own edge: solid jade-deep for ready, dashed yellow-deep for in preparation
-// (WCAG 1.4.1 and 1.4.11: not colour alone).
+// Coverage marks (WCAG 1.4.1: never colour alone). Stage yellow is not a status, so a draft
+// in preparation is plain paper with muted initials. Each mark has its own non-colour cue:
+// a tick (ready), plain paper (in preparation), a dark fill (hard week), the one outline
+// (missing) and struck initials (absent). The sr-only word carries the state for readers.
 const MARK: Record<CoverageMark, { word: string; cell: string }> = {
-  lista: { word: "Con borrador listo", cell: "border border-ey-deep bg-ey-tint" },
-  borrador: { word: "Borrador en preparación", cell: "border border-dashed border-gs-deep bg-gs" },
+  lista: { word: "Con borrador listo", cell: "bg-ey-tint" },
+  borrador: { word: "Borrador en preparación", cell: "bg-paper text-muted" },
   dificil: { word: "Semana difícil: la escribe usted", cell: "bg-night text-on-night" },
   falta: { word: "Falta el momento", cell: "border border-night" },
-  ausente: { word: "Ausente", cell: "bg-paper text-muted" },
+  ausente: { word: "Ausente", cell: "text-muted line-through" },
 };
+
+/** 12 px stroke tick: the "ready" cue that does not depend on the jade fill. */
+function Tick({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      className={className}
+    >
+      <path d="M2.5 6.5 5 9l4.5-6" />
+    </svg>
+  );
+}
 
 /** The tutor's panel (E12-01, D03): my section this week, and what needs me today. */
 export default async function Page({
@@ -36,7 +55,7 @@ export default async function Page({
 
   if (!data) {
     return (
-      <main className="px-6">
+      <main className="px-6 lg:px-12">
         <EmptyState page title="Todavía no hay una semana abierta.">
           Cuando empiece la primera semana del año, verá aquí su sección.
         </EmptyState>
@@ -45,7 +64,7 @@ export default async function Page({
   }
   if (!data.section) {
     return (
-      <main className="px-6">
+      <main className="px-6 lg:px-12">
         <EmptyState page title="No tiene una sección a su cargo.">
           Este panel es para tutores. Sus clases están en Captura.
         </EmptyState>
@@ -68,7 +87,7 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
   const sameDay = formatLongDate(now) === formatLongDate(closes);
 
   return (
-    <main className="flex flex-col gap-12 px-6 pt-12 pb-16">
+    <main className="flex flex-col gap-12 px-6 pt-12 pb-16 lg:px-12">
       <header className="flex flex-col gap-4">
         <Eyebrow>
           {section.name} · semana {data.week.number} · {formatDateTime(now)}
@@ -134,11 +153,14 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
                 key={s.studentId}
                 title={`${s.shortName}: ${MARK[s.mark].word}`}
                 className={cn(
-                  "flex h-12 items-center justify-center rounded-sm font-mono text-12 font-medium",
+                  "relative flex h-12 items-center justify-center rounded-sm font-mono text-12 font-medium",
                   MARK[s.mark].cell,
                 )}
               >
                 <span aria-hidden="true">{s.initials}</span>
+                {s.mark === "lista" ? (
+                  <Tick className="absolute top-1 right-1 text-ey-deep" />
+                ) : null}
                 <span className="sr-only">
                   {s.shortName}: {MARK[s.mark].word}
                 </span>
@@ -146,20 +168,28 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
             ))}
           </ul>
           <div aria-hidden="true" className="flex flex-wrap gap-4 text-14 text-muted">
-            {(["lista", "borrador", "dificil", "falta"] as const).map((m) => (
+            {(["lista", "borrador", "dificil", "falta", "ausente"] as const).map((m) => (
               <span key={m} className="inline-flex items-center gap-2">
-                <span className={cn("block size-3 rounded-sm", MARK[m].cell)} />
+                <span
+                  className={cn(
+                    "relative flex size-4 items-center justify-center rounded-sm",
+                    MARK[m].cell,
+                  )}
+                >
+                  {m === "lista" ? <Tick className="text-ey-deep" /> : null}
+                  {m === "ausente" ? <span className="block h-px w-3 bg-muted" /> : null}
+                </span>
                 {MARK[m].word}
               </span>
             ))}
           </div>
           {missing.length > 0 ? (
-            <p className="m-0 text-[15px]">
+            <p className="m-0 text-16">
               <span className="font-semibold">Falta el momento de: </span>
               {missing.map((s) => s.shortName).join(", ")}
             </p>
           ) : (
-            <p className="m-0 text-[15px]">Todos sus estudiantes tienen un momento esta semana.</p>
+            <p className="m-0 text-16">Todos sus estudiantes tienen un momento esta semana.</p>
           )}
         </section>
 
@@ -205,7 +235,7 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
             <span id="gaps">Estudiantes a mirar</span>
           </Eyebrow>
           {data.gaps.length === 0 ? (
-            <p className="m-0 text-[15px] text-muted">
+            <p className="m-0 text-14 text-muted">
               Ningún estudiante lleva dos semanas o más sin ventana.
             </p>
           ) : (
@@ -234,7 +264,7 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
             <span id="fail">Envíos que no llegaron</span>
           </Eyebrow>
           {data.deliveryIssues.length === 0 ? (
-            <p className="m-0 text-[15px] text-muted">
+            <p className="m-0 text-14 text-muted">
               Todas las ventanas aprobadas de esta semana y la anterior llegaron.
             </p>
           ) : (
@@ -275,7 +305,12 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
 
       <Patterns patterns={patterns} />
 
-      {data.canDelegate && !data.week.isHoliday ? <Delegation data={data} /> : null}
+      {/* Two right edges only: the full width (above) and the left column (here). */}
+      {data.canDelegate && !data.week.isHoliday ? (
+        <div className="grid gap-12 lg:grid-cols-2">
+          <Delegation data={data} />
+        </div>
+      ) : null}
     </main>
   );
 }
@@ -284,11 +319,11 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
 function Delegation({ data }: { data: PanelData }) {
   const section = data.section!;
   return (
-    <section aria-labelledby="del" className="flex flex-col gap-4 lg:max-w-[640px]">
+    <section aria-labelledby="del" className="flex flex-col gap-4">
       <Eyebrow as="h2">
         <span id="del">Si usted no está el viernes</span>
       </Eyebrow>
-      <p className="m-0 text-[15px]">
+      <p className="m-0 text-16">
         Puede delegar la revisión de esta semana a coordinación. Quien la reciba aprueba en su
         lugar; el registro guarda que fue por delegación.
       </p>
@@ -360,17 +395,17 @@ function Patterns({ patterns }: { patterns: PanelPattern[] }) {
   const proposed = patterns.filter((p) => p.status === "propuesto");
   const approved = patterns.filter((p) => p.status === "aprobado");
   return (
-    <section aria-labelledby="pat" className="flex flex-col gap-4 lg:max-w-[880px]">
+    <section aria-labelledby="pat" className="flex flex-col gap-4">
       <Eyebrow as="h2">
         <span id="pat">Lo que se repite</span>
       </Eyebrow>
       {patterns.length === 0 ? (
-        <p className="m-0 text-[15px] text-muted">
+        <p className="m-0 text-14 text-muted">
           Todavía no hay patrones propuestos para su sección.
         </p>
       ) : (
         <>
-          <p className="m-0 max-w-[60ch] text-[15px] text-muted">
+          <p className="m-0 max-w-[60ch] text-14 text-muted">
             La familia lo lee en el hilo del año solo si usted lo aprueba. Puede retirarlo cuando
             quiera.
           </p>
