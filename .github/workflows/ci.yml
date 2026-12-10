@@ -51,3 +51,45 @@ jobs:
       - run: pnpm test:e2e
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
+
+  # The same end-to-end suite against a real Postgres set up like the hosted demo
+  # (scripts/hosted/mirror.sh): Supabase-style roles, the postgres.js driver, media in the
+  # database, schema and seed loaded by `pnpm db:hosted`. PGlite alone cannot catch
+  # driver or permission differences. Fictional seed only.
+  hosted-mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      MIRROR_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Install Playwright (outside the app's lockfile)
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - run: scripts/hosted/mirror.sh
+      - run: pnpm test:e2e
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          E2E_DATABASE_URL: postgresql://familias_app:mirror@127.0.0.1:5432/postgres
+          E2E_RESET_COMMAND: scripts/hosted/mirror.sh
+          DATABASE_POOL_MAX: "1"

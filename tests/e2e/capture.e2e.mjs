@@ -4,6 +4,7 @@
 // The script resets the demo database first, so it is repeatable. Fictional seed only.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { resetDemo } from "./lib.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -73,14 +74,7 @@ const selectedName = (page) => page.locator("#capture-name").innerText();
 const browser = await chromium.launch({ args: FAKE_MEDIA });
 
 // Fresh demo data.
-{
-  const ctx = await browser.newContext();
-  const page = await ctx.newPage();
-  await page.goto(`${BASE}/dev`);
-  await page.getByRole("button", { name: "Borrar y volver a cargar los datos de la demo" }).click();
-  await page.waitForURL(/reset=1/);
-  await ctx.close();
-}
+await resetDemo(browser);
 
 const errors = [];
 const ctx = await browser.newContext({

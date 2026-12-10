@@ -24,6 +24,8 @@ export const PG_OID = {
   int8: 20,
   numeric: 1700,
   date: 1082,
+  json: 114,
+  jsonb: 3802,
 } as const;
 
 /** int8 → number (throws past 2^53), numeric → number, date → "YYYY-MM-DD" string. */

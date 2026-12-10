@@ -2,6 +2,15 @@ import postgres from "postgres";
 
 import { PG_OID, parseDate, parseInt8, parseNumeric, type Driver, type Queryable } from "./driver";
 
+/**
+ * json/jsonb parameters. The app passes JSON text (`JSON.stringify(...)` with a `::jsonb`
+ * cast), which PGlite sends as is; postgres.js would stringify it a second time and store a
+ * JSON string instead of the value. Text passes through; anything else is encoded once.
+ */
+export function serializeJson(value: unknown): string {
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
 export interface PostgresOptions {
   url: string;
   /** Connections per server instance. Keep small on serverless. */
@@ -26,6 +35,12 @@ export function createPostgresDriver(options: PostgresOptions): Driver {
         from: [PG_OID.numeric],
         serialize: String,
         parse: parseNumeric,
+      },
+      json: {
+        to: PG_OID.json,
+        from: [PG_OID.json, PG_OID.jsonb],
+        serialize: serializeJson,
+        parse: (text: string) => JSON.parse(text) as unknown,
       },
       date: { to: PG_OID.date, from: [PG_OID.date], serialize: String, parse: parseDate },
     },

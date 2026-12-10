@@ -368,7 +368,10 @@ await step("the window shows the approved text; replying in text reaches the tut
     .first();
   valentinaId = (await thread.getAttribute("href")).split("/")[2];
   await rosa.goto(`${BASE}/ventana/${valentinaW13}/responder`);
+  // The page streams (loading state first on a network database): wait for the recorder
+  // before deciding whether the text box is already open.
   const write = rosa.getByRole("button", { name: "Prefiero escribir" });
+  await write.or(rosa.locator("#respuesta")).first().waitFor();
   if (await write.isVisible()) await write.click();
   await rosa.locator("#respuesta").fill(TEXT.reply);
   await rosa.getByRole("button", { name: "Revisar antes de enviar" }).click();

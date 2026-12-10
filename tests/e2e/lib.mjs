@@ -1,6 +1,7 @@
 // Shared helpers for the end-to-end scripts (tests/e2e/*.e2e.mjs). Playwright is
 // pre-installed in the environment and deliberately not a dependency of the app.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -126,6 +127,13 @@ export { assert };
 
 /** Throw the demo database away and re-seed it, so each script starts from the same week. */
 export async function resetDemo(browser) {
+  // Against a Postgres (E2E_DATABASE_URL) the /dev reset does not apply: the runner's
+  // E2E_RESET_COMMAND rebuilds the schema and the seed from outside the app.
+  if (process.env.E2E_RESET_COMMAND) {
+    const done = spawnSync(process.env.E2E_RESET_COMMAND, { shell: true, stdio: "inherit" });
+    if (done.status !== 0) throw new Error("E2E_RESET_COMMAND failed");
+    return;
+  }
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto(`${BASE}/dev`);
