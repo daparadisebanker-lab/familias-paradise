@@ -11,7 +11,7 @@ export function BlockAction({ className, type = "button", ...props }: ComponentP
     <button
       type={type}
       className={cn(
-        "flex min-h-[44px] items-center justify-center rounded-sm bg-night px-4 text-[15px] font-medium text-on-night transition-[color,background-color,opacity] hover:bg-night-soft disabled:opacity-60",
+        "flex min-h-[44px] items-center justify-center rounded-sm bg-night px-4 text-[15px] font-medium text-on-night transition-state hover:bg-night-soft disabled:opacity-60",
         className,
       )}
       {...props}
