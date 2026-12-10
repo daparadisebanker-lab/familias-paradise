@@ -345,7 +345,10 @@ export function WindowDetail({
           </div>
           {!row.flags.length && !isHard && row.state === "lista" ? (
             <div className="flex items-center gap-2 text-14 text-ey-deep">
-              <span aria-hidden="true" className="block size-3 shrink-0 border border-ey-deep bg-ey" />
+              <span
+                aria-hidden="true"
+                className="block size-3 shrink-0 border border-ey-deep bg-ey"
+              />
               Un hecho que se puede ver, un aprendizaje y una pregunta abierta.
             </div>
           ) : null}
@@ -535,7 +538,10 @@ function StatusNote({ row, sendAt }: { row: ReviewRow; sendAt: string }) {
   if (row.state === "aprobada" && row.approval) {
     return (
       <div className="flex items-start gap-2 text-14 text-ey-deep">
-        <span aria-hidden="true" className="mt-1 block size-3 shrink-0 border border-ey-deep bg-ey" />
+        <span
+          aria-hidden="true"
+          className="mt-1 block size-3 shrink-0 border border-ey-deep bg-ey"
+        />
         <span>
           Aprobada por {row.approval.by} · {formatDateTime(new Date(row.approval.at))}. Sale{" "}
           {row.scheduledFor ? formatDateTime(new Date(row.scheduledFor)) : sendAt}.
