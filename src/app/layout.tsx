@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     googleBot: { index: false, follow: false },
   },
   referrer: "no-referrer",
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/icon.svg", apple: { url: "/apple-touch-icon.png", sizes: "180x180" } },
   formatDetection: { telephone: false, email: false, address: false },
 };
 
