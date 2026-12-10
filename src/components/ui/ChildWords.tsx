@@ -28,10 +28,7 @@ export function ChildWords({
   const ey = variant === "early-years";
   return (
     <section
-      className={cn(
-        "mx-6 mt-12 flex flex-col p-6",
-        ey ? "gap-4 bg-ey text-night" : "gap-3 bg-paper",
-      )}
+      className={cn("mx-6 mt-12 flex flex-col gap-3 p-6", ey ? "bg-ey text-night" : "bg-paper")}
     >
       <Eyebrow as="h2" tone={ey ? "inherit" : "muted"}>
         {eyebrow}
@@ -39,7 +36,7 @@ export function ChildWords({
       <blockquote className="m-0">
         <p
           className={cn(
-            "m-0 font-voice italic",
+            "hang-quote m-0 font-voice italic",
             ey
               ? "text-38 leading-[1.05] font-semibold tracking-[-0.01em]"
               : "text-24 leading-[1.2] font-medium",
@@ -50,7 +47,7 @@ export function ChildWords({
       </blockquote>
       {audio ? <AudioPlayButton src={audio.src} seconds={audio.seconds} /> : null}
       {transcript ? (
-        <details className="text-14">
+        <details className="text-14" data-print="hide">
           <summary className="cursor-pointer font-medium underline underline-offset-4">
             Leer la transcripción
           </summary>

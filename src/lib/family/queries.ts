@@ -376,6 +376,8 @@ export interface WindowSummary {
   moment: string;
   question: string;
   opened: boolean;
+  /** "student" when the student wrote the moment (Global Secondary): their own words. */
+  draftedBy: WindowView["draftedBy"];
 }
 
 export type ThisWeek =
@@ -441,7 +443,8 @@ export async function loadHome(actor: Actor, now: Date): Promise<HomeView | null
       homeWeek ??= current;
       arrival ??= nextArrival(weeks, now);
       const rows = await tx.query<Record<string, unknown>>(
-        `select w.id as window_id, w.stage_variant, w.moment, w.question, w.opened_at, ${WEEK_COLUMNS}
+        `select w.id as window_id, w.stage_variant, w.drafted_by, w.moment, w.question, w.opened_at,
+                ${WEEK_COLUMNS}
            from public.windows w join public.weeks wk on wk.id = w.week_id
           where w.student_id = $1 and wk.school_year = $2 and w.status in ${DELIVERED}
             and w.moment is not null and w.question is not null
@@ -457,6 +460,7 @@ export async function loadHome(actor: Actor, now: Date): Promise<HomeView | null
             moment: String(latest.moment),
             question: String(latest.question),
             opened: latest.opened_at !== null,
+            draftedBy: (latest.drafted_by as WindowView["draftedBy"]) ?? null,
           }
         : null;
 

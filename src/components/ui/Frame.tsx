@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { tieShortWords } from "@/lib/format";
+
 import { Record } from "./Eyebrow";
 import { cn } from "./cn";
 
@@ -16,6 +18,25 @@ export function SkipLink() {
     >
       Saltar al contenido
     </a>
+  );
+}
+
+/**
+ * The school's imagotype (public/brand, 4.8 KB gzipped), 40 px high. Only on the doors into
+ * the product (/entrar, /e/[token], not found); window and home bars keep the typeset
+ * «Paradise» so the family pages stay inside their weight budget.
+ */
+export function Imagotype() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- a static SVG, no optimiser needed
+    <img
+      src="/brand/paradise-imagotipo.svg"
+      alt="Paradise International College"
+      width={99}
+      height={40}
+      decoding="async"
+      className="block h-[40px] w-auto"
+    />
   );
 }
 
@@ -60,7 +81,11 @@ export function PageFooter({ record, note }: { record?: ReactNode; note?: ReactN
   return (
     <footer className="mt-auto flex flex-col gap-2 px-6 pt-12 pb-8">
       {record ? <Record className="border-t border-line pt-4">{record}</Record> : null}
-      {note ? <div className="text-14 text-muted">{note}</div> : null}
+      {note ? (
+        <div className="text-14 text-muted">
+          {typeof note === "string" ? tieShortWords(note) : note}
+        </div>
+      ) : null}
     </footer>
   );
 }

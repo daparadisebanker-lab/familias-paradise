@@ -1,9 +1,12 @@
+import Link from "next/link";
+
 import {
   ButtonLink,
   Eyebrow,
   FamilyScreen,
   PageFooter,
   Record,
+  StageTag,
   TextLink,
   TopBar,
 } from "@/components/ui";
@@ -12,7 +15,14 @@ import { STAGE_ATTR, STAGE_LABEL } from "@/lib/domain/enums";
 import { capitalise, tutorRoleLine } from "@/lib/family/addressing";
 import { loadHome, type HomeChild, type ThisWeek } from "@/lib/family/queries";
 import { formatArrival } from "@/lib/family/week";
-import { formatShortDate, formatThreadLabel, formatWeekLabel, limaParts } from "@/lib/format";
+import {
+  formatSection,
+  formatShortDate,
+  formatThreadLabel,
+  formatWeekLabel,
+  limaParts,
+  tieShortWords,
+} from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 
 import { StateScreen } from "../_components/StateScreen";
@@ -23,7 +33,8 @@ export const metadata = { title: "Inicio" };
  * F01 Inicio, phone first (E6-11). One block per child, each scoped to its own stage colour
  * (data-stage on the block, never the page). The dinner questions of the week sit together
  * in one night block. One primary action: open the first window of this week that has not
- * been opened yet (or, failing that, the first one this week).
+ * been opened yet (or, failing that, the first one this week). Each child's name links to
+ * their latest window; when the next one arrives is said once, in the footer.
  */
 export default async function FamilyHome() {
   const actor = await requireConsentedGuardian();
@@ -64,7 +75,7 @@ export default async function FamilyHome() {
 
           <ul className="m-0 flex list-none flex-col p-0 pt-8">
             {children.map((c) => (
-              <ChildBlock key={c.student.id} child={c} now={now} primary={c === primary} />
+              <ChildBlock key={c.student.id} child={c} primary={c === primary} />
             ))}
           </ul>
 
@@ -77,22 +88,35 @@ export default async function FamilyHome() {
           ) : null}
 
           {thisWeek.length > 0 ? (
-            <section className="mt-12 flex flex-col gap-6 bg-night px-6 py-12 text-on-night">
+            <section
+              data-print="night"
+              className="mt-12 flex flex-col gap-3 bg-night px-6 py-12 text-on-night"
+            >
               <Eyebrow as="h2" tone="on-night">
                 {thisWeek.length === 1 ? "Para la cena" : "Para la cena, una por cada uno"}
               </Eyebrow>
-              {thisWeek.map((c) => (
-                <div key={c.student.id} className="flex flex-col gap-2">
-                  {thisWeek.length > 1 ? (
-                    <Record tone="on-night">{c.student.firstName}</Record>
-                  ) : null}
-                  <p className="m-0 font-voice text-30 leading-[1.15] font-medium tracking-[-0.01em] italic">
-                    {c.window!.variant === "early_years"
-                      ? c.window!.question
-                      : `«${c.window!.question}»`}
-                  </p>
-                </div>
-              ))}
+              <div className="flex flex-col gap-6">
+                {thisWeek.map((c) => {
+                  // A question is said (italic, «»); an Early Years home task is asserted.
+                  const task = c.window!.variant === "early_years";
+                  return (
+                    <div key={c.student.id} className="flex flex-col gap-2">
+                      {thisWeek.length > 1 ? (
+                        <Record tone="on-night">{c.student.firstName}</Record>
+                      ) : null}
+                      <p
+                        className={
+                          task
+                            ? "m-0 font-voice text-30 leading-[1.15] font-medium tracking-[-0.01em]"
+                            : "hang-quote m-0 font-voice text-30 leading-[1.15] font-medium tracking-[-0.01em] italic"
+                        }
+                      >
+                        {task ? c.window!.question : `«${c.window!.question}»`}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
             </section>
           ) : null}
         </main>
@@ -120,68 +144,88 @@ export default async function FamilyHome() {
   );
 }
 
-function ChildBlock({ child, now, primary }: { child: HomeChild; now: Date; primary: boolean }) {
+function ChildBlock({ child, primary }: { child: HomeChild; primary: boolean }) {
   const { student, window, thisWeek, yearCount } = child;
   const isThisWeek = thisWeek.kind === "entregada" && window !== null;
+  // The student's own words (Global Secondary) are quoted, in italic: something said.
+  const ownWords = window?.draftedBy === "student";
+  const name = (
+    <h2
+      id={`hijo-${student.id}`}
+      className="m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]"
+    >
+      {window ? (
+        <Link
+          href={`/ventana/${window.id}`}
+          prefetch={false}
+          className="underline decoration-line decoration-1 underline-offset-[6px] transition-state hover:text-stage-deep hover:decoration-current active:text-stage-deep"
+        >
+          {student.firstName}
+        </Link>
+      ) : (
+        student.firstName
+      )}
+    </h2>
+  );
   return (
     <li
       data-stage={STAGE_ATTR[student.stage]}
       aria-labelledby={`hijo-${student.id}`}
-      className="flex flex-col gap-4 border-t border-line px-6 py-8"
+      className="mx-6 flex flex-col gap-4 border-t border-line py-8"
     >
-      <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="size-3 shrink-0 rounded-sm bg-stage" />
-        <h2
-          id={`hijo-${student.id}`}
-          className="m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]"
-        >
-          {student.firstName}
-        </h2>
+      <div className="flex flex-col gap-3">
+        {name}
+        <StageTag>
+          {formatSection(student.sectionName)} · {STAGE_LABEL[student.stage]}
+        </StageTag>
       </div>
-      <Record>
-        {student.sectionName} · {STAGE_LABEL[student.stage]}
-      </Record>
 
       {window ? (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           <Eyebrow>
             {isThisWeek
               ? `Ventana de esta semana · ${formatThreadLabel(window.week)}`
               : `Última ventana · ${formatThreadLabel(window.week)}`}
           </Eyebrow>
-          <p className="m-0 font-voice text-24 leading-[1.15] font-semibold">{window.moment}</p>
+          {ownWords ? (
+            <p className="hang-quote m-0 font-voice text-24 leading-[1.2] font-medium italic">
+              «{window.moment}»
+            </p>
+          ) : (
+            <p className="m-0 font-voice text-24 leading-[1.15] font-semibold">{window.moment}</p>
+          )}
         </div>
       ) : null}
 
-      <WeekLine thisWeek={thisWeek} child={child} now={now} />
+      <WeekLine thisWeek={thisWeek} child={child} />
 
-      <div className="flex flex-col gap-1 pt-2">
-        {isThisWeek ? (
-          primary ? (
-            <ButtonLink href={`/ventana/${window.id}`} prefetch={false}>
+      {isThisWeek || yearCount > 1 ? (
+        <div className="flex flex-col gap-1 pt-2" data-print="hide">
+          {isThisWeek ? (
+            <ButtonLink
+              href={`/ventana/${window.id}`}
+              prefetch={false}
+              variant={primary ? "primary" : "secondary"}
+            >
               Abrir la ventana de {student.firstName}
             </ButtonLink>
-          ) : (
-            <ButtonLink href={`/ventana/${window.id}`} prefetch={false} variant="secondary">
-              Abrir la ventana de {student.firstName}
-            </ButtonLink>
-          )
-        ) : window ? (
-          <TextLink href={`/ventana/${window.id}`} prefetch={false} className="self-start py-3">
-            Ver la última ventana
-          </TextLink>
-        ) : null}
-        {yearCount > 1 ? (
-          <TextLink href={`/hilo/${student.id}`} prefetch={false} className="self-start py-3">
-            Ver las {yearCount} ventanas de este año
-          </TextLink>
-        ) : null}
-      </div>
+          ) : null}
+          {yearCount > 1 ? (
+            <TextLink href={`/hilo/${student.id}`} prefetch={false} className="self-start py-3">
+              Ver las {yearCount} ventanas de este año
+            </TextLink>
+          ) : null}
+        </div>
+      ) : null}
     </li>
   );
 }
 
-function WeekLine({ thisWeek, child, now }: { thisWeek: ThisWeek; child: HomeChild; now: Date }) {
+/**
+ * Why there is no window this week, when that needs saying. A window on its way is not
+ * repeated per child: the footer says once when the next one arrives.
+ */
+function WeekLine({ thisWeek, child }: { thisWeek: ThisWeek; child: HomeChild }) {
   const name = child.student.firstName;
   const tutor = tutorRoleLine(child.student.tutorTitle);
   let text: string | null = null;
@@ -190,7 +234,7 @@ function WeekLine({ thisWeek, child, now }: { thisWeek: ThisWeek; child: HomeChi
       text = child.window!.opened ? null : "Todavía no la abren.";
       break;
     case "en_camino":
-      text = endSentence(`La ventana de esta semana llega ${formatArrival(thisWeek.at, now)}`);
+      text = null;
       break;
     case "feriado":
       text = thisWeek.label
@@ -210,12 +254,7 @@ function WeekLine({ thisWeek, child, now }: { thisWeek: ThisWeek; child: HomeChi
       break;
   }
   if (!text && !child.window) text = `Todavía no hay ventanas de ${name} este año.`;
-  return text ? <p className="m-0 text-muted">{text}</p> : null;
-}
-
-/** Close a sentence without doubling the period of "p. m.". */
-function endSentence(s: string) {
-  return s.endsWith(".") ? s : `${s}.`;
+  return text ? <p className="m-0 text-muted">{tieShortWords(text)}</p> : null;
 }
 
 function greeting(now: Date) {

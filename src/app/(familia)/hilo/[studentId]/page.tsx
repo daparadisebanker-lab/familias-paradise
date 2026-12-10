@@ -2,13 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
-import { Eyebrow, FamilyScreen, NightBlock, Record } from "@/components/ui";
+import { BackArrow, Eyebrow, FamilyScreen, NightBlock, Record } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { PDP_LABEL, PDP_QUESTIONS, STAGE_ATTR } from "@/lib/domain/enums";
 import { loadThread, parsePdpFilter } from "@/lib/family/queries";
 import { formatArrival } from "@/lib/family/week";
-import { formatThreadLabel, numberWord } from "@/lib/format";
+import { formatSection, formatThreadLabel, numberWord } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 
 export const metadata = { title: "El hilo del año" };
@@ -51,13 +51,14 @@ export default async function ThreadPage({
         <Link
           href={latest ? `/ventana/${latest.id}` : "/"}
           prefetch={false}
-          className="flex min-h-[44px] items-center text-[15px] font-medium no-underline transition-colors hover:text-stage-deep"
+          data-print="hide"
+          className="flex min-h-[44px] items-center gap-2 text-[15px] font-medium no-underline transition-state hover:text-stage-deep active:text-stage-deep"
         >
-          <span aria-hidden="true">←&nbsp;</span>
+          <BackArrow />
           {latest ? "Esta semana" : "Inicio"}
         </Link>
         <div className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
-          {student.schoolYear} · {student.sectionName}
+          {student.schoolYear} · {formatSection(student.sectionName)}
         </div>
       </header>
       <main className="flex flex-1 flex-col">
@@ -115,7 +116,7 @@ export default async function ThreadPage({
                     <Link
                       href={`/ventana/${it.id}`}
                       prefetch={false}
-                      className="py-5 flex flex-col gap-2 border-t border-line text-night no-underline transition-colors hover:text-stage-deep"
+                      className="flex flex-col gap-2 border-t border-line py-4 text-night no-underline transition-state hover:text-stage-deep active:text-stage-deep"
                     >
                       <span className="flex justify-between gap-3 font-mono text-11 tracking-[0.06em] text-muted uppercase">
                         <span>{formatThreadLabel(it.week)}</span>
@@ -143,6 +144,7 @@ export default async function ThreadPage({
             eyebrow="Lo que se repite"
             question={pattern.statement}
             quoted={false}
+            voice="asserted"
             guidance={pattern.detail}
           />
         ) : null}
@@ -170,8 +172,10 @@ function FilterChip({
       scroll={false}
       aria-current={selected ? "true" : undefined}
       className={cn(
-        "inline-flex min-h-[44px] items-center rounded-sm border border-night px-4 text-14 font-medium no-underline transition-colors",
-        selected ? "bg-night text-on-night" : "bg-transparent text-night hover:bg-paper",
+        "inline-flex min-h-[44px] items-center rounded-sm border border-night px-4 text-14 font-medium no-underline transition-state active:scale-[.98]",
+        selected
+          ? "bg-night text-on-night active:bg-night-soft"
+          : "bg-transparent text-night hover:bg-paper active:bg-paper",
       )}
     >
       {children}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
-import { FamilyScreen, Record } from "@/components/ui";
+import { BackArrow, FamilyScreen, Record } from "@/components/ui";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { STAGE_ATTR } from "@/lib/domain/enums";
 import { tutorByName, tutorRoleLine } from "@/lib/family/addressing";
@@ -37,12 +37,13 @@ export default async function ReplyPage({ params }: { params: Promise<{ id: stri
       <header className="flex h-[56px] items-center justify-between gap-4 px-6">
         <Link
           href={`/ventana/${ctx.windowId}`}
-          className="flex min-h-[44px] items-center text-[15px] font-medium no-underline transition-colors hover:text-stage-deep"
+          className="flex min-h-[44px] items-center gap-2 text-[15px] font-medium no-underline transition-state hover:text-stage-deep active:text-stage-deep"
         >
-          <span aria-hidden="true">←&nbsp;</span>La ventana
+          <BackArrow />
+          La ventana
         </Link>
         <div className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
-          {s.firstName} · sem {ctx.weekNumber}
+          {s.firstName} · {`sem\u00a0${ctx.weekNumber}`}
         </div>
       </header>
       <main className="flex flex-1 flex-col">
@@ -52,9 +53,13 @@ export default async function ReplyPage({ params }: { params: Promise<{ id: stri
           </h1>
           <div className="flex flex-col gap-1 border-t border-line pt-3">
             <Record>{ey ? "La tarea fue" : "La pregunta fue"}</Record>
-            <p className="m-0 font-voice text-24 leading-[1.15] font-medium italic">
-              {ey ? ctx.question : `«${ctx.question}»`}
-            </p>
+            {ey ? (
+              <p className="m-0 font-voice text-24 leading-[1.15] font-medium">{ctx.question}</p>
+            ) : (
+              <p className="hang-quote m-0 font-voice text-24 leading-[1.15] font-medium italic">
+                «{ctx.question}»
+              </p>
+            )}
           </div>
         </div>
         <ReplyRecorder

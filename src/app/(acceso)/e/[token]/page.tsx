@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { ButtonLink, Eyebrow, FamilyScreen, PageFooter, TopBar } from "@/components/ui";
+import { ButtonLink, Eyebrow, FamilyScreen, Imagotype, PageFooter, TopBar } from "@/components/ui";
 import { getActor, homeFor } from "@/lib/auth/guards";
 import { inspectAccessLink } from "@/lib/delivery/access";
-import { formatLongDate } from "@/lib/format";
+import { formatLongDate, tieShortWords } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 
 import { PressToEnter, Reissue } from "./LinkForm";
@@ -137,15 +137,15 @@ function Screen({
 }) {
   return (
     <FamilyScreen>
-      <TopBar right="Familias" />
+      <TopBar left={<Imagotype />} right="Familias" />
       <main className="flex flex-col gap-8 px-6 pt-8">
         {window ? <ClosedWindow /> : null}
         <div className="flex flex-col gap-4">
           <Eyebrow as="h1">{eyebrow}</Eyebrow>
           <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance">
-            {title}
+            {tieShortWords(title)}
           </p>
-          <p className="m-0 text-muted">{body}</p>
+          <p className="m-0 text-muted">{tieShortWords(body)}</p>
         </div>
         {children}
       </main>

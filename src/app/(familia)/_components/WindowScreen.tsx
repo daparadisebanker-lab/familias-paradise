@@ -35,7 +35,13 @@ import {
 } from "@/lib/family/addressing";
 import type { WindowView } from "@/lib/family/queries";
 import { formatArrival } from "@/lib/family/week";
-import { formatShortDate, formatWeekLabel, numberWord } from "@/lib/format";
+import {
+  formatSection,
+  formatShortDate,
+  formatWeekLabel,
+  numberWord,
+  tieShortWords,
+} from "@/lib/format";
 
 import { requestConversation } from "../ventana/[id]/actions";
 
@@ -87,7 +93,7 @@ export function WindowScreen({
       note={whoCanSee(a, { studentSeesIt: stage === "global_secondary", hardWeek: hard })}
     />
   );
-  const top = <TopBar home="/" right={formatWeekLabel(view.week)} />;
+  const top = <TopBar home="/" right={formatWeekLabel(view.week)} className="print:hidden" />;
   const signedBy = view.author
     ? signature(view.author.name, a.tutorTitle, view.author.isSectionTutor)
     : capitalise(tutorRoleLine(a.tutorTitle));
@@ -139,12 +145,14 @@ export function WindowScreen({
         <main className="flex flex-1 flex-col">
           <header className="flex flex-col gap-4 px-6 pt-16">
             <Eyebrow>
-              {view.student.firstName} · {view.student.sectionName}
+              {view.student.firstName} · {formatSection(view.student.sectionName)}
             </Eyebrow>
             <h1 className="m-0 font-voice text-60 leading-[0.98] font-semibold tracking-[-0.03em]">
               Esta semana le costó.
             </h1>
-            <p className="m-0 text-20 leading-[1.4] text-muted">{writtenByTutor(a.tutorTitle)}</p>
+            <p className="m-0 text-20 leading-[1.4] text-muted">
+              {tieShortWords(writtenByTutor(a.tutorTitle))}
+            </p>
           </header>
           <section className="flex flex-col gap-4 px-6 pt-12">
             <Eyebrow as="h2">Lo que pasó</Eyebrow>
@@ -161,7 +169,11 @@ export function WindowScreen({
             guidance={view.guidance}
           />
           {myReplies}
-          <section className="flex flex-col gap-3 px-6 pt-8" aria-label="Siguiente paso">
+          <section
+            className="flex flex-col gap-3 px-6 pt-8"
+            aria-label="Siguiente paso"
+            data-print="hide"
+          >
             {requestFailed ? (
               <p role="alert" className="m-0 bg-alert-bg p-4 text-alert-ink">
                 No pudimos registrar su pedido. Intente de nuevo en unos minutos.
@@ -202,7 +214,7 @@ export function WindowScreen({
     );
   }
 
-  const stageLabel = `${view.student.sectionName} · ${STAGE_LABEL[stage]}`;
+  const stageLabel = `${formatSection(view.student.sectionName)} · ${STAGE_LABEL[stage]}`;
 
   // ── V05 · Global Secondary: the student writes it, the tutor adds one line ──────────
   if (view.variant === "global_secondary") {
@@ -215,19 +227,22 @@ export function WindowScreen({
             <Eyebrow tone="inherit">
               {studentWrote ? writesThisWeek(a) : "Ventana de la semana"}
             </Eyebrow>
-            <h1 className="m-0 font-voice text-76 leading-[0.95] font-semibold tracking-[-0.03em] break-words">
-              {view.student.firstName}
-            </h1>
-            <div className="font-mono text-12">
-              {stageLabel}
-              {view.age !== null ? ` · ${view.age} años` : ""}
+            {/* The stage field is the stage mark here: the tag carries no square of its own. */}
+            <div className="flex flex-col gap-3">
+              <h1 className="m-0 font-voice text-76 leading-[0.95] font-semibold tracking-[-0.03em] break-words">
+                {view.student.firstName}
+              </h1>
+              <div className="font-mono text-12 tracking-[0.06em] uppercase">
+                {stageLabel}
+                {view.age !== null ? ` · ${view.age}\u00a0años` : ""}
+              </div>
             </div>
           </header>
           {studentWrote ? (
             <section className="flex flex-col gap-4 px-6 pt-12">
               <Eyebrow as="h2">En sus palabras</Eyebrow>
               <blockquote className="m-0">
-                <p className="m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]">
+                <p className="hang-quote-roman m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]">
                   «{view.moment}»
                 </p>
               </blockquote>
@@ -248,8 +263,8 @@ export function WindowScreen({
           {view.tutorLine ? (
             <section className="mx-6 mt-12 flex flex-col gap-3 bg-paper p-6">
               <Eyebrow as="h2">Una línea de {tutorRoleLine(a.tutorTitle)}</Eyebrow>
-              <p className="m-0 text-20 leading-[1.4]">{view.tutorLine}</p>
-              {view.author ? <div className="text-14 font-medium">{view.author.name}</div> : null}
+              <p className="m-0 font-voice text-24 leading-[1.2] font-semibold">{view.tutorLine}</p>
+              <SignatureRow who={signedBy} when={date} />
             </section>
           ) : null}
           {behind}
@@ -259,9 +274,9 @@ export function WindowScreen({
             guidance={view.guidance}
           />
           {myReplies}
-          <section className="flex flex-col gap-3 px-6 pt-8">
+          <section className="flex flex-col gap-3 px-6 pt-8" data-print="hide">
             {replyAction(`Responderle a ${view.student.firstName}`)}
-            <p className="m-0 text-14 text-muted">{secondaryNote(a, view.age)}</p>
+            <p className="m-0 text-14 text-muted">{tieShortWords(secondaryNote(a, view.age))}</p>
           </section>
           {footer}
         </main>
@@ -318,9 +333,9 @@ export function WindowScreen({
             quoted={false}
           />
           {myReplies}
-          <section className="flex flex-col gap-3 px-6 pt-8">
+          <section className="flex flex-col gap-3 px-6 pt-8" data-print="hide">
             {replyAction(`Contarle ${toTutor(a.tutorTitle)} cómo les fue`)}
-            <p className="m-0 text-14 text-muted">{earlyYearsNote(a)}</p>
+            <p className="m-0 text-14 text-muted">{tieShortWords(earlyYearsNote(a))}</p>
           </section>
           {footer}
         </main>
@@ -351,7 +366,7 @@ export function WindowScreen({
           }
         />
         {myReplies}
-        <section className="flex flex-col gap-3 px-6 pt-12">
+        <section className="flex flex-col gap-3 px-6 pt-12" data-print="hide">
           <h2 className="m-0 font-voice text-30 leading-[1.1] font-semibold">
             Después de la cena, cuéntenos cómo les fue.
           </h2>
@@ -401,7 +416,7 @@ function Confirmation({ title, children }: { title: string; children: ReactNode 
 /** The guardian's own replies to this window (never anyone else's). */
 function MyReplies({ view, a }: { view: WindowView; a: Addressing }) {
   return (
-    <section className="mx-6 mt-12 flex flex-col gap-4 bg-paper p-6">
+    <section className="mx-6 mt-12 flex flex-col gap-3 bg-paper p-6">
       <Eyebrow as="h2">
         {view.myReplies.length > 1
           ? `Sus ${numberWord(view.myReplies.length)} respuestas`
@@ -410,13 +425,15 @@ function MyReplies({ view, a }: { view: WindowView; a: Addressing }) {
       {view.myReplies.map((r) => (
         <div key={r.id} className="flex flex-col gap-3">
           {r.text ? (
-            <p className="m-0 font-voice text-24 leading-[1.2] font-medium italic">«{r.text}»</p>
+            <p className="hang-quote m-0 font-voice text-24 leading-[1.2] font-medium italic">
+              «{r.text}»
+            </p>
           ) : null}
           {r.audioUrl && r.audioSeconds ? (
             <>
               <AudioPlayButton src={r.audioUrl} seconds={r.audioSeconds} label="Escucharla" />
               {r.transcript ? (
-                <p className="m-0 font-voice text-24 leading-[1.2] font-medium italic">
+                <p className="hang-quote m-0 font-voice text-24 leading-[1.2] font-medium italic">
                   «{r.transcript}»
                 </p>
               ) : null}

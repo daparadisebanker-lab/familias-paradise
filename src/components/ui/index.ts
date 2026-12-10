@@ -5,7 +5,7 @@ export { Chip } from "./Chip";
 export { cn } from "./cn";
 export { DataRow, DataSection } from "./DataRow";
 export { Eyebrow, Record } from "./Eyebrow";
-export { FamilyScreen, PageFooter, SkipLink, TopBar } from "./Frame";
+export { FamilyScreen, Imagotype, PageFooter, SkipLink, TopBar } from "./Frame";
 export { Moment, SignatureRow } from "./Moment";
 export { NameBlock, StageTag } from "./NameBlock";
 export { NightBlock } from "./NightBlock";
@@ -14,3 +14,4 @@ export { BigFigure, CheckSquare, FlagBlock, ListRow, StatusLabel } from "./Staff
 export { EmptyState, ErrorState, LoadingState, NoDataState } from "./States";
 export { WindowHero } from "./WindowHero";
 export { OPENED_WINDOWS_COOKIE, wasOpenedThisSession } from "./window-cookie";
+export { BackArrow, MicIcon } from "./Icons";

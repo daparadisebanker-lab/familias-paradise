@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { FamilyScreen, PageFooter, TextLink, TopBar } from "@/components/ui";
+import { FamilyScreen, Imagotype, PageFooter, TextLink, TopBar } from "@/components/ui";
 import { getActor, homeFor } from "@/lib/auth/guards";
 
 import { SignInForm } from "./SignInForm";
@@ -17,7 +17,7 @@ export default async function SignInPage() {
   if (actor.kind !== "anonymous") redirect(homeFor(actor));
   return (
     <FamilyScreen>
-      <TopBar right="Familias" />
+      <TopBar left={<Imagotype />} right="Familias" />
       <main className="flex flex-col gap-8 px-6 pt-12">
         <SignInForm />
         <p className="m-0 text-[15px] text-muted">

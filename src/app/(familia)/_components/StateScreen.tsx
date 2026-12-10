@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Eyebrow } from "@/components/ui";
+import { tieShortWords } from "@/lib/format";
 
 /**
  * A family-screen state in the product voice (E6-09): mono eyebrow, one serif sentence at
@@ -23,10 +24,18 @@ export function StateScreen({
     <section role={role} className="flex flex-col gap-4 px-6 pt-16">
       <Eyebrow>{eyebrow}</Eyebrow>
       <h1 className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em]">
-        {title}
+        {tieShortWords(title)}
       </h1>
-      {children ? <p className="m-0 text-muted">{children}</p> : null}
-      {action ? <div className="flex flex-col gap-3 pt-4">{action}</div> : null}
+      {children ? (
+        <p className="m-0 text-muted">
+          {typeof children === "string" ? tieShortWords(children) : children}
+        </p>
+      ) : null}
+      {action ? (
+        <div className="flex flex-col gap-3 pt-4" data-print="hide">
+          {action}
+        </div>
+      ) : null}
     </section>
   );
 }
