@@ -94,7 +94,7 @@ await signIn(page, "Prof. Lucía M.");
 await step("V07 shows the tutor's missing students, progress and close time", async () => {
   await openCapture(page);
   await page.getByText("Les falta esta semana · 2 de 17").waitFor();
-  assert.equal(await page.getByRole("list").first().getByRole("button").count(), 2);
+  assert.equal(await page.getByRole("main").getByRole("list").first().getByRole("button").count(), 2);
   await page.getByText("15 de 17 con momento").waitFor();
   await page.getByText("Cierre: vie 3:00 p. m.").waitFor();
   await page.getByText("Ausentes esta semana: Antonella V.").waitFor();
