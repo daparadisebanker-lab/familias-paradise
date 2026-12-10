@@ -5,7 +5,7 @@ The foundations every area builds on. If you are about to add a table, a route, 
 ## 1. Shape
 
 ```
-familias/                       own package.json, pnpm-lock.yaml, CI job; not part of the public site
+familias-paradise/              its own repository, CI (.github/workflows/ci.yml), Vercel and Supabase projects
 ├─ src/app/                     Next.js 16 App Router (areas in §7)
 ├─ src/proxy.ts                 CSP nonce, /dev gate (Node runtime)
 ├─ src/components/ui/           the component library (DESIGN_GUIDE); gallery at /dev/galeria
@@ -25,7 +25,7 @@ familias/                       own package.json, pnpm-lock.yaml, CI job; not pa
 └─ tests/                       Vitest on PGlite (§9)
 ```
 
-**Why a subdirectory with its own lockfile.** The handoff asked for a separate repository; it lives here instead, isolated: the root `tsconfig.json`, ESLint, Prettier and Tailwind ignore `familias/`, and `familias/` has its own dependencies, so the public site and this app never share a lockfile or a build. Splitting it into its own repository later is a `git subtree split`. Deploy as a separate Vercel project with Root Directory `familias` and its own Supabase project (E0-01).
+**Its own repository.** Built first in `familias/` of the public-site repository (`paradise-tacna`), isolated with its own dependencies, then split out with its history (`git subtree split`, 10 Dec 2026), as the handoff asked. The school's content rules came with it: `docs/SCHOOL_CONTENT_RULES.md`. Separate Vercel project and Supabase project (E0-01).
 
 **Request flow.** `proxy.ts` (nonce, gate) → area `layout.tsx` guard (`requireGuardian`, `requireStaff(AREA_ROLES.x)`, `requireStudent`) → page or server action → `withActor(actor, tx => …)` → Postgres, where RLS and triggers decide. Server actions re-check the actor; never trust a layout guard alone in an action.
 
@@ -194,7 +194,7 @@ Write tests for your area next to these (`tests/<area>/…`). An RLS change with
 | `navigation.e2e.mjs` | Every `/dev` persona reaches each of its areas; the staff nav lists every staff page at 44 px; families reach Inicio, the thread and their account; `/entrar` links `/clase`; unknown ids are 404 |
 | `capture.e2e.mjs` | The capture screen with a fake microphone: upload, offline queue, retries without duplicates, consent, keyboard, permission denied, Early Years |
 
-CI: `.github/workflows/familias.yml` runs on changes under `familias/**`: frozen install, typecheck, lint, `format:check`, test, the drafting evaluation (`scripts/drafting/eval.ts`, fixture drafter), build, then the e2e suite.
+CI: `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests: frozen install, typecheck, lint, `format:check`, test, the drafting evaluation (`scripts/drafting/eval.ts`, fixture drafter), build, then the e2e suite.
 
 ## 10. Environment variables
 
@@ -223,7 +223,7 @@ Vendor keys (Anthropic, WhatsApp, speech-to-text, monitoring) are added by the a
 
 ## 11. Demo mode
 
-`FAMILIAS_DEMO=1` turns on `/dev`: persona switcher (sign in as any seeded guardian, student or staff member without a code, straight into any area of their role; a refused sign-in such as an unverified link is shown there), time travel (one click to each moment of the demo week, or any Lima wall-clock time; per browser), every scheduled job on demand at that browser's demo time (same `runJob` and keys as cron), the outbox (codes and links the fixture Messenger "sent"), the component gallery and a reset (PGlite only: deletes the local database and media and reseeds on next request). `familias/README.md` walks the weekly loop by hand.
+`FAMILIAS_DEMO=1` turns on `/dev`: persona switcher (sign in as any seeded guardian, student or staff member without a code, straight into any area of their role; a refused sign-in such as an unverified link is shown there), time travel (one click to each moment of the demo week, or any Lima wall-clock time; per browser), every scheduled job on demand at that browser's demo time (same `runJob` and keys as cron), the outbox (codes and links the fixture Messenger "sent"), the component gallery and a reset (PGlite only: deletes the local database and media and reseeds on next request). `README.md` walks the weekly loop by hand.
 
 Three gates keep it out of production: `isDemo()` in `src/lib/env.ts` refuses demo in a production runtime with a `DATABASE_URL` unless `FAMILIAS_DEMO_ALLOW_REAL_DATABASE=1`; `src/proxy.ts` 404s `/dev` when demo is off; every `/dev` layout, page and action calls `requireDemo()`. Seed data is fictional (`src/seed/data.ts`): no real person, staff name, figure or claim.
 
@@ -259,7 +259,7 @@ The build follows each recommendation until the school decides otherwise.
 ## 13a. Open items
 
 - Staff SSO with school accounts (E1-05): staff sign in with a one-time code to their school e-mail until SSO is chosen. The session model does not change.
-- Real adapters for every port (§5); none has run against a live service. `familias/README.md` lists them.
+- Real adapters for every port (§5); none has run against a live service. `README.md` lists them.
 - Roster import (E1-03) before any real data, and legal items L-01…L-05 before real families.
 - Error monitoring vendor (E0-07): `Monitor` is console only.
 - Install prompt for the PWA (E0-09): manifest, icons, service worker and offline page exist; the prompt does not.
@@ -288,7 +288,7 @@ The build follows each recommendation until the school decides otherwise.
 
 ## 14. Hosted demo (fictional data only)
 
-A preview-only Vercel project (`familias-paradise`, root directory `familias/`) against a free Supabase project (`familias-paradise-demo`, sa-east-1) that only ever holds the fictional seed.
+A preview-only Vercel project (`familias-paradise`, this repository at its root) against a free Supabase project (`familias-paradise-demo`, sa-east-1) that only ever holds the fictional seed.
 
 - **Build command:** `pnpm db:hosted && pnpm build`. `scripts/db-hosted.ts` applies the migrations not yet recorded in `supabase_migrations.schema_migrations` (one transaction per file, recorded under its `NNNN` prefix) as `MIGRATION_DATABASE_URL`, then runs `pnpm db:seed` (idempotent) through `DATABASE_URL`. Without `MIGRATION_DATABASE_URL` it does nothing.
 - **Roles.** `familias_migrator` (login, BYPASSRLS) owns the schema, as 0001 requires; `postgres` is a member so the dashboard can manage it. `familias_app` (login, NOINHERIT, member of `anon`, `authenticated`, `service_role`) is the app's connection; `withActor` and `asSystem` switch to those roles per transaction. Supabase's own `postgres` password cannot be set from SQL, hence the separate owner.

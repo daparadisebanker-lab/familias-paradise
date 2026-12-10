@@ -9,7 +9,7 @@ mapped to the thin space where the face has one, else to the no-break space, so 
 carries it never falls back to another font.
 
 Run with fontTools (not a project dependency):
-  python scripts/fonts/subset.py   # from familias/
+  python scripts/fonts/subset.py   # from the repository root
 """
 
 from pathlib import Path

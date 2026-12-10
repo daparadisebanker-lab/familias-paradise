@@ -12,7 +12,7 @@ The loop, end to end:
 6. **Tutor inbox**: replies and requests to talk, hard weeks first (`/docente/respuestas`).
 7. Global Secondary students write their own moment (`/estudiante`); leadership sees counts, never content (`/direccion`); the office runs the roster and consent (`/admin`).
 
-It lives in `familias/` inside the public-site repository but is a separate app with its own `package.json`, lockfile, CI job, Vercel project and Supabase project. Read `CLAUDE.md` and `docs/ARCHITECTURE.md` before changing anything.
+It has its own repository (split from the public-site repository `paradise-tacna` with its history), CI, Vercel project and Supabase project. The school's content rules are in `docs/SCHOOL_CONTENT_RULES.md`. Read `CLAUDE.md` and `docs/ARCHITECTURE.md` before changing anything.
 
 ## Everything here is fictional
 
@@ -52,7 +52,7 @@ Use a separate browser window per person; each starts on `/dev`.
 
 `pnpm test:e2e` does all of this, and more, in a real browser (`tests/e2e/weekly-loop.e2e.mjs`).
 
-## Commands (from `familias/`)
+## Commands
 
 | Command | What it does |
 |---|---|
@@ -112,7 +112,7 @@ Every vendor sits behind a port in `src/lib/ports` with a fixture adapter. These
 | Supabase Postgres | Migrations and RLS tested on PGlite (single connection) | `supabase db push` to a preview project; run the suites against real Postgres with concurrent connections (Friday review and delivery race paths) |
 | Staff sign-in | One-time code to the school e-mail | Staff SSO with school accounts (E1-05) |
 | Error monitoring (`MONITOR`) | Console | Choose a vendor (E0-07) |
-| Its own repository | Lives in `familias/` of the public site | Move to its own repository and Vercel/Supabase projects before real data |
+| Its own repository | Done: own repository (10 Dec 2026), own Vercel and Supabase projects for the demo | Production Vercel/Supabase projects before real data |
 
 Also open (see `docs/ARCHITECTURE.md` §13a): the thread-pattern proposer, sending a declined student's tutor line alone, a wider sensitive-topic lexicon (it misses paraphrases), and moving the `/direccion` section rows onto the shared delivery-issue definition.
 

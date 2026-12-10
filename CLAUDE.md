@@ -1,6 +1,6 @@
 # CLAUDE.md — Familias Paradise
 
-Private web app for the families, teachers and leadership of Paradise International College (Tacna, Peru). First module: the weekly window ("Ventana de la semana"). It lives in `familias/` inside the public-site repository but is a separate app: its own `package.json`, lockfile, CI job, Vercel project and Supabase project. The root `CLAUDE.md` rules about content (no religion, no Cambridge claims, no director or teacher names, approved figures only) apply here too.
+Private web app for the families, teachers and leadership of Paradise International College (Tacna, Peru). First module: the weekly window ("Ventana de la semana"). It has its own repository (split from the public-site repository `paradise-tacna` with its history on 10 Dec 2026), Vercel project and Supabase project. The school's content rules (no religion, no Cambridge claims, no director or teacher names, approved figures only) are in `docs/SCHOOL_CONTENT_RULES.md` and apply here in full.
 
 Also read `AGENTS.md` (Next.js 16 is not the Next.js you remember: read `node_modules/next/dist/docs/` before writing Next code).
 
@@ -13,7 +13,7 @@ Also read `AGENTS.md` (Next.js 16 is not the Next.js you remember: read `node_mo
 6. `docs/BACKLOG.md` — what is decided, what is open, what comes next. Do not start an item blocked by an open decision without flagging it.
 7. `design/reference/` — the screens. Match them. `/dev/galeria` shows every component.
 
-## Commands (run from `familias/`)
+## Commands
 `pnpm dev` (port 3100, demo mode with `.env.local` from `.env.example`) · `pnpm typecheck` · `pnpm lint` · `pnpm format` · `pnpm test` · `pnpm build` · `pnpm db:reset` · `pnpm db:seed`. Run typecheck, lint, test and build before every push. Local development needs no Docker: with `DATABASE_URL` empty the app uses PGlite in `.data/`.
 
 ## Stack (decided)

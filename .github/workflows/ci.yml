@@ -1,0 +1,53 @@
+# Familias Paradise: type-check, lint, format, tests, the drafting evaluation,
+# build, then the end-to-end suite in a real browser.
+name: familias
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: familias-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Tests run on in-memory PGlite with fixture adapters; nothing external is called.
+      FAMILIAS_DEMO: "0"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      # Drafting evaluation set (spec §5): must pass before a prompt or model change ships.
+      # Runs the fixture drafter here; nothing external is called.
+      - run: pnpm exec tsx scripts/drafting/eval.ts
+      - run: pnpm build
+      # End-to-end suite (tests/e2e/run.mjs): the production build in demo mode on a free
+      # port, with a throw-away PGlite database and fixture adapters. Playwright is not an
+      # app dependency; install it outside the lockfile, with its Chromium.
+      - name: Install Playwright (outside the app's lockfile)
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - run: pnpm test:e2e
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules

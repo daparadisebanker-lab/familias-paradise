@@ -15,7 +15,7 @@ so src/app/typeface.ts can choose where those two characters come from:
 
 Sources: the repository's public/fonts/UncutSans-*.woff (the public site's copy) and the
 @fontsource Hanken Grotesk files in node_modules. Run with fontTools (not a dependency):
-  python scripts/fonts/uncut.py   # from familias/
+  python scripts/fonts/uncut.py   # from the repository root
 """
 
 from pathlib import Path
