@@ -11,7 +11,7 @@ export function BlockAction({ className, type = "button", ...props }: ComponentP
     <button
       type={type}
       className={cn(
-        "flex min-h-[44px] items-center justify-center rounded-sm bg-night px-4 text-[15px] font-medium text-on-night transition-colors hover:bg-night-soft disabled:opacity-60",
+        "flex min-h-[44px] items-center justify-center rounded-sm bg-night px-4 text-[15px] font-medium text-on-night transition-[color,background-color,opacity] hover:bg-night-soft disabled:opacity-60",
         className,
       )}
       {...props}
@@ -28,7 +28,7 @@ export function CheckCell({ state, label }: { state: CheckState; label: string }
       <span
         aria-hidden="true"
         className={cn(
-          "block size-3 shrink-0 rounded-sm",
+          "block size-3 shrink-0 rounded-sm transition-colors",
           state === "pass" && "border border-ey-deep bg-ey",
           state === "fail" && "border-2 border-gp-deep",
         )}
@@ -57,7 +57,12 @@ const STATE: Record<ReviewState, { text: string; className: string }> = {
 export function StateLabel({ state }: { state: ReviewState }) {
   const s = STATE[state];
   return (
-    <span className={cn("font-mono text-11 font-medium tracking-[0.06em] uppercase", s.className)}>
+    <span
+      className={cn(
+        "font-mono text-11 font-medium tracking-[0.06em] uppercase transition-colors",
+        s.className,
+      )}
+    >
       {s.text}
     </span>
   );

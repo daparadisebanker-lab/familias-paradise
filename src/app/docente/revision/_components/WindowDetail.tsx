@@ -119,7 +119,7 @@ export function WindowDetail({
     );
 
   return (
-    <section aria-labelledby={`${ids}-title`} className="pb-32 flex flex-col gap-6 lg:pb-8">
+    <section aria-labelledby={`${ids}-title`} className="flex flex-col gap-6 lg:pb-8">
       <div className="flex flex-col gap-3">
         <button
           type="button"
@@ -336,10 +336,9 @@ export function WindowDetail({
             {isHard ? "Así la recibirá la familia" : "Así la recibe la familia"}
           </Eyebrow>
           <div
-            tabIndex={0}
             role="region"
             aria-label={`Vista previa de la ventana de ${row.firstName}`}
-            className="overflow-hidden border-y border-line lg:max-h-[min(1100px,calc(100dvh-160px))] lg:overflow-y-auto"
+            className="overflow-hidden border-y border-line"
           >
             <FamilyPreview row={row} weekLabel={data.week.label} draft={previewDraft} />
           </div>
@@ -517,8 +516,9 @@ export function WindowDetail({
         </form>
       ) : null}
 
-      {/* Phone: the approval is this screen's one primary action, in the thumb zone (D02). */}
-      <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-ground px-6 pt-3 pb-6 lg:hidden">
+      {/* Phone: the approval is this screen's one primary action, in the thumb zone (D02).
+          Sticky at the end of the detail, as ReviewBoard's bar: nothing hides under it. */}
+      <div className="sticky bottom-0 z-10 -mx-6 flex flex-col gap-2 bg-ground px-6 pt-3 pb-6 empty:hidden lg:hidden">
         {approvable ? (
           <Button disabled={pending} onClick={approve}>
             {approveLabel}

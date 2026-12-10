@@ -41,6 +41,15 @@ function Missing({ children }: { children: string }) {
   return <Record className="text-gp-deep">{children}</Record>;
 }
 
+/** No question yet: a mono line where the night block goes, never an empty night block. */
+function NoQuestion() {
+  return (
+    <div className="mt-12 border-t border-line px-6 pt-4">
+      <Record>Sin pregunta todavía</Record>
+    </div>
+  );
+}
+
 export function FamilyPreview({
   row,
   weekLabel,
@@ -51,7 +60,8 @@ export function FamilyPreview({
   draft?: PreviewDraft;
 }) {
   const moment = draft?.moment ?? row.moment;
-  const question = draft?.question ?? row.question;
+  // Whitespace counts as no question: the night block never renders empty.
+  const question = (draft?.question ?? row.question)?.trim() || null;
   const behind = draft?.behind ?? row.behind;
   const date = row.observedOn ? formatShortDate(row.observedOn) : "";
   const signedBy = row.authorName ?? "Su tutor o tutora";
@@ -107,9 +117,7 @@ export function FamilyPreview({
             guidance={guidance ?? undefined}
           />
         ) : (
-          <div className="mt-12 px-6">
-            <Missing>Falta la pregunta para la cena</Missing>
-          </div>
+          <NoQuestion />
         )}
         <div className="flex flex-col gap-3 px-6 pt-12">
           <div className="flex min-h-[56px] items-center justify-center rounded-sm bg-night px-8 text-16 font-semibold text-on-night">
@@ -191,9 +199,7 @@ export function FamilyPreview({
           guidance={row.guidance ?? undefined}
         />
       ) : (
-        <div className="mt-12 px-6">
-          <Missing>Falta la pregunta</Missing>
-        </div>
+        <NoQuestion />
       )}
       <PageFooter note="Solo ustedes y su tutora ven esta página." />
     </article>

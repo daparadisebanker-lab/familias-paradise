@@ -47,6 +47,8 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
   const [phoneDetail, setPhoneDetail] = useState(false);
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState<ActionResult | null>(null);
+  // The bulk result takes the bulk button's place, so nothing above the list moves (CLS).
+  const [bulkMessage, setBulkMessage] = useState<ActionResult | null>(null);
   const [pending, start] = useTransition();
   const root = useRef<HTMLDivElement>(null);
 
@@ -164,7 +166,8 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
 
   const bulk = () =>
     start(async () => {
-      setMessage(
+      setMessage(null);
+      setBulkMessage(
         await approveBulkAction(eligible.map((r) => ({ windowId: r.windowId, seenHash: r.hash }))),
       );
     });
@@ -295,12 +298,33 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
             <span className="inline-flex items-center gap-2">
               <span aria-hidden="true" className="block size-2 border border-night" /> falta
             </span>
-            · Con el foco en la lista: ↑ ↓ cambia de estudiante · A aprueba · E edita
+            ·
+            <span>
+              Con el foco en la lista:{" "}
+              <span className="inline-flex gap-1 align-[-1px]">
+                <Arrow dir="up" />
+                <Arrow dir="down" />
+              </span>
+              <span className="sr-only">flechas arriba y abajo:</span> cambia de estudiante · A
+              aprueba · E edita
+            </span>
           </p>
 
           {/* Bulk approval: the screen's one primary action. Phone: sticky in the thumb zone. */}
           <div className="sticky bottom-0 z-10 -mx-6 flex flex-col gap-3 bg-ground px-6 pt-3 pb-6 lg:static lg:mx-0 lg:flex-row lg:items-center lg:gap-6 lg:px-0 lg:pt-6 lg:pb-0">
-            {eligible.length > 0 ? (
+            <div role="status" aria-live="polite" className="empty:hidden lg:shrink-0">
+              {bulkMessage ? (
+                <p
+                  className={cn(
+                    "m-0 flex min-h-[56px] items-center px-4 text-[15px]",
+                    bulkMessage.ok ? "bg-paper text-night" : "bg-alert-bg text-alert-ink",
+                  )}
+                >
+                  {bulkMessage.message}
+                </p>
+              ) : null}
+            </div>
+            {bulkMessage ? null : eligible.length > 0 ? (
               <Button className="lg:w-auto lg:shrink-0" disabled={pending} onClick={bulk}>
                 {bulkLabel}
               </Button>
@@ -316,11 +340,17 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
           <p className="m-0 font-mono text-11 leading-[1.6] tracking-[0.06em] text-muted uppercase lg:hidden">
             {FOOTNOTE}
           </p>
-          {eligible.length > 0 ? approvedNote : null}
+          {eligible.length > 0 && !bulkMessage ? approvedNote : null}
         </div>
 
         {/* The selected window. */}
-        <div className={cn("lg:sticky lg:top-6", !phoneDetail && "hidden lg:block")}>
+        {/* Desktop: a sticky column with its own scroll, so the preview is never cut. */}
+        <div
+          className={cn(
+            "lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto lg:overscroll-contain",
+            !phoneDetail && "hidden lg:block",
+          )}
+        >
           {current ? (
             <div className="lg:bg-paper lg:p-6">
               <WindowDetail
@@ -338,5 +368,23 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
         </div>
       </div>
     </div>
+  );
+}
+
+/** 12 px stroke arrow (DM Mono has no ↑ ↓ glyphs). */
+function Arrow({ dir }: { dir: "up" | "down" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      className={dir === "down" ? "rotate-180" : undefined}
+    >
+      <path d="M6 10.5v-9M2.5 5 6 1.5 9.5 5" />
+    </svg>
   );
 }
