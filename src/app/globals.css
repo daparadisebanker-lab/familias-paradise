@@ -227,7 +227,8 @@
   nav {
     display: none !important;
   }
-  [data-stage] {
+  [data-stage],
+  .bg-ground {
     background: #fff !important;
   }
   .fp-window {
@@ -248,9 +249,8 @@
     background: #fff !important;
     color: var(--night) !important;
     border-top: 1px solid var(--night);
-    margin-top: 32px !important;
-    padding-top: 24px !important;
-    padding-bottom: 0 !important;
+    margin: 32px 24px 0 !important;
+    padding: 24px 0 0 !important;
   }
   [data-print="night"] * {
     color: var(--night) !important;
@@ -258,8 +258,13 @@
   main section,
   main figure,
   main blockquote,
-  main li {
+  main li,
+  footer {
     break-inside: avoid;
+  }
+  footer {
+    padding-top: 24px !important;
+    padding-bottom: 0 !important;
   }
   h1,
   h2 {

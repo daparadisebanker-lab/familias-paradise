@@ -34,6 +34,9 @@ export function Imagotype() {
       alt="Paradise International College"
       width={99}
       height={40}
+      // Lazy on purpose: the root not-found tree travels with every page, and React would
+      // otherwise preload this image on the family window too (4.8 KB off its budget).
+      loading="lazy"
       decoding="async"
       className="block h-[40px] w-auto"
     />
