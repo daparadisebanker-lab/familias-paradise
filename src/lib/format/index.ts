@@ -1,6 +1,9 @@
 /**
  * es-PE formatting in America/Lima (E0-06). Every date the product shows goes through
  * here, so the voice stays exact: "Vie 21 may", "4:00 p. m.", "Sem 12 · 17–21 may".
+ * The spaces inside a date, a time, a week number or a section ("4:00 p. m.", "Mié 19 may",
+ * "Sem 12", "4.º B") are no-break spaces (U+00A0), so a line never ends in "p." or "Sem".
+ * The long date ("viernes 28 de mayo") keeps plain spaces: it goes into message templates.
  * Peru has no daylight saving time (UTC−5 all year), but we still go through Intl with the
  * IANA zone rather than a fixed offset.
  */
@@ -75,6 +78,9 @@ const WEEKDAY_INDEX: Record<string, number> = {
   Sat: 6,
 };
 
+/** No-break space: joins the parts of a date, a time or a section on one line. */
+export const NBSP = "\u00a0";
+
 /** A plain calendar date ("2027-05-21") is a day, not an instant: read it as-is. */
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -113,13 +119,13 @@ export function limaDateKey(input: DateInput): string {
 /** "Vie 21 may" */
 export function formatShortDate(input: DateInput): string {
   const p = limaParts(input);
-  return `${WEEKDAYS[p.weekday]} ${p.day} ${MONTHS[p.month - 1]}`;
+  return `${WEEKDAYS[p.weekday]}${NBSP}${p.day}${NBSP}${MONTHS[p.month - 1]}`;
 }
 
 /** "21 may" */
 export function formatDayMonth(input: DateInput): string {
   const p = limaParts(input);
-  return `${p.day} ${MONTHS[p.month - 1]}`;
+  return `${p.day}${NBSP}${MONTHS[p.month - 1]}`;
 }
 
 /** "viernes 28 de mayo" */
@@ -131,9 +137,9 @@ export function formatLongDate(input: DateInput): string {
 /** "4:00 p. m.", "9:05 a. m.", "12:00 p. m." (es-PE style). */
 export function formatTime(input: DateInput): string {
   const p = limaParts(input);
-  const suffix = p.hour < 12 ? "a. m." : "p. m.";
+  const suffix = p.hour < 12 ? `a.${NBSP}m.` : `p.${NBSP}m.`;
   const h12 = p.hour % 12 === 0 ? 12 : p.hour % 12;
-  return `${h12}:${String(p.minute).padStart(2, "0")} ${suffix}`;
+  return `${h12}:${String(p.minute).padStart(2, "0")}${NBSP}${suffix}`;
 }
 
 /** "Vie 21 may · 4:00 p. m." */
@@ -147,20 +153,38 @@ export function formatWeekLabel(week: {
   starts_on: string;
   ends_on: string;
 }): string {
-  return `Sem ${week.number} · ${formatDayRange(week.starts_on, week.ends_on)}`;
+  return `Sem${NBSP}${week.number} · ${formatDayRange(week.starts_on, week.ends_on)}`;
 }
 
 /** "17–21 may" or "26 abr–1 may" (en dash, no spaces). */
 export function formatDayRange(start: DateInput, end: DateInput): string {
   const a = limaParts(start);
   const b = limaParts(end);
-  if (a.month === b.month && a.year === b.year) return `${a.day}–${b.day} ${MONTHS[b.month - 1]}`;
-  return `${a.day} ${MONTHS[a.month - 1]}–${b.day} ${MONTHS[b.month - 1]}`;
+  if (a.month === b.month && a.year === b.year) {
+    return `${a.day}–${b.day}${NBSP}${MONTHS[b.month - 1]}`;
+  }
+  return `${a.day}${NBSP}${MONTHS[a.month - 1]}–${b.day}${NBSP}${MONTHS[b.month - 1]}`;
 }
 
 /** Thread label: "Sem 12 · 21 may" (week number and its Friday). */
 export function formatThreadLabel(week: { number: number; ends_on: string }): string {
-  return `Sem ${week.number} · ${formatDayMonth(week.ends_on)}`;
+  return `Sem${NBSP}${week.number} · ${formatDayMonth(week.ends_on)}`;
+}
+
+/**
+ * Fixed interface copy: a one-letter word ("y", "a", "o", "e", "u") never ends a line; it
+ * is tied to the word after it. For the product's own sentences, not for what people wrote.
+ */
+export function tieShortWords(text: string): string {
+  return text.replace(/(^|[\s«(])([aeouyAEOUY]) (?=\S)/g, `$1$2${NBSP}`);
+}
+
+/** Section name with its parts held together: "4.º B", "Sala de 4 años". */
+export function formatSection(name: string): string {
+  return name
+    .replace(/(\.º|\.ª) /g, `$1${NBSP}`)
+    .replace(/ (\d+) (años?)$/, ` $1${NBSP}$2`)
+    .replace(/^(Sala de) /, `$1${NBSP}`);
 }
 
 /**

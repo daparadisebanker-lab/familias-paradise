@@ -4,37 +4,51 @@ import * as F from "@/lib/format";
 
 // 2027-05-21 is a Friday. 21:00 UTC is 4:00 p. m. in Lima.
 const FRI_4PM = "2027-05-21T21:00:00Z";
+// Expected strings write the no-break space as "~" (dates, times, weeks, sections).
+const nb = (s: string) => s.replaceAll("~", "\u00a0");
 
 describe("es-PE formatting in America/Lima", () => {
   it("short, day-month and long dates", () => {
-    expect(F.formatShortDate(FRI_4PM)).toBe("Vie 21 may");
-    expect(F.formatDayMonth(FRI_4PM)).toBe("21 may");
+    expect(F.formatShortDate(FRI_4PM)).toBe(nb("Vie~21~may"));
+    expect(F.formatDayMonth(FRI_4PM)).toBe(nb("21~may"));
     expect(F.formatLongDate(FRI_4PM)).toBe("viernes 21 de mayo");
     expect(F.formatLongDate("2027-09-17T15:00:00Z")).toBe("viernes 17 de setiembre");
-    expect(F.formatShortDate("2027-09-15T15:00:00Z")).toBe("Mié 15 set");
+    expect(F.formatShortDate("2027-09-15T15:00:00Z")).toBe(nb("Mié~15~set"));
   });
   it("uses the Lima calendar day, not UTC's", () => {
     // 02:00 UTC on Saturday is still Friday evening in Lima.
     expect(F.limaDateKey("2027-05-22T02:00:00Z")).toBe("2027-05-21");
-    expect(F.formatShortDate("2027-05-22T02:00:00Z")).toBe("Vie 21 may");
+    expect(F.formatShortDate("2027-05-22T02:00:00Z")).toBe(nb("Vie~21~may"));
   });
   it("times with a. m. / p. m.", () => {
-    expect(F.formatTime(FRI_4PM)).toBe("4:00 p. m.");
-    expect(F.formatTime("2027-05-21T14:05:00Z")).toBe("9:05 a. m.");
-    expect(F.formatTime("2027-05-21T17:00:00Z")).toBe("12:00 p. m.");
-    expect(F.formatTime("2027-05-21T05:00:00Z")).toBe("12:00 a. m.");
-    expect(F.formatDateTime(FRI_4PM)).toBe("Vie 21 may · 4:00 p. m.");
+    expect(F.formatTime(FRI_4PM)).toBe(nb("4:00~p.~m."));
+    expect(F.formatTime("2027-05-21T14:05:00Z")).toBe(nb("9:05~a.~m."));
+    expect(F.formatTime("2027-05-21T17:00:00Z")).toBe(nb("12:00~p.~m."));
+    expect(F.formatTime("2027-05-21T05:00:00Z")).toBe(nb("12:00~a.~m."));
+    expect(F.formatDateTime(FRI_4PM)).toBe(nb("Vie~21~may · 4:00~p.~m."));
   });
   it("week labels and ranges", () => {
     expect(F.formatWeekLabel({ number: 12, starts_on: "2027-05-17", ends_on: "2027-05-21" })).toBe(
-      "Sem 12 · 17–21 may",
+      nb("Sem~12 · 17–21~may"),
     );
-    expect(F.formatDayRange("2027-04-26", "2027-04-30")).toBe("26–30 abr");
-    expect(F.formatDayRange("2027-03-29", "2027-04-02")).toBe("29 mar–2 abr");
-    expect(F.formatThreadLabel({ number: 12, ends_on: "2027-05-21" })).toBe("Sem 12 · 21 may");
+    expect(F.formatDayRange("2027-04-26", "2027-04-30")).toBe(nb("26–30~abr"));
+    expect(F.formatDayRange("2027-03-29", "2027-04-02")).toBe(nb("29~mar–2~abr"));
+    expect(F.formatThreadLabel({ number: 12, ends_on: "2027-05-21" })).toBe(nb("Sem~12 · 21~may"));
+  });
+  it("holds sections together", () => {
+    expect(F.formatSection("4.º B")).toBe(nb("4.º~B"));
+    expect(F.formatSection("Sala de 4 años")).toBe(nb("Sala de~4~años"));
+    expect(F.formatSection("1.º A de Global Secondary")).toBe(nb("1.º~A de Global Secondary"));
+  });
+  it("ties one-letter words to the next word", () => {
+    expect(F.tieShortWords("Ciérrela e intente de nuevo y vuelva a tocar o no.")).toBe(
+      nb("Ciérrela e~intente de nuevo y~vuelva a~tocar o~no."),
+    );
+    expect(F.tieShortWords("A los 12, la ventana")).toBe(nb("A~los 12, la ventana"));
+    expect(F.tieShortWords("Pregunta y")).toBe("Pregunta y");
   });
   it("date-only strings are read as Lima calendar days", () => {
-    expect(F.formatShortDate("2027-05-21")).toBe("Vie 21 may");
+    expect(F.formatShortDate("2027-05-21")).toBe(nb("Vie~21~may"));
   });
   it("names as families and staff read them", () => {
     expect(
