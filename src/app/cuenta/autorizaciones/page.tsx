@@ -151,7 +151,7 @@ export default async function ConsentStepPage({
                               value="si"
                               required
                               defaultChecked={current === "si"}
-                              className="size-5 accent-night"
+                              className="size-6 shrink-0 accent-night"
                             />
                             Sí autorizo
                           </label>
@@ -161,7 +161,7 @@ export default async function ConsentStepPage({
                               name={name}
                               value="no"
                               defaultChecked={current === "no"}
-                              className="size-5 accent-night"
+                              className="size-6 shrink-0 accent-night"
                             />
                             No autorizo
                           </label>

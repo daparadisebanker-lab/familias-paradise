@@ -284,7 +284,7 @@ async function GuardianAccount({
                   value="whatsapp"
                   defaultChecked={p.channel === "whatsapp"}
                   disabled={!account.contact.phone}
-                  className="size-5 accent-night"
+                  className="size-6 shrink-0 accent-night"
                 />
                 WhatsApp{account.contact.phone ? "" : " (no tenemos su celular)"}
               </label>
@@ -295,7 +295,7 @@ async function GuardianAccount({
                   value="email"
                   defaultChecked={p.channel === "email"}
                   disabled={!account.contact.email}
-                  className="size-5 accent-night"
+                  className="size-6 shrink-0 accent-night"
                 />
                 Correo electrónico{account.contact.email ? "" : " (no tenemos su correo)"}
               </label>

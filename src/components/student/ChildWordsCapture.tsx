@@ -59,7 +59,7 @@ export function ChildWordsCapture({
               value={o.value}
               checked={agreed === (o.value === "si")}
               onChange={() => setAgreed(o.value === "si")}
-              className="size-5 shrink-0 accent-night"
+              className="size-6 shrink-0 accent-night"
             />
             {o.label}
           </label>
