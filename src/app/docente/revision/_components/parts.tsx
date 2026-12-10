@@ -77,7 +77,6 @@ export function CountedField({
   max,
   onChange,
   rows = 3,
-  serif = false,
   required = false,
 }: {
   id: string;
@@ -87,7 +86,6 @@ export function CountedField({
   max: number;
   onChange: (v: string) => void;
   rows?: number;
-  serif?: boolean;
   required?: boolean;
 }) {
   const n = [...value].length;
@@ -124,7 +122,7 @@ export function CountedField({
         className={cn(
           "w-full resize-y rounded-sm border bg-paper px-4 py-3 text-night outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-night",
           over ? "border-gp-deep" : "border-line",
-          serif ? "font-voice text-20 leading-[1.2] font-medium" : "text-16",
+          "text-16",
         )}
       />
     </div>

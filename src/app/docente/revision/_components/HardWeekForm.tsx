@@ -114,7 +114,6 @@ export function HardWeekForm({
           value={f.moment}
           max={LIMITS.moment}
           rows={3}
-          serif
           required
           onChange={set("moment")}
         />

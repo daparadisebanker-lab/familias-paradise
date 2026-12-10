@@ -258,7 +258,6 @@ export function WindowDetail({
             label="El momento"
             value={draft.moment}
             max={LIMITS.moment}
-            serif
             rows={3}
             required
             onChange={(v) => setDraft({ ...draft, moment: v })}
