@@ -389,7 +389,7 @@ await step("the student's own text reaches the family (V05)", async () => {
 let photoSrc = null;
 let photoWindow = null;
 await step(
-  "a window with a photo opens once per browser; the page stays under 300 KB before the photo",
+  "an archive window with a photo renders open; the page stays under 300 KB before the photo",
   async () => {
     await rosa.goto(`${BASE}/hilo/${valentinaId}`);
     const links = await rosa
@@ -403,6 +403,7 @@ await step(
       }
     }
     assert.ok(photoWindow, "a past window of Valentina has a photo");
+    // Week 13 has been delivered, so the photo window (week 12) is an archive window.
     // A fresh browser (empty cache) with the same session: what a family downloads on 4G.
     const cold = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -428,15 +429,36 @@ await step(
     const bytes = (await Promise.all(sizes)).reduce((a, b) => a + b, 0);
     const hero = page.locator(".fp-window");
     await hero.waitFor();
-    assert.equal(await hero.getAttribute("data-open"), null, "first visit: the shutters play");
+    assert.equal(await hero.getAttribute("data-open"), "true", "archive: rendered open");
+    assert.equal(
+      await hero.evaluate((el) => el.getAnimations({ subtree: true }).length),
+      0,
+      "archive: nothing animates",
+    );
     photoSrc = await hero.locator("img").getAttribute("src");
     console.log(`     window page before the photo: ${(bytes / 1024).toFixed(0)} KB`);
     assert.ok(bytes < 300 * 1024, `${bytes} bytes`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/loop-window.png`, fullPage: true });
-    await page.reload();
+    await cold.close();
+  },
+);
+
+await step(
+  "a newest window waits for its photo, then the shutters open once per browser (gallery V01)",
+  async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const html = await (await page.request.get(`${BASE}/dev/galeria`)).text();
+    assert.ok(html.includes('data-wait="true"'), "the window arrives holding still");
+    await page.goto(`${BASE}/dev/galeria`, { waitUntil: "networkidle" });
+    const hero = page.locator(".fp-window").first();
+    await hero.waitFor();
+    assert.equal(await hero.getAttribute("data-wait"), null, "released once the photo decoded");
+    assert.equal(await hero.getAttribute("data-open"), null, "first visit: the shutters play");
+    await page.reload({ waitUntil: "networkidle" });
     await hero.waitFor();
     assert.equal(await hero.getAttribute("data-open"), "true", "second visit: already open");
-    await cold.close();
+    await ctx.close();
   },
 );
 

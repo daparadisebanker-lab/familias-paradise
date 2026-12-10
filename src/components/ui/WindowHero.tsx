@@ -12,12 +12,17 @@ import { OPENED_WINDOWS_COOKIE } from "./window-cookie";
  * it is simply open (tokens.css). With no photo there is no window: return nothing and let
  * the screen open with type.
  *
+ * The shutters wait for the photo to decode (at most PHOTO_WAIT_MS) before they open.
+ *
  * `initiallyOpen` lets the server render a returning visit already open (it reads the
  * session cookie OPENED_WINDOWS_COOKIE), so the shutters never replay before hydration.
  * `srcSet`/`sizes` serve a resized private image (family window, E6-06). The hero only ever
  * holds the week's photo (drawings sit in their own `contain` slot on paper), so it covers
  * the field, framed a little above centre (faces) unless `--focal` says otherwise.
  */
+/** Longest the shutters wait for the photo before opening anyway. */
+const PHOTO_WAIT_MS = 600;
+
 export function WindowHero({
   photo,
   windowKey,
@@ -46,6 +51,19 @@ export function WindowHero({
       // Storage unavailable (private mode): the window simply opens each time.
     }
     rememberOpened(windowKey);
+
+    // The shutters wait for the photo (they arrive paused: data-wait, globals.css), so on a
+    // slow connection they never open onto an empty tint. Released when the photo has
+    // decoded, or after PHOTO_WAIT_MS at most.
+    if (el.dataset.wait !== "true") return;
+    const release = () => {
+      delete el.dataset.wait;
+    };
+    const img = el.querySelector("img");
+    const cap = window.setTimeout(release, PHOTO_WAIT_MS);
+    if (!img || img.complete) release();
+    else img.decode().then(release, release);
+    return () => window.clearTimeout(cap);
   }, [windowKey]);
 
   if (!photo) return null;
@@ -54,6 +72,7 @@ export function WindowHero({
     <div
       ref={ref}
       data-open={initiallyOpen ? "true" : undefined}
+      data-wait={initiallyOpen ? undefined : "true"}
       className="fp-window relative overflow-hidden bg-stage-tint"
       style={{ height }}
     >

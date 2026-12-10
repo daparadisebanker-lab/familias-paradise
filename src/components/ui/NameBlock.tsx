@@ -19,7 +19,17 @@ export function StageTag({
         className,
       )}
     >
-      <span aria-hidden="true" className="block size-2 shrink-0 rounded-none bg-stage" />
+      {/* The school's stage mark: a square with its lower-right quarter stepped
+          (public/brand/etapas/marca-*.svg), drawn inline in the stage accent. 10 px: at
+          8 px the step is under 2 px and disappears. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 100"
+        className="block size-[10px] shrink-0 fill-stage"
+        focusable="false"
+      >
+        <path d="M0 0H100V74.7H50V100H0Z" />
+      </svg>
       {children}
     </div>
   );

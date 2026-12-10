@@ -109,7 +109,7 @@ A 20 px hairline, then a mono label. Opens every section.
 A 400 px-high block (phone) in the stage tint holding the photo, with a cream mullion cross (2 px vertical and horizontal lines through the centre) and two night-coloured shutters that slide apart on load. See section 4 for motion. If there is no photo, the window is omitted and the screen opens with type (see the Secondary and hard-week variants). Never show a stock or placeholder image.
 
 ### Name block
-Eyebrow "Ventana de la semana", then the child's first name in serif 600 at 76 px (line-height 0.95, −0.03em), then a stage tag: an 8 px square in the stage accent followed by mono 12 px "4.º B · Global Primary".
+Eyebrow "Ventana de la semana", then the child's first name in serif 600 at 76 px (line-height 0.95, −0.03em), then a stage tag: the school's stage mark (a square with its lower-right quarter stepped, `public/brand/etapas/marca-*.svg`) at 10 px in the stage accent, followed by mono 12 px "4.º B · Global Primary". The stepped mark says which child; plain squares stay the pass/fail marks of staff tools.
 
 ### Moment
 Serif 600, 30 px, line-height 1.15. One or two sentences. Followed by a signature row: divider, tutor name in sans 14/500 on the left, date in mono on the right.
@@ -156,7 +156,8 @@ One animation: the window opens. Nothing else moves except state changes.
 ```
 
 - Only `transform` and `opacity`. No layout properties, no scroll-jacking, no parallax, no looping decoration.
-- The window opens once per visit. On return visits in the same session it is already open.
+- Only the child's newest window opens, once per browser session. Older windows in the thread are an archive: they render open. On a return visit in the same session the newest is already open too.
+- The shutters wait for the photo to decode, at most 600 ms, so they never open onto an empty tint. The name block waits with them.
 - State changes (hover, pressed, selected, step change): 150 ms ease-out.
 - The only loop allowed is the recording waveform while the microphone is live.
 - With reduced motion the window is simply open.

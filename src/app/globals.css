@@ -161,6 +161,14 @@
   .fp-window[data-open="true"] ~ * .rise {
     animation: none;
   }
+  /* Until the photo has decoded (WindowHero, at most 600 ms), the opening holds still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .fp-window[data-wait="true"] .shutter-l,
+    .fp-window[data-wait="true"] .shutter-r,
+    .fp-window[data-wait="true"] ~ * .rise {
+      animation-play-state: paused;
+    }
+  }
 
   /*
    * Hanging «: the opening guillemet sits in the margin so the first letter of a quote lines

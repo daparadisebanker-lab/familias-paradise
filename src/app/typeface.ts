@@ -22,7 +22,7 @@ export type InterfaceTypeface = "hanken" | "uncut";
 export type OrdinalSource = "derived" | "hanken";
 
 export const typeface: { interface: InterfaceTypeface; ordinals: OrdinalSource } = {
-  interface: "hanken",
+  interface: "uncut",
   ordinals: "derived",
 };
 

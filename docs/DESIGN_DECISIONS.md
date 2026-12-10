@@ -63,3 +63,11 @@ Measured, each setting built and run through the whole browser suite:
 | Hanken | Hanken Grotesk | 267 KB | all pass |
 | Uncut, derived | Uncut Sans Paradise | 274 KB | all pass |
 | Uncut, Hanken ordinals | Hanken Grotesk | 279 KB | typeface and weekly loop pass |
+
+## Decided by the school (10 Dec 2026)
+
+- **Interface typeface: Uncut Sans, with derived «º» «ª».** `src/app/typeface.ts` now reads `interface: "uncut"`, `ordinals: "derived"`. Window page before the photo: 275 KB.
+- **Stage mark.** The stage tag uses the school's stepped stage mark at 10 px, drawn inline (`NameBlock.tsx`). Plain squares stay the pass/fail marks of staff tools.
+- **Only the newest window opens.** `loadWindow` returns `isLatest`; older windows in the thread render open. Tested in `tests/family/data.test.ts` and the weekly loop.
+- **The shutters wait for the photo.** The window arrives with `data-wait`, which pauses the shutters and the name block; `WindowHero` releases it when the photo has decoded, or after 600 ms. Never with reduced motion or on a return visit.
+- **Not taken: the photo settle.** A 103 % → 100 % scale behind the shutters adds decoration and an animated layer on slow phones; the guide keeps one animation.

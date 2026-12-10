@@ -31,6 +31,16 @@ const now = () => db.clock.now();
 const g = (key: string) => db.actors.guardian(key);
 
 describe("loadWindow", () => {
+  it("marks only the child's newest delivered window as the one that opens", async () => {
+    const views = [];
+    for (let week = 1; week <= 12; week++) {
+      const view = await loadWindow(g("rosa_torres"), W("valentina", week), now());
+      if (view) views.push({ week, isLatest: view.isLatest });
+    }
+    expect(views.length).toBeGreaterThan(1);
+    expect(views.filter((v) => v.isLatest)).toEqual([{ week: 12, isLatest: true }]);
+  });
+
   it("opens a delivered window of the guardian's own child, signed media, own replies only", async () => {
     const view = await loadWindow(g("rosa_torres"), W("valentina", 12), now());
     expect(view?.student.firstName).toBe("Valentina");

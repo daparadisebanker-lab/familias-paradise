@@ -41,10 +41,11 @@ export default async function WindowPage({
   const now = (await requestClock()).now();
   const view = await loadWindow(actor, id.data, now, { markOpened: true });
   if (view) {
-    const opened = wasOpenedThisSession(
-      (await cookies()).get(OPENED_WINDOWS_COOKIE)?.value,
-      view.id,
-    );
+    // The shutters open only for the child's newest window, once per browser session.
+    // Older windows in the thread are an archive: they render open (DESIGN_GUIDE §4).
+    const opened =
+      !view.isLatest ||
+      wasOpenedThisSession((await cookies()).get(OPENED_WINDOWS_COOKIE)?.value, view.id);
     return (
       <WindowScreen
         view={view}

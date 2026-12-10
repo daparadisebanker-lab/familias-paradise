@@ -70,6 +70,8 @@ export interface WindowView {
   myReplies: MyReply[];
   myRequests: ("conversacion" | "acepta_propuesta")[];
   yearCount: number;
+  /** The child's newest delivered window: the only one that opens with the shutters. */
+  isLatest: boolean;
   nextArrival: Date | null;
   canReplyByVoice: boolean;
 }
@@ -201,6 +203,12 @@ export async function loadWindow(
         where w.student_id = $1 and wk.school_year = $2 and w.status in ${DELIVERED}`,
       [student.id, student.schoolYear],
     );
+    const latest = await tx.maybeOne<{ id: string }>(
+      `select w.id from public.windows w join public.weeks wk on wk.id = w.week_id
+        where w.student_id = $1 and w.status in ${DELIVERED}
+        order by wk.starts_on desc limit 1`,
+      [student.id],
+    );
     const voice = await tx.maybeOne(
       `select 1 from public.consents
         where guardian_id = $1 and student_id = $2 and kind = 'voz' and revoked_at is null`,
@@ -265,6 +273,7 @@ export async function loadWindow(
       })),
       myRequests: requests.map((r) => r.kind),
       yearCount: n,
+      isLatest: latest?.id === windowId,
       nextArrival: nextArrival(weeks, now),
       canReplyByVoice: Boolean(voice),
     };
