@@ -285,3 +285,14 @@ The build follows each recommendation until the school decides otherwise.
 - **Retention job (D-10).** `retencion-audio` runs daily at 3:17 a. m. Lima (key: Lima date). It runs in `simulacion` (counts only) until the office sets `activo`, which the database allows only with a recorded legal confirmation.
 - **Roster import (D-01).** CSV import is built; the SIEWEB adapter seam is in `docs/ROSTER_IMPORT.md`.
 - **Data requests.** `data_requests` holds deletion requests (resolved by hand) and a record of each data download.
+
+## 14. Hosted demo (fictional data only)
+
+A preview-only Vercel project (`familias-paradise`, root directory `familias/`) against a free Supabase project (`familias-paradise-demo`, sa-east-1) that only ever holds the fictional seed.
+
+- **Build command:** `pnpm db:hosted && pnpm build`. `scripts/db-hosted.ts` applies the migrations not yet recorded in `supabase_migrations.schema_migrations` (one transaction per file, recorded under its `NNNN` prefix) as `MIGRATION_DATABASE_URL`, then runs `pnpm db:seed` (idempotent) through `DATABASE_URL`. Without `MIGRATION_DATABASE_URL` it does nothing.
+- **Roles.** `familias_migrator` (login, BYPASSRLS) owns the schema, as 0001 requires; `postgres` is a member so the dashboard can manage it. `familias_app` (login, NOINHERIT, member of `anon`, `authenticated`, `service_role`) is the app's connection; `withActor` and `asSystem` switch to those roles per transaction. Supabase's own `postgres` password cannot be set from SQL, hence the separate owner.
+- **Connections** go through the Supabase pooler (IPv4): session mode (5432) for migrations, transaction mode (6543) for the app (`prepare: false`).
+- **Media:** `MEDIA_STORE=database` keeps objects in `public.media_objects` (0008); Vercel functions keep no files.
+- **Environment (Preview only):** `MIGRATION_DATABASE_URL`, `DATABASE_URL`, `DATABASE_POOL_MAX=1`, `AUTH_SECRET`, `CRON_SECRET`, `FAMILIAS_DEMO=1`, `FAMILIAS_DEMO_ALLOW_REAL_DATABASE=1`, `MEDIA_STORE=database`. Nothing is set for Production: demo mode never runs there.
+- `/dev` reset is PGlite-only; to start the hosted demo over, drop and recreate the schema in Supabase and redeploy.
