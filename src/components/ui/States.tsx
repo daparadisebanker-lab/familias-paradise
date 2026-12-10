@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { tieShortWords } from "@/lib/format";
+
 import { Eyebrow } from "./Eyebrow";
 
 interface StateProps {
@@ -36,10 +38,12 @@ function StateBlock({
         {eyebrow}
       </Eyebrow>
       <Title className="m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]">
-        {title}
+        {tieShortWords(title)}
       </Title>
       {children ? (
-        <div className={tone === "night" ? "text-on-night-muted" : "text-muted"}>{children}</div>
+        <div className={tone === "night" ? "text-on-night-muted" : "text-muted"}>
+          {typeof children === "string" ? tieShortWords(children) : children}
+        </div>
       ) : null}
       {action ? <div className="pt-2">{action}</div> : null}
     </section>
@@ -55,10 +59,13 @@ export function EmptyState({ title = "Todavía no hay nada aquí.", children, ..
   );
 }
 
-/** Quiet loading: no spinner (nothing moves but the window). */
+/**
+ * Quiet loading: no spinner (nothing moves but the window). Invisible for the first 400 ms,
+ * then a 150 ms fade (globals.css .fp-delayed), so a fast load never flashes a placeholder.
+ */
 export function LoadingState({ label = "Cargando" }: { label?: string }) {
   return (
-    <section role="status" aria-live="polite" className="flex flex-col gap-4 px-6 py-12">
+    <section role="status" aria-live="polite" className="fp-delayed flex flex-col gap-4 px-6 py-12">
       <Eyebrow>{label}</Eyebrow>
       <div aria-hidden="true" className="h-[30px] w-3/4 bg-paper" />
       <div aria-hidden="true" className="h-[30px] w-1/2 bg-paper" />

@@ -148,10 +148,10 @@ One animation: the window opens. Nothing else moves except state changes.
 ```css
 @keyframes openL{to{transform:translateX(-101%)}}
 @keyframes openR{to{transform:translateX(101%)}}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.shutter-l{animation:openL 1.1s cubic-bezier(.2,0,0,1) .35s both}
-.shutter-r{animation:openR 1.1s cubic-bezier(.2,0,0,1) .35s both}
-.rise{animation:rise .7s cubic-bezier(.2,0,0,1) both} /* delays 1s, 1.08s, 1.16s */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.shutter-l{animation:openL 1s cubic-bezier(.5,0,.15,1) .3s both}
+.shutter-r{animation:openR 1s cubic-bezier(.5,0,.15,1) .3s both}
+.rise{animation:rise .6s cubic-bezier(.2,0,0,1) both} /* delays .85s, .91s, .97s */
 @media (prefers-reduced-motion:reduce){.shutter-l,.shutter-r,.rise{animation-duration:.01ms;animation-delay:0s}}
 ```
 

@@ -92,6 +92,20 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    /* Pressed states are drawn by each control (active:), not by the browser's grey flash. */
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Line breaking: running text avoids a lone last word; the serif voice is balanced. */
+  p,
+  blockquote,
+  li {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3,
+  .font-voice {
+    text-wrap: balance;
   }
   a {
     color: inherit;
@@ -99,6 +113,17 @@
   button {
     cursor: pointer;
   }
+}
+
+/*
+ * State changes (DESIGN_GUIDE §4): colour, surface, opacity and the pressed scale, 150 ms on
+ * the token curve. The outline is left out so a focus ring appears at once, never fading in
+ * from currentColor.
+ */
+@utility transition-state {
+  transition-property: color, background-color, border-color, text-decoration-color, opacity, scale;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-paradise);
 }
 
 /* The window: once opened in this session it stays open (WindowHero sets data-open). */
@@ -111,19 +136,137 @@
     animation: none;
     transform: translateX(101%);
   }
+  /* The name block rises as the shutters clear (open ≈ 85% at 850 ms). */
   @media (prefers-reduced-motion: no-preference) {
     .rise-1 {
-      animation-delay: 1s;
+      animation-delay: 850ms;
     }
     .rise-2 {
-      animation-delay: 1.08s;
+      animation-delay: 910ms;
     }
     .rise-3 {
-      animation-delay: 1.16s;
+      animation-delay: 970ms;
     }
   }
-  .fp-window[data-open="true"] ~ * .rise,
-  .fp-rise-done .rise {
+  .fp-window[data-open="true"] ~ * .rise {
     animation: none;
+  }
+
+  /*
+   * Hanging «: the opening guillemet sits in the margin so the first letter of a quote lines
+   * up with the text above. Advances measured in the vendored Cormorant faces: 0.43em italic,
+   * 0.47em roman.
+   */
+  .hang-quote {
+    text-indent: -0.43em;
+  }
+  .hang-quote-roman {
+    text-indent: -0.47em;
+  }
+
+  /* Loading: nothing shows for the first 400 ms (most loads finish first), then a quiet fade. */
+  .fp-delayed {
+    animation: fp-appear 150ms var(--ease-paradise) 400ms both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fp-delayed {
+      animation-duration: 0.01ms;
+    }
+  }
+}
+@keyframes fp-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * Unlayered on purpose: whatever transition a control declares, its focus ring is never
+ * animated (staff screens still use transition-colors, which includes outline-color).
+ */
+:focus-visible {
+  transition-property: color, background-color, border-color, text-decoration-color, opacity, scale;
+}
+
+/*
+ * Print (a family keeps a window on paper): A4, white page, the letter only. The night block
+ * becomes night text under a rule, actions and links disappear (data-print="hide"), the
+ * shutters are gone and the photo is kept smaller. The imagotype heads the page as a
+ * background image of the print rule only, so the screen never downloads it.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .min-h-dvh {
+    min-height: 0 !important;
+  }
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body::before {
+    content: "";
+    display: block;
+    height: 12mm;
+    margin-bottom: 8mm;
+    background: url("/brand/paradise-imagotipo.svg") left center / contain no-repeat;
+  }
+  [data-print="hide"],
+  audio,
+  .shutter-l,
+  .shutter-r,
+  nav {
+    display: none !important;
+  }
+  [data-stage] {
+    background: #fff !important;
+  }
+  .fp-window {
+    height: auto !important;
+    max-height: 90mm;
+    aspect-ratio: 3 / 2;
+    background: #fff !important;
+  }
+  .fp-window img {
+    object-fit: contain !important;
+  }
+  .rise {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  [data-print="night"] {
+    background: #fff !important;
+    color: var(--night) !important;
+    border-top: 1px solid var(--night);
+    margin-top: 32px !important;
+    padding-top: 24px !important;
+    padding-bottom: 0 !important;
+  }
+  [data-print="night"] * {
+    color: var(--night) !important;
+  }
+  main section,
+  main figure,
+  main blockquote,
+  main li {
+    break-inside: avoid;
+  }
+  h1,
+  h2 {
+    break-after: avoid;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
   }
 }
