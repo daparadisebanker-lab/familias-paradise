@@ -10,6 +10,7 @@ import { createPostgresDriver } from "@/lib/db/internal/postgres";
 import { migrate } from "@/lib/db/internal/migrate";
 import { env } from "@/lib/env";
 import { createLocalMediaStore } from "@/lib/ports/media";
+import { createDatabaseMediaStore } from "@/lib/ports/media-database";
 import { seed } from "@/seed";
 
 async function main() {
@@ -28,7 +29,13 @@ async function main() {
     driver = await createPgliteDriver({ dataDir: path.resolve(e.PGLITE_DATA_DIR) });
     await migrate(driver);
   }
-  const result = await seed({ driver, media: createLocalMediaStore(e.MEDIA_DIR) });
+  const result = await seed({
+    driver,
+    media:
+      e.MEDIA_STORE === "database"
+        ? createDatabaseMediaStore(driver)
+        : createLocalMediaStore(e.MEDIA_DIR),
+  });
   await driver.close();
   console.log(result.seeded ? "Seed loaded." : "Seed already present: nothing to do.");
 }

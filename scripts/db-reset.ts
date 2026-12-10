@@ -10,6 +10,7 @@ import { createPgliteDriver } from "@/lib/db/internal/pglite";
 import { migrate } from "@/lib/db/internal/migrate";
 import { env } from "@/lib/env";
 import { createLocalMediaStore } from "@/lib/ports/media";
+import { createDatabaseMediaStore } from "@/lib/ports/media-database";
 import { seed } from "@/seed";
 
 async function main() {
@@ -26,7 +27,13 @@ async function main() {
   await rm(path.resolve(e.MEDIA_DIR, "seed"), { recursive: true, force: true });
   const driver = await createPgliteDriver({ dataDir: dir });
   const applied = await migrate(driver);
-  const result = await seed({ driver, media: createLocalMediaStore(e.MEDIA_DIR) });
+  const result = await seed({
+    driver,
+    media:
+      e.MEDIA_STORE === "database"
+        ? createDatabaseMediaStore(driver)
+        : createLocalMediaStore(e.MEDIA_DIR),
+  });
   await driver.close();
   console.log(
     `Reset ${path.relative(process.cwd(), dir)}: ${applied.length} migrations, seed ${result.seeded ? "loaded" : "already present"}.`,

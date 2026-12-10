@@ -5,6 +5,7 @@ import { createClaudeDrafter } from "@/lib/drafting/adapters/claude";
 
 import { createFixtureDrafter, type Drafter } from "./drafter";
 import { createLocalMediaStore, type MediaStore } from "./media";
+import { createDatabaseMediaStore } from "./media-database";
 import { createFixtureMessenger, type Messenger } from "./messenger";
 import { createLiveMessenger } from "@/lib/delivery/adapters/live";
 import { createFixtureTranscriber, type Transcriber } from "./transcriber";
@@ -46,7 +47,8 @@ function buildDrafter(e: ReturnType<typeof env>): Drafter {
 
 function build(): Ports {
   const e = env();
-  const media = createLocalMediaStore(e.MEDIA_DIR);
+  const media =
+    e.MEDIA_STORE === "database" ? createDatabaseMediaStore() : createLocalMediaStore(e.MEDIA_DIR);
   return {
     clock: isDemo(e) && e.FAMILIAS_DEMO_NOW ? offsetClock(e.FAMILIAS_DEMO_NOW) : systemClock,
     media,

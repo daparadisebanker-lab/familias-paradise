@@ -41,7 +41,8 @@ const schema = z.object({
   DRAFTER_MODEL: z.string().min(3).max(80).default("claude-opus-5-5"),
   DRAFTER_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).default("medium"),
   DRAFTER_TIMEOUT_MS: z.coerce.number().int().min(5_000).max(60_000).default(30_000),
-  MEDIA_STORE: z.enum(["local"]).default("local"),
+  // "database" keeps objects in public.media_objects (hosted demo without object storage).
+  MEDIA_STORE: z.enum(["local", "database"]).default("local"),
   MEDIA_DIR: z.string().default(".data/media"),
   MONITOR: z.enum(["console", "none"]).default("console"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),

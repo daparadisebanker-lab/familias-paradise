@@ -72,6 +72,7 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | outbox | — | — | — | — | — | — | — |
 | delivery_messages | — | — | — (problems of own sections via `app.delivery_issues`) | — (problems school-wide via `app.delivery_issues`) | — | — (counts per section and kind via `app.delivery_issue_counts`, no names) | — (problems school-wide via `app.delivery_issues`; counts) |
 | job_runs | — | — | — | — | — | — | R |
+| media_objects (0008; MEDIA_STORE=database, hosted demo) | — | — | — | — | — | — | — |
 | audit_log | I: about self | I: about self | I: about self | I: about self | I: about self | I: about self | R; I: about self |
 | consent_decisions (0100) | R: own; I: `denegado` for own kids only (grants and revocations are written by the `consents` trigger) | — | — | — | — | — | R |
 | notification_preferences (0100) | R I U: own | — | — | — | — | — | R |

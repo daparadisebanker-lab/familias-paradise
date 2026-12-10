@@ -140,6 +140,33 @@ describeTable("job_runs", () => {
   });
 });
 
+describeTable("media_objects", () => {
+  it("nobody signed in reads or writes stored media; only the system does", async () => {
+    await db.system((tx) =>
+      tx.query(
+        "insert into public.media_objects (key, content_type, bytes) values ('test/rls-probe.bin', 'application/octet-stream', '\\x00'::bytea)",
+      ),
+    );
+    for (const s of everyone()) {
+      await expectRefused(s.query("select key from public.media_objects"), DENIED);
+      await expectRefused(
+        s.query(
+          "insert into public.media_objects (key, content_type, bytes) values ('test/x.bin', 'a/b', '\\x00'::bytea)",
+        ),
+        DENIED,
+      );
+    }
+    await expectRefused(
+      db.system((tx) =>
+        tx.query(
+          "insert into public.media_objects (key, content_type, bytes) values ('../etc', 'a/b', '\\x00'::bytea)",
+        ),
+      ),
+      /check constraint/,
+    );
+  });
+});
+
 describeTable("audit_log", () => {
   it("only admin reads the audit log", async () => {
     expect(

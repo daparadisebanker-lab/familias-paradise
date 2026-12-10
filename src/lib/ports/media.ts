@@ -42,7 +42,7 @@ export function verifyMediaSignature(key: string, exp: number, sig: string, now:
   return safeEqualHex(signMediaKey(key, exp), sig);
 }
 
-function signed(key: string, ttlSeconds: number, now: Date): string {
+export function signMediaUrl(key: string, ttlSeconds: number, now: Date): string {
   assertKey(key);
   const exp = Math.floor(now.getTime() / 1000) + ttlSeconds;
   return `${MEDIA_ROUTE}/${key}?exp=${exp}&sig=${signMediaKey(key, exp)}`;
@@ -90,7 +90,7 @@ export function createLocalMediaStore(dir: string): MediaStore {
       await rm(`${full}.meta.json`, { force: true });
     },
     signedUrl(key, options) {
-      return signed(key, options?.ttlSeconds ?? 300, options?.now ?? new Date());
+      return signMediaUrl(key, options?.ttlSeconds ?? 300, options?.now ?? new Date());
     },
   };
 }
@@ -112,7 +112,7 @@ export function createMemoryMediaStore(): MediaStore & { keys(): string[] } {
       objects.delete(key);
     },
     signedUrl(key, options) {
-      return signed(key, options?.ttlSeconds ?? 300, options?.now ?? new Date());
+      return signMediaUrl(key, options?.ttlSeconds ?? 300, options?.now ?? new Date());
     },
     keys: () => [...objects.keys()].sort(),
   };
