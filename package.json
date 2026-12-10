@@ -19,6 +19,7 @@
     "test:watch": "vitest",
     "test:e2e": "node tests/e2e/run.mjs",
     "db:reset": "tsx --env-file-if-exists=.env.local scripts/db-reset.ts",
+    "db:hosted": "tsx scripts/db-hosted.ts",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/db-seed.ts",
     "syllabus:load": "tsx --env-file-if-exists=.env.local scripts/drafting/load-syllabus.ts",
     "drafting:compare-transcribers": "tsx --env-file-if-exists=.env.local scripts/drafting/compare-transcribers.ts",
