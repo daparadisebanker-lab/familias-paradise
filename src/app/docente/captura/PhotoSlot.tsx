@@ -118,7 +118,7 @@ export function PhotoSlot({
               type="checkbox"
               checked={confirmed}
               onChange={(e) => onConfirm(e.target.checked)}
-              className="size-5 shrink-0 accent-ey"
+              className="size-6 shrink-0 accent-ey"
             />
             {confirmLabel}
           </label>

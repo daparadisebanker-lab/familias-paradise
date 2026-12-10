@@ -1010,7 +1010,7 @@ function EarlyYearsExtras({
               controls
               preload="metadata"
               aria-label={`Sus palabras, ${formatDuration(s.seconds)}`}
-              className="h-11 max-w-full"
+              className="h-[44px] max-w-full"
             />
             <button
               type="button"

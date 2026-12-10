@@ -74,7 +74,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Searc
             name="retirados"
             value="si"
             defaultChecked={withdrawn}
-            className="size-5 accent-night"
+            className="size-6 accent-night"
           />
           Incluir retirados
         </label>
@@ -147,7 +147,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Searc
                         name="confirmo"
                         value="si"
                         required
-                        className="size-5 accent-night"
+                        className="size-6 accent-night"
                       />
                       Confirmo el retiro de {s.firstName}
                     </label>

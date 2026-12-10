@@ -48,7 +48,7 @@ export default async function YearPage({ searchParams }: { searchParams: SearchP
 
       <Block title="Abrir un año escolar nuevo">
         <div className="flex flex-col gap-4 border-t border-line pt-4 md:max-w-[720px]">
-          <ol className="pl-5 m-0 flex flex-col gap-1 text-14">
+          <ol className="m-0 flex flex-col gap-1 pl-6 text-14">
             <li>Cree aquí las semanas del año nuevo.</li>
             <li>
               Importe las secciones, los estudiantes y las asignaciones del año nuevo desde
@@ -101,7 +101,7 @@ export default async function YearPage({ searchParams }: { searchParams: SearchP
                 name="terminar"
                 value="si"
                 defaultChecked
-                className="size-5 accent-night"
+                className="size-6 accent-night"
               />
               Terminar las asignaciones de docentes del año anterior
             </label>
@@ -178,7 +178,7 @@ export default async function YearPage({ searchParams }: { searchParams: SearchP
                 name="legal"
                 value="si"
                 defaultChecked={Boolean(s.legalConfirmedAt)}
-                className="size-5 accent-night"
+                className="size-6 accent-night"
               />
               La asesoría legal confirmó este plazo
             </label>

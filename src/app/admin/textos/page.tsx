@@ -145,7 +145,7 @@ export default async function TextsPage({ searchParams }: { searchParams: Search
             <textarea name="cuerpo" required minLength={20} rows={8} className={`${input} py-3`} />
           </label>
           <label className="flex min-h-[44px] items-center gap-2 text-14">
-            <input type="checkbox" name="legal" value="si" className="size-5 accent-night" />
+            <input type="checkbox" name="legal" value="si" className="size-6 accent-night" />
             La asesoría legal aprobó este texto
           </label>
           <p className="m-0 text-14 text-muted">

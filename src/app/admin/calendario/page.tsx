@@ -119,7 +119,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
                     name="feriado"
                     value="si"
                     defaultChecked={w.isHoliday}
-                    className="size-5 accent-night"
+                    className="size-6 accent-night"
                   />
                   Feriado o pausa: no se pide ventana
                 </label>

@@ -39,7 +39,7 @@ export function DeclineForm() {
               name="tutorLine"
               value={o.value}
               required
-              className="size-5 mt-1 shrink-0 accent-night"
+              className="mt-1 size-6 shrink-0 accent-night"
             />
             <span className="flex flex-col gap-1">
               <span className="font-medium">{o.title}</span>

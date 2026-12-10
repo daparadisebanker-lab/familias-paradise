@@ -181,7 +181,7 @@ export default async function SectionsPage({ searchParams }: { searchParams: Sea
                   name="activo"
                   value="si"
                   defaultChecked={p.active}
-                  className="size-5 accent-night"
+                  className="size-6 accent-night"
                 />
                 Con acceso
               </label>
