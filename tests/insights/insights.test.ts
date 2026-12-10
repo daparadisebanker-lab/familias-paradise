@@ -171,7 +171,7 @@ describe("E12-04 · weekly report by e-mail", () => {
       "url",
       "week",
     ]);
-    expect(teresa.week).toMatch(/^Sem 13/);
+    expect(teresa.week).toMatch(/^Sem\s13/); // the week label holds a no-break space
     // Coordinator's numbers cover only their stages.
     expect(rows[0]!.payload.coverage).not.toBe(teresa.coverage);
     // No names anywhere in what is sent.
