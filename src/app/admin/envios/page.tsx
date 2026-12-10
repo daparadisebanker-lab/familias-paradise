@@ -4,6 +4,7 @@ import { Record as RecordText } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { DELIVERY_ISSUE_COPY, recentDeliveryIssues } from "@/lib/delivery/issues";
 import { requestClock } from "@/lib/request-clock";
+import { NBSP, formatSection } from "@/lib/format";
 
 import { AdminPage, Empty, Heads, Line, stamp } from "../ui";
 
@@ -35,7 +36,8 @@ export default async function DeliveryIssuesPage() {
             <span className="flex flex-col gap-1">
               <span className="font-semibold">{i.studentFirstName}</span>
               <RecordText>
-                {i.sectionName} · semana {i.weekNumber}
+                {formatSection(i.sectionName)} · semana{NBSP}
+                {i.weekNumber}
               </RecordText>
             </span>
             <span>{i.guardianName}</span>

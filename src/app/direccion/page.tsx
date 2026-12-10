@@ -5,7 +5,14 @@ import { BigFigure, cn, EmptyState, Eyebrow, FlagBlock, Record } from "@/compone
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { STAGE_LABEL, type Stage } from "@/lib/domain/enums";
 import type { DeliveryIssueKind } from "@/lib/delivery/issues";
-import { formatDateTime, formatDayRange, formatTime, formatWeekLabel } from "@/lib/format";
+import {
+  formatDateTime,
+  formatDayRange,
+  formatSection,
+  formatTime,
+  formatWeekLabel,
+  NBSP,
+} from "@/lib/format";
 import { loadDashboard, type Dashboard } from "@/lib/insights/dashboard";
 import {
   formatPct,
@@ -139,7 +146,7 @@ function SectionList({ d }: { d: Dashboard }) {
           <div className="flex flex-col gap-1">
             <span className="flex items-center gap-2 font-medium">
               <StageSquare stage={r.stage} />
-              {r.section_name}
+              {formatSection(r.section_name)}
               <span className="font-mono text-11 tracking-[0.06em] text-muted uppercase">
                 {STAGE_LABEL[r.stage]}
               </span>
@@ -185,7 +192,8 @@ function TrendList({ d }: { d: Dashboard }) {
                 current ? "underline" : "hover:underline",
               )}
             >
-              Sem {t.number} · {formatDayRange(t.starts_on, t.ends_on)}
+              Sem{NBSP}
+              {t.number} · {formatDayRange(t.starts_on, t.ends_on)}
             </Link>
             <span className="text-[15px] [font-variant-numeric:tabular-nums]">
               {t.delivered} de {t.enrolled} con ventana ·{" "}
@@ -240,7 +248,7 @@ function SectionTable({ d }: { d: Dashboard }) {
                 <th scope="row" className="py-4 pr-4 font-medium">
                   <span className="flex items-center gap-2">
                     <StageSquare stage={r.stage} />
-                    {r.section_name}
+                    {formatSection(r.section_name)}
                     <span className="font-mono text-11 tracking-[0.06em] text-muted uppercase">
                       {STAGE_LABEL[r.stage]}
                     </span>
@@ -329,7 +337,8 @@ function TrendTable({ d }: { d: Dashboard }) {
                     aria-current={current ? "page" : undefined}
                     className="underline-offset-4 hover:underline"
                   >
-                    Sem {t.number} · {formatDayRange(t.starts_on, t.ends_on)}
+                    Sem{NBSP}
+                    {t.number} · {formatDayRange(t.starts_on, t.ends_on)}
                   </Link>
                 </th>
                 <td className={cn("py-3 pr-4", num)}>
@@ -384,7 +393,7 @@ export default async function Page({
   const attention = [
     ...d.notApprovedByFour.map(
       (s) =>
-        `${s.section_name}: ${s.pending} ${s.pending === 1 ? "ventana quedó" : "ventanas quedaron"} sin aprobar a las 4:00 p. m.`,
+        `${formatSection(s.section_name)}: ${s.pending} ${s.pending === 1 ? "ventana quedó" : "ventanas quedaron"} sin aprobar a las 4:00 p. m.`,
     ),
     // app.delivery_issue_counts: the same definition as the tutor panel and the office.
     ...d.deliveryIssues.map(
@@ -495,7 +504,7 @@ export default async function Page({
                 className="grid grid-cols-[1fr_auto] gap-4 border-t border-line py-3"
               >
                 <div className="flex flex-col gap-1">
-                  <span className="font-semibold">{r.section_name}</span>
+                  <span className="font-semibold">{formatSection(r.section_name)}</span>
                   <Record>
                     {r.flagged} con observación · {r.hard} semana difícil
                     {r.delegated ? " · aprobación delegada" : ""}
@@ -532,7 +541,7 @@ export default async function Page({
                 >
                   <div>
                     <span className="font-medium">{n.display_name}</span>{" "}
-                    <span className="text-muted">· {n.section_name}</span>
+                    <span className="text-muted">· {formatSection(n.section_name)}</span>
                   </div>
                   <div className="font-medium [font-variant-numeric:tabular-nums]">
                     {n.weeks_without} semanas

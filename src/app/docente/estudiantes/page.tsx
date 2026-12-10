@@ -1,6 +1,6 @@
 import { EmptyState, Eyebrow, Record } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatSection } from "@/lib/format";
 import { authorsOfMySections, CLASS_CODE } from "@/lib/student/class-codes";
 import { openTalkRequests } from "@/lib/student/talk";
 
@@ -80,7 +80,8 @@ export default async function TutorStudentsPage() {
               >
                 <div className="flex flex-col gap-1">
                   <span className="font-medium">
-                    {s.name} <span className="font-normal text-muted">· {s.section}</span>
+                    {s.name}{" "}
+                    <span className="font-normal text-muted">· {formatSection(s.section)}</span>
                   </span>
                   <Record>
                     {s.lastIssued

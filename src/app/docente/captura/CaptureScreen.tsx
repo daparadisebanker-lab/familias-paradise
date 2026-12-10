@@ -26,7 +26,7 @@ import {
 } from "@/lib/capture/queue";
 import { DICTATION_LIMITS, LOW_STORAGE_BYTES } from "@/lib/capture/rules";
 import type { CaptureSection, CaptureStudent } from "@/lib/capture/screen";
-import { formatDuration, formatTime, numberWord } from "@/lib/format";
+import { formatDuration, formatSection, formatTime, numberWord } from "@/lib/format";
 
 import { markStudentAbsent } from "./actions";
 import { CheckIcon, MicIcon, PauseIcon, PlayIcon } from "./icons";
@@ -422,7 +422,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
                   s.id === section.id ? "text-on-night underline" : "text-on-night-muted",
                 )}
               >
-                {s.name}
+                {formatSection(s.name)}
               </Link>
             ))}
           </nav>

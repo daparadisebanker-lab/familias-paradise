@@ -14,7 +14,7 @@ import {
   WindowHero,
 } from "@/components/ui";
 import { STAGE_ATTR, STAGE_LABEL } from "@/lib/domain/enums";
-import { formatShortDate } from "@/lib/format";
+import { formatSection, formatShortDate } from "@/lib/format";
 import type { ReviewRow } from "@/lib/review/types";
 
 /**
@@ -77,7 +77,7 @@ export function FamilyPreview({
         <TopBar right={weekLabel} />
         <section className="flex flex-col gap-4 px-6 pt-12">
           <Eyebrow>
-            {row.firstName} · {row.sectionName}
+            {row.firstName} · {formatSection(row.sectionName)}
           </Eyebrow>
           <p className="m-0 font-voice text-60 leading-[0.98] font-semibold tracking-[-0.03em]">
             Esta semana le costó.
@@ -149,7 +149,7 @@ export function FamilyPreview({
       <NameBlock
         as="h4"
         name={row.firstName}
-        stageLabel={`${row.sectionName} · ${STAGE_LABEL[stage]}`}
+        stageLabel={`${formatSection(row.sectionName)} · ${STAGE_LABEL[stage]}`}
       />
       {moment ? (
         <Moment signedBy={signedBy} date={date}>

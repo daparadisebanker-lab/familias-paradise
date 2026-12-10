@@ -1,6 +1,7 @@
 import { Record as RecordText } from "@/components/ui";
 import { listPendingLinks } from "@/lib/admin/links";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
+import { formatSection } from "@/lib/format";
 
 import { revokeLinkAction, verifyLinkAction } from "../actions";
 import {
@@ -52,7 +53,7 @@ export default async function LinksPage({ searchParams }: { searchParams: Search
             <div className="flex flex-col gap-1">
               <span>{l.studentName}</span>
               <span className="text-14 text-muted">
-                {l.sectionName}
+                {formatSection(l.sectionName)}
                 {l.studentRef ? ` · ${l.studentRef}` : ""}
               </span>
               <span className="text-14 text-muted">

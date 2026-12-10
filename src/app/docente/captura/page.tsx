@@ -2,7 +2,7 @@ import { EmptyState } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { STAGE_ATTR } from "@/lib/domain/enums";
 import { isDemo } from "@/lib/env";
-import { formatLongDate, formatShortDate, formatTime } from "@/lib/format";
+import { formatLongDate, formatSection, formatShortDate, formatTime } from "@/lib/format";
 import { loadCaptureScreen } from "@/lib/capture/screen";
 import { requestClock } from "@/lib/request-clock";
 
@@ -54,7 +54,7 @@ export default async function Page({
       data-capture-bar
       className="m-0 font-mono text-11 font-medium tracking-[0.1em] text-on-night-muted uppercase"
     >
-      {data.section.name}
+      {formatSection(data.section.name)}
       {/* Under 360 px the bar holds only the section; the close day stays in the footer. */}
       <span className="max-[359px]:sr-only">&nbsp;· {formatShortDate(now)}</span>
     </p>
@@ -66,7 +66,7 @@ export default async function Page({
         {bar}
         <ClosedState
           reason={data.sectionOff || data.week.kind === "open" ? "sin_clases" : data.week.kind}
-          sectionName={data.section.name}
+          sectionName={formatSection(data.section.name)}
           next={data.week.nextStartsOn ? formatLongDate(data.week.nextStartsOn) : null}
         />
       </main>

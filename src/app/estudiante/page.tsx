@@ -11,7 +11,13 @@ import {
 } from "@/components/ui";
 import { requireStudent } from "@/lib/auth/guards";
 import { LIMITS } from "@/lib/domain/schemas";
-import { formatDateTime, formatShortDate, formatWeekLabel, limaDateKey } from "@/lib/format";
+import {
+  formatDateTime,
+  formatSection,
+  formatShortDate,
+  formatWeekLabel,
+  limaDateKey,
+} from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 import { loadStudentHome, type Progress, type StudentHome } from "@/lib/student/submissions";
 
@@ -100,7 +106,7 @@ function TheirWords({ home }: { home: StudentHome }) {
         </p>
       ) : null}
       <SignatureRow
-        who={`${home.student.firstName}, ${home.student.sectionName}`}
+        who={`${home.student.firstName}, ${formatSection(home.student.sectionName)}`}
         when={s.observed_on ? formatShortDate(s.observed_on) : formatShortDate(s.updated_at)}
       />
     </section>
@@ -141,7 +147,7 @@ export default async function StudentHomePage({
   const home = await loadStudentHome(actor, now);
   const editing = (await searchParams).editar === "1";
   const { week, submission, progress, open } = home;
-  const stageLine = `${home.student.sectionName} · Global Secondary`;
+  const stageLine = `${formatSection(home.student.sectionName)} · Global Secondary`;
   const tutorName = home.tutor?.displayName ?? null;
 
   const talk = (

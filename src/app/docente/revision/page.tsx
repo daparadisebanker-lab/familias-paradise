@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { BigFigure, EmptyState, Eyebrow, Record, cn } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
-import { formatDateTime, formatTime, numberWord } from "@/lib/format";
+import { formatDateTime, formatSection, formatTime, NBSP, numberWord } from "@/lib/format";
 import { loadReview } from "@/lib/review/load";
 import type { ReviewData } from "@/lib/review/types";
 import { requestClock } from "@/lib/request-clock";
@@ -71,7 +71,8 @@ function Header({ data }: { data: ReviewData }) {
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Eyebrow>
-            {section.name} · semana {data.week.number}
+            {formatSection(section.name)} · semana{NBSP}
+            {data.week.number}
             {data.tutorName ? ` · ${data.tutorName}` : ""}
             {section.capacity === "delegate" ? " · por delegación" : ""}
           </Eyebrow>
@@ -101,7 +102,7 @@ function Header({ data }: { data: ReviewData }) {
                 s.id === section.id ? "font-semibold underline" : "text-muted",
               )}
             >
-              {s.name}
+              {formatSection(s.name)}
               {s.capacity === "delegate" ? " (delegada)" : ""}
             </Link>
           ))}
@@ -140,7 +141,7 @@ function LateSections({ data }: { data: ReviewData }) {
             key={s.sectionId}
             className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t border-line py-4 lg:grid-cols-[160px_minmax(0,1fr)_auto]"
           >
-            <span className="font-semibold">{s.sectionName}</span>
+            <span className="font-semibold">{formatSection(s.sectionName)}</span>
             <span className="order-3 col-span-2 text-14 text-muted lg:order-none lg:col-span-1 lg:text-16">
               {s.pending === 1 ? "Una ventana sin aprobar" : `${s.pending} ventanas sin aprobar`}
               {s.flagged > 0 ? ` · ${s.flagged} por revisar` : ""}

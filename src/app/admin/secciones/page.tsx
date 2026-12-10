@@ -3,7 +3,7 @@ import { listSections, listStaff } from "@/lib/admin/people";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { STAFF_ROLES, type StaffRole } from "@/lib/db";
 import { STAGE_LABEL } from "@/lib/domain/enums";
-import { limaParts } from "@/lib/format";
+import { formatSection, limaParts } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 
 import {
@@ -61,7 +61,7 @@ export default async function SectionsPage({ searchParams }: { searchParams: Sea
         {sections.map((s) => (
           <Line key={s.id} cols={SEC_COLS} className="md:items-start">
             <div className="flex flex-col gap-1">
-              <span className="font-semibold">{s.name}</span>
+              <span className="font-semibold">{formatSection(s.name)}</span>
               <RecordText>
                 {STAGE_LABEL[s.stage]} · {s.students} estudiantes
               </RecordText>

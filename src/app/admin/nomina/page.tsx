@@ -1,7 +1,7 @@
 import { Record as RecordText } from "@/components/ui";
 import { listSections, listStudents } from "@/lib/admin/people";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
-import { limaParts } from "@/lib/format";
+import { formatSection, limaParts } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 
 import { setPronounAction, withdrawStudentAction } from "../actions";
@@ -109,7 +109,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Searc
                 </button>
               </form>
             </div>
-            <span>{s.sectionName}</span>
+            <span>{formatSection(s.sectionName)}</span>
             <ul className="m-0 flex list-none flex-col gap-1 p-0 text-14">
               {s.guardians.length === 0 ? <li className="text-muted">Sin apoderados</li> : null}
               {s.guardians.map((g, i) => (

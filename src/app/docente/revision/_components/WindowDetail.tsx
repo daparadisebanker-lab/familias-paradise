@@ -6,7 +6,7 @@ import { useId, useState, useTransition } from "react";
 import { ChildWordsCapture } from "@/components/student/ChildWordsCapture";
 import { Button, Eyebrow, FlagBlock, Record } from "@/components/ui";
 import { LIMITS } from "@/lib/domain/schemas";
-import { formatDateTime, formatDuration, formatLongDate, formatTime } from "@/lib/format";
+import { formatDateTime, formatDuration, formatLongDate, formatTime, NBSP } from "@/lib/format";
 import { CHECK_LABEL, suggestionKind } from "@/lib/review/checks";
 import type { ReviewData, ReviewRow } from "@/lib/review/types";
 
@@ -142,7 +142,11 @@ export function WindowDetail({
         <h2 id={`${ids}-title`} className="m-0 text-20 font-semibold tracking-[-0.01em]">
           {row.shortName}
           {row.carried ? (
-            <span className="font-normal text-muted"> · semana {row.weekNumber}</span>
+            <span className="font-normal text-muted">
+              {" "}
+              · semana{NBSP}
+              {row.weekNumber}
+            </span>
           ) : null}
         </h2>
         <StatusNote row={row} sendAt={sendAt} />

@@ -3,7 +3,14 @@ import Link from "next/link";
 import { Button, ButtonLink, EmptyState, Eyebrow, Record, TextLink, cn } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { DELIVERY_ISSUE_COPY } from "@/lib/delivery/issues";
-import { formatDateTime, formatLongDate, formatTime, numberWord } from "@/lib/format";
+import {
+  formatDateTime,
+  formatLongDate,
+  formatSection,
+  formatTime,
+  NBSP,
+  numberWord,
+} from "@/lib/format";
 import { loadPanel, type CoverageMark, type PanelData } from "@/lib/review/panel";
 import { loadPatterns, type PanelPattern } from "@/lib/review/patterns";
 import { requestClock } from "@/lib/request-clock";
@@ -90,7 +97,8 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
     <main className="flex flex-col gap-12 px-6 pt-12 pb-16 lg:px-12">
       <header className="flex flex-col gap-4">
         <Eyebrow>
-          {section.name} · semana {data.week.number} · {formatDateTime(now)}
+          {formatSection(section.name)} · semana{NBSP}
+          {data.week.number} · {formatDateTime(now)}
         </Eyebrow>
         <h1 className="m-0 max-w-[20ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48">
           {data.week.isHoliday
@@ -119,7 +127,7 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
                   s.id === section.id ? "font-semibold underline" : "text-muted",
                 )}
               >
-                {s.name}
+                {formatSection(s.name)}
               </Link>
             ))}
           </nav>
@@ -286,7 +294,8 @@ function Panel({ data, patterns }: { data: PanelData; patterns: PanelPattern[] }
                           : f.channel === "email"
                             ? "Correo"
                             : "Sin canal"}{" "}
-                        · semana {f.weekNumber}
+                        · semana{NBSP}
+                        {f.weekNumber}
                         {f.since ? ` · ${formatDateTime(f.since)}` : ""}
                       </Record>
                     </div>
