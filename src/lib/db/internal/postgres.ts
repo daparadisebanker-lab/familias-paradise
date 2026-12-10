@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import postgres from "postgres";
 
 import { PG_OID, parseDate, parseInt8, parseNumeric, type Driver, type Queryable } from "./driver";
@@ -49,13 +51,20 @@ export function createPostgresDriver(options: PostgresOptions): Driver {
   return {
     name: "postgres",
     async transaction<T>(fn: (q: Queryable) => Promise<T>): Promise<T> {
+      // postgres.js calls the callback when a connection frees up, from whatever request
+      // released it. Without this, the transaction body would run in that other request's
+      // async context (Next.js then sees, say, a page render as part of another request's
+      // after() phase and refuses cookies()). Keep the caller's context.
+      const inCallerContext = AsyncLocalStorage.snapshot();
       const result = await sql.begin(async (tx) =>
-        fn({
-          async query(text, params) {
-            const rows = await tx.unsafe(text, (params ?? []) as never[]);
-            return [...rows] as never;
-          },
-        }),
+        inCallerContext(() =>
+          fn({
+            async query(text, params) {
+              const rows = await tx.unsafe(text, (params ?? []) as never[]);
+              return [...rows] as never;
+            },
+          }),
+        ),
       );
       return result as T;
     },

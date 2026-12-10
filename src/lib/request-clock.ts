@@ -32,5 +32,18 @@ export function decodeTimeTravel(value: string | undefined): Clock | null {
  */
 export async function requestClock(): Promise<Clock> {
   if (!isDemo()) return getClock();
-  return decodeTimeTravel((await cookies()).get(TIME_TRAVEL_COOKIE)?.value) ?? getClock();
+  let value: string | undefined;
+  try {
+    value = (await cookies()).get(TIME_TRAVEL_COOKIE)?.value;
+  } catch (error) {
+    // Once a response has closed (the browser moved on mid-render), Next.js starts the
+    // request's after() callbacks and refuses cookies() to whatever is still rendering for
+    // it. Nobody will see that render: use the process clock instead of failing it.
+    if (!isAfterPhaseError(error)) throw error;
+  }
+  return decodeTimeTravel(value) ?? getClock();
+}
+
+function isAfterPhaseError(error: unknown): boolean {
+  return error instanceof Error && error.message.includes("inside `after()`");
 }
