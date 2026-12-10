@@ -4,6 +4,7 @@ import {
   type TemplateVariable,
   type WhatsAppTemplateName,
 } from "@/lib/ports/messenger";
+import { emailInterfaceStack } from "@/app/typeface";
 
 /**
  * What a family receives (E5-05): the WhatsApp template text and the e-mail (HTML and plain
@@ -171,7 +172,7 @@ const C = {
   onNightMuted: "#DAD6CB",
 };
 const VOICE = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
-const UI = "'Hanken Grotesk', Helvetica, Arial, sans-serif";
+const UI = emailInterfaceStack;
 const MONO = "'DM Mono', 'Courier New', Courier, monospace";
 
 export function escapeHtml(s: string): string {

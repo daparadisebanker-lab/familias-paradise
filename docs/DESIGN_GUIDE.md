@@ -66,7 +66,7 @@ Three families, three jobs. This is the typographic signature of the product.
 
 - Roman serif = something asserted ("Explicó el gráfico…"). Italic serif = something said or asked («¿Qué descubriste?»).
 - Serif never appears on buttons, inputs, table data or numbers in a data table. Large figures in a summary (for example "15") may be serif.
-- Hanken Grotesk stands in for the brand typeface Uncut Sans until a web licence exists. Swap by changing one token.
+- The interface face is a setting: `src/app/typeface.ts` chooses Hanken Grotesk (the stand-in this guide shipped with) or Uncut Sans, the brand typeface (SIL OFL 1.1). Uncut Sans has no «º» or «ª»; the same file chooses where they come from: derived from Uncut's own «o» and «a» (`scripts/fonts/uncut.py`), or Hanken's pair from a two-character file. `tests/e2e/typeface.e2e.mjs` fails if either character is ever drawn by any other font.
 - Scale (px): 11 · 12 · 14 · 16 · 20 · 24 · 30 · 38 · 48 · 60 · 76. Nothing in between.
 - Headline settings: line-height 0.95–1.15, letter-spacing −0.01 to −0.03em. Body: 16 px, line-height 1.5.
 - Maximum three weights per family on a screen.

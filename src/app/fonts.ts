@@ -1,5 +1,7 @@
 import localFont from "next/font/local";
 
+import { typeface } from "./typeface";
+
 /**
  * The three voices of the product (DESIGN_GUIDE §2). Latin subsets are vendored in
  * ./fonts (from @fontsource, OFL 1.1) so builds never depend on the network. They are cut
@@ -40,6 +42,37 @@ export const ui = localFont({
   ],
 });
 
+/** The brand interface face, with «º» and «ª» derived from its own letters (./typeface.ts). */
+export const uncut = localFont({
+  variable: "--font-uncut",
+  display: "swap",
+  preload: false,
+  fallback: ["system-ui", "sans-serif"],
+  src: [
+    { path: "./fonts/uncut-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/uncut-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/uncut-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+});
+
+/**
+ * «º» and «ª» only, from Hanken Grotesk: placed ahead of Uncut Sans when
+ * `typeface.ordinals` is "hanken". No metric fallback: anything it cannot draw must fall
+ * through to the next family in the stack, not to an adjusted system font.
+ */
+export const ordinals = localFont({
+  variable: "--font-ordinals",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: [],
+  src: [
+    { path: "./fonts/ordinals-hanken-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ordinals-hanken-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ordinals-hanken-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+});
+
 export const mono = localFont({
   variable: "--font-dm-mono",
   display: "swap",
@@ -51,4 +84,16 @@ export const mono = localFont({
   ],
 });
 
-export const fontVariables = `${voice.variable} ${ui.variable} ${mono.variable}`;
+/**
+ * Class names for <html>: every family's CSS variable. Declaring a face costs only its
+ * @font-face rule; the browser downloads the files of the families the page actually uses.
+ */
+export const fontVariables = [voice, ui, uncut, ordinals, mono]
+  .map((font) => font.variable)
+  .join(" ");
+
+/** Attributes for <html> that point --font-interface at the configured face (globals.css). */
+export const typefaceAttributes = {
+  "data-typeface": typeface.interface,
+  "data-ordinals": typeface.ordinals,
+} as const;

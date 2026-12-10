@@ -77,16 +77,26 @@
   --color-stage-tint: var(--stage-tint);
   --color-stage-deep: var(--stage-deep);
   --font-voice: var(--font-cormorant), Georgia, serif;
-  --font-ui: var(--font-hanken), system-ui, sans-serif;
+  --font-ui: var(--font-interface), system-ui, sans-serif;
   --font-mono: var(--font-dm-mono), ui-monospace, monospace;
-  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-sans: var(--font-interface), system-ui, sans-serif;
 }
 
 @layer base {
   /* Point the token font stacks at the self-hosted families. */
+  /* The interface face is chosen in src/app/typeface.ts (data-typeface on <html>). */
+  :root {
+    --font-interface: var(--font-hanken);
+  }
+  :root[data-typeface="uncut"] {
+    --font-interface: var(--font-uncut);
+  }
+  :root[data-typeface="uncut"][data-ordinals="hanken"] {
+    --font-interface: var(--font-ordinals), var(--font-uncut);
+  }
   :root {
     --font-voice: var(--font-cormorant), Georgia, serif;
-    --font-ui: var(--font-hanken), system-ui, sans-serif;
+    --font-ui: var(--font-interface), system-ui, sans-serif;
     --font-mono: var(--font-dm-mono), ui-monospace, monospace;
   }
   html {

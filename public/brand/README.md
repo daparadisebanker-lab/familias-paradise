@@ -21,4 +21,4 @@ Not copied on purpose:
 - `primary-logo.svg` and `primary-sello.svg`: old artwork that still reads «Paradise Primary».
 - The BEST English Centre and Cambridge English Authorised Exam Centre logos: they appear only together, on the public site's English page, never in this app.
 
-Fonts: Uncut Sans, the brand typeface, is in `src/app/fonts/` as Latin woff2 subsets (SIL OFL 1.1; see `src/app/fonts/OFL.txt`). It is not wired in yet. Switching from Hanken Grotesk adds about 12 KB to the family window page, which is at 294 of its 300 KB budget.
+Fonts: Uncut Sans, the brand typeface, is in `src/app/fonts/` (SIL OFL 1.1; see `src/app/fonts/OFL.txt`). Whether the interface uses it is one setting in `src/app/typeface.ts`; see DESIGN_GUIDE §2.

@@ -46,3 +46,20 @@ Decisions taken on top of DESIGN_GUIDE.md, newest sections last. Each section sa
 14. **App icon** (`f04aa4e`). A neutral closed window: night, with the cream cross on night-soft panes. Ships as SVG plus PNGs (apple-touch-icon 180, manifest 192/512 and maskable 512) rendered with Chromium. `themeColor` is unchanged, and there is still no OG image.
 15. **Imagotype on the doors** (`a0eeafb`, `f1b2f4f`). The imagotype is 40 px high, with alt «Paradise International College», on `/entrar`, `/e/[token]` and the 404. It is `loading="lazy"` because the root not-found tree travels with every page and React would otherwise preload it on the window. Page weight before the photo: `/entrar` 274 → 257 KB, `/e` 243 → 236 KB, 404 239 → 231 KB.
 16. **E-mail preheader** (`18b144a`). It now leads with the child: «La ventana de esta semana de {nombres} ya está lista.» The WhatsApp wording is unchanged, because changing it needs Meta re-approval.
+
+## Interface typeface setting (10 Dec 2026)
+
+The interface face is one setting in `src/app/typeface.ts`, not a hard-coded family.
+
+- `interface`: `"hanken"` (Hanken Grotesk, the stand-in the guide shipped with; the committed value) or `"uncut"` (Uncut Sans, the brand typeface, SIL OFL 1.1).
+- `ordinals`: where «º» and «ª» come from when the interface is Uncut Sans, which has neither. `"derived"`: drawn from Uncut's own «o» and «a» at 62 %, tops level with its superior figures, each taken from the next heavier master so the strokes match (`scripts/fonts/uncut.py`; the files are renamed «Uncut Sans Paradise», as the OFL asks of a modified version). `"hanken"`: Hanken's pair from a file holding only those two characters (about 0.7 KB per weight), placed ahead of Uncut in the stack.
+- `<html data-typeface data-ordinals>` points `--font-interface` at the chosen face (`globals.css`); every family is declared, and the browser downloads only the faces a page uses. E-mail takes its font stack from the same file.
+- `tests/e2e/typeface.e2e.mjs` asks the browser which font painted each interface text holding «º» or «ª» (family, staff and office pages), and fails if any other font drew them.
+
+Measured, each setting built and run through the whole browser suite:
+
+| Setting | «º ª» painted in | Window page before the photo | Browser checks |
+|---|---|---|---|
+| Hanken | Hanken Grotesk | 267 KB | all pass |
+| Uncut, derived | Uncut Sans Paradise | 274 KB | all pass |
+| Uncut, Hanken ordinals | Hanken Grotesk | 279 KB | typeface and weekly loop pass |

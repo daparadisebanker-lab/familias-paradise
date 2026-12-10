@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
 import { ServiceWorker } from "./service-worker";
-import { fontVariables } from "./fonts";
+import { fontVariables, typefaceAttributes } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // Reading the nonce makes every page dynamic, which this private app is anyway.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="es-PE" className={fontVariables}>
+    <html lang="es-PE" className={fontVariables} {...typefaceAttributes}>
       <body className="min-h-dvh bg-ground font-ui text-16 text-night antialiased">
         {children}
         <ServiceWorker nonce={nonce} />

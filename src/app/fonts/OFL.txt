@@ -290,8 +290,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==== uncut-sans ====
 Copyright 2021 Kasper Nordkvist (https://uncut.wtf/)
-uncut-sans-latin-*.woff2 are Latin subsets made from the repository's public/fonts/UncutSans-*.woff
-(the font's own name table states SIL OFL 1.1). Kept features: kern liga ccmp locl tnum case ordn frac numr dnom.
+uncut-sans-latin-*.woff2 are a Modified Version (OFL §1) made by scripts/fonts/uncut.py from the
+repository's public/fonts/UncutSans-*.woff: Latin subsets, with «º» and «ª» added (derived from the
+font's own «o» and «a»), renamed «Uncut Sans Paradise». ordinals-hanken-*.woff2 hold only «º» and «ª»
+from Hanken Grotesk (licence above).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
