@@ -1,7 +1,16 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { SkipLink, TopBar } from "@/components/ui";
+
+import { StaffNavLinks } from "./StaffNavLinks";
+
+/**
+ * The row container every staff screen shares: the bar, the navigation and the page all
+ * start at the same left edge (24 px phone, 48 px desktop inside a 1200 px column).
+ * Pages put `STAFF_GUTTER` on their <main> so their content lines up with the bar.
+ */
+export const STAFF_ROW = "mx-auto w-full max-w-[1200px]";
+export const STAFF_GUTTER = "px-6 lg:px-12";
 
 /** Desktop staff frame on ground: same tokens, density from rows, never cards. */
 export function StaffShell({
@@ -12,39 +21,23 @@ export function StaffShell({
 }: {
   area: string;
   nav: { href: string; label: string }[];
-  who: string;
+  /** Mono label on the right of the bar. Omit it when the area name already says it. */
+  who?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-ground text-night">
+    <div data-staff-shell className="relative flex min-h-dvh flex-col bg-ground text-night">
       <SkipLink />
-      <TopBar left={`Paradise · ${area}`} right={who} />
-      <nav
-        aria-label={area}
-        className="flex flex-wrap gap-x-6 border-t border-line px-6 text-14 font-medium"
-      >
-        {/* 44 px touch targets (WCAG 2.5.5 / DESIGN_GUIDE §9) on a phone-sized nav. */}
-        {nav.map((n) => (
-          <Link
-            key={n.href}
-            href={n.href}
-            className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline"
-          >
-            {n.label}
-          </Link>
-        ))}
-        <Link
-          href="/cuenta"
-          className="ml-auto inline-flex min-h-[44px] items-center underline-offset-4 hover:underline"
-        >
-          Cuenta
-        </Link>
+      <div className={STAFF_ROW}>
+        <TopBar className="lg:px-12" left={`Paradise · ${area}`} right={who} />
+      </div>
+      <nav aria-label={area} className="border-t border-line">
+        <StaffNavLinks
+          className={`${STAFF_ROW} ${STAFF_GUTTER}`}
+          items={[...nav, { href: "/cuenta", label: "Cuenta", end: true }]}
+        />
       </nav>
-      <div
-        id="contenido"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-[1200px] flex-1 outline-none"
-      >
+      <div id="contenido" tabIndex={-1} className={`${STAFF_ROW} flex-1 outline-none`}>
         {children}
       </div>
     </div>

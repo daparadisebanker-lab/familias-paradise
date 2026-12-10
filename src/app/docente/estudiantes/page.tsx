@@ -20,7 +20,7 @@ export default async function TutorStudentsPage() {
   ]);
 
   return (
-    <main className="flex flex-col gap-12 px-6 py-12 md:px-12">
+    <main className="flex flex-col gap-12 px-6 py-12 lg:px-12">
       <header className="flex flex-col gap-4">
         <Eyebrow as="h1">Tutoría · Global Secondary</Eyebrow>
         <p className="m-0 max-w-[24ch] font-voice text-48 leading-[1.05] font-semibold tracking-[-0.02em]">

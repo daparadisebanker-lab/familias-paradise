@@ -20,7 +20,7 @@ export default async function Page() {
   const talks = inbox.conversations;
 
   return (
-    <main className="flex max-w-[880px] flex-col gap-12 px-6 pt-12 pb-16">
+    <main className="flex max-w-[880px] flex-col gap-12 px-6 pt-12 pb-16 lg:px-12">
       <header className="flex flex-col gap-4">
         <Eyebrow>Respuestas de las familias · {formatDateTime(now)}</Eyebrow>
         <h1 className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48">
@@ -116,7 +116,7 @@ function ConversationRow({ request: c }: { request: InboxConversation }) {
           </Record>
         ) : null}
       </div>
-      <p className="m-0 text-[17px]">
+      <p className="m-0 text-16">
         {c.kind === "acepta_propuesta"
           ? "Acepta la propuesta que usted le hizo en la ventana."
           : "Pide hablar con usted esta semana."}

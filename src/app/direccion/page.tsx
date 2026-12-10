@@ -363,7 +363,7 @@ export default async function Page({
 
   if (!d) {
     return (
-      <main className="px-6 md:px-12">
+      <main className="px-6 lg:px-12">
         <EmptyState page title="Todavía no hay semanas registradas.">
           Cuando la oficina cargue el calendario del año, aquí verá cada semana.
         </EmptyState>
@@ -372,7 +372,7 @@ export default async function Page({
   }
   if (d.stages.length === 0) {
     return (
-      <main className="px-6 md:px-12">
+      <main className="px-6 lg:px-12">
         <EmptyState page title="Aún no tiene una etapa asignada.">
           La oficina asigna a cada coordinación sus etapas. Cuando lo haga, aquí verá sus secciones.
         </EmptyState>
@@ -397,7 +397,7 @@ export default async function Page({
   const reviewMinutes = d.rows.map((r) => r.review_minutes).filter((v): v is number => v !== null);
 
   return (
-    <main className="flex flex-col gap-12 px-6 py-12 md:px-12">
+    <main className="flex flex-col gap-12 px-6 py-12 lg:px-12">
       <header className="flex flex-col gap-4">
         <Eyebrow as="h1">
           Dirección · {formatWeekLabel(d.week)}
