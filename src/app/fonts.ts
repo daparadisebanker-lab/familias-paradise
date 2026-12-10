@@ -2,7 +2,9 @@ import localFont from "next/font/local";
 
 /**
  * The three voices of the product (DESIGN_GUIDE §2). Latin subsets are vendored in
- * ./fonts (from @fontsource, OFL 1.1) so builds never depend on the network.
+ * ./fonts (from @fontsource, OFL 1.1) so builds never depend on the network. They are cut
+ * down further by scripts/fonts/subset.py: Latin-1, general punctuation, € ™ − ↑ ↓, and
+ * only the OpenType features in use (kern, liga, calt, lnum, tnum, pnum, frac, locl, ccmp).
  * Each family is exposed as a CSS variable that design tokens read.
  *
  * Preload decision (DESIGN_GUIDE §7: a window page under 300 KB before the photo, on 4G):
