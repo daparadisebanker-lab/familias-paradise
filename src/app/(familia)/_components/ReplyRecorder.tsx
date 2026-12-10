@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-import { AudioPlayButton, Button, ButtonLink, Record } from "@/components/ui";
+import { AudioPlayButton, Button, ButtonLink, MicIcon, Record } from "@/components/ui";
+import { METER_FLOOR, startLevelMeter } from "@/lib/audio/level-meter";
 
 /**
  * V02 · Reply after dinner (E7-01 voice up to 60 s, E7-02 text). Four steps: idle →
@@ -11,7 +12,8 @@ import { AudioPlayButton, Button, ButtonLink, Record } from "@/components/ui";
  */
 const MAX_SECONDS = 60;
 const MAX_TEXT = 1000;
-const BARS = 8;
+/** The meter: 24 bars of 90 ms, about two seconds of voice. */
+const BARS = 24;
 const MIME_CANDIDATES = [
   "audio/webm;codecs=opus",
   "audio/ogg;codecs=opus",
@@ -74,7 +76,6 @@ export function ReplyRecorder({
   const [step, setStep] = useState<Step>(canVoice ? "idle" : "write");
   const [mode, setMode] = useState<"voz" | "texto">(canVoice ? "voz" : "texto");
   const [seconds, setSeconds] = useState(0);
-  const [levels, setLevels] = useState<number[]>(() => Array(BARS).fill(0.3));
   const [audio, setAudio] = useState<{ blob: Blob; url: string; seconds: number } | null>(null);
   const [text, setText] = useState("");
   const [mapa, setMapa] = useState(false);
@@ -86,8 +87,8 @@ export function ReplyRecorder({
   const chunks = useRef<Blob[]>([]);
   const started = useRef(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const raf = useRef<number | null>(null);
-  const audioCtx = useRef<AudioContext | null>(null);
+  const stopMeter = useRef<(() => void) | null>(null);
+  const bars = useRef<(HTMLSpanElement | null)[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
 
   // Each step's heading takes focus, so screen readers and keyboards follow the flow.
@@ -102,13 +103,11 @@ export function ReplyRecorder({
 
   const release = useCallback(() => {
     if (timer.current) clearInterval(timer.current);
-    if (raf.current) cancelAnimationFrame(raf.current);
     timer.current = null;
-    raf.current = null;
+    stopMeter.current?.();
+    stopMeter.current = null;
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
-    void audioCtx.current?.close().catch(() => undefined);
-    audioCtx.current = null;
   }, []);
 
   useEffect(() => release, [release]);
@@ -173,32 +172,8 @@ export function ReplyRecorder({
       setSeconds(s);
       if (s >= MAX_SECONDS) stop();
     }, 250);
-    // Live level meter (the one loop the guide allows). Static with reduced motion.
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      try {
-        const ctx = new AudioContext();
-        audioCtx.current = ctx;
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 64;
-        ctx.createMediaStreamSource(media).connect(analyser);
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        const tick = () => {
-          analyser.getByteFrequencyData(data);
-          const per = Math.floor(data.length / BARS) || 1;
-          setLevels(
-            Array.from({ length: BARS }, (_, i) => {
-              let sum = 0;
-              for (let k = 0; k < per; k += 1) sum += data[i * per + k] ?? 0;
-              return Math.max(0.15, Math.min(1, sum / per / 160));
-            }),
-          );
-          raf.current = requestAnimationFrame(tick);
-        };
-        tick();
-      } catch {
-        // No analyser: the bars stay still; recording works the same.
-      }
-    }
+    // Live loudness (the one loop the guide allows); still with reduced motion.
+    stopMeter.current = startLevelMeter({ stream: media, bars: () => bars.current });
   }
 
   function reset() {
@@ -284,7 +259,7 @@ export function ReplyRecorder({
       </div>
       <div
         key={step === "sending" ? "review" : step}
-        className="flex flex-1 flex-col justify-center p-6 transition-opacity duration-150 ease-out motion-reduce:transition-none starting:opacity-0"
+        className="flex flex-1 flex-col justify-center p-6 transition-opacity duration-150 ease-paradise motion-reduce:transition-none starting:opacity-0"
       >
         {step === "idle" ? (
           <div className="flex flex-col items-center gap-6 text-center">
@@ -294,7 +269,7 @@ export function ReplyRecorder({
             <button
               type="button"
               onClick={start}
-              className="flex size-[128px] items-center justify-center rounded-sm bg-night text-on-night transition-colors hover:bg-night-soft"
+              className="flex size-[128px] items-center justify-center rounded-sm bg-night text-on-night transition-state hover:bg-night-soft active:scale-[.96] active:bg-night-soft"
               aria-label="Grabar mi respuesta"
             >
               <MicIcon size={40} />
@@ -306,7 +281,7 @@ export function ReplyRecorder({
             <button
               type="button"
               onClick={switchToText}
-              className="min-h-[44px] text-[15px] font-medium underline underline-offset-4 transition-colors hover:text-stage-deep"
+              className="min-h-[44px] text-[15px] font-medium underline underline-offset-4 transition-state hover:text-stage-deep active:text-stage-deep"
             >
               Prefiero escribir
             </button>
@@ -322,12 +297,15 @@ export function ReplyRecorder({
               {fmt(seconds)}
             </div>
             <div className="sr-only">Máximo {MAX_SECONDS} segundos.</div>
-            <div aria-hidden="true" className="flex h-[72px] items-center gap-[6px]">
-              {levels.map((l, i) => (
+            <div aria-hidden="true" className="flex h-[72px] items-center gap-1">
+              {Array.from({ length: BARS }, (_, i) => (
                 <span
                   key={i}
-                  className="block h-[72px] w-[6px] origin-center bg-stage"
-                  style={{ transform: `scaleY(${l})` }}
+                  ref={(el) => {
+                    bars.current[i] = el;
+                  }}
+                  className="block h-[72px] w-1 origin-center bg-stage"
+                  style={{ transform: `scaleY(${METER_FLOOR})` }}
                 />
               ))}
             </div>
@@ -527,7 +505,7 @@ function MapaCheck({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="size-[20px] shrink-0 accent-night"
+        className="size-6 shrink-0 accent-night"
       />
       <span>{label}</span>
     </label>
@@ -579,24 +557,5 @@ function Problem({
       {action}
       {secondary}
     </div>
-  );
-}
-
-function MicIcon({ size }: { size: number }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="7" y="2" width="6" height="10" rx="3" />
-      <path d="M4 9a6 6 0 0 0 12 0M10 15v3" />
-    </svg>
   );
 }
