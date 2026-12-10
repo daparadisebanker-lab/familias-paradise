@@ -72,7 +72,7 @@ export default async function ImportReportPage({
       lead={
         pending
           ? blocked
-            ? `${errors.length} errores y ${conflicts.length} conflictos. Corríjalos en los archivos y vuelva a simular; no se puede aplicar una parte.`
+            ? `${errors.length} ${errors.length === 1 ? "error" : "errores"} y ${conflicts.length} ${conflicts.length === 1 ? "conflicto" : "conflictos"}. Corríjalos en los archivos y vuelva a simular; no se puede aplicar una parte.`
             : "Revise los cambios. Al aplicar, todo se escribe en una sola operación y queda registrado."
           : imp.applied_at
             ? `Aplicada el ${stamp(imp.applied_at)}.`
@@ -145,7 +145,11 @@ export default async function ImportReportPage({
         {pending && !blocked && imp.changes.length > 0 ? (
           <form action={applyImportAction} className="md:w-[320px]">
             <input type="hidden" name="importacion" value={imp.id} />
-            <Button type="submit">Aplicar {imp.changes.length} cambios</Button>
+            <Button type="submit">
+              {imp.changes.length === 1
+                ? "Aplicar 1 cambio"
+                : `Aplicar ${imp.changes.length} cambios`}
+            </Button>
           </form>
         ) : null}
         {pending ? (

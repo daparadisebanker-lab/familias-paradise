@@ -58,7 +58,7 @@ export function Flash({ ok, error, detail }: { ok?: string; error?: string; deta
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
-/** Console page: mono eyebrow, a sans title (the office reads, it does not need a voice). */
+/** Console page: mono eyebrow, then the page headline in serif like every other staff page. */
 export function AdminPage({
   eyebrow,
   title,
@@ -73,11 +73,13 @@ export function AdminPage({
   children: ReactNode;
 }) {
   return (
-    <main className="flex flex-col gap-8 px-4 pt-8 pb-16 md:px-6">
+    <main className="flex flex-col gap-8 px-6 pt-12 pb-16 lg:px-12">
       <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="flex max-w-[720px] flex-col gap-2">
           <Eyebrow as="p">{eyebrow}</Eyebrow>
-          <h1 className="m-0 text-30 leading-[1.15] font-semibold tracking-[-0.01em]">{title}</h1>
+          <h1 className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48">
+            {title}
+          </h1>
           {lead ? <p className="m-0 text-muted">{lead}</p> : null}
         </div>
         {aside}
