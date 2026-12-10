@@ -153,7 +153,7 @@ error so the provider retries.
 
 ## 6. Cron (Vercel, UTC; Lima is UTC−5 all year)
 
-`vercel.json` schedules every job in `JOBS` (`src/lib/jobs/index.ts`, where each job carries
+`crons.json` schedules every job in `JOBS` (`src/lib/jobs/index.ts`, where each job carries
 the same schedule in a comment); `tests/lib/job-schedule.test.ts` fails if the three disagree.
 
 | Path | Schedule (UTC) | Lima | Owner and what it does |
@@ -165,8 +165,10 @@ the same schedule in a comment); `tests/lib/job-schedule.test.ts` fails if the t
 | `/api/cron/informe-direccion` | `0 12 * * 1` | Mon 7:00 a. m. | Insights (E12-04). Counts-only summary of last week to leadership and coordination. Key: the week. |
 | `/api/cron/retencion-audio` | `17 8 * * *` | daily 3:17 a. m. | Account and admin (D-10). Capture-audio retention; `simulacion` (counts only) until the office records counsel's confirmation and sets `activo`. Key: the Lima date. |
 
-A five-minute schedule needs a Vercel plan that allows it (the Hobby plan limits cron frequency
-to once a day); confirm on the school's plan. Every call carries
+A five-minute schedule needs a Vercel plan that allows it: the Hobby plan limits cron frequency
+to once a day, and the demo project is on Hobby, so the list lives in `crons.json` and
+`vercel.json` schedules nothing. On the school's paid plan, move the list into `vercel.json` as
+`crons` (and point the test at it). Every call carries
 `Authorization: Bearer $CRON_SECRET`. In demo mode `/dev` runs any job on demand, at the demo time
 of that browser, through the same `runJob` and idempotency key.
 

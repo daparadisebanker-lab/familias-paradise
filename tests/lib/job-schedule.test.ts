@@ -9,7 +9,7 @@ const { JOBS } = await import("@/lib/jobs");
 
 const root = join(import.meta.dirname, "../..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
-const crons = (JSON.parse(read("vercel.json")) as { crons: { path: string; schedule: string }[] })
+const crons = (JSON.parse(read("crons.json")) as { crons: { path: string; schedule: string }[] })
   .crons;
 
 describe("cron schedule", () => {

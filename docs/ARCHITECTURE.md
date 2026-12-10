@@ -83,7 +83,7 @@ Each seam has a test that crosses it; the weekly loop as a whole runs in a brows
 | Delivery problems | One definition: `app.delivery_issues_in`. Tutors see their section's in the panel, the office the school's at `/admin/envios` (and in Pendientes), leadership only counts (`app.delivery_issue_counts`). | `tests/review/panel.test.ts`, `tests/insights/insights.test.ts`, `tests/delivery/account-seams.test.ts` |
 | Patterns → Family thread | Tutors approve, dismiss or withdraw proposed `thread_patterns` in the panel; families see approved ones only. | `tests/review/panel.test.ts` |
 | Roster → Family copy | `students.family_pronoun` and `sections.tutor_title` are set in `/admin` and by CSV import (`pronombre`, `tutor_titulo`; an empty cell keeps the stored value). | `tests/admin/import.test.ts`, `tests/admin/console.test.ts` |
-| Jobs → Cron | Every job in `JOBS` has a `vercel.json` schedule and a row in `docs/DELIVERY.md` §6. | `tests/lib/job-schedule.test.ts` |
+| Jobs → Cron | Every job in `JOBS` has a `crons.json` schedule and a row in `docs/DELIVERY.md` §6. | `tests/lib/job-schedule.test.ts` |
 
 ### 3.2 Shared files (change with care, small PRs)
 
@@ -133,7 +133,7 @@ To add a real adapter: implement the interface in the port's file (or a sibling)
 
 `src/lib/jobs/run.ts` → `runJob(job, key, fn)` claims a `job_runs` row for `(job, key)`; a second run with the same key returns `skipped` unless the first one failed. Keys are the Lima date or week, so a retry from the scheduler cannot send twice. Jobs run under `asSystem`.
 
-`/api/cron/[job]` checks `Authorization: Bearer $CRON_SECRET` (constant-time) and runs a job from `JOBS` in `src/lib/jobs/index.ts`: `entregar-ventanas`, `redactar-capturas`, `recordatorio-jueves`, `recordatorio-respuestas`, `informe-direccion` and `retencion-audio`. Each one carries its schedule in a comment; `vercel.json` holds the schedules (UTC; Lima is UTC−5 all year) and `docs/DELIVERY.md` §6 explains them; `tests/lib/job-schedule.test.ts` keeps the three in step. Work that should not wait for the next sweep (drafting a fresh capture, re-checking an edit or a student's text) also runs right after the response with `after()`; it is best effort, and the sweep is the backstop. In demo mode `/dev` runs any job on demand at the browser's demo time.
+`/api/cron/[job]` checks `Authorization: Bearer $CRON_SECRET` (constant-time) and runs a job from `JOBS` in `src/lib/jobs/index.ts`: `entregar-ventanas`, `redactar-capturas`, `recordatorio-jueves`, `recordatorio-respuestas`, `informe-direccion` and `retencion-audio`. Each one carries its schedule in a comment; `crons.json` holds the schedules (UTC; Lima is UTC−5 all year; it moves into `vercel.json` on a paid Vercel plan, see `docs/DELIVERY.md` §6) and `docs/DELIVERY.md` §6 explains them; `tests/lib/job-schedule.test.ts` keeps the three in step. Work that should not wait for the next sweep (drafting a fresh capture, re-checking an edit or a student's text) also runs right after the response with `after()`; it is best effort, and the sweep is the backstop. In demo mode `/dev` runs any job on demand at the browser's demo time.
 
 ## 7. Areas, routes and guards
 

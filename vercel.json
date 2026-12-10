@@ -1,11 +1,3 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [
-    { "path": "/api/cron/entregar-ventanas", "schedule": "*/5 * * * *" },
-    { "path": "/api/cron/redactar-capturas", "schedule": "*/5 * * * *" },
-    { "path": "/api/cron/recordatorio-jueves", "schedule": "0 14 * * 4" },
-    { "path": "/api/cron/recordatorio-respuestas", "schedule": "7 * * * *" },
-    { "path": "/api/cron/informe-direccion", "schedule": "0 12 * * 1" },
-    { "path": "/api/cron/retencion-audio", "schedule": "17 8 * * *" }
-  ]
+  "$schema": "https://openapi.vercel.sh/vercel.json"
 }

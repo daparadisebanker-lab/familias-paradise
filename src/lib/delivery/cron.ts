@@ -5,7 +5,7 @@ import { getMessenger } from "@/lib/ports";
 import { deliveryJobKey, runDelivery } from "./job";
 
 /**
- * Job `entregar-ventanas` (E5-02). vercel.json calls it every five minutes on Friday from
+ * Job `entregar-ventanas` (E5-02). crons.json schedules it every five minutes on Friday from
  * 4:00 p. m. Lima and hourly otherwise (retries, fallbacks, quiet hours). The key is the
  * five-minute slot, so a retried cron call for the same slot does nothing; the send itself
  * is idempotent at the message level whatever the key.

@@ -65,7 +65,7 @@ Where they are called: the capture upload route (`/docente/captura/subir`) runs
 `after(processCapture)`; the student's send runs `after(processStudentWindow)`; the review's
 edit and accept-suggestion actions, and the child-words action on an already drafted window,
 run `after(processReviewRequest)`. `after()` is best effort (it runs once the response is sent;
-a crash or a cold stop can drop it), so the sweep, every 5 minutes in `vercel.json`, is the
+a crash or a cold stop can drop it), so the sweep, every 5 minutes in `crons.json`, is the
 backstop. Everything is idempotent, so the two never draft twice.
 
 **Re-record («Volver a grabar», `regrabar`).** The review records a `regrabar` request; the

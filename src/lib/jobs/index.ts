@@ -11,7 +11,7 @@ import { DRAFTING_JOB, processPending, sweepKey } from "@/lib/drafting/pipeline"
 
 /**
  * Scheduled jobs, called by Vercel Cron at /api/cron/<name>. Every job here has an entry in
- * vercel.json (schedules in UTC; Lima is UTC−5 all year) and a row in docs/DELIVERY.md §6;
+ * crons.json (schedules in UTC; Lima is UTC−5 all year) and a row in docs/DELIVERY.md §6;
  * tests/lib/job-schedule.test.ts keeps the three in step. Each declares its idempotency key for
  * a given moment, so a retried or doubled cron call does the work once. In demo mode /dev
  * runs any of them on demand at the browser's demo time.

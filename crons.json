@@ -1,0 +1,29 @@
+{
+  "$comment": "Production cron schedules (UTC). Not in vercel.json while the demo runs on Vercel Hobby, which allows only daily crons; on the school's paid plan, move this list into vercel.json as \"crons\". tests/lib/job-schedule.test.ts keeps it in step with src/lib/jobs and docs/DELIVERY.md \u00a76.",
+  "crons": [
+    {
+      "path": "/api/cron/entregar-ventanas",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/redactar-capturas",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/recordatorio-jueves",
+      "schedule": "0 14 * * 4"
+    },
+    {
+      "path": "/api/cron/recordatorio-respuestas",
+      "schedule": "7 * * * *"
+    },
+    {
+      "path": "/api/cron/informe-direccion",
+      "schedule": "0 12 * * 1"
+    },
+    {
+      "path": "/api/cron/retencion-audio",
+      "schedule": "17 8 * * *"
+    }
+  ]
+}
