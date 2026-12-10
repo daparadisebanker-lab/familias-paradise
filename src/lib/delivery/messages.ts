@@ -319,7 +319,10 @@ const EMAILS: { [K in TemplateName]: (v: Get<K>) => EmailParts } = {
       subject: plural
         ? `Las ventanas de la semana de ${names}`
         : `La ventana de la semana de ${names}`,
-      preheader: `Su enlace personal vence el ${v("expiresOn")}.`,
+      // The inbox preview leads with the child; the expiry is in the body.
+      preheader: plural
+        ? `Las ventanas de esta semana de ${names} ya están listas.`
+        : `La ventana de esta semana de ${names} ya está lista.`,
       eyebrow: "Ventana de la semana",
       greeting: `Hola, ${v("guardianName")}.`,
       headline: plural

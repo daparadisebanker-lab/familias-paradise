@@ -78,6 +78,12 @@ describe("message wording (E5-05)", () => {
   it("e-mail: HTML and plain text with the same link, dark mode, no images, escaped", () => {
     const e = renderEmail("ventana_lista", { ...one, guardianName: "<b>Rosa</b>" });
     expect(e.subject).toBe("La ventana de la semana de Valentina");
+    // The inbox preview leads with the child, not the expiry.
+    expect(e.preheader).toBe("La ventana de esta semana de Valentina ya está lista.");
+    expect(
+      renderEmail("ventana_lista", { ...one, firstNames: "Mateo y Valentina", count: "2" })
+        .preheader,
+    ).toBe("Las ventanas de esta semana de Mateo y Valentina ya están listas.");
     expect(e.html).toContain(`href="${URL_}"`);
     expect(e.text).toContain(URL_);
     expect(e.html).toContain('name="color-scheme" content="light dark"');
