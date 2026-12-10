@@ -13,6 +13,7 @@ import {
 } from "react";
 
 import { cn, Eyebrow, Record } from "@/components/ui";
+import { METER_FLOOR } from "@/lib/audio/level-meter";
 import { captureErrorCopy } from "@/lib/capture/errors";
 import {
   createUploader,
@@ -35,6 +36,9 @@ import { QueueList } from "./QueueList";
 import { recordingSupported, useRecorder, type RecorderError } from "./useRecorder";
 
 type LocalSave = "en_cola" | "enviado";
+
+/** The meter: 24 bars of 90 ms, about two seconds of voice (same as the family reply). */
+const METER_BARS = 24;
 
 export interface CaptureScreenProps {
   staffId: string;
@@ -604,16 +608,20 @@ export function CaptureScreen(props: CaptureScreenProps) {
                   </button>
                 )}
                 {recording ? (
-                  <div className="flex flex-col gap-2">
-                    <div aria-hidden="true" className="flex h-8 items-center gap-1">
-                      {Array.from({ length: 10 }, (_, i) => (
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    {/* At 320 px the row is narrower than the meter: the oldest bars give way. */}
+                    <div
+                      aria-hidden="true"
+                      className="flex h-8 max-w-full items-center justify-end gap-1 self-start overflow-hidden"
+                    >
+                      {Array.from({ length: METER_BARS }, (_, i) => (
                         <span
                           key={i}
                           ref={(el) => {
                             rec.bars.current[i] = el;
                           }}
-                          className="block h-8 w-[3px] origin-center bg-stage"
-                          style={{ transform: "scaleY(0.25)" }}
+                          className="block h-8 w-1 origin-center bg-stage"
+                          style={{ transform: `scaleY(${METER_FLOOR})` }}
                         />
                       ))}
                     </div>

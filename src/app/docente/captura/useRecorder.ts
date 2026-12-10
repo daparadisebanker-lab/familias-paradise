@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { startLevelMeter } from "@/lib/audio/level-meter";
 import { AUDIO_LIMITS, RECORDER_MIME_CANDIDATES } from "@/lib/capture/rules";
 
 /**
  * One voice recording of up to 30 s with MediaRecorder (spec §5): webm/opus where the
  * device supports it, mp4/aac otherwise. The microphone is released as soon as recording
- * stops. Live levels drive the waveform through `bars` (DOM writes, no re-render per frame).
+ * stops. The shared honest meter (@/lib/audio/level-meter, as in the family reply) drives the
+ * bars through `bars` (DOM writes, no re-render per frame).
  */
 export type RecorderError = "permission_denied" | "no_microphone" | "unsupported" | "failed";
 
@@ -41,8 +43,7 @@ export function useRecorder(maxSeconds: number = AUDIO_LIMITS.maxSeconds) {
   const live = useRef<{
     recorder: MediaRecorder;
     stream: MediaStream;
-    audio: AudioContext | null;
-    raf: number;
+    stopMeter: () => void;
     tick: ReturnType<typeof setInterval>;
     stopAt: ReturnType<typeof setTimeout>;
     started: number;
@@ -52,11 +53,10 @@ export function useRecorder(maxSeconds: number = AUDIO_LIMITS.maxSeconds) {
   const release = useCallback(() => {
     const l = live.current;
     if (!l) return;
-    cancelAnimationFrame(l.raf);
+    l.stopMeter();
     clearInterval(l.tick);
     clearTimeout(l.stopAt);
     l.stream.getTracks().forEach((t) => t.stop());
-    void l.audio?.close().catch(() => undefined);
     live.current = null;
   }, []);
 
@@ -126,41 +126,13 @@ export function useRecorder(maxSeconds: number = AUDIO_LIMITS.maxSeconds) {
       setState({ kind: "done", blob, mime: type, seconds, url });
     };
 
-    // Live levels for the waveform (the only loop the guide allows, while the mic is live).
-    let audio: AudioContext | null = null;
-    let analyser: AnalyserNode | null = null;
-    try {
-      audio = new AudioContext();
-      analyser = audio.createAnalyser();
-      analyser.fftSize = 64;
-      audio.createMediaStreamSource(stream).connect(analyser);
-    } catch {
-      audio = null;
-      analyser = null;
-    }
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    const data = new Uint8Array(analyser?.frequencyBinCount ?? 0);
-    const draw = () => {
-      const l = live.current;
-      if (!l) return;
-      if (analyser && !reduce) {
-        analyser.getByteFrequencyData(data);
-        bars.current.forEach((el, i) => {
-          if (!el) return;
-          const v = data[(i * 2 + 1) % data.length] ?? 0;
-          el.style.transform = `scaleY(${Math.max(0.15, Math.min(1, v / 200)).toFixed(2)})`;
-        });
-      }
-      l.raf = requestAnimationFrame(draw);
-    };
-
     const started = performance.now();
     recorder.start(250);
     live.current = {
       recorder,
       stream,
-      audio,
-      raf: requestAnimationFrame(draw),
+      // Live loudness (the one loop the guide allows); still with reduced motion.
+      stopMeter: startLevelMeter({ stream, bars: () => bars.current }),
       tick: setInterval(() => {
         setState({ kind: "recording", elapsed: (performance.now() - started) / 1000 });
       }, 250),
