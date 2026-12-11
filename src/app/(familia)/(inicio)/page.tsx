@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { ActivityStrip, NextMomento } from "@/components/calendar";
+import { ActivityStrip } from "@/components/calendar";
 import { DoorPage, StageDoors } from "@/components/stage";
 import { Eyebrow, Page, PageFooter, Record, TextLink, TopBar } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
+import { Greeting, NextMomentoDay } from "@/components/vivo";
 import { gradeOfSection } from "@/lib/calendar";
 import { activitiesFor } from "@/lib/calendar/activities";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
@@ -24,8 +25,8 @@ export const metadata = { title: "Inicio" };
  * every family. The event is the doors, one per child: each opens that child's stage world
  * (/espacios/[id]), says one live line from a real record with its date and source, this
  * week's Momento (and a second, smaller target that opens it) and the stage's own lead figure.
- * Above them only the greeting; below them, quietly, the dinner questions of the week, when
- * the next Momento arrives (the date block), the family calendar and the school's activities
+ * Above them only the greeting (the «vivo» kit's oversized one, with one status line); below them, quietly, the dinner questions of the week, when
+ * the next Momento arrives (a giant day numeral), the family calendar and the school's activities
  * of the year for each child's stage (no dates). With one child the door is one wide panel.
  * Nothing on this page is styled by a world except inside each door's own scope.
  */
@@ -87,14 +88,13 @@ export default async function FamilyHome({
           </main>
         ) : (
           <main className="flex flex-1 flex-col" data-family-home>
-            <div className="flex flex-col gap-3 pt-6 lg:pt-12">
-              <Eyebrow>{formatShortDate(now)}</Eyebrow>
-              <h1 className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48 lg:leading-none">
-                {greeting(now)}
-                {home.guardianName ? `, ${home.guardianName}` : ""}.
-              </h1>
-              <p className="m-0 max-w-[56ch] text-muted">{summary(children)}</p>
-            </div>
+            <Greeting
+              className="pt-6 lg:pt-12"
+              eyebrow={formatShortDate(now)}
+              hello={greeting(now)}
+              name={home.guardianName}
+              status={summary(children)}
+            />
 
             <section aria-label={doorsLabel(children)} className="pt-8 lg:pt-12" data-doors>
               <StageDoors doors={doors} />
@@ -153,7 +153,7 @@ export default async function FamilyHome({
                 thisWeek.length === 0 ? "mt-12 border-t border-line pt-8 lg:mt-16" : "pt-12",
               )}
             >
-              {home.nextArrival ? <NextMomento at={home.nextArrival} now={now} /> : null}
+              {home.nextArrival ? <NextMomentoDay at={home.nextArrival} now={now} /> : null}
               <TextLink
                 href="/calendario"
                 prefetch={false}

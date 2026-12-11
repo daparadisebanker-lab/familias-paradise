@@ -1,4 +1,7 @@
+import type { ReactNode } from "react";
+
 import { WorldSpacePanel, WorldSpacePanelSkeleton } from "@/components/espacios";
+import { SpaceRing } from "@/components/vivo/SpaceRing";
 import type { Actor } from "@/lib/db";
 import type { Stage } from "@/lib/domain/enums";
 import { loadSpacePanels } from "@/lib/family/spaces";
@@ -35,18 +38,40 @@ function hasStep(stage: Stage, i: number): boolean {
 /**
  * The eight spaces of one child, as the world's own panels (WorldSpacePanel), each from its
  * own read as the guardian. A loader that fails gives its panel a plain «No disponible
- * ahora» state instead of taking the world down (loadSpacePanels).
+ * ahora» state instead of taking the world down (loadSpacePanels). Above the panels, beside
+ * the section's heading (`head`), the ring of the same eight spaces (the «vivo» kit's
+ * component 6): each segment's shape is the panel's state, and the ring carries no score.
  */
 export async function WorldPanels({
   actor,
   now,
   child,
+  head,
 }: {
   actor: Actor;
   now: Date;
   child: { id: string; firstName: string; stage: Stage };
+  head: ReactNode;
 }) {
   const panels = await loadSpacePanels(actor, child, now);
+  return (
+    <>
+      <div className="fp-v-split fp-v-split-ring">
+        {head}
+        <SpaceRing name={child.firstName} stage={child.stage} spaces={panels} />
+      </div>
+      <SpacesList panels={panels} child={child} />
+    </>
+  );
+}
+
+function SpacesList({
+  panels,
+  child,
+}: {
+  panels: Awaited<ReturnType<typeof loadSpacePanels>>;
+  child: { id: string; firstName: string; stage: Stage };
+}) {
   return (
     <ul className="fp-spaces-grid" aria-label={`Espacios de ${child.firstName}`}>
       {panels.map((p, i) => (
@@ -65,7 +90,16 @@ export async function WorldPanels({
 }
 
 /** The panels' shapes while they load, on the world's surfaces, in the world's grid. */
-export function WorldPanelsSkeleton({ stage }: { stage?: Stage }) {
+export function WorldPanelsSkeleton({ stage, head }: { stage?: Stage; head?: ReactNode }) {
+  return (
+    <>
+      {head}
+      <SkeletonList stage={stage} />
+    </>
+  );
+}
+
+function SkeletonList({ stage }: { stage?: Stage }) {
   return (
     <ul className="fp-spaces-grid" aria-hidden="true">
       {SPACE_KEYS.map((key, i) => (

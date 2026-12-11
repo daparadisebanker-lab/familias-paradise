@@ -300,7 +300,7 @@ export default function VivoGallery() {
           <Eyebrow as="h2">8 y 9 · el dock y el riel</Eyebrow>
           <p className="m-0 max-w-[64ch] text-muted">
             La navegación del personal vive en el portal: en el teléfono, un dock de noche con
-            «Captura» al centro; desde 1024 px, un riel de noche a la izquierda.
+            «Captura» al centro; desde 1280 px, un riel de noche a la izquierda.
           </p>
           <TextLink href="/docente" className="inline-flex min-h-[44px] items-center self-start">
             Abrir el portal docente

@@ -4,11 +4,11 @@ import { Suspense } from "react";
 import { z } from "zod";
 
 import { Agenda } from "@/components/calendar/Agenda";
-import { NextMomento } from "@/components/calendar/NextMomento";
 import { WorldHeading } from "@/components/espacios";
 import { LiveRefresh } from "@/components/live/LiveRefresh";
 import { StageIcon, enterIndex } from "@/components/stage";
 import { TextLink } from "@/components/ui";
+import { NextMomentoDay } from "@/components/vivo/NextMomentoDay";
 import { cn } from "@/components/ui/cn";
 import { YearStrip } from "@/components/viz/familia/YearStrip";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
@@ -45,6 +45,17 @@ export default async function ChildWorldPage({
   const { student } = view.child;
   const stage = student.stage;
   const name = student.firstName;
+  const spacesHead = (
+    <div className="flex flex-col gap-2">
+      <WorldHeading stage={stage} id="espacios-titulo">
+        Los espacios de {name}
+      </WorldHeading>
+      <p className="fp-muted m-0 max-w-[56ch]">
+        Cada espacio dice una cosa de {name}, con la fecha y el registro de donde sale. El anillo
+        muestra los ocho a la vez: cada tramo cambia de forma según su estado.
+      </p>
+    </div>
+  );
 
   return (
     <main
@@ -66,16 +77,13 @@ export default async function ChildWorldPage({
         className="flex flex-col gap-6"
         data-spaces={student.id}
       >
-        <div className="flex flex-col gap-2">
-          <WorldHeading stage={stage} id="espacios-titulo">
-            Los espacios de {name}
-          </WorldHeading>
-          <p className="fp-muted m-0 max-w-[56ch]">
-            Cada espacio dice una cosa de {name}, con la fecha y el registro de donde sale.
-          </p>
-        </div>
-        <Suspense fallback={<WorldPanelsSkeleton stage={stage} />}>
-          <WorldPanels actor={actor} now={now} child={{ id: student.id, firstName: name, stage }} />
+        <Suspense fallback={<WorldPanelsSkeleton stage={stage} head={spacesHead} />}>
+          <WorldPanels
+            actor={actor}
+            now={now}
+            child={{ id: student.id, firstName: name, stage }}
+            head={spacesHead}
+          />
         </Suspense>
       </section>
 
@@ -353,7 +361,7 @@ function YearAndCalendar({ view, now }: { view: ChildWorldView; now: Date }) {
           Calendario de {name}
         </p>
         {view.nextArrival ? (
-          <NextMomento at={view.nextArrival} now={now} headingLevel={3} surface="stage" />
+          <NextMomentoDay at={view.nextArrival} now={now} headingLevel={3} />
         ) : null}
         <Agenda
           events={view.events}

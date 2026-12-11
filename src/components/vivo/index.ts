@@ -12,6 +12,7 @@ export {
   PillSwitch,
   initialsOf,
 } from "./parts";
+export { NextMomentoDay } from "./NextMomentoDay";
 export { SpaceRing, type RingSpace } from "./SpaceRing";
 export { DayTimeline, WeekRail, schoolDays, type RailEvent } from "./time";
 export { Bars, Bubbles, Gauge, StatTile, StatTiles } from "./tiles";

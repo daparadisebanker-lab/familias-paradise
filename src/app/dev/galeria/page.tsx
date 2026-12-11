@@ -87,6 +87,12 @@ export default async function Gallery() {
         >
           Ver las etapas: tres mundos, sus puertas y sus íconos
         </TextLink>
+        <TextLink
+          href="/dev/galeria/vivo"
+          className="inline-flex min-h-[44px] items-center self-start"
+        >
+          Ver el kit «vivo»: anillo, saludo, rieles y cifras
+        </TextLink>
       </header>
 
       <div className="border-y border-line">

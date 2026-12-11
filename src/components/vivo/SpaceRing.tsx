@@ -15,8 +15,8 @@ export interface RingSpace {
 }
 
 /** Arc radius in the 200-unit box, and each world's arc length (degrees) and band. */
-const R = 64;
-const SPAN: Record<Stage, number> = { early_years: 20, global_primary: 34, global_secondary: 34 };
+const R = 58;
+const SPAN: Record<Stage, number> = { early_years: 22, global_primary: 34, global_secondary: 34 };
 
 function point(deg: number): [number, number] {
   const r = (deg * Math.PI) / 180;

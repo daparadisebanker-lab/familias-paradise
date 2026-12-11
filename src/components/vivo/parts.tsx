@@ -35,8 +35,7 @@ export function Greeting({
       <h1 className="fp-v-greet-title">
         {name ? (
           <>
-            <span>{hello},</span>
-            <span>{name}.</span>
+            <span>{hello},</span> <span>{name}.</span>
           </>
         ) : (
           <span>{hello}.</span>
@@ -73,12 +72,14 @@ export function BigDay({
   return (
     <div className={cn("fp-v-day", className)} data-big-day={date}>
       <p className="fp-v-day-num m-0">
-        <span aria-hidden="true">{String(d).padStart(2, "0")}</span>
-        <small aria-hidden="true">
-          <span>{WEEKDAYS[weekday]}</span>
-          <span>{MONTHS[m - 1]}</span>
-        </small>
-        <span className="sr-only">{spoken}</span>
+        <time dateTime={date}>
+          <span aria-hidden="true">{String(d).padStart(2, "0")}</span>
+          <small aria-hidden="true">
+            <span>{WEEKDAYS[weekday]}</span>
+            <span>{MONTHS[m - 1]}</span>
+          </small>
+          <span className="sr-only">{spoken}</span>
+        </time>
       </p>
       {children ? <div className="fp-v-day-body">{children}</div> : null}
     </div>
