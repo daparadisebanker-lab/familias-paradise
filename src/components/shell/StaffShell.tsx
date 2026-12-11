@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 
 import { SkipLink, TopBar, cn } from "@/components/ui";
 
-import { StaffNavLinks } from "./StaffNavLinks";
+import { hasPhoneBar, type NavItem } from "./staff-nav";
+import { StaffNav } from "./StaffNav";
 
 /**
  * The row container every staff screen shares: the bar, the navigation and the page all
@@ -14,19 +15,14 @@ import { StaffNavLinks } from "./StaffNavLinks";
 export const STAFF_ROW = "mx-auto w-full max-w-[1200px]";
 export const STAFF_GUTTER = "px-6 lg:px-12";
 
-/** One navigation entry; `also` lists other path prefixes that belong to it. */
-export interface StaffNavItem {
-  href: string;
-  label: string;
-  also?: readonly string[];
-}
+/** One navigation entry (staff-nav.ts `NavItem`): `also` lists other path prefixes that belong to it. */
+export type StaffNavItem = NavItem;
 
 /**
  * The staff frame on ground: same tokens, density from rows, never cards. The bar, then the
- * navigation: one row that scrolls sideways on a phone, wrapping lines from 600 px so no
- * link hides off screen (the office has eleven). The capture screen switches the frame to
- * night and narrows it to its column (captura/theme.ts, which relies on this structure:
- * bar row, nav > ul, content row).
+ * navigation (StaffNav): on a phone a bottom bar with the first jobs and «Más» (the page
+ * keeps room for it at its foot), from 600 px a row under the bar that wraps, so no link
+ * hides off screen (the office has eleven). Host chrome: no stage world ever wraps it.
  */
 export function StaffShell({
   area,
@@ -44,22 +40,25 @@ export function StaffShell({
   children: ReactNode;
 }) {
   const row = width === "page" ? STAFF_ROW : "mx-auto w-full max-w-[1440px]";
+  const bar = hasPhoneBar(nav);
   return (
     <div
       data-staff-shell
       data-width={width}
-      className="relative flex min-h-dvh flex-col bg-ground text-night"
+      className={cn(
+        "relative flex min-h-dvh flex-col bg-ground text-night",
+        bar && "max-tablet:pb-[calc(60px+env(safe-area-inset-bottom))]",
+      )}
     >
       <SkipLink />
       <div className={row}>
         <TopBar className="lg:px-12" area={area} right={who} />
       </div>
-      <nav aria-label={area} className="border-t border-line">
-        <StaffNavLinks
-          className={cn(row, STAFF_GUTTER)}
-          items={[...nav, { href: "/cuenta", label: "Cuenta", end: true }]}
-        />
-      </nav>
+      <StaffNav
+        area={area}
+        items={nav}
+        className={cn(row, bar ? "tablet:px-6 lg:px-12" : STAFF_GUTTER)}
+      />
       <div id="contenido" tabIndex={-1} className={cn(row, "flex-1 outline-none")}>
         {children}
       </div>

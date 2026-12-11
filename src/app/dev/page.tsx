@@ -42,15 +42,20 @@ const OTHER_TUTORS = new Set(MORE_STAFF.map((s) => s.key));
 /** Where each persona can go: every area their role opens, so a demo reaches each screen. */
 const STAFF_AREAS: Record<string, Area[]> = {
   tutor: [
+    { href: "/docente", label: "La semana" },
     { href: "/docente/captura", label: "Captura" },
     { href: "/docente/revision", label: "Revisión" },
     { href: "/docente/respuestas", label: "Respuestas" },
     { href: "/docente/panel", label: "Mi sección" },
     { href: "/docente/estudiantes", label: "Estudiantes" },
   ],
-  teacher: [{ href: "/docente/captura", label: "Captura" }],
+  teacher: [
+    { href: "/docente", label: "La semana" },
+    { href: "/docente/captura", label: "Captura" },
+  ],
   coordinator: [
     { href: "/direccion", label: "Dirección" },
+    { href: "/docente", label: "La semana" },
     { href: "/docente/revision", label: "Revisión" },
     { href: "/docente/panel", label: "Secciones" },
   ],

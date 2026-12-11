@@ -1,5 +1,5 @@
-import Link from "next/link";
-
+import { StaffPageHead } from "@/components/docente/parts";
+import { SectionSwitch } from "@/components/docente/SectionSwitch";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
 import { EmptyState, Eyebrow, Record, cn } from "@/components/ui";
 import { Figure, Steps } from "@/components/viz";
@@ -36,7 +36,7 @@ export default async function Page({
   }
 
   return (
-    <main className={cn("flex flex-col gap-12 pt-12 pb-16", STAFF_GUTTER)}>
+    <main className={cn("flex flex-col gap-8 pt-8 pb-16 lg:pt-12", STAFF_GUTTER)}>
       {data.late && data.late.length > 0 ? <LateSections data={data} /> : null}
       {!data.section ? (
         <EmptyState page title="No tiene secciones para revisar esta semana.">
@@ -55,77 +55,110 @@ export default async function Page({
           </EmptyState>
         </>
       ) : (
-        <ReviewBoard data={data} header={<Header data={data} />} />
+        <ReviewBoard
+          data={data}
+          header={<Header data={data} />}
+          intro={<WeekFigure data={data} />}
+          frame={{
+            detail: `Semana ${data.week.number}`,
+            counts: frameCounts(data),
+          }}
+        />
       )}
     </main>
   );
 }
 
-function Header({ data }: { data: ReviewData }) {
-  const section = data.section!;
-  const toReview = data.rows.filter(
+/** Momentos of this week still to look at (not empty, absent or discarded). */
+function toReviewCount(data: ReviewData): number {
+  return data.rows.filter(
     (r) => r.windowId && !["sin_momento", "ausente", "descartada"].includes(r.state),
   ).length;
+}
+
+/** The frame's counts, with the stage's icons: drafts that pass, to review, approved. */
+function frameCounts(data: ReviewData) {
+  const steps = reviewProgress(data.rows, data.week.id);
+  const passing = steps.find((s) => s.key === "controles")?.n ?? 0;
+  const approved = steps.find((s) => s.key === "aprobadas")?.n ?? 0;
+  const flagged = data.rows.filter((r) => r.state === "por_revisar").length;
+  return [
+    { icon: "controles" as const, text: `${passing} pasan los controles` },
+    ...(flagged > 0 ? [{ icon: "borrador" as const, text: `${flagged} por revisar` }] : []),
+    { icon: "revision" as const, text: `${approved} de ${data.enrolled} aprobados` },
+  ];
+}
+
+function Header({ data }: { data: ReviewData }) {
+  const section = data.section!;
+  const toReview = toReviewCount(data);
   const sendLine = data.week.pastSend
     ? "Lo que apruebe ahora sale en el próximo envío"
     : `Se envían a las ${formatTime(data.week.sendAt)}`;
   return (
-    <header className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-      <div className="flex min-w-0 flex-col gap-6">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Eyebrow>
-              {formatSection(section.name)} · semana{NBSP}
-              {data.week.number}
-              {data.tutorName ? ` · ${data.tutorName}` : ""}
-              {section.capacity === "delegate" ? " · por delegación" : ""}
-            </Eyebrow>
-            <Record>
-              {formatDateTime(new Date(data.now))} · {sendLine}
-            </Record>
-          </div>
-          <h1 className="m-0 max-w-[16ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] xl:text-60">
-            {toReview === 1
-              ? "Un Momento, una revisión."
-              : `${numberWord(toReview, true, "m")} Momentos, una revisión.`}
-          </h1>
-          <p className="m-0 max-w-[60ch] text-16 text-muted lg:text-20">
-            Usted ya vio los momentos durante la semana. Hoy solo confirma que cada Momento dice
-            algo verdadero.
-          </p>
-        </div>
-        {data.sections.length > 1 ? (
-          <nav aria-label="Secciones" className="flex flex-wrap gap-4 text-[15px]">
-            {data.sections.map((s) => (
-              <Link
-                key={s.id}
-                href={`/docente/revision?seccion=${s.id}`}
-                aria-current={s.id === section.id ? "page" : undefined}
-                className={cn(
-                  "flex min-h-[44px] items-center underline-offset-4 hover:underline",
-                  s.id === section.id ? "font-semibold underline" : "text-muted",
-                )}
-              >
-                {formatSection(s.name)}
-                {s.capacity === "delegate" ? " (delegada)" : ""}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-      </div>
-      <Figure
-        eyebrow={`La semana de ${formatSection(section.name)}`}
-        caption={`Un Momento por estudiante: hasta dónde llegó el de cada uno de los ${numberWord(data.enrolled)} de la sección. Solo cuentas.`}
-        source={`Momentos de la semana ${data.week.number} · sin los de semanas anteriores`}
-      >
-        <Steps
-          steps={reviewProgress(data.rows, data.week.id)}
-          of={Math.max(1, data.enrolled)}
-          unit={{ one: "Momento", other: "Momentos" }}
-          label="La semana de la sección, paso a paso"
-        />
-      </Figure>
-    </header>
+    <StaffPageHead
+      icon="revision"
+      eyebrow={
+        <>
+          {formatSection(section.name)} · semana{NBSP}
+          {data.week.number}
+          {data.tutorName ? ` · ${data.tutorName}` : ""}
+          {section.capacity === "delegate" ? " · por delegación" : ""}
+          {" · "}
+          {formatDateTime(new Date(data.now))}
+        </>
+      }
+      title={
+        toReview === 1
+          ? "Un Momento, una revisión."
+          : `${numberWord(toReview, true, "m")} Momentos, una revisión.`
+      }
+      titleClassName="max-w-[16ch] xl:text-60"
+      lead={
+        <>
+          Usted ya vio los momentos durante la semana. Hoy solo confirma que cada Momento dice algo
+          verdadero. <Record className="pt-2">{sendLine}</Record>
+        </>
+      }
+      meet={{
+        icon: "momento",
+        words: data.week.pastSend
+          ? "La familia recibe el Momento en el próximo envío, solo si usted lo aprueba"
+          : `La familia recibe el Momento el viernes a las ${formatTime(data.week.sendAt)}, solo si usted lo aprueba`,
+        stage: section.stage,
+      }}
+    >
+      <SectionSwitch
+        sections={data.sections.map((s) => ({
+          id: s.id,
+          name: s.name,
+          stage: s.stage,
+          role: s.capacity,
+        }))}
+        current={section.id}
+        base="/docente/revision"
+      />
+    </StaffPageHead>
+  );
+}
+
+/** The week of the section as a staircase, first thing inside its frame. */
+function WeekFigure({ data }: { data: ReviewData }) {
+  const section = data.section!;
+  return (
+    <Figure
+      eyebrow={`La semana de ${formatSection(section.name)}`}
+      caption={`Un Momento por estudiante: hasta dónde llegó el de cada uno de los ${numberWord(data.enrolled)} de la sección. Solo cuentas.`}
+      source={`Momentos de la semana ${data.week.number} · sin los de semanas anteriores`}
+      className="max-w-[720px]"
+    >
+      <Steps
+        steps={reviewProgress(data.rows, data.week.id)}
+        of={Math.max(1, data.enrolled)}
+        unit={{ one: "Momento", other: "Momentos" }}
+        label="La semana de la sección, paso a paso"
+      />
+    </Figure>
   );
 }
 

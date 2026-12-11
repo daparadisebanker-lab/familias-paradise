@@ -1,20 +1,22 @@
 import type { ReactNode } from "react";
 
 import { StaffShell } from "@/components/shell/StaffShell";
+import type { NavItem } from "@/components/shell/staff-nav";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 
-const NAV = [
-  { href: "/admin", label: "Pendientes" },
-  { href: "/admin/vinculos", label: "Vínculos" },
-  { href: "/admin/envios", label: "Envíos" },
-  { href: "/admin/nomina", label: "Nómina" },
-  { href: "/admin/secciones", label: "Secciones y personal" },
-  { href: "/admin/calendario", label: "Calendario" },
-  { href: "/admin/importar", label: "Importar" },
-  { href: "/admin/textos", label: "Autorizaciones" },
-  { href: "/admin/solicitudes", label: "Solicitudes" },
-  { href: "/admin/registro", label: "Registro" },
-  { href: "/admin/anio", label: "Año escolar" },
+/** The office's jobs; on a phone the first four are the bottom bar, the rest under «Más». */
+const NAV: NavItem[] = [
+  { href: "/admin", label: "Pendientes", icon: "controles" },
+  { href: "/admin/vinculos", label: "Vínculos", icon: "respuesta" },
+  { href: "/admin/envios", label: "Envíos", icon: "envio" },
+  { href: "/admin/nomina", label: "Nómina", icon: "estudiante" },
+  { href: "/admin/secciones", label: "Secciones y personal", icon: "seccion" },
+  { href: "/admin/calendario", label: "Calendario", icon: "calendario" },
+  { href: "/admin/importar", label: "Importar", icon: "evidencia" },
+  { href: "/admin/textos", label: "Autorizaciones", icon: "revision" },
+  { href: "/admin/solicitudes", label: "Solicitudes", icon: "comunicacion" },
+  { href: "/admin/registro", label: "Registro", icon: "hilo" },
+  { href: "/admin/anio", label: "Año escolar", icon: "resumen" },
 ];
 
 export default async function Layout({ children }: { children: ReactNode }) {

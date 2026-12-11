@@ -533,6 +533,22 @@ const envio: Drawing = (k) => (
   </>
 );
 
+/**
+ * La semana (the teacher's home): the week as a rule with five days on it, the days done
+ * as knots, today's knot larger with the «Hoy» hairline through it, the days to come open.
+ */
+const semana: Drawing = (k) => (
+  <>
+    {k.path("M3 6.5H21")}
+    {k.knot(4.5, 13.5, 3)}
+    {k.knot(8.25, 13.5, 3)}
+    {k.path("M12 6.5V20.5")}
+    {k.knot(12, 13.5, 5)}
+    {k.openKnot(15.75, 13.5, 3)}
+    {k.openKnot(19.5, 13.5, 3)}
+  </>
+);
+
 export const DRAWINGS = {
   // The eight spaces
   bienestar,
@@ -564,6 +580,8 @@ export const DRAWINGS = {
   ascend,
   tela,
   envio,
+  // The teacher's home
+  semana,
 } satisfies Record<string, Drawing>;
 
 export type StageIconName = keyof typeof DRAWINGS;

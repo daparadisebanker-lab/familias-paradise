@@ -21,13 +21,19 @@ import type { ReactNode } from "react";
  * sits in a hidden subtree, every copy loses its mask. Even-odd paths have nothing to share.
  */
 
-export type InflectionKey = "ey" | "gp" | "gs";
+/**
+ * `host`: the neutral inflection for host chrome (the staff navigation, the bar), which
+ * belongs to no stage. It is built like Global Secondary (open masses, the exact square
+ * knot) with a firmer line and square caps, between Global Primary and Global Secondary.
+ */
+export type InflectionKey = "ey" | "gp" | "gs" | "host";
 
 /** Rendered stroke in px at 20 px and at 48 px; linear in between, clamped outside. */
 const STROKE_PX: Record<InflectionKey, [number, number]> = {
   ey: [2.25, 3.5],
   gp: [2, 3],
   gs: [1.5, 2],
+  host: [1.75, 2.5],
 };
 
 export function strokeFor(inflection: InflectionKey, size: number): number {
@@ -168,8 +174,9 @@ export function makeKit(inflection: InflectionKey, size: number): Kit {
   const sw = strokeFor(inflection, size);
   const ey = inflection === "ey";
   const gp = inflection === "gp";
-  const gs = inflection === "gs";
-  const cap = ey ? "round" : gp ? "square" : "butt";
+  // The host inflection draws the open, exact construction of Global Secondary.
+  const gs = inflection === "gs" || inflection === "host";
+  const cap = ey ? "round" : gp || inflection === "host" ? "square" : "butt";
   const join = ey ? "round" : "miter";
 
   const stroke = (paint: Paint, w = sw) => ({
