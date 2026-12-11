@@ -75,6 +75,10 @@ describe("text contrast, 4.5:1 (WCAG 1.4.3)", () => {
     ["on-night-muted", "night-soft"],
     ["ey-tint", "night"], // capture chips: already has a moment
     ["gs-tint", "night"], // capture notes
+    // «Vivo» kit (DESIGN_GUIDE §15).
+    ["night", "on-night"], // cream bubbles and the shown bar's pill in the night stat tiles
+    // (initials on the Early Years lead card: night on ey, above; GS ring bubbles: on-night
+    // on night-soft, above)
   ];
   it.each(TEXT)("%s on %s", (fg, bg) => {
     expect(c(fg, bg)).toBeGreaterThanOrEqual(4.5);
@@ -104,6 +108,10 @@ describe("non-text contrast, 3:1 (WCAG 1.4.11)", () => {
     ["gp", "night"], // record button and waveform on the capture screen
     ["ey", "night"],
     ["gs", "night"],
+    // «Vivo» kit and the staff dock (DESIGN_GUIDE §14–§15).
+    ["night", "on-night"], // the dock's centre circle: its night icon and its night ring
+    ["night", "ey-tint"], // the ring's pendiente edge and icons in Early Years
+    ["night", "gp-tint"],
   ];
   it.each(MARKS)("%s on %s", (fg, bg) => {
     expect(c(fg, bg)).toBeGreaterThanOrEqual(3);

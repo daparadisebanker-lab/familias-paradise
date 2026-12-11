@@ -31,7 +31,7 @@ Next.js 16 (App Router) + TypeScript + Tailwind v4 from `design/tokens.css` · P
 - **Demo mode never in production.** `FAMILIAS_DEMO` must be unset in production; `/dev` is a hard 404 without it.
 
 ## Design rules in short
-- Tokens only. Spacing 4·8·12·16·24·32·48·64·96. Radius 2 px. No shadows, no gradients, no card borders.
+- Tokens only. Spacing 4·8·12·16·24·32·48·64·96. Shape from the shape tokens: panels 24 px, blocks 14 px, pills for controls, 2 px marks (`rounded-panel/block/pill/mark`). No shadows, no gradients, no card borders. The «vivo» kit (`src/components/vivo`, DESIGN_GUIDE §15) carries no score or percentage.
 - Cormorant Garamond = the human voice. Hanken Grotesk = the interface. DM Mono = the record (11–12 px, uppercase).
 - One stage colour per screen (`data-stage`), as background only. One primary action per screen (56 px).
 - One animation: the window opens. Respect `prefers-reduced-motion`.

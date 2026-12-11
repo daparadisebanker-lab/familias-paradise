@@ -84,7 +84,8 @@ In Next.js use `next/font/google` with `display: 'swap'` and expose the three fa
 - Spacing values: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96. No other values.
 - Phone: 24 px side margin, 48 px between sections, 56 px top bar.
 - Desktop: 48 px page padding, 48–64 px between sections, 32–48 px column gaps.
-- Radius 2 px on everything (buttons, inputs, chips). Circles only for the record button.
+- Shape comes from four tokens in `design/tokens.css` («Shape»), never a literal: `--shape-panel` 24 px (panels, doors, thresholds, sheets, the dock, the rail; `rounded-panel`), `--shape-block` 14 px (blocks inside a panel: tiles, plates, inputs, notes, date blocks; `rounded-block`), `--shape-pill` (controls: buttons, chips, switches, state pills, nav items; `rounded-pill`) and `--shape-mark` 2 px (the record's marks: knots, state squares, shares, bars; `rounded-mark`). Circles only for the record button, initials and the ring's bubbles. Setting panel, block and pill back to 2px restores the earlier square look in one place.
+- Display sizes 96 and 128 exist for one thing per screen (the greeting's name, a giant day numeral).
 - Touch targets at least 44 px high. Primary action 56 px. Secondary 48 px.
 - Lines: 1 px `--line`, only as dividers above a row. Never a full box.
 
@@ -136,10 +137,10 @@ Divider on top, mono 11 px label, then one sans sentence. Used for "Lo que hay d
 Full-bleed `--night` with 48 px vertical padding. Eyebrow in `--on-night-muted`, the question in serif italic 38 px, one line of guidance in sans. One per screen. It is where reading ends and the conversation at home begins.
 
 ### Buttons
-- Primary: night background, cream text, sans 600 16 px, 56 px high, full width on phone, radius 2.
-- Secondary: 1 px night border, transparent, sans 500 15 px, 48 px high.
+- Primary: night background, cream text, sans 600 16 px, 56 px high, full width on phone, pill shape (`--shape-pill`).
+- Secondary: 1 px night border, transparent, sans 500 15 px, 48 px high, pill shape.
 - Text link: underlined, sans 500 15 px. Hover goes to the stage deep colour.
-- Chip (filter / pick a student): 44 px high, 1 px border; selected = filled.
+- Chip (filter / pick a student): 44 px high, 1 px border, pill shape; selected = filled. A set of chips that switches one view is a segmented switch (§15, component 10).
 
 ### Staff components
 - Check square: 12 px. Filled jade = passes, 2 px red-deep outline = fails, empty = not applicable.
@@ -280,7 +281,7 @@ In a child's world (`/espacios/[id]`, §13), under this week's Momento, the eigh
 | One live sentence about this child | Voice, 500 | 24 px; 30 px from 1024 |
 | Where the sentence comes from, and when | Record | 11 px, uppercase |
 
-**Surfaces.** Paper, night or the child's stage tint, in a three-step rhythm (stage · paper · night: Bienestar, Aprendizajes, Mapa Personal, Futuro, Comunicación, Resumen del bimestre, Ruta de familias, Comunidad), so no two panels that touch share a surface, in one column or in two. No shadow, no border, no gradient; 2 px radius; 8 px between panels (12 px from 1024). The stage tint carries night text only: muted is under 4.5:1 on a tint. The stage colour itself appears only as a background (a knot's fill, the bimester in course, this month).
+**Surfaces.** Paper, night or the child's stage tint, in a three-step rhythm (stage · paper · night: Bienestar, Aprendizajes, Mapa Personal, Futuro, Comunicación, Resumen del bimestre, Ruta de familias, Comunidad), so no two panels that touch share a surface, in one column or in two. No shadow, no border, no gradient; panel shape (`--shape-panel`); 8 px between panels (12 px from 1024). The stage tint carries night text only: muted is under 4.5:1 on a tint. The stage colour itself appears only as a background (a knot's fill, the bimester in course, this month).
 
 **Grid.** One column on a phone (each panel full width, at least 160 px tall). From 600 px each world lays them out its own way (`.fp-spaces-grid`): Early Years in two columns with the first and last panel across the row (few, large, with air); Global Primary in two, then three columns from 1024 px like a work board; Global Secondary in two, then four columns like a notebook. There is no child switch on Inicio any more: each child has a door. `/?hijo=<id>` (old links) redirects to that child's world.
 
@@ -360,7 +361,8 @@ Pattern map:
 Before any screen is called done:
 
 - [ ] Passes the five tests in section 1.
-- [ ] Only token values; spacing on the scale; radius 2 px; no shadows.
+- [ ] Only token values; spacing on the scale; shape from the four shape tokens (panel, block, pill, mark), never a literal radius; no shadows, no gradients.
+- [ ] A «vivo» figure (ring, meter, gauge, bubbles, bars) carries no score, percentage, rank or comparison of children; its count is said in words beside it (§15).
 - [ ] Serif only for human voice and headlines; mono only for the record.
 - [ ] One stage colour; contrast checked.
 - [ ] One primary action, 56 px, verb-first label.
@@ -376,7 +378,7 @@ Before any screen is called done:
 
 Paste this, then name the module:
 
-> You are designing a screen for Familias Paradise, the family layer of Paradise International College (Tacna, Peru). Read `docs/DESIGN_GUIDE.md` and open `design/reference/` first. Match the weekly Momento screen exactly in tokens, type roles (Cormorant Garamond for the human voice, Hanken Grotesk for the interface, DM Mono for the record), spacing scale, 2 px radius, surfaces by contrast, one stage colour and one primary action. Interface in Spanish with "usted". Start from the wireframe of the module, apply the eight steps in section 8, write the copy to section 6 before styling, and run the checklist in section 9. Use sample data only and label it as such. Deliver the phone layout first, then desktop, plus empty, loading, error and no-data states.
+> You are designing a screen for Familias Paradise, the family layer of Paradise International College (Tacna, Peru). Read `docs/DESIGN_GUIDE.md` and open `design/reference/` first. Match the weekly Momento screen exactly in tokens, type roles (Cormorant Garamond for the human voice, Hanken Grotesk for the interface, DM Mono for the record), spacing scale, the shape tokens (24 px panels, 14 px blocks, pill controls, 2 px marks), surfaces by contrast, one stage colour and one primary action. Interface in Spanish with "usted". Start from the wireframe of the module, apply the eight steps in section 8, write the copy to section 6 before styling, and run the checklist in section 9. Use sample data only and label it as such. Deliver the phone layout first, then desktop, plus empty, loading, error and no-data states.
 
 ---
 
@@ -469,7 +471,7 @@ Code: `src/components/stage/` (`StageScope`, `StageDoor`/`StageDoors`, `WorldThr
 
 ### The three identities
 
-Each world follows from what the stage is. They differ in surface, shape, rhythm, type and motion, not only in colour; they stay one family because they share the tokens, the three voices, the 2 px radius, the stepped corner of the stage mark and one icon grid.
+Each world follows from what the stage is. They differ in surface, shape, rhythm, type and motion, not only in colour; they stay one family because they share the tokens, the three voices, the shape tokens, the stepped corner of the stage mark and one icon grid.
 
 | | Early Years · «Jugar y descubrir» (3–5) | Global Primary · «Hacer y leer» (6–11) | Global Secondary · «Escribir y decidir» (12–16) |
 |---|---|---|---|
@@ -556,10 +558,11 @@ The teacher portal is where the school's work becomes what a family receives. It
 
 - One page, one question: what is the next job this week? The headline says it («Lo primero ahora: la asistencia de hoy.» or «Su semana está al día.»).
 - The jobs, in the order the week happens: attendance, capture, drafts and the three checks, Friday's review and approval, replies, evidence and results, dates and notices, the telar; for a Global Secondary tutor also Paradise Ascend and the students who write. A teacher who is not the tutor gets no drafts or review; psychology gets the replies only.
-- Each job is a panel (`JobPanel`) with real area: its stage icon, its title, **one live line from real rows** («Faltan dos: Renata C., Fabián C. La captura cierra el viernes 28 de mayo, 3:00 p. m.»), a state in shape and words (the family panels' vocabulary: pendiente, en curso, al día, sin registros, por venir), and the meeting line. The whole panel is the link.
+- Each job is a panel (`JobPanel`, the «vivo» work card, §15 component 11) with real area: its stage icon and an arrow circle, its title, **one live line from real rows** («Faltan dos: Renata C., Fabián C. La captura cierra el viernes 28 de mayo, 3:00 p. m.»), a state in shape and words (the family panels' vocabulary: pendiente, en curso, al día, sin registros, por venir), a segmented meter when the job counts people («16 de 18 con momento», whole counts from `planWeek`), the state as a pill, the initials of who is still missing (capture only), and the meeting line. The whole panel is the link.
+- Beside the headline, from 1024 px, the week rail (§15 component 4): Monday to Friday, today in night, the week's capture close and send with their times, the next notice of the section, and the now line.
 - The most urgent job comes first, by day and hour (`planWeek`, pure; it reads the demo clock). A school morning starts with attendance; the afternoon before the close, the missing moments; once capture closes on Friday, the review; an overdue reply jumps ahead of everything but the morning's attendance. Ties keep the week's order. The first panel is the lead: full jade (Early Years), red tint with a red icon tile (Global Primary), night (Global Secondary).
 - Grid: one column on a phone; two from 768 px with the lead across; Global Primary three columns from 1024 px (lead spans two), Global Secondary four (lead spans 2×2). Early Years stays two: larger, calmer.
-- No shadows, gradients or boxed borders; radius 2 px; tokens only. Entry motion per stage (settle, stack, appear) only under `prefers-reduced-motion: no-preference`.
+- No shadows, gradients or boxed borders; shape tokens only (panels 24 px, pills for states); tokens only. Entry motion per stage (settle, stack, appear) only under `prefers-reduced-motion: no-preference`.
 
 ### The frame: the section's stage
 
@@ -575,8 +578,9 @@ Capture is night, phone first, one hand. It is a contained mode, never a page-wi
 
 ### Navigation
 
-- **Phone (under 600 px)**: a one-handed bottom bar, fixed, five cells of at least 60 px: La semana, Asistencia, Captura, Revisión, then «Más». «Más» opens the rest and «Cuenta» in a sheet above the bar (a native popover: no script to open it, Escape closes it, it closes on navigation). The current job has a 2 px rule and `aria-current`; «Más» carries it when the page is one of its own. The page keeps room for the bar at its foot.
-- **From 600 px**: a row under the bar with an icon and the full label, wrapping onto a second line rather than scrolling sideways; «Cuenta» at the end. Areas with fewer than four items (leadership) get the row on a phone too.
+- **Phone (under 600 px)**: a one-handed dock (§15 component 8): a night panel floating 12 px above the foot, five cells: La semana, Asistencia, Captura, Revisión, then «Más». Captura, the centre, is a raised cream circle. «Más» opens the rest and «Cuenta» in a sheet above the dock (a native popover: no script to open it, Escape closes it, it closes on navigation). The current job is a night-soft cell with `aria-current`; «Más» carries it when the page is one of its own. The page keeps room for the dock at its foot.
+- **From 600 px**: a row of pills under the bar with an icon and the full label (the current one night), wrapping onto a second line rather than scrolling sideways; «Cuenta» at the end. Areas with fewer than four items (leadership) get the row on a phone too.
+- **From 1280 px**: a night side rail (§15 component 9), fixed at the left, the area's name at its head, the current job a cream pill, «Cuenta» at its foot. Same links and order as the row. Styles live in `src/components/shell/staff-nav.css`, imported by `StaffNav` only.
 - Icons are the kit's **host inflection** (`stage="host"`): the Global Secondary construction with square caps, 1.75 px at 24, in currentColor. The stage inflections are for inside a frame only.
 
 ### Meeting points
@@ -612,3 +616,32 @@ Loading: a neutral skeleton in the shape every docente screen now has (head, ban
 - Don't use stage-inflected icons in host chrome, or host icons inside a frame.
 - Don't rank sections, teachers or students, or score a week. Counts only, whole numbers.
 - Don't show a family's words on the home; the replies screen is where the teacher reads them.
+
+## 15. «Vivo»: the kit from the owner's five references
+
+The owner's five references ask for an interface that feels alive: colour as the surface, one huge thing per screen, data drawn inside each card, soft shapes, night beside cream, time you can see. The kit takes that and leaves out what this product must not carry. Code: `src/components/vivo/*` (styles in `vivo.css`, imported only by the kit's components, so a route loads it only when a page on it uses the kit; the family layout and the Momento page never do). Gallery: `/dev/galeria/vivo`, in the three worlds.
+
+**Not copied, ever:** a score or a health number in a ring, a percentage, a rank or a comparison of children, face photos as avatars (initials only), drop shadows, gradients, invented dates or figures.
+
+| # | Reference piece | What it became | Where |
+| --- | --- | --- | --- |
+| 1 | Colour-block card with a figure | The worlds' panels and doors, now on the shape tokens; the teacher's work cards | §12–§14, `JobPanel` |
+| 2 | Oversized greeting and a status line | `Greeting`: «Buenos días, / Rosa.» at 60 → 96 → 128 px, one status line from records with a night mark | Inicio |
+| 3 | Giant day numerals with agenda | `BigDay`, `NextMomentoDay`: «Próximo Momento» as the day at 96/128 px in the interface face, the sentence and its source | Inicio, the child's world |
+| 4 | Day rail with the selected day and a now line | `WeekRail` (`railEvent` builds its entries as instants) | `/docente`, `/calendario` |
+| 5 | Stacked colour layers | The stage doors on a phone: three colour panels stacked with their stepped corners | Inicio |
+| 6 | Segmented ring with an icon per segment | `SpaceRing`: the child's eight spaces clockwise, each segment's shape the space's state (filled nuevo, half en curso, calm al día, heavy outline pendiente, dotted por venir, dashed sin registros), the name in the centre, never a number. Each world inflects it (Early Years pebbles, Global Primary square modules, Global Secondary fine yellow on night) | The child's world |
+| 7 | Message card: tinted ground, one action | `MessageCard` | Gallery only so far |
+| 8 | Dark dock with a centre action | The staff dock, Captura in the centre | Staff phone |
+| 9 | Dark side rail | The staff rail | Staff from 1280 px |
+| 10 | Segmented pill switch | `PillSwitch`; the family child switch and the teacher's section switch as one track | Space pages, docente |
+| 11 | Work card: time, state pill, progress, arrow | `JobPanel` with `Meter` (whole counts in segments), the state pill, `InitialsCluster`, `ArrowCircle` | `/docente` |
+| 12 | Dark stat tiles: gauge, bubbles, bars | `StatTiles`, `StatTile`, `Gauge` (one tick per student up to 160), `Bubbles`, `Bars`: each «n de N», the figure decorative and said in words | `/direccion` |
+| 13 | Mini month and today's timeline | `DayTimeline` (gallery); the family calendar keeps its month beside the selected day | Gallery, `/calendario` |
+| 14 | List row that opens into detail | `ListRow`: initials, name, record line, an arrow or an action that opens in place | `/docente/estudiantes` |
+| 15 | Chips and initials clusters | `Pill`, `Initials`, `InitialsCluster` («+n» past four) | Work cards, rows |
+
+**Motion.** CSS only, once on arrival, only under `prefers-reduced-motion: no-preference`: the ring's segments draw, its bubbles settle, meters fill, bars grow, the gauge fades in, the greeting rises, an arrow turns 45° on hover. Never a loop.
+
+**Contrast.** Night text on paper, ground and every stage tint; cream on night and night-soft; on-night-muted on night (tests/design/contrast.test.ts). A figure is never the only carrier of its meaning: the count, the state or the date is in text beside it.
+
