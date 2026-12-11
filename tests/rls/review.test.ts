@@ -162,10 +162,31 @@ describeTable("reply_reminders", () => {
         [reply.id, SEED.staff.lucia],
       ),
     );
-    expect(
-      await db.as.staff("lucia").query("select reply_id from public.reply_reminders"),
-    ).toHaveLength(1);
-    for (const who of ["diego", "rosa", "teresa", "mariela"]) {
+    // The seed's history has reminders for replies nobody acknowledged (revision 2); each
+    // tutor reads exactly those of their own section.
+    const bySection = async (key: string) =>
+      (
+        await db.system((tx) =>
+          tx.query<{ reply_id: string }>(
+            `select m.reply_id from public.reply_reminders m
+               join public.replies r on r.id = m.reply_id
+               join public.windows w on w.id = r.window_id
+               join public.students st on st.id = w.student_id
+              where st.section_id = $1 order by 1`,
+            [SEED.sections[key]],
+          ),
+        )
+      ).map((r) => r.reply_id);
+    const mine = await db.as
+      .staff("lucia")
+      .query<{ reply_id: string }>("select reply_id from public.reply_reminders order by 1");
+    expect(mine.map((r) => r.reply_id)).toEqual(await bySection("4b"));
+    expect(mine.map((r) => r.reply_id)).toContain(reply.id);
+    const diego = await db.as
+      .staff("diego")
+      .query<{ reply_id: string }>("select reply_id from public.reply_reminders order by 1");
+    expect(diego.map((r) => r.reply_id)).toEqual(await bySection("3a"));
+    for (const who of ["rosa", "teresa", "mariela"]) {
       expect(await db.as.staff(who).query("select reply_id from public.reply_reminders")).toEqual(
         [],
       );
@@ -191,7 +212,17 @@ describe("app.review_late_sections (coordinator view, E4-06)", () => {
       );
   it("coordination sees every section with pending windows; a tutor only her own; counts only", async () => {
     const all = await late("rosa");
-    expect(all.map((r) => r.section_name).sort()).toEqual(["3.º A", "4.º B", "Sala de 4 años"]);
+    expect(all.map((r) => r.section_name).sort()).toEqual([
+      "1.º A",
+      "2.º A",
+      "3.º A",
+      "4.º B",
+      "5.º B",
+      "6.º A",
+      "Sala de 3 años",
+      "Sala de 4 años",
+      "Sala de 5 años",
+    ]);
     expect(
       Object.keys(
         (

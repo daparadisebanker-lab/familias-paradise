@@ -110,14 +110,28 @@ describe("insights functions · who may call them", () => {
         "select section_name from app.insights_rows(array[$1]::uuid[])",
         [W12],
       );
-    expect(all.map((r) => r.section_name).sort()).toEqual(["3.º A", "4.º B", "Sala de 4 años"]);
+    expect(all.map((r) => r.section_name).sort()).toEqual([
+      "1.º A",
+      "2.º A",
+      "3.º A",
+      "4.º B",
+      "5.º B",
+      "6.º A",
+      "Sala de 3 años",
+      "Sala de 4 años",
+      "Sala de 5 años",
+    ]);
     const rosa = await db.as
       .staff("rosa")
       .query<{ stage: string }>(
         "select stage::text as stage from app.insights_rows(array[$1]::uuid[])",
         [W12],
       );
-    expect(rosa.map((r) => r.stage).sort()).toEqual(["global_primary", "global_secondary"]);
+    expect([...new Set(rosa.map((r) => r.stage))].sort()).toEqual([
+      "global_primary",
+      "global_secondary",
+    ]);
+    expect(rosa).toHaveLength(6);
     const eq = await db.as
       .staff("rosa")
       .query<{ stage: string }>("select stage::text as stage from app.insights_equity($1)", [W12]);

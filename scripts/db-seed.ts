@@ -11,7 +11,7 @@ import { migrate } from "@/lib/db/internal/migrate";
 import { env } from "@/lib/env";
 import { createLocalMediaStore } from "@/lib/ports/media";
 import { createDatabaseMediaStore } from "@/lib/ports/media-database";
-import { seed } from "@/seed";
+import { seed, SEED_VERSION } from "@/seed";
 
 async function main() {
   const e = env();
@@ -37,7 +37,9 @@ async function main() {
         : createLocalMediaStore(e.MEDIA_DIR),
   });
   await driver.close();
-  console.log(result.seeded ? "Seed loaded." : "Seed already present: nothing to do.");
+  console.log(
+    result.seeded ? `Seed ${SEED_VERSION} loaded.` : "Seed already present: nothing to do.",
+  );
 }
 
 main().catch((error: unknown) => {

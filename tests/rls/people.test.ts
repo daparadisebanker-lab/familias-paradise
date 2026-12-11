@@ -70,7 +70,9 @@ describeTable("staff_private", () => {
     );
   });
   it("admin reads all", async () => {
-    expect((await db.as.staff("karen").query("select * from public.staff_private")).length).toBe(8);
+    expect((await db.as.staff("karen").query("select * from public.staff_private")).length).toBe(
+      14,
+    );
   });
 });
 
@@ -149,7 +151,17 @@ describeTable("students", () => {
     const rows = await db.as
       .staff("mariela")
       .query<{ id: string }>("select id from public.students");
-    expect(ids(rows)).toEqual([SEED.students.valentina, SEED.students.bruno].sort());
+    const referred = await db.system((tx) =>
+      tx.query<{ id: string }>("select distinct student_id as id from public.psychology_referrals"),
+    );
+    expect(ids(rows)).toEqual(ids(referred));
+    expect(ids(rows)).toEqual(
+      expect.arrayContaining([SEED.students.valentina, SEED.students.bruno]),
+    );
+    const all = await db.system((tx) =>
+      tx.one<{ n: number }>("select count(*)::int as n from public.students"),
+    );
+    expect(rows.length).toBeLessThan(all.n);
   });
   it("only admin enrols students", async () => {
     await expectRefused(
