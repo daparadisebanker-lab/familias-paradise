@@ -24,7 +24,10 @@ const FORBIDDEN = [
 
 /** Paths a crawl may follow for this area. Downloads and media are not pages. */
 const FAMILY = (p) =>
-  (p === "/" || /^\/(ventana|hilo|aprendizajes|ascend|calendario|cuenta)(\/|$)/.test(p)) &&
+  (p === "/" ||
+    /^\/(ventana|hilo|aprendizajes|ascend|calendario|cuenta|bienestar|mapa|futuro|comunicacion|resumen|ruta|comunidad)(\/|$)/.test(
+      p,
+    )) &&
   !/^\/cuenta\/datos/.test(p) &&
   !/\/medio\//.test(p);
 const STUDENT = (p) => /^\/estudiante(\/|$)/.test(p);
@@ -88,10 +91,32 @@ await step("no family page names internal documents, «ventana» or «herramient
       ).map((h) => h.split("/")[2].split("?")[0]),
     ),
   ];
-  const spaces = ids.flatMap((id) => [`/aprendizajes/${id}`, `/ascend/${id}`]);
-  const pages = await crawl(page, ["/", "/calendario", ...spaces], FAMILY);
+  const spaces = ids.flatMap((id) => [
+    `/bienestar/${id}`,
+    `/aprendizajes/${id}`,
+    `/mapa/${id}`,
+    `/futuro/${id}`,
+    `/ascend/${id}`,
+    `/comunicacion?hijo=${id}`,
+    `/resumen/${id}`,
+    `/ruta?hijo=${id}`,
+    `/comunidad?hijo=${id}`,
+  ]);
+  const pages = await crawl(page, ["/", "/calendario", ...spaces], FAMILY, 120);
   assert.ok(pages.length >= 8, `crawled only ${pages.length} family pages`);
-  for (const kind of ["/hilo/", "/aprendizajes/", "/calendario", "/ventana/"])
+  for (const kind of [
+    "/hilo/",
+    "/aprendizajes/",
+    "/calendario",
+    "/ventana/",
+    "/bienestar/",
+    "/mapa/",
+    "/futuro/",
+    "/comunicacion",
+    "/resumen/",
+    "/ruta",
+    "/comunidad",
+  ])
     assert.ok(
       pages.some((p) => p.path.startsWith(kind)),
       `the crawl reached no ${kind} page`,

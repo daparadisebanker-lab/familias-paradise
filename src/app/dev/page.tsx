@@ -403,6 +403,12 @@ export default async function DevHome({
             >
               Calendario: fechas y fuentes
             </Link>
+            <Link
+              className="flex min-h-[44px] items-center underline underline-offset-4"
+              href="/dev/galeria/espacios"
+            >
+              Espacios de la familia: paneles y estados
+            </Link>
           </div>
           <form action={resetDemo}>
             <Button type="submit" variant="secondary">

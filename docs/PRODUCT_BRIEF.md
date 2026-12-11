@@ -17,6 +17,8 @@ One shared core, eight views.
 **Views about the child:** Bienestar · Aprendizajes · Mapa Personal · Futuro (Paradise Ascend).
 **Views for the family:** Comunicación · Resumen del bimestre · Ruta de familias · Comunidad.
 
+Families call the eight views **espacios**, never «herramientas». On Inicio they are eight panels for the child chosen (one live sentence each, from the school's records, with its date and source), and each opens its own page; the design rules are in `docs/DESIGN_GUIDE.md`, «Espacios y paneles».
+
 **What feeds it:** teachers (30 seconds of voice per student per week), the official record (SIEWEB), students (their goals and their words), families (their replies).
 
 **The heartbeat:** the weekly Momento, «Momento de la semana» (called «Ventana de la semana» until 11 Dec 2026; see `docs/DESIGN_GUIDE.md`, «El nombre»). Every Friday at 4:00 p. m. each family receives one real moment of their child's week. It is the first module to build because it creates the data everything else needs, and because it is the part families will feel first.
