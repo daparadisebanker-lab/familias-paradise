@@ -1,0 +1,493 @@
+/*
+ * The three stage worlds (DESIGN_GUIDE §13 «Etapas: tres mundos»). Imported once, by
+ * StageScope. Every rule here is rooted at [data-stage-world], the attribute StageScope puts
+ * on its own element: nothing selects :root, html, body or page chrome, and nothing is set at
+ * runtime. The only document-level selectors are the ::view-transition pseudo-elements of the
+ * door, which exist only while a transition runs. tests/stage/worlds.test.ts parses this file
+ * and fails if a rule escapes the scope.
+ *
+ * Inside a world, components read the world's variables (--world-*). A neutral island
+ * ([data-host], e.g. the top bar) gets the host's surface and ink back.
+ */
+
+@layer components {
+  /* ── The scope: defaults every world starts from ─────────────────────────────────── */
+  [data-stage-world] {
+    --world-ground: var(--ground);
+    --world-ink: var(--night);
+    --world-muted: var(--muted);
+    --world-surface: var(--paper);
+    --world-surface-ink: var(--night);
+    --world-surface-muted: var(--muted);
+    --world-alt: var(--stage-tint);
+    --world-field: var(--stage-tint);
+    --world-field-ink: var(--night);
+    --world-sheet: var(--paper);
+    --world-rule: var(--line);
+    --world-focus: var(--night);
+    --world-gap: var(--s-16);
+    --world-pad: var(--s-24);
+    --world-panel-min: 160px;
+    --world-step-w: 33%;
+    --world-step-h: var(--s-16);
+    --world-name: var(--t-48);
+    --world-plate: var(--paper);
+    color: var(--world-ink);
+    background: var(--world-ground);
+  }
+
+  /* Early Years: «Jugar y descubrir». Jade field, full masses, the big soft step. */
+  [data-stage-world="early-years"] {
+    --world-ground: var(--ey-tint);
+    --world-muted: var(--ey-deep);
+    --world-surface: var(--paper);
+    --world-surface-muted: var(--ey-deep);
+    --world-alt: var(--ey);
+    --world-field: var(--ey);
+    --world-rule: var(--ey);
+    --world-gap: var(--s-24);
+    --world-pad: var(--s-32);
+    --world-panel-min: 192px;
+    --world-step-w: 40%;
+    --world-step-h: var(--s-48);
+    --world-name: var(--t-60);
+  }
+
+  /* Global Primary: «Hacer y leer». Paper with tinted modules on an 8 px grid. */
+  [data-stage-world="global-primary"] {
+    --world-ground: var(--paper);
+    --world-surface: var(--gp-tint);
+    --world-surface-muted: var(--night);
+    --world-alt: var(--ground);
+    --world-field: var(--gp-tint);
+    --world-sheet: var(--ground);
+    --world-rule: var(--gp);
+    --world-gap: var(--s-8);
+    --world-pad: var(--s-24);
+    --world-panel-min: 176px;
+    --world-step-w: 33%;
+    --world-step-h: var(--s-24);
+    --world-name: var(--t-48);
+  }
+
+  /* Global Secondary: «Escribir y decidir». Night, light sheets, yellow hairlines. */
+  [data-stage-world="global-secondary"] {
+    --world-ground: var(--night);
+    --world-ink: var(--on-night);
+    --world-muted: var(--on-night-muted);
+    --world-surface: var(--night-soft);
+    --world-surface-ink: var(--on-night);
+    --world-surface-muted: var(--on-night-muted);
+    --world-alt: var(--night);
+    --world-field: var(--night);
+    --world-field-ink: var(--on-night);
+    --world-sheet: var(--paper);
+    --world-rule: var(--gs);
+    --world-focus: var(--on-night);
+    --world-gap: var(--s-16);
+    --world-pad: var(--s-24);
+    --world-panel-min: 160px;
+    --world-step-w: 50%;
+    --world-step-h: var(--s-16);
+    --world-name: var(--t-48);
+    --world-plate: var(--night-soft);
+  }
+
+  /* From 1024 px the name steps up one size on the scale. */
+  @media (min-width: 1024px) {
+    [data-stage-world="early-years"][data-world-variant="familia"] {
+      --world-name: var(--t-76);
+    }
+    [data-stage-world="global-primary"][data-world-variant="familia"],
+    [data-stage-world="global-secondary"][data-world-variant="familia"] {
+      --world-name: var(--t-60);
+    }
+  }
+
+  /* Staff: the stage is a calm frame around the work, never the work's ground. */
+  [data-stage-world][data-world-variant="personal"] {
+    --world-ground: var(--ground);
+    --world-ink: var(--night);
+    --world-muted: var(--muted);
+    --world-surface: var(--paper);
+    --world-surface-ink: var(--night);
+    --world-surface-muted: var(--muted);
+    --world-sheet: var(--paper);
+    --world-focus: var(--night);
+    --world-gap: var(--s-8);
+    --world-pad: var(--s-16);
+    --world-panel-min: 0px;
+    --world-name: var(--t-30);
+  }
+  [data-stage-world="early-years"][data-world-variant="personal"] {
+    --world-field: var(--ey-tint);
+    --world-field-ink: var(--night);
+    --world-step-h: var(--s-24);
+  }
+  [data-stage-world="global-primary"][data-world-variant="personal"] {
+    --world-field: var(--gp-tint);
+    --world-field-ink: var(--night);
+    --world-step-h: var(--s-16);
+  }
+  [data-stage-world="global-secondary"][data-world-variant="personal"] {
+    --world-field: var(--night);
+    --world-field-ink: var(--on-night);
+    --world-step-h: var(--s-8);
+  }
+
+  /* Focus stays visible on every surface of every world. */
+  [data-stage-world] :focus-visible {
+    outline-color: var(--world-focus);
+  }
+
+  /* ── A neutral island inside a world: the host's surface and ink, unchanged ─────── */
+  [data-stage-world] [data-host] {
+    --world-focus: var(--night);
+    color: var(--night);
+    background: var(--ground);
+  }
+  /* A light sheet inside the night world (figures, the student's own page). */
+  [data-stage-world] [data-sheet] {
+    --world-focus: var(--night);
+    --world-muted: var(--muted);
+    color: var(--night);
+    background: var(--world-sheet);
+  }
+  [data-stage-world] [data-sheet="words"] {
+    background: var(--gs-tint);
+  }
+
+  /* ── The step: the stage mark's lower-right corner, cut out of a surface ─────────── */
+  [data-stage-world] .fp-step {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--world-step-w);
+    height: var(--world-step-h);
+    background: var(--fp-step-ground, var(--world-ground));
+    pointer-events: none;
+  }
+  /* Global Secondary does not cut: it traces the step with a hairline. */
+  [data-stage-world="global-secondary"] .fp-step {
+    border-top: 1px solid var(--gs);
+    border-left: 1px solid var(--gs);
+  }
+
+  /* ── The world's threshold (the door's other side) ───────────────────────────────── */
+  [data-stage-world] .fp-threshold {
+    position: relative;
+    color: var(--world-field-ink);
+    background: var(--world-field);
+  }
+  /* The hairline runs to the step, then the step's own trace turns up and across. */
+  [data-stage-world="global-secondary"] .fp-threshold::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: var(--world-step-w);
+    bottom: 0;
+    height: 1px;
+    background: var(--gs);
+    transform-origin: left;
+  }
+  [data-stage-world] .fp-world-name {
+    font: 600 var(--world-name) / 0.95 var(--font-voice);
+    letter-spacing: -0.03em;
+    margin: 0;
+  }
+  [data-stage-world] .fp-plate {
+    background: var(--world-plate);
+  }
+
+  /* ── Panels: real area, the world's surface, the step ────────────────────────────── */
+  [data-stage-world] .fp-panel {
+    position: relative;
+    min-height: var(--world-panel-min);
+    color: var(--world-surface-ink);
+    background: var(--world-surface);
+    border-radius: var(--radius);
+  }
+  [data-stage-world] .fp-panel[data-tone="alt"] {
+    background: var(--world-alt);
+  }
+  [data-stage-world] .fp-panel .fp-muted {
+    color: var(--world-surface-muted);
+  }
+  [data-stage-world] .fp-muted {
+    color: var(--world-muted);
+  }
+  /* Early Years on full jade: small text stays night (jade-deep is too close). */
+  [data-stage-world="early-years"] .fp-panel[data-tone="alt"] .fp-muted {
+    color: var(--night);
+  }
+  /* Global Primary: the icon sits in a red module, the work's tile. */
+  [data-stage-world="global-primary"] .fp-tile {
+    background: var(--gp);
+    color: var(--night);
+  }
+  [data-stage-world="global-primary"] .fp-panel[data-tone="alt"] .fp-tile {
+    background: var(--gp-tint);
+  }
+  /* Global Secondary: each panel opens under a yellow hairline with a short heavy lead. */
+  [data-stage-world="global-secondary"] .fp-panel {
+    border-top: 1px solid var(--gs);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  [data-stage-world="global-secondary"] .fp-panel::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: var(--s-24);
+    height: 3px;
+    background: var(--gs);
+  }
+  /* A panel's title takes the world's voice: the serif in Early Years, the interface in
+     Global Primary, the record in Global Secondary (the student's words carry the serif). */
+  [data-stage-world] .fp-panel-title {
+    margin: 0;
+    font: 600 var(--t-20) / 1.2 var(--font-ui);
+    letter-spacing: -0.005em;
+  }
+  [data-stage-world="early-years"] .fp-panel-title {
+    font: 600 var(--t-30) / 1.1 var(--font-voice);
+    letter-spacing: -0.01em;
+  }
+  [data-stage-world="global-secondary"] .fp-panel-title {
+    font: 500 var(--t-12) / 1.4 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  [data-stage-world][data-world-variant="personal"] .fp-panel-title {
+    font: 600 var(--t-16) / 1.3 var(--font-ui);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  [data-stage-world] .fp-panel-line {
+    margin: 0;
+    font: 400 var(--t-16) / 1.5 var(--font-ui);
+  }
+  [data-stage-world="early-years"] .fp-panel-line {
+    font-size: var(--t-20);
+    line-height: 1.4;
+  }
+  [data-stage-world="global-secondary"] .fp-panel-line {
+    font: 500 var(--t-24) / 1.2 var(--font-voice);
+  }
+  [data-stage-world] .fp-panel-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  [data-stage-world] .fp-panel-link:focus-visible {
+    outline: none;
+  }
+  [data-stage-world] .fp-panel:has(.fp-panel-link:focus-visible) {
+    outline: 2px solid var(--world-focus);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    [data-stage-world] .fp-panel:has(.fp-panel-link):hover .fp-panel-title {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+  }
+  [data-stage-world] .fp-rule {
+    height: 1px;
+    background: var(--world-rule);
+    border: 0;
+    margin: 0;
+  }
+
+  /* ── Doors: a world seen from the host, the door itself is the stage mark ────────── */
+  [data-stage-world][data-world-variant="puerta"] {
+    --fp-step-ground: var(--fp-door-ground, var(--ground));
+    position: relative;
+    min-height: 200px;
+    color: var(--world-field-ink);
+    background: none;
+  }
+  [data-stage-world][data-world-variant="puerta"] .fp-door-field,
+  [data-stage-world][data-world-variant="puerta"] .fp-door-tile {
+    background: var(--world-field);
+    border-radius: var(--radius);
+  }
+  [data-stage-world][data-world-variant="puerta"] .fp-door-tile[data-tile="red"] {
+    background: var(--gp);
+    color: var(--night);
+  }
+  [data-stage-world][data-world-variant="puerta"] .fp-door-line {
+    font: 400 var(--t-16) / 1.45 var(--font-ui);
+  }
+  [data-stage-world="early-years"][data-world-variant="puerta"] .fp-door-line {
+    font-size: var(--t-20);
+    line-height: 1.35;
+  }
+  [data-stage-world="early-years"][data-world-variant="puerta"] {
+    --world-field: var(--ey);
+    --world-muted: var(--night);
+    --world-name: var(--t-60);
+    --world-step-w: 40%;
+    --world-step-h: var(--s-64);
+  }
+  [data-stage-world="global-primary"][data-world-variant="puerta"] {
+    --world-field: var(--gp-tint);
+    --world-muted: var(--night);
+    --world-step-w: 33%;
+    --world-step-h: var(--s-48);
+  }
+  [data-stage-world="global-secondary"][data-world-variant="puerta"] {
+    --world-step-w: 50%;
+    --world-step-h: var(--s-48);
+    --world-plate: var(--night);
+    --world-rule: var(--gs);
+  }
+  /* Inside the step, the host shows through: that is where the handle is. */
+  [data-stage-world][data-world-variant="puerta"] .fp-handle {
+    color: var(--night);
+  }
+  /* The whole door is the link's target (the name holds the link itself). */
+  [data-stage-world][data-world-variant="puerta"] .fp-door-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  [data-stage-world][data-world-variant="puerta"] .fp-door-link:focus-visible {
+    outline: none;
+  }
+  [data-stage-world][data-world-variant="puerta"]:has(.fp-door-link:focus-visible) {
+    outline: 2px solid var(--night);
+    outline-offset: 2px;
+  }
+  [data-stage-world][data-world-variant="puerta"] .fp-handle-arrow {
+    transition: transform 150ms var(--ease);
+  }
+  @media (hover: hover) {
+    [data-stage-world][data-world-variant="puerta"]:hover .fp-handle-arrow {
+      transform: translateX(4px);
+    }
+  }
+  [data-stage-world][data-world-variant="puerta"]:active {
+    scale: 0.995;
+    transition: scale 150ms var(--ease);
+  }
+
+  /* ── Staff frame: a band of the stage over a work surface ────────────────────────── */
+  [data-stage-world][data-world-variant="personal"] .fp-band {
+    height: var(--s-8);
+    background: var(--stage);
+  }
+
+  /* ── Entering a world: each stage moves in its own way, once, then is still ──────── */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-stage-world="early-years"][data-enter] .fp-enter {
+      animation: fp-world-settle 420ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
+    [data-stage-world="global-primary"][data-enter] .fp-enter {
+      animation: fp-world-stack 300ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 40ms);
+    }
+    [data-stage-world="global-secondary"][data-enter] .fp-enter {
+      animation: fp-world-appear 240ms var(--ease) both;
+      animation-delay: calc(200ms + var(--i, 0) * 30ms);
+    }
+    [data-stage-world="global-secondary"][data-enter] .fp-threshold::after {
+      animation: fp-world-trace 360ms var(--ease) both;
+    }
+  }
+}
+
+@keyframes fp-world-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fp-world-stack {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fp-world-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fp-world-trace {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/*
+ * The door (React <ViewTransition>, transition types from the links). Document-level by
+ * nature, but these pseudo-elements exist only while a transition runs and leave nothing.
+ * Entering: the door morphs into the world's threshold and the world slides in from the
+ * side the step faces. Leaving: the world slides back out the same way, faster.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.fp-door) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(.fp-etapa-entrar) {
+  animation: 150ms cubic-bezier(0.2, 0, 0, 1) both fp-vt-out;
+}
+::view-transition-new(.fp-etapa-entrar) {
+  animation: 400ms cubic-bezier(0.2, 0, 0, 1) both fp-vt-in-right;
+}
+::view-transition-old(.fp-etapa-salir) {
+  animation: 300ms cubic-bezier(0.2, 0, 0, 1) both fp-vt-out-right;
+}
+::view-transition-new(.fp-etapa-salir) {
+  animation: 150ms cubic-bezier(0.2, 0, 0, 1) both fp-vt-in;
+}
+@keyframes fp-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fp-vt-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fp-vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes fp-vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

@@ -1,7 +1,10 @@
+import Link from "next/link";
+
 import { Eyebrow, Record } from "@/components/ui";
 import { LiveRefresh } from "@/components/live/LiveRefresh";
 import type { AttendanceMonth } from "@/lib/academics/attendance";
 import { BIMESTER_CALENDAR, bimesterName } from "@/lib/academics/bimesters";
+import { attendanceSentences } from "@/lib/academics/figures";
 import type { LearningView } from "@/lib/academics/learning";
 import { GRADING_SCALE } from "@/lib/academics/scale";
 import { formatDateTime, formatSection } from "@/lib/format";
@@ -23,6 +26,7 @@ export function LearningPage({
   title,
   monthHref,
   offsetMs,
+  bienestarHref,
 }: {
   view: LearningView;
   month: AttendanceMonth | null;
@@ -30,6 +34,12 @@ export function LearningPage({
   title: string;
   monthHref: (month: string) => string;
   offsetMs: number;
+  /**
+   * The family page: «Bienestar» has its own space now, so this page keeps a compact
+   * reading (the month in words) and links there. Without it (the student's page), the
+   * month's figure stays here.
+   */
+  bienestarHref?: string;
 }) {
   const { student, now } = view;
   return (
@@ -71,7 +81,39 @@ export function LearningPage({
         />
       </div>
 
-      {month ? (
+      {month && bienestarHref ? (
+        <section
+          aria-labelledby="bienestar"
+          data-bienestar-compact
+          className="mt-12 grid grid-cols-1 gap-6 border-t border-line pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
+        >
+          <div className="flex flex-col gap-4">
+            <h2
+              id="bienestar"
+              className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em]"
+            >
+              Bienestar
+            </h2>
+            <p className="m-0 max-w-[44ch] text-muted">
+              La asistencia de este mes, en palabras. El detalle de cada día está en su espacio.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3">
+            {attendanceSentences(month.counts).map((s) => (
+              <p key={s} className="m-0 font-voice text-24 leading-[1.2] font-semibold">
+                {s}
+              </p>
+            ))}
+            <Link
+              href={bienestarHref}
+              prefetch={false}
+              className="inline-flex min-h-[44px] items-center self-start font-medium underline underline-offset-4 transition-state hover:text-stage-deep"
+            >
+              Ver la asistencia día por día en Bienestar
+            </Link>
+          </div>
+        </section>
+      ) : month ? (
         <section
           aria-labelledby="bienestar"
           className="mt-12 grid grid-cols-1 gap-8 border-t border-line pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"

@@ -75,6 +75,18 @@ export default async function Gallery() {
         >
           Ver el calendario: fechas y fuentes
         </TextLink>
+        <TextLink
+          href="/dev/galeria/espacios"
+          className="inline-flex min-h-[44px] items-center self-start"
+        >
+          Ver los espacios de la familia: paneles y estados
+        </TextLink>
+        <TextLink
+          href="/dev/galeria/etapas"
+          className="inline-flex min-h-[44px] items-center self-start"
+        >
+          Ver las etapas: tres mundos, sus puertas y sus íconos
+        </TextLink>
       </header>
 
       <div className="border-y border-line">

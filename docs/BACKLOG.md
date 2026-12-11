@@ -191,16 +191,18 @@ These block work downstream. Each has a recommendation so the build is not stall
 
 All are wireframed (F01–F10) and need hi-fi design to the guide before build. Each depends on a data source being settled.
 
+**Built in v2 (branch `v2-espacios`):** the eight espacios as panels on Inicio, each with one live sentence from real rows (`SpacePanel`, loaders in `src/lib/family/spaces/`, `docs/DESIGN_GUIDE.md` «Espacios y paneles», gallery `/dev/galeria/espacios`), and a page for each: `/bienestar/[id]`, `/aprendizajes/[id]`, `/mapa/[id]`, `/futuro/[id]` (→ `/ascend/[id]` in Global Secondary), `/comunicacion`, `/resumen/[id]`, `/ruta`, `/comunidad`. What each still lacks is the «Depends on» column and `docs/PENDING_SOURCES.md` («Espacios»).
+
 | ID | View | Depends on | P | Design |
 |---|---|---|---|---|
-| E11-01 | Bienestar | Attendance and tutor notes (SIEWEB, D-01) | P2 | W (F02) |
+| E11-01 | Bienestar | Attendance and tutor notes (SIEWEB, D-01). v2: attendance, Ser/Carácter Momentos, write to the tutor | P2 | W (F02) |
 | E11-02 | Aprendizajes | Syllabus data, evidence from Momentos, grades source | P2 | W (F03) |
 | E11-03 | Mapa Personal | Mapa Personal data entry by students and tutors | P2 | W (F04) |
 | E11-04 | Futuro (Paradise Ascend) | Ascend records for 3.º–5.º | P3 | W (F05) |
-| E11-05 | Comunicación | Messaging model, 24 h promise | P1 | W (F06) |
-| E11-06 | Resumen del bimestre | Report data, conference booking | P2 | W (F07) |
-| E11-07 | Ruta de familias | The six home practices as content | P2 | W (F08) |
-| E11-08 | Comunidad | Calendar and events | P3 | W (F09) |
+| E11-05 | Comunicación | Messaging model, 24 h promise. v2: one thread per child (Momentos, replies, «leída»), section notices, WhatsApp and phone | P1 | W (F06) |
+| E11-06 | Resumen del bimestre | Report data, conference booking. v2: printable summary of records (example scale and bimesters) | P2 | W (F07) |
+| E11-07 | Ruta de familias | The six home practices as content (the school's programme is not in the repo). v2: month practice (example), Momento question, dates | P2 | W (F08) |
+| E11-08 | Comunidad | Calendar and events. v2: section dates, 2027 activities by stage (undated), Paradise Social Club as on the website | P3 | W (F09) |
 | E11-09 | Cuenta y privacidad | E1-07, E1-08 | P1 | W (F10) |
 
 ### E12 · Tutor and leadership screens
