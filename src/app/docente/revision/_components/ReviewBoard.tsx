@@ -22,6 +22,8 @@ import { WindowDetail, canApprove } from "./WindowDetail";
 
 /** Stable across refreshes: a hard week started from an empty row gets a window id. */
 const keyOf = (r: ReviewRow) => `${r.studentId}:${r.weekId}`;
+/** From 768 px the list and the selected window sit side by side (tablet and desktop). */
+const wide = () => window.matchMedia("(min-width: 768px)").matches;
 const FOOTNOTE =
   "Nada llega a una familia sin su aprobación. Lo que no apruebe hoy no se envía: se queda para el lunes.";
 const COLUMNS = "104px minmax(0,1fr) 40px 40px 40px 112px";
@@ -95,7 +97,7 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
     if (had) window.history.replaceState(null, "", url);
     else window.history.pushState(null, "", url);
     setPhoneDetail(true);
-    window.scrollTo({ top: 0 });
+    if (!wide()) window.scrollTo({ top: 0 });
   };
 
   const back = () => {
@@ -187,7 +189,7 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
   return (
     <div ref={root} className="flex flex-col gap-12">
       {/* On a phone the detail screen stands alone: the page header steps aside. */}
-      <div className={cn(phoneDetail && "hidden lg:block")}>{header}</div>
+      <div className={cn(phoneDetail && "hidden md:block")}>{header}</div>
       <div aria-live="polite" role="status" className="empty:hidden">
         {message ? (
           <p
@@ -201,9 +203,9 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
         ) : null}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+      <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_360px] md:items-start lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 2xl:grid-cols-[minmax(0,1fr)_440px]">
         {/* The list. On a phone it gives way to the detail screen. */}
-        <div className={cn("flex flex-col gap-4", phoneDetail && "hidden lg:flex")}>
+        <div className={cn("flex min-w-0 flex-col gap-4", phoneDetail && "hidden md:flex")}>
           <div role="list" aria-label="Ventanas de la semana" className="border-b border-line">
             <div
               aria-hidden="true"
@@ -263,10 +265,15 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
                     <StateLabel state={r.state} />
                   </button>
                   {/* Phone row */}
+                  {/* Phone row; from 768 px it selects the window in the pane beside the list. */}
                   <button
                     type="button"
-                    onClick={() => openOnPhone(r)}
-                    className="flex w-full flex-col gap-1 border-t border-line py-4 text-left lg:hidden"
+                    aria-current={isSel ? "true" : undefined}
+                    onClick={() => (wide() ? select(r) : openOnPhone(r))}
+                    className={cn(
+                      "flex w-full flex-col gap-1 border-t border-line py-4 text-left transition-colors md:px-4 md:hover:bg-paper lg:hidden",
+                      isSel && "md:bg-paper",
+                    )}
                   >
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="font-semibold">
@@ -311,7 +318,7 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
           </p>
 
           {/* Bulk approval: the screen's one primary action. Phone: sticky in the thumb zone. */}
-          <div className="sticky bottom-0 z-10 -mx-6 flex flex-col gap-3 bg-ground px-6 pt-3 pb-6 lg:static lg:mx-0 lg:flex-row lg:items-center lg:gap-6 lg:px-0 lg:pt-6 lg:pb-0">
+          <div className="sticky bottom-0 z-10 -mx-6 flex flex-col gap-3 bg-ground px-6 pt-3 pb-6 md:static md:mx-0 md:px-0 md:pt-6 md:pb-0 lg:flex-row lg:items-center lg:gap-6">
             <div role="status" aria-live="polite" className="empty:hidden lg:shrink-0">
               {bulkMessage ? (
                 <p
@@ -347,12 +354,12 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
         {/* Desktop: a sticky column with its own scroll, so the preview is never cut. */}
         <div
           className={cn(
-            "lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto lg:overscroll-contain",
-            !phoneDetail && "hidden lg:block",
+            "md:sticky md:top-0 md:max-h-dvh md:overflow-y-auto md:overscroll-contain",
+            !phoneDetail && "hidden md:block",
           )}
         >
           {current ? (
-            <div className="lg:bg-paper lg:p-6">
+            <div className="md:bg-paper md:p-4 lg:p-6">
               <WindowDetail
                 key={`${keyOf(current)}:${current.hash}`}
                 row={current}

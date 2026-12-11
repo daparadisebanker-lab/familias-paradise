@@ -3,6 +3,8 @@ import type { StaffRole } from "@/lib/db";
 export interface NavItem {
   href: string;
   label: string;
+  /** Other path prefixes that belong to this item (a student's year belongs to «Mi sección»). */
+  also?: readonly string[];
 }
 
 /**
@@ -14,7 +16,7 @@ const DOCENTE: NavItem[] = [
   { href: "/docente/captura", label: "Captura" },
   { href: "/docente/revision", label: "Revisión del viernes" },
   { href: "/docente/respuestas", label: "Respuestas" },
-  { href: "/docente/panel", label: "Mi sección" },
+  { href: "/docente/panel", label: "Mi sección", also: ["/docente/estudiante"] },
   { href: "/docente/estudiantes", label: "Estudiantes que escriben" },
 ];
 const DIRECCION: NavItem[] = [{ href: "/direccion", label: "Dirección" }];
