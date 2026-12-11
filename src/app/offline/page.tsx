@@ -9,7 +9,7 @@ export default function Offline() {
     <Door>
       <div className="flex flex-col gap-4 pb-12">
         <Eyebrow as="h1">Sin conexión</Eyebrow>
-        <p className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] text-balance lg:text-60 lg:leading-[1]">
+        <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-60">
           No hay internet en este momento.
         </p>
         <p className="m-0 text-muted">

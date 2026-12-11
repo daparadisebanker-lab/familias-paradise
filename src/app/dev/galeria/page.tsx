@@ -56,8 +56,18 @@ export default async function Gallery() {
         <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em]">
           Tres voces, una ventana.
         </p>
-        <TextLink href="/dev/galeria/ventana">Ver V01 sola, para comparar</TextLink>
-        <TextLink href="/dev/galeria/figuras">Ver las figuras: el hilo, el telar, la tela</TextLink>
+        <TextLink
+          href="/dev/galeria/ventana"
+          className="inline-flex min-h-[44px] items-center self-start"
+        >
+          Ver V01 sola, para comparar
+        </TextLink>
+        <TextLink
+          href="/dev/galeria/figuras"
+          className="inline-flex min-h-[44px] items-center self-start"
+        >
+          Ver las figuras: el hilo, el telar, la tela
+        </TextLink>
       </header>
 
       <div className="border-y border-line">

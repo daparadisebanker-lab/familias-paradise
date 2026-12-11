@@ -7,6 +7,7 @@ import { formatDateTime } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 import { STAFF, FAMILIES, SECTIONS, STUDENT_ACCOUNTS } from "@/seed/data";
 import { SEED } from "@/seed";
+import { MORE_STAFF } from "@/seed/school";
 
 import { JOBS } from "@/lib/jobs";
 
@@ -28,6 +29,12 @@ interface Area {
   href: string;
   label: string;
 }
+
+/**
+ * The tutors of the six sections beyond the three demo stories: listed after the people a
+ * presenter reaches for first (the demo tutors, coordination, leadership, office).
+ */
+const OTHER_TUTORS = new Set(MORE_STAFF.map((s) => s.key));
 
 /** Where each persona can go: every area their role opens, so a demo reaches each screen. */
 const STAFF_AREAS: Record<string, Area[]> = {
@@ -187,21 +194,29 @@ export default async function DevHome({
             </div>
           </section>
 
-          <section className="flex flex-col gap-4">
-            <Eyebrow as="h2">Personal</Eyebrow>
-            <div className={group}>
-              {STAFF.map((s) => (
-                <Persona
-                  key={s.key}
-                  kind="staff"
-                  id={SEED.staff[s.key]!}
-                  name={s.displayName}
-                  detail={ROLE_LABEL[s.role] ?? s.role}
-                  areas={STAFF_AREAS[s.role] ?? []}
-                />
-              ))}
-            </div>
-          </section>
+          {[
+            { title: "Personal", people: STAFF.filter((s) => !OTHER_TUTORS.has(s.key)) },
+            {
+              title: "Tutores de las otras secciones",
+              people: STAFF.filter((s) => OTHER_TUTORS.has(s.key)),
+            },
+          ].map((g) => (
+            <section key={g.title} className="flex flex-col gap-4">
+              <Eyebrow as="h2">{g.title}</Eyebrow>
+              <div className={group}>
+                {g.people.map((s) => (
+                  <Persona
+                    key={s.key}
+                    kind="staff"
+                    id={SEED.staff[s.key]!}
+                    name={s.displayName}
+                    detail={ROLE_LABEL[s.role] ?? s.role}
+                    areas={STAFF_AREAS[s.role] ?? []}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
 
           <section className="flex flex-col gap-4">
             <Eyebrow as="h2">Estudiantes</Eyebrow>
@@ -303,6 +318,12 @@ export default async function DevHome({
               href="/dev/galeria"
             >
               Galería de componentes
+            </Link>
+            <Link
+              className="flex min-h-[44px] items-center underline underline-offset-4"
+              href="/dev/galeria/figuras"
+            >
+              Figuras: el hilo, el telar, la tela
             </Link>
           </div>
           <form action={resetDemo}>

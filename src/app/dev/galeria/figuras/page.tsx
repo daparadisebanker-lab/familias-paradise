@@ -273,7 +273,7 @@ export default function FigureGallery() {
           <div className="grid gap-12 tablet:grid-cols-2 tablet:gap-8 lg:gap-12">
             <Figure
               eyebrow="Lo que hay detrás"
-              caption="Qué acompaña a sus once ventanas. Cuenta filas, no mide a nadie."
+              caption="Qué acompaña a sus once ventanas. Cuenta filas; no mide a nadie."
             >
               <Tally
                 items={BEHIND_KINDS}

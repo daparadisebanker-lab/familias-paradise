@@ -157,7 +157,7 @@ function Heading({
   return (
     <div className="flex flex-col gap-4">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <Title className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance">
+      <Title className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-60">
         {title}
       </Title>
       <p className="m-0 text-muted">{children}</p>

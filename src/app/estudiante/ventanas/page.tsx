@@ -106,7 +106,7 @@ export default async function MyThreadPage() {
             <Figure
               eyebrow="Las cuatro preguntas"
               headingLevel={2}
-              caption="De cuál de las cuatro preguntas habló cada ventana. Cuenta ventanas, no mide nada."
+              caption="De cuál de las cuatro preguntas habló cada ventana. Cuenta ventanas; no es una calificación."
               table={{
                 caption: "Ventanas por pregunta",
                 columns: ["Pregunta", "Ventanas"],
@@ -119,7 +119,7 @@ export default async function MyThreadPage() {
               <Figure
                 eyebrow="Lo que hay detrás"
                 headingLevel={2}
-                caption="Con qué se conectó cada ventana: lo que aprendió, su Mapa Personal, un valor, Paradise Ascend."
+                caption="Con qué se conectó cada ventana: lo que aprendió, su Mapa Personal, un valor, Paradise Ascend. Cuenta filas; no mide a nadie."
               >
                 <Tally
                   items={counts.behind}
