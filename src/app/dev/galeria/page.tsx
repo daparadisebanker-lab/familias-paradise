@@ -25,6 +25,7 @@ import { SEED_MEDIA } from "@/seed/media";
 
 import { requireDemo } from "../guard";
 import { V01Window } from "./V01Window";
+import { WordmarkSheet } from "./WordmarkSheet";
 
 export const metadata = { title: "Galería de componentes" };
 
@@ -75,6 +76,10 @@ export default async function Gallery() {
       </div>
 
       <div className="mx-auto flex w-full max-w-[880px] flex-col gap-12 px-6">
+        <Specimen title="Marca · Familias Paradise">
+          <WordmarkSheet />
+        </Specimen>
+
         <Specimen title="ChildWords · Early Years, con audio y transcripción" stage="early-years">
           <div className="-mx-6">
             <ChildWords

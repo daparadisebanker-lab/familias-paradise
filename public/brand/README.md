@@ -17,6 +17,19 @@ Copied on 10 Dec 2026 from the public-site repository (`public/brand/`), where `
 | `pavito/*.png` | Pavito, la mascota de Paradise | 340–670 KB each. Never on family window pages (300 KB budget). Serve through `next/image` only. |
 | `patrones/*.svg` | (decorative) | Stage patterns from the public site. |
 
+## Familias Paradise wordmark (`familias/`)
+
+These files are made in this repository and are not copied from the school's artwork. `scripts/brand/wordmark.py` writes them from the font files, with the text in outlines. Never edit them by hand. DESIGN_GUIDE §2, Wordmark, has the typeface finding, clear space, minimum sizes and don'ts.
+
+| File | Alt text | Notes |
+|---|---|---|
+| `familias/familias-apilado-crema.svg`, `-noche.svg` | Familias Paradise | Stacked: «Familias» (Uncut Sans Medium) over «Paradise» (Uncut Sans Bold). The top bar's form. Minimum 20 px / 6 mm high. |
+| `familias/familias-horizontal-crema.svg`, `-noche.svg` | Familias Paradise | One line. Minimum 10 px / 3 mm high. |
+| `familias/familias-con-imagotipo-crema.svg`, `-noche.svg` | Familias Paradise · Paradise International College | The official imagotype (paths copied unchanged), a hairline, then the stacked wordmark. Minimum 44 px / 12 mm high. |
+| `familias/familias-icono-crema.svg`, `-noche.svg` | Familias Paradise | App icon. `public/icon.svg`, `icon-maskable.svg` and the PNG icons are the night version (`scripts/brand/icons.mjs`). |
+
+`-crema` files have night ink (`#28282B`) for ground and paper. `-noche` files have `--on-night` ink (`#F1ECE0`) for night. Backgrounds are transparent, except on the icons. In the app, use `<Wordmark />` or `<WordmarkLine />` (inline, `currentColor`), not these files.
+
 Not copied on purpose:
 - `primary-logo.svg` and `primary-sello.svg`: old artwork that still reads «Paradise Primary».
 - The BEST English Centre and Cambridge English Authorised Exam Centre logos: they appear only together, on the public site's English page, never in this app.

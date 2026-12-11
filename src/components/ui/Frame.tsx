@@ -5,6 +5,7 @@ import { tieShortWords } from "@/lib/format";
 
 import { Record } from "./Eyebrow";
 import { cn } from "./cn";
+import { Wordmark } from "./Wordmark";
 
 /**
  * "Saltar al contenido": the first stop on screens with a navigation bar (WCAG 2.4.1).
@@ -23,8 +24,8 @@ export function SkipLink() {
 
 /**
  * The school's imagotype (public/brand, 4.8 KB gzipped), 40 px high. Only on the doors into
- * the product (/entrar, /e/[token], not found); window and home bars keep the typeset
- * «Paradise» so the family pages stay inside their weight budget.
+ * the product (/entrar, /e/[token], not found). Every other bar shows the «Familias
+ * Paradise» wordmark (inline outlines, a fraction of the imagotype's weight).
  */
 export function Imagotype() {
   return (
@@ -43,16 +44,39 @@ export function Imagotype() {
   );
 }
 
-/** 56 px bar: "Paradise" left, the week in mono right. */
+/**
+ * The bar's left: the «Familias Paradise» wordmark, then the staff area's name after a
+ * middle dot when there is one («Familias Paradise · Docentes»). Name for assistive
+ * technology: «Familias Paradise» (the area's text follows it).
+ */
+function BarMark({ area, decorative }: { area?: string; decorative?: boolean }) {
+  return (
+    <span className="flex items-baseline gap-3">
+      <Wordmark decorative={decorative} />
+      {area ? (
+        <span className="text-16 leading-none font-semibold tracking-[-0.01em]">
+          <span aria-hidden="true">· </span>
+          {area}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** 56 px bar: the wordmark left, the week in mono right. */
 export function TopBar({
   right,
-  left = "Paradise",
+  left,
+  area,
   home,
   className,
 }: {
   right?: ReactNode;
+  /** Replaces the wordmark (the doors show the school's imagotype instead). */
   left?: ReactNode;
-  /** When set, the left word links back to this home (the family area's Inicio). */
+  /** Staff area shown after the wordmark («Docentes», «Dirección»). */
+  area?: string;
+  /** When set, the wordmark links back to this home (the family area's Inicio). */
   home?: string;
   className?: string;
 }) {
@@ -71,13 +95,13 @@ export function TopBar({
         <Link
           href={home}
           prefetch={false}
-          aria-label="Paradise · Inicio"
-          className="flex min-h-[44px] items-center text-16 font-semibold tracking-[-0.01em] no-underline"
+          aria-label="Familias Paradise · Inicio"
+          className="flex min-h-[44px] items-center no-underline"
         >
-          {left}
+          {left ?? <BarMark area={area} decorative />}
         </Link>
       ) : (
-        <div className="text-16 font-semibold tracking-[-0.01em]">{left}</div>
+        <div className="flex min-w-0 items-center">{left ?? <BarMark area={area} />}</div>
       )}
       {right ? (
         <div className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">

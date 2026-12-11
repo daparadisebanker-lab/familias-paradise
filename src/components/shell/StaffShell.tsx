@@ -52,7 +52,7 @@ export function StaffShell({
     >
       <SkipLink />
       <div className={row}>
-        <TopBar className="lg:px-12" left={`Paradise · ${area}`} right={who} />
+        <TopBar className="lg:px-12" area={area} right={who} />
       </div>
       <nav aria-label={area} className="border-t border-line">
         <StaffNavLinks
