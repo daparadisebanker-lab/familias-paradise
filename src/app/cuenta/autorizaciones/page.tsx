@@ -1,12 +1,4 @@
-import {
-  Button,
-  Eyebrow,
-  FamilyScreen,
-  NoDataState,
-  Record as RecordText,
-  TextLink,
-  TopBar,
-} from "@/components/ui";
+import { Button, Eyebrow, NoDataState, Record as RecordText, TextLink } from "@/components/ui";
 import { requireGuardian } from "@/lib/auth/guards";
 import { getConsentOverview } from "@/lib/consent/service";
 import { CONSENT_LABEL, REQUIRED_KINDS } from "@/lib/consent/state";
@@ -14,7 +6,7 @@ import { CONSENT_KINDS } from "@/lib/domain/enums";
 import { requestClock } from "@/lib/request-clock";
 
 import { saveConsents } from "../actions";
-import { formatDate, Notice } from "../parts";
+import { AccountScreen, formatDate, Notice } from "../parts";
 
 export const metadata = { title: "Sus autorizaciones" };
 
@@ -44,9 +36,8 @@ export default async function ConsentStepPage({
 
   if (consent.children.length === 0) {
     return (
-      <FamilyScreen>
-        <TopBar home="/" right="Autorizaciones" />
-        <main>
+      <AccountScreen right="Autorizaciones">
+        <main className="[&>section]:px-0">
           <NoDataState
             title="Aún no hay un estudiante vinculado a su cuenta."
             action={<TextLink href="/cuenta">Volver a su cuenta</TextLink>}
@@ -54,19 +45,18 @@ export default async function ConsentStepPage({
             Cuando la oficina confirme su vínculo, le pediremos aquí sus autorizaciones.
           </NoDataState>
         </main>
-      </FamilyScreen>
+      </AccountScreen>
     );
   }
 
   const kinds = CONSENT_KINDS.filter((k) => consent.cells.some((c) => c.kind === k));
 
   return (
-    <FamilyScreen>
-      <TopBar home="/" right="Autorizaciones" />
-      <main className="flex flex-col">
-        <header className="flex flex-col gap-4 px-6 pt-8">
+    <AccountScreen right="Autorizaciones">
+      <main className="grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16">
+        <header className="flex flex-col gap-4 pt-8 lg:sticky lg:top-0 lg:self-start lg:pt-12">
           <Eyebrow as="p">{renewing ? "Un texto cambió" : "Antes de empezar"}</Eyebrow>
-          <h1 className="m-0 font-voice text-48 leading-[1.05] font-semibold tracking-[-0.02em]">
+          <h1 className="m-0 font-voice text-48 leading-[1.05] font-semibold tracking-[-0.02em] text-balance lg:text-60 lg:leading-[1]">
             {renewing ? "Le pedimos que lo lea de nuevo." : "Usted decide qué podemos guardar."}
           </h1>
           <p className="m-0">
@@ -76,7 +66,7 @@ export default async function ConsentStepPage({
           {error && ERRORS[error] ? <Notice tone="alert">{ERRORS[error]}</Notice> : null}
         </header>
 
-        <form action={saveConsents} className="flex flex-col">
+        <form action={saveConsents} className="flex min-w-0 flex-col lg:pt-0">
           <input type="hidden" name="desde" value={from} />
           {kinds.map((kind) => {
             const text = consent.texts[kind]!;
@@ -85,7 +75,7 @@ export default async function ConsentStepPage({
               <section
                 key={kind}
                 aria-labelledby={`k-${kind}`}
-                className="flex flex-col gap-4 px-6 pt-12"
+                className="flex flex-col gap-4 pt-12"
               >
                 <h2
                   id={`k-${kind}`}
@@ -172,16 +162,21 @@ export default async function ConsentStepPage({
               </section>
             );
           })}
-          <div className="flex flex-col gap-3 px-6 pt-12 pb-12">
-            <Button type="submit">Guardar mis respuestas</Button>
+          <div className="flex flex-col gap-3 pt-12 pb-12 tablet:items-start">
+            <Button type="submit" className="tablet:w-auto">
+              Guardar mis respuestas
+            </Button>
             {from === "cuenta" ? (
-              <TextLink href="/cuenta#autorizaciones" className="self-center py-3">
+              <TextLink
+                href="/cuenta#autorizaciones"
+                className="self-center py-3 tablet:self-start"
+              >
                 Volver sin cambiar nada
               </TextLink>
             ) : null}
           </div>
         </form>
       </main>
-    </FamilyScreen>
+    </AccountScreen>
   );
 }

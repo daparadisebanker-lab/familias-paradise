@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { Eyebrow } from "@/components/ui";
+import { Decision } from "@/components/student/Decision";
 import { requireStudent } from "@/lib/auth/guards";
 import { requestClock } from "@/lib/request-clock";
 import { loadStudentHome } from "@/lib/student/submissions";
@@ -22,11 +22,7 @@ export default async function DeclinePage() {
     redirect("/estudiante");
   }
   return (
-    <main className="flex flex-1 flex-col gap-6 px-6 pt-8 pb-12">
-      <Eyebrow as="h1">Esta semana</Eyebrow>
-      <p className="m-0 font-voice text-38 leading-[1.1] font-semibold tracking-[-0.02em]">
-        Puede no compartir esta semana.
-      </p>
+    <Decision eyebrow="Esta semana" title="Puede no compartir esta semana.">
       <p className="m-0">
         Es una decisión suya y no necesita explicarla. Su tutoría sabrá que esta semana no escribe.
         {home.submission?.moment ? " Lo que tenía escrito se borra." : ""}
@@ -38,6 +34,6 @@ export default async function DeclinePage() {
       >
         Volver a escribir
       </Link>
-    </main>
+    </Decision>
   );
 }

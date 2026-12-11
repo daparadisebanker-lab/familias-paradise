@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-import { Button, Eyebrow, Record } from "@/components/ui";
+import { Button, Eyebrow, Page, Record } from "@/components/ui";
 import { AUTH_ERROR_COPY, type AuthErrorCode } from "@/lib/auth/errors";
 import { asSystem } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
-import { STAFF, FAMILIES, STUDENT_ACCOUNTS } from "@/seed/data";
+import { STAFF, FAMILIES, SECTIONS, STUDENT_ACCOUNTS } from "@/seed/data";
 import { SEED } from "@/seed";
 
 import { JOBS } from "@/lib/jobs";
@@ -59,8 +59,18 @@ const GUARDIAN_AREAS: Area[] = [
 ];
 const STUDENT_AREAS: Area[] = [
   { href: "/estudiante", label: "Escribir" },
-  { href: "/estudiante/ventanas", label: "Mis ventanas" },
+  { href: "/estudiante/ventanas", label: "Mi hilo" },
+  { href: "/estudiante/mapa", label: "Mi Mapa" },
 ];
+
+/** A student account's first name and section, from the fictional seed. */
+function studentInfo(key: string): { name: string; detail: string } {
+  for (const section of SECTIONS) {
+    const st = section.students.find((s) => s.key === key);
+    if (st) return { name: st.first, detail: `${section.name} · Global Secondary` };
+  }
+  return { name: key, detail: "Global Secondary" };
+}
 
 function Persona({
   kind,
@@ -76,11 +86,11 @@ function Persona({
   areas: Area[];
 }) {
   return (
-    <form action={signInAs} className="flex flex-col gap-2 border-t border-line py-3">
+    <form action={signInAs} className="flex min-w-0 flex-col gap-3 border-t border-line pt-3 pb-6">
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />
-      <div className="flex flex-col">
-        <span className="font-medium">{name}</span>
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="text-16 leading-[1.3] font-semibold">{name}</span>
         <Record>{detail}</Record>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -133,144 +143,175 @@ export default async function DevHome({
       "select (select count(*) from public.windows)::int as windows, (select count(*) from public.outbox)::int as outbox",
     ),
   );
+  const group = "grid min-w-0 grid-cols-1 gap-x-8 tablet:grid-cols-2 lg:grid-cols-3";
   return (
-    <main className="mx-auto flex max-w-[880px] flex-col gap-12 px-6 py-12">
-      <div className="flex flex-col gap-2">
-        <Eyebrow as="h1">Modo demo · datos ficticios</Eyebrow>
-        <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em]">
-          Herramientas de demostración.
-        </p>
-        <Record>
-          Ahora: {formatDateTime(now)} · {counts.windows} ventanas · {counts.outbox} mensajes en la
-          bandeja
-        </Record>
-      </div>
+    <Page>
+      <main className="flex flex-col gap-16 py-12 lg:gap-24 lg:py-16">
+        <header className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
+          <div className="flex flex-col gap-3">
+            <Eyebrow as="h1">Modo demo · datos ficticios</Eyebrow>
+            <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-76 lg:leading-[0.95] lg:tracking-[-0.03em]">
+              Herramientas de demostración.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 border-t border-line pt-3">
+            <p className="m-0 text-muted">
+              Elija una persona y un lugar para entrar como ella. Todos los datos son ficticios.
+            </p>
+            <Record>
+              Ahora: {formatDateTime(now)} · {counts.windows} ventanas · {counts.outbox} mensajes en
+              la bandeja
+            </Record>
+          </div>
+        </header>
 
-      <section id="personas" className="flex flex-col">
-        <Eyebrow as="h2">Familias</Eyebrow>
-        {refused ? (
-          <p role="status" className="m-0 py-3">
-            No pudo entrar: {refused}
-          </p>
-        ) : null}
-        {FAMILIES.map((g) => (
-          <Persona
-            key={g.key}
-            kind="guardian"
-            id={SEED.guardians[g.key]!}
-            name={g.fullName}
-            areas={GUARDIAN_AREAS}
-            detail={`${g.children.map((c) => c.student).join(", ")}${g.children.some((c) => !c.verified) ? " · sin verificar" : ""}${g.withhold?.length ? ` · sin consentimiento: ${g.withhold.join(", ")}` : ""}`}
-          />
-        ))}
-      </section>
+        <div id="personas" className="flex flex-col gap-12 lg:gap-16">
+          <section className="flex flex-col gap-4">
+            <Eyebrow as="h2">Familias</Eyebrow>
+            {refused ? (
+              <p role="status" className="m-0 py-3">
+                No pudo entrar: {refused}
+              </p>
+            ) : null}
+            <div className={group}>
+              {FAMILIES.map((g) => (
+                <Persona
+                  key={g.key}
+                  kind="guardian"
+                  id={SEED.guardians[g.key]!}
+                  name={g.fullName}
+                  areas={GUARDIAN_AREAS}
+                  detail={`${g.children.map((c) => c.student).join(", ")}${g.children.some((c) => !c.verified) ? " · sin verificar" : ""}${g.withhold?.length ? ` · sin consentimiento: ${g.withhold.join(", ")}` : ""}`}
+                />
+              ))}
+            </div>
+          </section>
 
-      <section className="flex flex-col">
-        <Eyebrow as="h2">Personal</Eyebrow>
-        {STAFF.map((s) => (
-          <Persona
-            key={s.key}
-            kind="staff"
-            id={SEED.staff[s.key]!}
-            name={s.displayName}
-            detail={ROLE_LABEL[s.role] ?? s.role}
-            areas={STAFF_AREAS[s.role] ?? []}
-          />
-        ))}
-      </section>
+          <section className="flex flex-col gap-4">
+            <Eyebrow as="h2">Personal</Eyebrow>
+            <div className={group}>
+              {STAFF.map((s) => (
+                <Persona
+                  key={s.key}
+                  kind="staff"
+                  id={SEED.staff[s.key]!}
+                  name={s.displayName}
+                  detail={ROLE_LABEL[s.role] ?? s.role}
+                  areas={STAFF_AREAS[s.role] ?? []}
+                />
+              ))}
+            </div>
+          </section>
 
-      <section className="flex flex-col">
-        <Eyebrow as="h2">Estudiantes</Eyebrow>
-        {STUDENT_ACCOUNTS.map((a) => (
-          <Persona
-            key={a.student}
-            kind="student"
-            id={SEED.students[a.student]!}
-            name={a.student}
-            detail="Global Secondary"
-            areas={STUDENT_AREAS}
-          />
-        ))}
-      </section>
+          <section className="flex flex-col gap-4">
+            <Eyebrow as="h2">Estudiantes</Eyebrow>
+            <div className={group}>
+              {STUDENT_ACCOUNTS.map((a) => {
+                const info = studentInfo(a.student);
+                return (
+                  <Persona
+                    key={a.student}
+                    kind="student"
+                    id={SEED.students[a.student]!}
+                    name={info.name}
+                    detail={info.detail}
+                    areas={STUDENT_AREAS}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        </div>
 
-      <section id="reloj" className="flex flex-col gap-4">
-        <Eyebrow as="h2">Viajar en el tiempo</Eyebrow>
-        <div className="flex flex-wrap gap-2">
-          {MOMENTS.map((m) => (
-            <form key={m.at} action={travelTo}>
-              <input type="hidden" name="at" value={m.at} />
+        <div className="grid min-w-0 grid-cols-1 gap-16 lg:grid-cols-2">
+          <section id="reloj" className="flex min-w-0 flex-col gap-4">
+            <Eyebrow as="h2">Viajar en el tiempo</Eyebrow>
+            <div className="flex flex-wrap gap-2">
+              {MOMENTS.map((m) => (
+                <form key={m.at} action={travelTo}>
+                  <input type="hidden" name="at" value={m.at} />
+                  <Button type="submit" variant="secondary">
+                    {m.label}
+                  </Button>
+                </form>
+              ))}
+            </div>
+            <form action={travelTo} className="flex flex-wrap items-end gap-4">
+              <label className="flex flex-col gap-1 text-14 font-medium">
+                Hora de Lima
+                <input
+                  type="datetime-local"
+                  name="at"
+                  className="min-h-[48px] rounded-sm border border-night bg-paper px-3"
+                />
+              </label>
               <Button type="submit" variant="secondary">
-                {m.label}
+                Ir a esa hora
               </Button>
             </form>
-          ))}
-        </div>
-        <form action={travelTo} className="flex flex-wrap items-end gap-4">
-          <label className="flex flex-col gap-1 text-14 font-medium">
-            Hora de Lima
-            <input
-              type="datetime-local"
-              name="at"
-              className="min-h-[48px] rounded-sm border border-night bg-paper px-3"
-            />
-          </label>
-          <Button type="submit" variant="secondary">
-            Ir a esa hora
-          </Button>
-        </form>
-        <form action={travelTo}>
-          <input type="hidden" name="at" value="" />
-          <Button type="submit" variant="text">
-            Volver a la hora de la demo
-          </Button>
-        </form>
-      </section>
+            <form action={travelTo}>
+              <input type="hidden" name="at" value="" />
+              <Button type="submit" variant="text" className="justify-start">
+                Volver a la hora de la demo
+              </Button>
+            </form>
+          </section>
 
-      <section id="trabajos" className="flex flex-col gap-4">
-        <Eyebrow as="h2">Trabajos programados</Eyebrow>
-        <Record>Se ejecutan a la hora de la demo de este navegador.</Record>
-        {ranJob ? (
-          <p role="status" className="m-0">
-            {JOB_LABEL[ranJob] ?? ranJob}:{" "}
-            {ranStatus === "succeeded"
-              ? "terminado."
-              : ranStatus === "skipped"
-                ? "ya se había ejecutado para este momento."
-                : "falló. Revise el registro del servidor."}
-          </p>
-        ) : null}
-        {Object.keys(JOBS).map((name) => (
-          <form
-            key={name}
-            action={runJobNow}
-            className="flex items-center justify-between gap-4 border-t border-line py-3"
-          >
-            <input type="hidden" name="job" value={name} />
-            <div className="flex flex-col">
-              <span className="font-medium">{JOB_LABEL[name] ?? name}</span>
-              <Record>{name}</Record>
-            </div>
-            <Button type="submit" variant="secondary" className="shrink-0">
-              Ejecutar ahora
+          <section id="trabajos" className="flex min-w-0 flex-col gap-4">
+            <Eyebrow as="h2">Trabajos programados</Eyebrow>
+            <Record>Se ejecutan a la hora de la demo de este navegador.</Record>
+            {ranJob ? (
+              <p role="status" className="m-0">
+                {JOB_LABEL[ranJob] ?? ranJob}:{" "}
+                {ranStatus === "succeeded"
+                  ? "terminado."
+                  : ranStatus === "skipped"
+                    ? "ya se había ejecutado para este momento."
+                    : "falló. Revise el registro del servidor."}
+              </p>
+            ) : null}
+            {Object.keys(JOBS).map((name) => (
+              <form
+                key={name}
+                action={runJobNow}
+                className="flex items-center justify-between gap-4 border-t border-line py-3"
+              >
+                <input type="hidden" name="job" value={name} />
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-medium">{JOB_LABEL[name] ?? name}</span>
+                  <Record className="break-all">{name}</Record>
+                </div>
+                <Button type="submit" variant="secondary" className="shrink-0">
+                  Ejecutar ahora
+                </Button>
+              </form>
+            ))}
+          </section>
+        </div>
+
+        <section className="flex flex-col gap-4">
+          <Eyebrow as="h2">Más</Eyebrow>
+          <div className="flex flex-col gap-x-8 tablet:flex-row tablet:flex-wrap tablet:items-center">
+            <Link
+              className="flex min-h-[44px] items-center underline underline-offset-4"
+              href="/dev/outbox"
+            >
+              Bandeja de mensajes enviados (WhatsApp y correo de prueba)
+            </Link>
+            <Link
+              className="flex min-h-[44px] items-center underline underline-offset-4"
+              href="/dev/galeria"
+            >
+              Galería de componentes
+            </Link>
+          </div>
+          <form action={resetDemo}>
+            <Button type="submit" variant="secondary">
+              Borrar y volver a cargar los datos de la demo
             </Button>
           </form>
-        ))}
-      </section>
-
-      <section className="flex flex-col gap-4">
-        <Eyebrow as="h2">Más</Eyebrow>
-        <Link className="underline underline-offset-4" href="/dev/outbox">
-          Bandeja de mensajes enviados (WhatsApp y correo de prueba)
-        </Link>
-        <Link className="underline underline-offset-4" href="/dev/galeria">
-          Galería de componentes
-        </Link>
-        <form action={resetDemo}>
-          <Button type="submit" variant="secondary">
-            Borrar y volver a cargar los datos de la demo
-          </Button>
-        </form>
-      </section>
-    </main>
+        </section>
+      </main>
+    </Page>
   );
 }

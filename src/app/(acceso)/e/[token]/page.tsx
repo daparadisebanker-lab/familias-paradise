@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { ButtonLink, Eyebrow, FamilyScreen, Imagotype, PageFooter, TopBar } from "@/components/ui";
+import { ButtonLink, Eyebrow, Imagotype } from "@/components/ui";
 import { getActor, homeFor } from "@/lib/auth/guards";
 import { inspectAccessLink } from "@/lib/delivery/access";
 import { formatLongDate, tieShortWords } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 
+import { Door } from "../../Door";
 import { PressToEnter, Reissue } from "./LinkForm";
 
 /**
@@ -136,30 +137,21 @@ function Screen({
   children?: ReactNode;
 }) {
   return (
-    <FamilyScreen>
-      <TopBar left={<Imagotype />} right="Familias" />
-      <main className="flex flex-col gap-8 px-6 pt-8">
-        {window ? <ClosedWindow /> : null}
-        <div className="flex flex-col gap-4">
-          <Eyebrow as="h1">{eyebrow}</Eyebrow>
-          <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance">
-            {tieShortWords(title)}
-          </p>
-          <p className="m-0 text-muted">{tieShortWords(body)}</p>
-        </div>
-        {children}
-      </main>
-      <PageFooter record={record} note={footer} />
-    </FamilyScreen>
-  );
-}
-
-/** Two night shutters, closed, with the cream mullion cross. Static: it opens on the window page. */
-function ClosedWindow() {
-  return (
-    <div aria-hidden="true" className="relative h-[192px] w-full bg-night">
-      <span className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-ground" />
-      <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-ground" />
-    </div>
+    <Door
+      left={<Imagotype />}
+      right="Familias"
+      window={window ? "always" : "wide"}
+      record={record}
+      note={footer}
+    >
+      <div className="flex flex-col gap-4">
+        <Eyebrow as="h1">{eyebrow}</Eyebrow>
+        <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-60">
+          {tieShortWords(title)}
+        </p>
+        <p className="m-0 text-muted">{tieShortWords(body)}</p>
+      </div>
+      {children}
+    </Door>
   );
 }

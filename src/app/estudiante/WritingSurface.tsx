@@ -68,7 +68,7 @@ export function WritingSurface({
   const questionOver = questionLength > limits.question;
 
   return (
-    <form action={dispatch} className="flex flex-col gap-8 px-6 pt-8" noValidate>
+    <form action={dispatch} className="flex flex-col gap-8" noValidate>
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <label htmlFor="moment">
