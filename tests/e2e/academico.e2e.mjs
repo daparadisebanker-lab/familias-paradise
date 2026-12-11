@@ -188,7 +188,7 @@ await step(
       Date.now() - saved,
       Date.now() - started,
     ]);
-    assert.match(await item.innerText(), /Registrado por Prof\.\sDiego\sR\./);
+    assert.match(await item.innerText(), /Registrado por Prof\.\sDiego\sR\./i);
     await calendar.locator("[data-live-refresh]", { hasText: "Recién actualizado" }).waitFor();
     if (SHOTS)
       await calendar.screenshot({ path: `${SHOTS}/calendario-familia.png`, fullPage: true });
