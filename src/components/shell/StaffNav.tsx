@@ -9,7 +9,12 @@ import { cn } from "@/components/ui";
 
 import { PHONE_BAR_ITEMS, hasPhoneBar, type NavItem } from "./staff-nav";
 
+import "./staff-nav.css";
+
 const ACCOUNT: NavItem = { href: "/cuenta", label: "Cuenta" };
+
+/** The dock's centre cell (the third of five): «Captura» when it stands there. */
+const CENTRE = 2;
 
 /**
  * The staff navigation (DESIGN_GUIDE «Portal docente», «Navegación»). Host chrome: it
@@ -23,7 +28,12 @@ const ACCOUNT: NavItem = { href: "/cuenta", label: "Cuenta" };
  * - From 600 px: one bar under the top bar, every job with its icon and full name, wrapping
  *   onto a second line instead of scrolling sideways; «Cuenta» at the end.
  *
- * The current job is marked by shape (a 2 px rule) and for readers (`aria-current`). A
+ * The «vivo» forms (staff-nav.css): under 600 px the bar is a night dock with «Captura» raised
+ * in its centre; from 600 px the row's jobs are pills; from 1280 px the row is a night rail
+ * on the left.
+ *
+ * The current job is marked by shape (a 2 px rule, or the lifted pill) and for readers
+ * (`aria-current`). A
  * client component only because the area layout persists across navigations and cannot
  * know the current path; and to close the sheet when the path changes.
  */
@@ -59,6 +69,9 @@ export function StaffNav({
 
   return (
     <nav aria-label={area} data-staff-nav className="tablet:border-t tablet:border-line">
+      <p data-rail-head aria-hidden="true">
+        {area}
+      </p>
       <ul
         data-staff-bar={bar ? "" : undefined}
         className={cn(
@@ -102,6 +115,7 @@ export function StaffNav({
                 {here ? (
                   <span
                     aria-hidden="true"
+                    data-nav-rule
                     className={cn(
                       "absolute inset-x-0 bottom-0 h-[2px] bg-night",
                       bar && "max-tablet:top-0 max-tablet:bottom-auto max-tablet:mx-3",
@@ -110,12 +124,18 @@ export function StaffNav({
                 ) : null}
                 {n.icon ? (
                   <>
-                    <StageIcon
-                      name={n.icon}
-                      stage="host"
-                      size={24}
-                      className={cn("tablet:hidden", !bar && "hidden")}
-                    />
+                    {bar && i === CENTRE && n.href.endsWith("/captura") ? (
+                      <span data-dock-centre className="tablet:hidden">
+                        <StageIcon name={n.icon} stage="host" size={24} />
+                      </span>
+                    ) : (
+                      <StageIcon
+                        name={n.icon}
+                        stage="host"
+                        size={24}
+                        className={cn("tablet:hidden", !bar && "hidden")}
+                      />
+                    )}
                     <StageIcon
                       name={n.icon}
                       stage="host"
@@ -148,7 +168,11 @@ export function StaffNav({
               )}
             >
               {moreCurrent ? (
-                <span aria-hidden="true" className="absolute inset-x-3 top-0 h-[2px] bg-night" />
+                <span
+                  aria-hidden="true"
+                  data-nav-rule
+                  className="absolute inset-x-3 top-0 h-[2px] bg-night"
+                />
               ) : null}
               <MoreMark />
               Más

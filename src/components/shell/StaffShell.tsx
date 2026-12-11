@@ -43,6 +43,7 @@ export function StaffShell({
     <div
       data-staff-shell
       data-width={width}
+      data-dock={bar ? "" : undefined}
       className={cn(
         "relative flex min-h-dvh flex-col bg-ground text-night",
         bar && "max-tablet:pb-[calc(60px+env(safe-area-inset-bottom))]",

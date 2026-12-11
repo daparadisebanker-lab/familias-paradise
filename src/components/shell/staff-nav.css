@@ -1,0 +1,175 @@
+/*
+ * The staff navigation's two «vivo» forms (DESIGN_GUIDE §14 «Navegación», §15 components 8
+ * and 9). Host chrome: night and cream only, never a stage colour, so no world reaches it.
+ * Imported by StaffNav alone. Unlayered on purpose: these rules restyle the nav's own
+ * utility classes at two widths, and every selector is rooted at [data-staff-nav] or
+ * [data-staff-shell], so nothing else on a page is touched.
+ *
+ * - Under 600 px: the bottom bar becomes a night dock floating 12 px above the edge, its
+ *   cells on night, the current job on a lifted cell, and «Captura» (the job only a phone
+ *   does) raised in the centre on a cream circle.
+ * - From 1280 px: the row becomes a night rail on the left, every job one pill, the current
+ *   one cream, «Cuenta» at its foot. Between 600 and 1279 px the row stays (pills).
+ */
+
+/* The row (600–1279 px): each job a pill; the current one night. */
+@media (min-width: 600px) {
+  [data-staff-nav] [data-nav-item] {
+    padding-inline: var(--s-12);
+    border-radius: var(--shape-pill);
+  }
+  [data-staff-nav] [data-nav-item]:not([aria-current]):hover {
+    text-decoration: none;
+    background: var(--paper);
+  }
+  [data-staff-nav] [data-nav-item][aria-current] {
+    color: var(--on-night);
+    background: var(--night);
+  }
+  [data-staff-nav] [data-nav-rule] {
+    display: none;
+  }
+  [data-staff-nav] [data-staff-bar],
+  [data-staff-nav] > ul {
+    column-gap: var(--s-4);
+    row-gap: var(--s-4);
+  }
+}
+
+/* ── The dock (phone) ─────────────────────────────────────────────────────────────── */
+@media (max-width: 599.98px) {
+  [data-staff-nav] [data-staff-bar] {
+    left: var(--s-12);
+    right: var(--s-12);
+    width: auto;
+    max-width: none;
+    bottom: calc(var(--s-12) + env(safe-area-inset-bottom));
+    padding: var(--s-4);
+    gap: var(--s-4);
+    border: 0;
+    border-radius: var(--shape-panel);
+    color: var(--on-night);
+    background: var(--night);
+  }
+  [data-staff-nav] [data-staff-bar] > li > a,
+  [data-staff-nav] [data-staff-bar] > li > button {
+    border-radius: var(--shape-block);
+    color: var(--on-night-muted);
+  }
+  [data-staff-nav] [data-staff-bar] > li > [aria-current] {
+    color: var(--on-night);
+    background: var(--night-soft);
+  }
+  [data-staff-nav] [data-staff-bar] [data-nav-rule] {
+    display: none;
+  }
+  [data-staff-nav] [data-staff-bar] :focus-visible {
+    outline-color: var(--on-night);
+    outline-offset: -2px;
+  }
+  /* The centre: «Captura» on a cream circle, lifted half out of the dock. */
+  [data-staff-nav] [data-dock-centre] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--s-48);
+    height: var(--s-48);
+    margin-top: calc(var(--s-24) * -1);
+    border-radius: var(--shape-pill);
+    border: 4px solid var(--night);
+    box-sizing: content-box;
+    color: var(--night);
+    background: var(--ground);
+    transition: scale 150ms var(--ease);
+  }
+  [data-staff-nav] [data-staff-bar] > li > [aria-current] [data-dock-centre] {
+    background: var(--paper);
+  }
+  [data-staff-nav] [data-staff-bar] > li > a:active [data-dock-centre] {
+    scale: 0.96;
+  }
+  /* «Más» opens above the dock, as a sheet with the dock's corners. */
+  [data-staff-more] {
+    left: var(--s-12);
+    right: var(--s-12);
+    width: auto;
+    bottom: calc(var(--s-96) - var(--s-8) + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: var(--shape-panel);
+    background: var(--paper);
+  }
+  [data-staff-shell][data-dock] {
+    padding-bottom: calc(var(--s-96) + env(safe-area-inset-bottom));
+  }
+}
+
+/* ── The rail (wide screens) ──────────────────────────────────────────────────────── */
+[data-staff-nav] [data-rail-head] {
+  display: none;
+}
+@media (min-width: 1280px) {
+  [data-staff-shell] {
+    padding-left: calc(232px + var(--s-24));
+  }
+  [data-staff-nav] {
+    position: fixed;
+    z-index: 20;
+    top: var(--s-12);
+    bottom: var(--s-12);
+    left: var(--s-12);
+    width: 232px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-24);
+    padding: var(--s-24) var(--s-12);
+    overflow-y: auto;
+    border: 0;
+    border-radius: var(--shape-panel);
+    color: var(--on-night);
+    background: var(--night);
+  }
+  [data-staff-nav] [data-rail-head] {
+    display: block;
+    margin: 0;
+    padding-inline: var(--s-12);
+    font: 500 var(--t-11) / 1.4 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-night-muted);
+  }
+  [data-staff-nav] > ul {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: var(--s-4);
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  [data-staff-nav] > ul > li {
+    margin: 0;
+  }
+  [data-staff-nav] > ul > li:has([href="/cuenta"]) {
+    margin-top: auto;
+    padding-top: var(--s-12);
+    border-top: 1px solid var(--night-soft);
+  }
+  [data-staff-nav] [data-nav-item] {
+    width: 100%;
+    padding-inline: var(--s-12);
+    color: var(--on-night-muted);
+  }
+  [data-staff-nav] [data-nav-item]:not([aria-current]):hover {
+    color: var(--on-night);
+    background: var(--night-soft);
+  }
+  [data-staff-nav] [data-nav-item][aria-current] {
+    color: var(--night);
+    background: var(--ground);
+  }
+  [data-staff-nav] :focus-visible {
+    outline-color: var(--on-night);
+  }
+}
