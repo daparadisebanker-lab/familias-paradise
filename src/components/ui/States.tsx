@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { tieShortWords } from "@/lib/format";
 
 import { Eyebrow } from "./Eyebrow";
+import { cn } from "./cn";
 
 interface StateProps {
   title?: string;
@@ -63,9 +64,25 @@ export function EmptyState({ title = "Todavía no hay nada aquí.", children, ..
  * Quiet loading: no spinner (nothing moves but the window). Invisible for the first 400 ms,
  * then a 150 ms fade (globals.css .fp-delayed), so a fast load never flashes a placeholder.
  */
-export function LoadingState({ label = "Cargando" }: { label?: string }) {
+export function LoadingState({
+  label = "Cargando",
+  className,
+}: {
+  label?: string;
+  /**
+   * Horizontal padding of the page it stands in for (default 24 px). Inside a `Page`, which
+   * already has its margins, pass `px-0`; in a staff area, `STAFF_GUTTER`. The skeleton then
+   * starts at the same left edge as the screen that replaces it, so nothing jumps.
+   */
+  className?: string;
+}) {
+  const ownPadding = /(?:^|\s)p[xlrse]?-/.test(className ?? "");
   return (
-    <section role="status" aria-live="polite" className="fp-delayed flex flex-col gap-4 px-6 py-12">
+    <section
+      role="status"
+      aria-live="polite"
+      className={cn("fp-delayed flex flex-col gap-4 py-12", !ownPadding && "px-6", className)}
+    >
       <Eyebrow>{label}</Eyebrow>
       <div aria-hidden="true" className="h-[30px] w-3/4 bg-paper" />
       <div aria-hidden="true" className="h-[30px] w-1/2 bg-paper" />
