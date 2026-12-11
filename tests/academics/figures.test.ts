@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 
 import { summariseMonth } from "@/lib/academics/attendance";
 import { toCalendarEvent, type EventRow } from "@/lib/academics/events";
+import { eventSourceLine } from "@/lib/calendar/events";
 import { attendanceSentences, bimesterForm, monthGrid } from "@/lib/academics/figures";
 import type { ResultView } from "@/lib/academics/learning";
 import { EXAMPLE_SCALE } from "@/lib/academics/scale";
@@ -168,27 +169,31 @@ describe("toCalendarEvent", () => {
     audience_grade: null,
     audience_section_id: "sec",
     section_name: "4.º B",
-    source: "Registrado por Prof. Lucía M.",
+    created_by: "staff-1",
+    source: "Registrado por Prof. Lucía M. · Jue 27 may",
     source_page: null,
     is_example: true,
   };
 
-  it("maps a single day with a time to { date }", () => {
+  it("maps a teacher's dated notice to the calendar's one event shape", () => {
     expect(toCalendarEvent(row)).toEqual({
       id: "e1",
-      kind: "conferencia",
-      kindLabel: "Conferencia",
-      title: "Reunión con familias",
-      body: null,
-      time: "18:00",
-      audience: { kind: "seccion", sectionId: "sec", sectionName: "4.º B" },
-      source: "Registrado por Prof. Lucía M.",
-      isExample: true,
       date: "2027-06-03",
+      time: "18:00",
+      kind: "conferencia",
+      title: "Reunión con familias",
+      audience: { scope: "section", sections: ["sec"] },
+      source: { kind: "registro", line: "Registrado por Prof. Lucía M. · Jue 27 may" },
+      example: true,
     });
+    const e = toCalendarEvent(row);
+    expect(eventSourceLine(e, "familia")).toBe(
+      "Registrado por Prof. Lucía M. · Jue 27 may · Fecha de ejemplo",
+    );
+    expect(toCalendarEvent({ ...row, body: "Dura una hora." }).body).toBe("Dura una hora.");
   });
 
-  it("maps a range to { range }, and a document source with its page", () => {
+  it("maps a range to { date, end }, and a known document with its page", () => {
     const e = toCalendarEvent({
       ...row,
       kind: "evaluacion",
@@ -198,12 +203,37 @@ describe("toCalendarEvent", () => {
       audience_stage: "global_secondary",
       audience_grade: 3,
       audience_section_id: null,
-      source: "PLAN_ANUAL.pdf",
+      created_by: null,
+      source: "Paradise/PLAN_ANUAL_DE_TRABAJO_2026.pdf",
       source_page: "12",
+      is_example: false,
     });
-    expect(e.range).toEqual({ from: "2027-06-03", to: "2027-06-08" });
-    expect(e.date).toBeUndefined();
-    expect(e.audience).toEqual({ kind: "grado", stage: "global_secondary", grade: 3 });
-    expect(e.source).toBe("PLAN_ANUAL.pdf · p. 12");
+    expect(e.date).toBe("2027-06-03");
+    expect(e.end).toBe("2027-06-08");
+    expect(e.time).toBeUndefined();
+    expect(e.audience).toEqual({ scope: "grade", stage: "global_secondary", grades: [3] });
+    expect(e.source).toEqual({ kind: "document", document: "plan-anual-2026", page: 12 });
+    // Owner's decision 2: families read a generic line; staff the document and page.
+    expect(eventSourceLine(e, "familia")).toBe("Fuente: calendario del colegio 2026");
+    expect(eventSourceLine(e, "personal")).toMatch(/^Fuente: Plan Anual de Trabajo 2026, p\.\s12$/);
+  });
+
+  it("never shows a family the name of a document it does not know", () => {
+    const e = toCalendarEvent({
+      ...row,
+      created_by: null,
+      source: "Reglamento de evaluación 2027",
+      source_page: "4",
+      is_example: false,
+    });
+    expect(e.source).toEqual({
+      kind: "colegio",
+      document: "Reglamento de evaluación 2027",
+      page: "4",
+    });
+    expect(eventSourceLine(e, "familia")).toBe("Fuente: calendario del colegio");
+    expect(eventSourceLine(e, "personal")).toMatch(
+      /^Fuente: Reglamento de evaluación 2027, p\.\s4$/,
+    );
   });
 });

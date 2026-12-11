@@ -80,6 +80,9 @@ export type SourceAudience = "familia" | "personal";
 /** What a family reads under a date taken from a school document. */
 export const FAMILY_DOCUMENT_SOURCE = "Fuente: calendario del colegio 2026";
 
+/** What a family reads under a date from a school document the app knows only by name. */
+export const FAMILY_SCHOOL_SOURCE = "Fuente: calendario del colegio";
+
 /** Where a date comes from. Rendered under every date by `sourceLine`. */
 export type EventSource =
   /** A page of a school document: «Fuente: Plan Anual de Trabajo 2026, p. 12». */
@@ -91,6 +94,18 @@ export type EventSource =
    * `registro`: a date someone at school entered («Registrado por la tutoría el vie 21 may»).
    */
   | { kind: "app"; origin?: "semanas" | "registro"; recordedBy?: string; recordedAt?: string }
+  /**
+   * A date or notice someone at school entered in the app (public.school_events): the line
+   * stored with it, written when it was registered («Registrado por Prof. Lucía M. · Jue 27
+   * may»). The same for families and staff.
+   */
+  | { kind: "registro"; line: string }
+  /**
+   * A school document the app knows only by name (a school_events row loaded from a
+   * document that is not one of SOURCE_DOCUMENTS). Families read the generic line; staff the
+   * document and its page.
+   */
+  | { kind: "colegio"; document: string; page?: string }
   /** A gallery or demo fixture. Always shown as «Fecha de ejemplo». */
   | { kind: "demo" };
 
@@ -107,8 +122,15 @@ export interface CalendarEvent {
   kind: EventKind;
   /** What the family reads, in Spanish ("Entrega del informe del primer bimestre"). */
   title: string;
+  /** A notice's text, when it has one (what a teacher wrote under the title). */
+  body?: string;
   audience: Audience;
   source: EventSource;
+  /**
+   * A demo entry from a real source (a seeded notice «registered» by a fictional tutor): the
+   * source line adds «Fecha de ejemplo». A `demo` source says it on its own.
+   */
+  example?: boolean;
 }
 
 /** The child (or section) a family calendar is filtered for. */

@@ -4,6 +4,7 @@ import { compareEvents, lastDay } from "./month";
 import {
   EVENT_KINDS,
   FAMILY_DOCUMENT_SOURCE,
+  FAMILY_SCHOOL_SOURCE,
   SOURCE_DOCUMENTS,
   type Audience,
   type CalendarEvent,
@@ -129,9 +130,23 @@ export function sourceLine(source: EventSource, audience: SourceAudience): strin
           : `Registrado por ${who}`;
       }
       return "Fuente: calendario semanal de Familias Paradise";
+    case "registro":
+      return source.line;
+    case "colegio":
+      if (audience === "familia") return FAMILY_SCHOOL_SOURCE;
+      return `Fuente: ${source.document}${source.page ? `, p. ${source.page}` : ""}`;
     case "demo":
       return "Fecha de ejemplo";
   }
+}
+
+/** The source line of one event: `sourceLine`, plus «Fecha de ejemplo» on a demo entry. */
+export function eventSourceLine(
+  event: Pick<CalendarEvent, "source" | "example">,
+  audience: SourceAudience,
+): string {
+  const line = sourceLine(event.source, audience);
+  return event.example && event.source.kind !== "demo" ? `${line} · Fecha de ejemplo` : line;
 }
 
 /** "4:00 p. m." from "16:00"; null without a time. */

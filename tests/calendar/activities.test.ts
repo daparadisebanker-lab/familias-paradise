@@ -10,6 +10,7 @@ import {
   activitySourceLine,
   BEST_SENTENCE,
   parseActivities,
+  perspectivesArea,
   SCHOOL_ACTIVITIES,
 } from "@/lib/calendar/activities";
 
@@ -49,6 +50,27 @@ describe("actividades del colegio 2027", () => {
     ]);
     const words = JSON.stringify(SCHOOL_ACTIVITIES);
     expect(words).not.toMatch(/Inicial|Primaria|Secundaria|Global Perspectives/);
+  });
+
+  it("names the Global Perspectives area by stage and grade", () => {
+    const area = (stage: Parameters<typeof activitiesFor>[0], grades?: number[]) =>
+      activitiesFor(stage, grades).find((a) => a.n === 5)?.area ??
+      activitiesFor(stage, grades).find((a) => a.n === 2)!.area;
+    expect(area("early_years")).toBe("Perspectivas globales");
+    expect(area("global_primary", [4])).toBe("Perspectivas globales");
+    expect(area("global_secondary", [1])).toBe("GP - Social Sciences");
+    expect(area("global_secondary", [1, 2])).toBe("GP - Social Sciences");
+    expect(area("global_secondary", [3])).toBe("Business");
+    expect(area("global_secondary", [4, 5])).toBe("Business");
+    expect(area("global_secondary", [2, 4])).toBe(
+      "GP - Social Sciences (1.º–2.º) y Business (3.º–5.º)",
+    );
+    expect(area("global_secondary")).toBe("GP - Social Sciences (1.º–2.º) y Business (3.º–5.º)");
+    expect(perspectivesArea("global_secondary", [5])).toBe("Business");
+    // Areas that are not Global Perspectives keep their name everywhere.
+    expect(activitiesFor("global_secondary", [3]).find((a) => a.n === 1)!.area).toBe(
+      "Comunicación / Tecnología",
+    );
   });
 
   it("says how often, in plain Spanish", () => {

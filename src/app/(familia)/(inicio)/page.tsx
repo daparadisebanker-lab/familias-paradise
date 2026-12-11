@@ -12,6 +12,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { ActivityStrip, NextMomento } from "@/components/calendar";
+import { gradeOfSection } from "@/lib/calendar";
 import { activitiesFor } from "@/lib/calendar/activities";
 import { YearStrip } from "@/components/viz/familia/YearStrip";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
@@ -67,7 +68,12 @@ export default async function FamilyHome() {
   const activityGroups = [...new Set(children.map((c) => c.student.stage))].map((stage) => ({
     stage,
     names: children.filter((c) => c.student.stage === stage).map((c) => c.student.firstName),
-    activities: activitiesFor(stage),
+    activities: activitiesFor(
+      stage,
+      children
+        .filter((c) => c.student.stage === stage)
+        .flatMap((c) => gradeOfSection(c.student.sectionName) ?? []),
+    ),
   }));
 
   return (
@@ -172,6 +178,15 @@ export default async function FamilyHome() {
               className={cn("pt-12", thisWeek.length === 0 && "border-t border-line pt-8")}
             />
           ) : null}
+
+          <TextLink
+            href="/calendario"
+            prefetch={false}
+            className="inline-flex min-h-[44px] items-center self-start pt-4"
+            data-calendar-link
+          >
+            Ver el calendario de la familia
+          </TextLink>
 
           <ActivityStrip groups={activityGroups} className="pt-12" />
         </main>

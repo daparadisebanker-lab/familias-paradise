@@ -106,6 +106,10 @@ const SOURCE_SPECIMENS: { source: EventSource; note: string }[] = [
     },
     note: "Una fecha que alguien del colegio registró (ejemplo)",
   },
+  {
+    source: { kind: "registro", line: "Registrado por Prof. Diego R. · Jue 27 may" },
+    note: "Un aviso que un docente publicó para su sección (public.school_events)",
+  },
   { source: { kind: "demo" }, note: "Datos de ejemplo de esta galería" },
 ];
 

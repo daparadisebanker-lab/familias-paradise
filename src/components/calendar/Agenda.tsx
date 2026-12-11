@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { eventTime, sourceLine, upcoming } from "@/lib/calendar/events";
+import { eventSourceLine, eventTime, upcoming } from "@/lib/calendar/events";
 import { EVENT_KIND_LABEL, type CalendarEvent, type SourceAudience } from "@/lib/calendar/types";
 
 import { Eyebrow, Record } from "../ui/Eyebrow";
@@ -89,7 +89,12 @@ function AgendaItem({ event, audience }: { event: CalendarEvent; audience: Sourc
           {EVENT_KIND_LABEL[event.kind]}
         </div>
         <p className="m-0 font-medium">{event.title}</p>
-        <Record>{sourceLine(event.source, audience)}</Record>
+        {event.body ? (
+          <p className="m-0 max-w-[60ch] text-14 leading-[1.45] text-pretty text-muted">
+            {event.body}
+          </p>
+        ) : null}
+        <Record>{eventSourceLine(event, audience)}</Record>
       </div>
     </li>
   );

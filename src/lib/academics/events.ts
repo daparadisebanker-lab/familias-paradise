@@ -2,63 +2,29 @@ import "server-only";
 
 import { z } from "zod";
 
+import {
+  EVENT_KINDS,
+  EVENT_KIND_LABEL,
+  SOURCE_DOCUMENT_IDS,
+  SOURCE_DOCUMENTS,
+  type Audience,
+  type CalendarEvent,
+  type EventKind,
+  type EventSource,
+  type SourceDocumentId,
+} from "@/lib/calendar/types";
 import { withActor, type Actor } from "@/lib/db";
 import type { Stage } from "@/lib/domain/enums";
 
-/** Kinds of school dates, as stored (migration 0022). */
-export const EVENT_KINDS = [
-  "momento",
-  "revision_bimestre",
-  "informe",
-  "conferencia",
-  "evaluacion",
-  "feriado",
-  "actividad",
-  "aviso",
-] as const;
-export type EventKind = (typeof EVENT_KINDS)[number];
-
-/** How the calendar names each kind (the calendar agent's CalendarEvent kinds). */
-export const EVENT_KIND_LABEL: Record<EventKind, string> = {
-  momento: "Momento",
-  revision_bimestre: "Revisión de bimestre",
-  informe: "Informe",
-  conferencia: "Conferencia",
-  evaluacion: "Evaluación",
-  feriado: "Feriado",
-  actividad: "Actividad",
-  aviso: "Aviso",
-};
+/**
+ * School dates and notices (migration 0022) read and written as the calendar's one event
+ * model, `CalendarEvent` (src/lib/calendar/types.ts): the same type the calendar components
+ * draw, whatever the source (the document files, the app's weeks, these rows).
+ */
+export { EVENT_KINDS, EVENT_KIND_LABEL, type CalendarEvent, type EventKind };
 
 /** What a teacher may add for their section (the database allows exactly these). */
 export const TEACHER_EVENT_KINDS = ["aviso", "actividad", "evaluacion", "conferencia"] as const;
-
-export type Audience =
-  | { kind: "todos" }
-  | { kind: "etapa"; stage: Stage }
-  | { kind: "grado"; stage: Stage; grade: number }
-  | { kind: "seccion"; sectionId: string; sectionName: string | null };
-
-/**
- * The shape the calendar reads (v2 brief §4; calendar agent): `{ id, date | range, kind,
- * title, audience, source }`. Dates are "YYYY-MM-DD" (Lima calendar days).
- */
-export type CalendarEvent = {
-  id: string;
-  kind: EventKind;
-  kindLabel: string;
-  title: string;
-  body: string | null;
-  /** Lima wall-clock time, "18:00", when the date has one. */
-  time: string | null;
-  audience: Audience;
-  /** «Registrado por Prof. Lucía M. · 27 may» or the document and page. */
-  source: string;
-  /** Demo entries: show «Fecha de ejemplo». */
-  isExample: boolean;
-} & (
-  { date: string; range?: undefined } | { date?: undefined; range: { from: string; to: string } }
-);
 
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elija una fecha.");
 
@@ -96,40 +62,66 @@ export type EventRow = {
   audience_grade: number | null;
   audience_section_id: string | null;
   section_name: string | null;
+  created_by: string | null;
   source: string;
   source_page: string | null;
   is_example: boolean;
 };
 
+/** A document the row names, as one of the calendar's SOURCE_DOCUMENTS when it is one. */
+function documentOf(source: string): SourceDocumentId | null {
+  const name = source.toLocaleLowerCase("es-PE");
+  for (const id of SOURCE_DOCUMENT_IDS) {
+    const doc = SOURCE_DOCUMENTS[id];
+    if (name === doc.title.toLocaleLowerCase("es-PE")) return id;
+    if (name === doc.file.toLocaleLowerCase("es-PE")) return id;
+    if (name === (doc.file.split("/").at(-1) ?? "").toLocaleLowerCase("es-PE")) return id;
+  }
+  return null;
+}
+
+/** Where a row comes from, as the calendar's source model. */
+function sourceOf(r: EventRow): EventSource {
+  // Entered by someone at school: the line written when it was registered.
+  if (r.created_by) return { kind: "registro", line: r.source };
+  const doc = documentOf(r.source);
+  const page = r.source_page ? Number(r.source_page) : NaN;
+  if (doc && Number.isInteger(page) && page > 0) return { kind: "document", document: doc, page };
+  return {
+    kind: "colegio",
+    document: r.source,
+    ...(r.source_page ? { page: r.source_page } : {}),
+  };
+}
+
 /** Pure: a row as the calendar's CalendarEvent. */
 export function toCalendarEvent(r: EventRow): CalendarEvent {
   const audience: Audience =
     r.audience === "todos"
-      ? { kind: "todos" }
+      ? { scope: "all" }
       : r.audience === "etapa"
-        ? { kind: "etapa", stage: r.audience_stage! }
+        ? { scope: "stage", stages: [r.audience_stage!] }
         : r.audience === "grado"
-          ? { kind: "grado", stage: r.audience_stage!, grade: r.audience_grade! }
-          : { kind: "seccion", sectionId: r.audience_section_id!, sectionName: r.section_name };
-  const base = {
+          ? { scope: "grade", stage: r.audience_stage!, grades: [r.audience_grade!] }
+          : { scope: "section", sections: [r.audience_section_id!] };
+  return {
     id: r.id,
+    date: r.starts_on,
+    ...(r.ends_on ? { end: r.ends_on } : {}),
+    ...(r.at_time ? { time: r.at_time.slice(0, 5) } : {}),
     kind: r.kind,
-    kindLabel: EVENT_KIND_LABEL[r.kind],
     title: r.title,
-    body: r.body,
-    time: r.at_time ? r.at_time.slice(0, 5) : null,
+    ...(r.body ? { body: r.body } : {}),
     audience,
-    source: r.source_page ? `${r.source} · p. ${r.source_page}` : r.source,
-    isExample: r.is_example,
+    source: sourceOf(r),
+    ...(r.is_example ? { example: true } : {}),
   };
-  return r.ends_on
-    ? { ...base, range: { from: r.starts_on, to: r.ends_on } }
-    : { ...base, date: r.starts_on };
 }
 
 const EVENT_COLUMNS = `e.id, e.kind, e.title, e.body, e.starts_on::text as starts_on,
   e.ends_on::text as ends_on, e.at_time::text as at_time, e.audience, e.audience_stage,
-  e.audience_grade, e.audience_section_id, s.name as section_name, e.source, e.source_page,
+  e.audience_grade, e.audience_section_id, s.name as section_name, e.created_by, e.source,
+  e.source_page,
   e.is_example`;
 
 /**

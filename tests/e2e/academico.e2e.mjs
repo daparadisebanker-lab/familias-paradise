@@ -74,7 +74,8 @@ await step(
     const page = family.page;
     await page.locator("h1", { hasText: "Lo que Valentina está aprendiendo" }).waitFor();
     const text = await page.locator("main").innerText();
-    assert.match(text, /Escala de ejemplo, pendiente de confirmar con el Reglamento Interno/i);
+    assert.match(text, /Escala de ejemplo, pendiente de confirmar con el colegio/i);
+    assert.doesNotMatch(text, /Reglamento Interno|Plan Anual de Trabajo|\bPEI\b/);
     assert.match(text, /Datos de ejemplo/i);
     assert.match(text, /Bienestar/);
     assert.match(text, /Trabajado en 2026/i);
@@ -140,6 +141,12 @@ await step(
   async () => {
     const other = await persona(browser, "Carmen Paredes", { viewport: PHONE });
     const [rosaCursor, otherCursor] = [await cursorOf(family.page), await cursorOf(other.page)];
+    // The family's calendar is open in another tab of the same session.
+    const calendar = await family.ctx.newPage();
+    watchErrors(calendar, errors);
+    await calendar.goto(`${BASE}/calendario`, { waitUntil: "networkidle" });
+    await calendar.locator("h1", { hasText: "Las fechas de" }).waitFor();
+    assert.doesNotMatch(await calendar.locator("main").innerText(), /Evaluación de lectura/);
     const diego = await persona(browser, "Prof. Diego R.", { viewport: DESKTOP });
     watchErrors(diego.page, errors);
     await diego.page.goto(`${BASE}/docente/avisos`);
@@ -173,6 +180,19 @@ await step(
       "studentId",
     ]);
     assert.ok(!JSON.stringify(changes).includes("lectura"), "the feed carries no content");
+    // The open calendar shows it without a reload, as Mateo's (3.º A), with who registered it.
+    const item = calendar.locator("main li", { hasText: "Evaluación de lectura · Mateo" }).first();
+    await item.waitFor({ timeout: 10_000 });
+    latencies.push([
+      "evento, save → family calendar updated",
+      Date.now() - saved,
+      Date.now() - started,
+    ]);
+    assert.match(await item.innerText(), /Registrado por Prof\.\sDiego\sR\./);
+    await calendar.locator("[data-live-refresh]", { hasText: "Recién actualizado" }).waitFor();
+    if (SHOTS)
+      await calendar.screenshot({ path: `${SHOTS}/calendario-familia.png`, fullPage: true });
+    await calendar.close();
     // The teacher's list shows it under «Lo que viene para la sección».
     await diego.page
       .locator("[data-section-events] li", { hasText: "Evaluación de lectura" })

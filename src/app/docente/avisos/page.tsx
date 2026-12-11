@@ -2,7 +2,8 @@ import { SectionPicker } from "@/components/academico/SectionPicker";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
 import { EmptyState, Eyebrow, Record, cn } from "@/components/ui";
 import { mySections } from "@/lib/academics/attendance";
-import { loadEvents, type CalendarEvent } from "@/lib/academics/events";
+import { loadEvents } from "@/lib/academics/events";
+import { eventSourceLine, EVENT_KIND_SHORT, type CalendarEvent } from "@/lib/calendar";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { formatSection, formatShortDate, limaDateKey } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
@@ -78,18 +79,17 @@ export default async function NoticesPage({
 }
 
 function EventRow({ event: e }: { event: CalendarEvent }) {
-  const when = e.range
-    ? `${formatShortDate(e.range.from)} al ${formatShortDate(e.range.to)}`
+  const when = e.end
+    ? `${formatShortDate(e.date)} al ${formatShortDate(e.end)}`
     : `${formatShortDate(e.date)}${e.time ? ` · ${e.time}` : ""}`;
   return (
     <li className="flex flex-col gap-1 border-t border-line py-4">
       <Record>
-        {e.kindLabel} · {when}
-        {e.isExample ? " · Fecha de ejemplo" : ""}
+        {EVENT_KIND_SHORT[e.kind]} · {when}
       </Record>
       <p className="m-0 text-16 font-semibold">{e.title}</p>
       {e.body ? <p className="m-0 text-muted">{e.body}</p> : null}
-      <Record>{e.source}</Record>
+      <Record>{eventSourceLine(e, "personal")}</Record>
     </li>
   );
 }

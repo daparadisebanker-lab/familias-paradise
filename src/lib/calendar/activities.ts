@@ -14,9 +14,11 @@ import type { SourceAudience } from "./types";
  * `actividad` event from its own source.
  *
  * The file's words are the school's; the screens follow the school's naming rules: stage
- * names Early Years · Global Primary · Global Secondary, the area «Global Perspectives» as
- * «Perspectivas globales», and the Cambridge English exams always with the exact BEST English
- * Centre sentence (Paradise is not an exam centre). Pure: no request, no database.
+ * names Early Years · Global Primary · Global Secondary; the area «Global Perspectives» is
+ * «Perspectivas globales» in Early Years and Global Primary, «GP - Social Sciences» in Global
+ * Secondary 1.º–2.º and «Business» in 3.º–5.º (`activitiesFor` names it per stage and grade);
+ * and the Cambridge English exams always with the exact BEST English Centre sentence
+ * (Paradise is not an exam centre). Pure: no request, no database.
  */
 
 const STAGE_KEYS = Object.fromEntries(STAGES.map((s) => [STAGE_ATTR[s], s])) as Record<
@@ -46,8 +48,13 @@ export interface SchoolActivity {
   /** Its number in the school's plan (1–14). */
   n: number;
   name: string;
-  /** The area, as the school's naming rules say it. */
+  /**
+   * The area, as the school's naming rules say it. For the Global Perspectives area this is
+   * the Early Years and Global Primary name; `activitiesFor` gives each stage its own.
+   */
   area: string;
+  /** The plan's «Global Perspectives» area, whose name changes by stage and grade. */
+  perspectives: boolean;
   /** How often it happens: «Una vez al año», «Un día a la semana», «Cada dos años». */
   frequency: string;
   /** True for «Una vez al año» (most of the list), so a compact list may leave it unsaid. */
@@ -91,6 +98,7 @@ export function parseActivities(raw: unknown): SchoolActivity[] {
         n: a.n,
         name: named?.name ?? a.name,
         area: AREA[a.area] ?? a.area,
+        perspectives: a.area === "Global Perspectives",
         frequency,
         yearly: frequency === FREQUENCY.Anual,
         stages: STAGES.filter((s) => a.stages.some((k) => STAGE_KEYS[k] === s)),
@@ -103,9 +111,27 @@ export function parseActivities(raw: unknown): SchoolActivity[] {
 /** Every activity of the 2027 plan, in the plan's order. */
 export const SCHOOL_ACTIVITIES: readonly SchoolActivity[] = parseActivities(plan);
 
-/** The activities of one stage, in the plan's order. */
-export function activitiesFor(stage: Stage): SchoolActivity[] {
-  return SCHOOL_ACTIVITIES.filter((a) => a.stages.includes(stage));
+/**
+ * The Global Perspectives area by stage and grade: «Perspectivas globales» in Early Years and
+ * Global Primary; in Global Secondary «GP - Social Sciences» in 1.º–2.º and «Business» in
+ * 3.º–5.º. Without grades (or with grades on both sides) Global Secondary names both.
+ */
+export function perspectivesArea(stage: Stage, grades: readonly number[] = []): string {
+  if (stage !== "global_secondary") return "Perspectivas globales";
+  const known = grades.filter((g) => g >= 1 && g <= 5);
+  if (known.length > 0 && known.every((g) => g <= 2)) return "GP - Social Sciences";
+  if (known.length > 0 && known.every((g) => g >= 3)) return "Business";
+  return "GP - Social Sciences (1.º–2.º) y Business (3.º–5.º)";
+}
+
+/**
+ * The activities of one stage, in the plan's order, each area named for that stage (and for
+ * the grades given: the grades of the family's children in that stage).
+ */
+export function activitiesFor(stage: Stage, grades: readonly number[] = []): SchoolActivity[] {
+  return SCHOOL_ACTIVITIES.filter((a) => a.stages.includes(stage)).map((a) =>
+    a.perspectives ? { ...a, area: perspectivesArea(stage, grades) } : a,
+  );
 }
 
 /**

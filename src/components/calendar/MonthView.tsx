@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
-import { eventTime, sourceLine } from "@/lib/calendar/events";
+import { eventSourceLine, eventTime } from "@/lib/calendar/events";
 import {
   addMonths,
   clampDay,
@@ -432,7 +432,12 @@ function EventRow({
           {time ? ` · ${time}` : null}
         </div>
         <p className="m-0 font-medium">{event.title}</p>
-        <Record>{sourceLine(event.source, audience)}</Record>
+        {event.body ? (
+          <p className="m-0 max-w-[60ch] text-14 leading-[1.45] text-pretty text-muted">
+            {event.body}
+          </p>
+        ) : null}
+        <Record>{eventSourceLine(event, audience)}</Record>
       </div>
     </li>
   );

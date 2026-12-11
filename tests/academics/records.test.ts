@@ -247,12 +247,15 @@ describe("school dates and notices", () => {
     expect(mine).toMatchObject({
       kind: "aviso",
       date: "2027-06-01",
-      audience: { kind: "seccion", sectionName: "3.º A" },
-      isExample: false,
+      audience: { scope: "section", sections: [sec3a.id] },
     });
-    expect(mine.source).toMatch(/^Registrado por /);
+    expect(mine.example).toBeUndefined();
+    expect(mine.source).toMatchObject({
+      kind: "registro",
+      line: expect.stringMatching(/^Registrado por /),
+    });
     const milagros = await loadEvents(db.actors.guardian("milagros_huaman"), { from: TODAY });
     expect(milagros.some((e) => e.id === id)).toBe(false);
-    expect(rosa.filter((e) => e.isExample).length).toBe(3);
+    expect(rosa.filter((e) => e.example).length).toBe(3);
   });
 });
