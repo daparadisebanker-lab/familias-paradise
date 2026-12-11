@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/components/ui";
 
 /**
  * The staff navigation, with the current page underlined and marked for readers. On a phone
- * it is one row that scrolls sideways (the current link is brought into view); from 600 px
- * it wraps onto a second line instead, so no link hides off screen. A client component only
- * because the area layout persists across navigations and cannot know the current path.
+ * it is one row that scrolls sideways (the current link is brought into view), and the edge
+ * where more links wait fades out (a mask, no colour), so the row says there is more; from
+ * 600 px it wraps onto a second line instead, so no link hides off screen. A client
+ * component because the area layout persists across navigations and cannot know the current
+ * path, and because only the browser knows whether the row overflows.
  */
 export function StaffNavLinks({
   items,
@@ -28,6 +30,38 @@ export function StaffNavLinks({
     .filter((i) => within(i.href) || i.also?.some(within))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
+  // Which edges have links beyond them: "start", "end", "both" or none.
+  const [more, setMore] = useState<"start" | "end" | "both" | undefined>(undefined);
+  useEffect(() => {
+    const ul = list.current;
+    if (!ul) return;
+    const measure = () => {
+      const max = ul.scrollWidth - ul.clientWidth;
+      const before = ul.scrollLeft > 1;
+      const after = ul.scrollLeft < max - 1;
+      setMore(
+        max <= 1
+          ? undefined
+          : before && after
+            ? "both"
+            : before
+              ? "start"
+              : after
+                ? "end"
+                : undefined,
+      );
+    };
+    const frame = requestAnimationFrame(measure);
+    const resize = new ResizeObserver(measure);
+    resize.observe(ul);
+    ul.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      ul.removeEventListener("scroll", measure);
+    };
+  }, []);
+
   useEffect(() => {
     const ul = list.current;
     const link = ul?.querySelector<HTMLElement>('[aria-current="page"]');
@@ -40,8 +74,14 @@ export function StaffNavLinks({
   return (
     <ul
       ref={list}
+      data-more={more}
       className={cn(
         "m-0 flex [scrollbar-width:none] list-none gap-x-6 overflow-x-auto p-0 text-14 font-medium whitespace-nowrap tablet:flex-wrap tablet:overflow-x-visible",
+        // The fading edge: 64 px of the row's own content, masked (no colour added).
+        "data-[more=end]:[mask-image:linear-gradient(to_right,#000_calc(100%-var(--s-64)),transparent)]",
+        "data-[more=start]:[mask-image:linear-gradient(to_left,#000_calc(100%-var(--s-64)),transparent)]",
+        "data-[more=both]:[mask-image:linear-gradient(to_right,transparent,#000_var(--s-64),#000_calc(100%-var(--s-64)),transparent)]",
+        "tablet:[mask-image:none]!",
         className,
       )}
     >

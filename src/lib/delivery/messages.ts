@@ -407,14 +407,14 @@ const EMAILS: { [K in TemplateName]: (v: Get<K>) => EmailParts } = {
   },
   informe_direccion: (v) => ({
     subject: `Resumen semanal · ${v("week")}`,
-    preheader: `Estudiantes con ventana: ${v("coverage")}.`,
+    preheader: `Estudiantes que recibieron su ventana: ${v("coverage")}.`,
     eyebrow: `Resumen semanal · ${v("week")}`,
     greeting: "Hola.",
     headline: "Así llegó la ventana de la semana a las familias.",
     lines: [
-      `Estudiantes con ventana: ${v("coverage")}.`,
-      `Ventanas abiertas antes del lunes: ${v("opened")}.`,
-      `Ventanas con respuesta de la familia: ${v("replied")}.`,
+      `Estudiantes que recibieron su ventana el viernes: ${v("coverage")}.`,
+      `Ventanas entregadas que la familia abrió antes del lunes: ${v("opened")}.`,
+      `Ventanas entregadas con respuesta de la familia, hasta hoy: ${v("replied")}.`,
       `Estudiantes con dos semanas seguidas o más sin ventana: ${v("equity")}.`,
     ],
     action: { label: "Abrir el tablero", url: safeUrl(v("url")) },

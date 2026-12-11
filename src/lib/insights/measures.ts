@@ -1,23 +1,22 @@
 /**
- * Pure arithmetic for the leadership insights (spec §14). No targets and no judgement: the
- * school sets targets after four weeks of real data, so these functions only count and
- * divide, and say when there is nothing to divide.
+ * Pure arithmetic for the leadership insights (spec §14). No targets, no judgement and no
+ * rates: the school asked to read whole numbers ("88 de 153 familias"), so a measure is a
+ * count and the whole it is counted out of, and these functions say when there is no whole.
  */
 export interface Share {
+  /** How many were counted ("88"). */
   n: number;
+  /** Out of how many ("135"): zero when there was nothing to count. */
   of: number;
-  /** Whole percent, or null when the denominator is zero (no data, not 0 %). */
-  pct: number | null;
 }
 
 export function share(n: number, of: number): Share {
-  return { n, of, pct: of > 0 ? Math.round((n / of) * 100) : null };
+  return { n, of };
 }
 
-/** "93 %" (es-PE writes a space before the sign), or "—" with no data. */
-export function formatPct(s: Share | number | null): string {
-  const pct = typeof s === "number" || s === null ? s : s.pct;
-  return pct === null ? "—" : `${pct} %`;
+/** "88 de 135", or "—" when there is no whole to count out of (no data, not zero). */
+export function formatShare(s: Share): string {
+  return s.of > 0 ? `${s.n} de ${s.of}` : "—";
 }
 
 /** Weeks needed before targets are discussed (spec §14). */

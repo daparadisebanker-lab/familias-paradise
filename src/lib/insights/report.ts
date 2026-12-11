@@ -7,7 +7,7 @@ import type { Messenger } from "@/lib/ports/messenger";
 import { lastDeliveredWeek } from "@/lib/student/week";
 
 import { loadDashboard } from "./dashboard";
-import { formatPct } from "./measures";
+import { formatShare } from "./measures";
 
 /**
  * E12-04: Monday summary of last Friday's week to leadership and coordination, by e-mail
@@ -66,9 +66,9 @@ export async function sendLeadershipReport(deps: {
           template: "informe_direccion",
           variables: {
             week: formatWeekLabel(d.week),
-            coverage: `${d.coverage.n} de ${d.coverage.of}`,
-            opened: formatPct(d.openedBeforeMonday),
-            replied: String(d.replied.n),
+            coverage: formatShare(d.coverage),
+            opened: formatShare(d.openedBeforeMonday),
+            replied: formatShare(d.replied),
             equity: String(d.equityTotal),
             url: `${env().APP_URL}/direccion?semana=${d.week.number}`,
           },

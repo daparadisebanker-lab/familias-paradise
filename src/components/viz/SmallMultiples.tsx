@@ -19,7 +19,10 @@ export interface Series {
   label: string;
   /** Counts by week (weeks with no row count as 0; weeks after `today` are never drawn). */
   values: WeekCount[];
-  /** Optional whole per week (enrolled): drawn as a pale column behind each bar. */
+  /**
+   * Optional whole per week (enrolled, or the windows delivered): drawn as a pale column
+   * behind each bar, and written beside the shown week's count («88 de 135»).
+   */
   of?: WeekCount[];
 }
 
@@ -83,6 +86,7 @@ export function SmallMultiples({
         const max =
           scale === "shared" ? sharedMax : scaleMax([...values, ...(of ?? [])].map((v) => v ?? 0));
         const now = ci >= 0 ? values[ci] : null;
+        const whole = ci >= 0 && of ? of[ci] : null;
         return (
           <div key={s.key} aria-hidden="true" className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-4">
@@ -92,7 +96,12 @@ export function SmallMultiples({
                   <span className="font-mono text-11 tracking-[0.06em] text-muted uppercase">
                     {weeks[ci]!.label}
                   </span>
-                  <span className="text-16 font-semibold tabular-nums">{now}</span>
+                  <span className="text-16 font-semibold tabular-nums">
+                    {now}
+                    {whole !== null && whole !== undefined && whole > 0 ? (
+                      <span className="text-14 font-medium text-muted"> de {whole}</span>
+                    ) : null}
+                  </span>
                 </span>
               ) : null}
             </div>

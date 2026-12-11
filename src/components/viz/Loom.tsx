@@ -290,6 +290,8 @@ export function Loom({
                           href={cell.href}
                           prefetch={false}
                           aria-label={`${r.label} · ${name}`}
+                          // A share square's numbers on hover too: the square alone is a fill.
+                          title={cell.kind === "share" ? `${r.label} · ${name}` : undefined}
                           className="fp-loom-cell"
                         >
                           <Mark cell={cell} />
