@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { STAFF_GUTTER } from "@/components/shell/StaffShell";
+import { STAFF_GUTTER } from "@/components/shell/staff-row";
 import { Button, ButtonLink, ErrorState, cn } from "@/components/ui";
 
 /**
