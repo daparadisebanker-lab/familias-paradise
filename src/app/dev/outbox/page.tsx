@@ -54,8 +54,9 @@ export default async function Outbox({
   );
   return (
     <Page>
-      <main className="flex flex-col gap-8 py-12 lg:gap-12">
-        <div className="flex max-w-[720px] flex-col gap-4">
+      {/* Each message stays a direct child section of main: the e2e outbox reader expects it. */}
+      <main className="grid min-w-0 grid-cols-1 content-start gap-x-12 gap-y-12 py-12 lg:grid-cols-2">
+        <div className="flex max-w-[720px] flex-col gap-4 lg:col-span-2">
           <Eyebrow as="h1">Bandeja de prueba · nada sale de este equipo</Eyebrow>
           <p className="m-0 text-muted">
             Cada mensaje se muestra como lo vería la familia. Los enlaces abren en este equipo.
@@ -79,15 +80,13 @@ export default async function Outbox({
           ) : null}
         </div>
         {rows.length === 0 ? (
-          <p className="m-0 text-muted">
+          <p className="m-0 text-muted lg:col-span-2">
             Todavía no hay mensajes. Pida un código en «Entrar» o envíe las ventanas aprobadas.
           </p>
         ) : null}
-        <div className="gap-y-12 grid min-w-0 grid-cols-1 gap-x-12 lg:grid-cols-2">
-          {rows.map((r) => (
-            <Message key={r.id} row={r} />
-          ))}
-        </div>
+        {rows.map((r) => (
+          <Message key={r.id} row={r} />
+        ))}
       </main>
     </Page>
   );
