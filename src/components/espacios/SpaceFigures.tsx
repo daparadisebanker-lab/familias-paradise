@@ -272,12 +272,14 @@ function Ascend({
   return (
     <div className="flex h-full items-end gap-1">
       {steps.map((s, i) => {
-        const height = { "--h": `${((i + 1) / steps.length) * 100}%` } as CSSProperties;
+        // The steps climb within the room the labels leave (up to two lines of 11 px).
+        const height = { "--f": `${(i + 1) / steps.length}` } as CSSProperties;
         return (
           <div key={s.label} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
             <span
               className={cn(
-                "block truncate font-mono text-11 leading-none tracking-[0.06em] uppercase",
+                // Wraps rather than cuts: «Decide y postula» takes two lines on a phone.
+                "block font-mono text-11 leading-[1.15] tracking-[0.06em] break-words uppercase",
                 s.state === "actual" && "font-medium",
               )}
             >
@@ -286,7 +288,7 @@ function Ascend({
             <span
               style={height}
               className={cn(
-                "block h-[max(8px,calc(var(--h)-16px))] w-full rounded-sm",
+                "block h-[max(6px,calc((100%_-_30px)*var(--f)))] w-full shrink-0 rounded-sm",
                 !active || s.state === "pendiente"
                   ? "border border-dotted border-current"
                   : s.state === "hecho"

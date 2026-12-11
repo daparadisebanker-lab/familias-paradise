@@ -5,6 +5,8 @@ import {
   type SpacePanelData,
 } from "@/lib/family/spaces/types";
 import type { DayMark, SpaceFigure } from "@/lib/family/spaces/types";
+import { activitiesFor, activitySourceLine } from "@/lib/calendar/activities";
+import { numberWord } from "@/lib/format";
 
 /**
  * Fictional panels for the gallery: every space in every state it can take, with the words
@@ -21,6 +23,15 @@ const MAY: (DayMark | null)[][] = [
   [P("presente"), P("presente"), P("presente"), P("sin_registro"), P("por_venir")],
   [P("por_venir"), null, null, null, null],
 ];
+
+/** The same month with every school day so far recorded present. */
+const MAY_FULL: (DayMark | null)[][] = MAY.map((week) =>
+  week.map((d) => (d === "tardanza" || d === "falta" || d === "sin_registro" ? "presente" : d)),
+);
+
+/** The year's activities of a Global Primary 4.º student (undated, decision 3). */
+const GP_COUNT = activitiesFor("global_primary", [4]).length;
+const GP_ACTIVITIES = numberWord(GP_COUNT, true);
 
 const LANES = (shared: ("ser" | "oficio" | "caracter" | "contribucion")[]): SpaceFigure => ({
   kind: "metas",
@@ -50,21 +61,21 @@ export const GALLERY: GallerySpace[] = [
     title: "Bienestar",
     panels: [
       {
-        note: "Al día: todos los días registrados",
+        note: "Al día: todos los días registrados, sin faltas",
         panel: {
           ...base("bienestar", "Bienestar", `/bienestar/${ID}`),
-          state: { kind: "al_dia", label: "Al día" },
-          sentence: "Asistió dieciocho días de mayo, faltó un día y llegó tarde una vez.",
+          state: { kind: "al_dia", label: "Registro al día" },
+          sentence: "Asistió diecinueve días de mayo, sin faltas.",
           source: "Registro de asistencia · Mié 26 may",
-          figure: { kind: "asistencia", weeks: MAY },
+          figure: { kind: "asistencia", weeks: MAY_FULL },
         },
       },
       {
-        note: "Días sin registro (del colegio, no de la familia)",
+        note: "Una falta, y un día que el colegio todavía no registra (no lo debe la familia)",
         panel: {
           ...base("bienestar", "Bienestar", `/bienestar/${ID}`),
           state: { kind: "en_curso", label: "Un día sin registro" },
-          sentence: "Asistió dieciocho días de mayo, sin faltas.",
+          sentence: "Asistió dieciocho días de mayo y faltó un día.",
           source: "Registro de asistencia · Mar 25 may",
           figure: { kind: "asistencia", weeks: MAY },
         },
@@ -74,8 +85,8 @@ export const GALLERY: GallerySpace[] = [
         panel: {
           ...base("bienestar", "Bienestar", `/bienestar/${ID}`),
           state: { kind: "sin_registros", label: "Todavía sin registros" },
-          sentence: "Todavía no hay asistencia registrada de Valentina este mes.",
-          source: "Registro de asistencia",
+          sentence: "Todavía no hay asistencia registrada en mayo.",
+          source: "Registro de asistencia · mayo",
           figure: emptyFigure("bienestar"),
         },
       },
@@ -126,8 +137,8 @@ export const GALLERY: GallerySpace[] = [
         panel: {
           ...base("aprendizajes", "Aprendizajes", `/aprendizajes/${ID}`),
           state: { kind: "sin_registros", label: "Todavía sin registros" },
-          sentence: "Todavía no hay evidencias de Valentina en el II bimestre.",
-          source: "Registros de sus docentes",
+          sentence: "Todavía no hay evidencias registradas en el II bimestre.",
+          source: "Registro de aprendizajes · II bimestre",
           figure: emptyFigure("aprendizajes"),
         },
       },
@@ -142,7 +153,7 @@ export const GALLERY: GallerySpace[] = [
           ...base("mapa", "Mapa Personal", `/mapa/${ID}`),
           state: { kind: "al_dia", label: "Lo decide Valentina" },
           sentence: "Valentina comparte dos metas con ustedes: Ser y Oficio.",
-          source: "Lo que Valentina comparte · al Jue 27 may · Momento Sem 12 · 21 may",
+          source: "Metas que Valentina comparte · al Jue 27 may",
           figure: LANES(["ser", "oficio"]),
         },
       },
@@ -152,7 +163,7 @@ export const GALLERY: GallerySpace[] = [
           ...base("mapa", "Mi camino", `/mapa/${ID}`),
           state: { kind: "al_dia", label: "Lo decide Thiago" },
           sentence: "Thiago comparte una meta con ustedes: Ser.",
-          source: "Lo que Thiago comparte · al Jue 27 may",
+          source: "Metas que Thiago comparte · al Jue 27 may",
           figure: LANES(["ser"]),
         },
       },
@@ -162,7 +173,7 @@ export const GALLERY: GallerySpace[] = [
           ...base("mapa", "Mapa Personal", `/mapa/${ID}`),
           state: { kind: "sin_registros", label: "Lo decide Valentina" },
           sentence: "Valentina todavía no comparte metas con ustedes.",
-          source: "Lo que Valentina comparte · al Jue 27 may",
+          source: "Lo que Valentina decide compartir · al Jue 27 may",
           figure: emptyFigure("mapa"),
         },
       },
@@ -321,7 +332,7 @@ export const GALLERY: GallerySpace[] = [
           state: { kind: "en_curso", label: "Práctica de mayo" },
           sentence:
             "El último Momento de Valentina trae la práctica de mayo: «Preguntar y esperar».",
-          source: "Ruta de familias · Momento del Vie 21 may",
+          source: "Práctica de ejemplo · Momento del Vie 21 may",
           figure: {
             kind: "meses",
             months: MONTHS.map((label, i) => ({
@@ -353,7 +364,7 @@ export const GALLERY: GallerySpace[] = [
           state: { kind: "por_venir", label: "Por venir en junio" },
           sentence: "Reunión de aula con las familias, jueves 3 de junio.",
           source: "Registrado por Prof. Lucía M. · Fecha de ejemplo",
-          figure: { kind: "fecha", date: "2027-06-03", activities: 12 },
+          figure: { kind: "fecha", date: "2027-06-03", activities: GP_COUNT },
         },
       },
       {
@@ -361,9 +372,9 @@ export const GALLERY: GallerySpace[] = [
         panel: {
           ...base("comunidad", "Comunidad", `/comunidad?hijo=${ID}`),
           state: { kind: "sin_registros", label: "Sin fechas todavía" },
-          sentence: "Las actividades del colegio en Global Primary este año, todavía sin fecha.",
-          source: "Plan de actividades del colegio 2027",
-          figure: { kind: "fecha", date: null, activities: 12 },
+          sentence: `${GP_ACTIVITIES} actividades del colegio en Global Primary este año, todavía sin fecha.`,
+          source: activitySourceLine("familia"),
+          figure: { kind: "fecha", date: null, activities: GP_COUNT },
         },
       },
     ],
@@ -373,10 +384,16 @@ export const GALLERY: GallerySpace[] = [
 /** A panel whose loader failed. */
 export const UNAVAILABLE = unavailablePanel("aprendizajes", { id: ID, stage: "global_primary" });
 
-/** One full set of eight, in Inicio's order (the first panel of each space). */
-export const INICIO_SET: SpacePanelData[] = SPACE_KEYS.map(
-  (key) => GALLERY.find((g) => g.panels[0]!.panel.key === key)!.panels[0]!.panel,
-);
+/**
+ * One full set of eight for one child, Valentina (Global Primary), in Inicio's order: the
+ * first panel of each space, except Futuro, where hers is the one before Global Secondary.
+ */
+export const INICIO_SET: SpacePanelData[] = SPACE_KEYS.map((key) => {
+  const panels = GALLERY.find((g) => g.panels[0]!.panel.key === key)!.panels;
+  return key === "futuro"
+    ? panels.find((p) => p.panel.state.kind === "por_venir")!.panel
+    : panels[0]!.panel;
+});
 
 export const CHILDREN = [
   { id: "a", firstName: "Valentina", stage: "global_primary" as const },

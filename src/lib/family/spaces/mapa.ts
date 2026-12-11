@@ -129,7 +129,7 @@ export async function loadFamilyMapa(
 /**
  * The panel from the shared goals. Pure (unit tested). A goal carries no date the family
  * can rely on (the student shares and stops sharing at any time), so the sentence is dated
- * as of today, and by the newest Momento that spoke of a shared goal when there is one.
+ * as of today; the Momentos that spoke of a goal are drawn as marks on its lane.
  */
 export function mapaPanel(m: FamilyMapa, now: Date): SpacePanelData {
   const { child, goals } = m;
@@ -137,7 +137,6 @@ export function mapaPanel(m: FamilyMapa, now: Date): SpacePanelData {
   const n = goals.length;
   const total = Math.max(1, m.weeks.length);
   const place = (week: number) => (week - 0.5) / total;
-  const spoke = goals.flatMap((g) => g.momentos).sort((a, b) => b.week - a.week)[0];
   return {
     key: "mapa",
     name: m.name,
@@ -150,9 +149,10 @@ export function mapaPanel(m: FamilyMapa, now: Date): SpacePanelData {
       n === 0
         ? `${name} todavía no comparte metas con ustedes.`
         : `${name} comparte ${numberWord(n)} ${n === 1 ? "meta" : "metas"} con ustedes: ${joinWords(goals.map((g) => PDP_LABEL[g.question]))}.`,
-    source: spoke
-      ? `Lo que ${name} comparte · al ${formatShortDate(now)} · Momento ${spoke.label}`
-      : `Lo que ${name} comparte · al ${formatShortDate(now)}`,
+    source:
+      n === 0
+        ? `Lo que ${name} decide compartir · al ${formatShortDate(now)}`
+        : `Metas que ${name} comparte · al ${formatShortDate(now)}`,
     figure: {
       kind: "metas",
       lanes: ORDER.map((question) => {

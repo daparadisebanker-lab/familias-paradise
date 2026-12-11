@@ -151,7 +151,7 @@ function Turn({ turn, tutor, first }: { turn: ThreadTurn; tutor: string; first: 
         <Link
           href={`/ventana/${turn.id}`}
           prefetch={false}
-          className="font-voice text-24 leading-[1.2] font-semibold underline decoration-line decoration-1 underline-offset-[6px] transition-state hover:decoration-current"
+          className="flex min-h-[44px] items-center font-voice text-24 leading-[1.2] font-semibold underline decoration-line decoration-1 underline-offset-[6px] transition-state hover:decoration-current"
         >
           {turn.moment}
         </Link>

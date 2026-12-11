@@ -159,7 +159,8 @@ export function attendanceState(month: AttendanceMonth): SpaceState {
   const recorded = month.days.some((d) => d.recordedAt);
   if (!recorded) return { kind: "sin_registros", label: "Todavía sin registros" };
   const missing = month.counts.sin_registro;
-  if (missing === 0) return { kind: "al_dia", label: "Al día" };
+  // «Registro al día», not «Al día»: the state speaks of the record, never of the child.
+  if (missing === 0) return { kind: "al_dia", label: "Registro al día" };
   // Days the school has not recorded yet: the record is in course, nothing the family owes.
   return {
     kind: "en_curso",

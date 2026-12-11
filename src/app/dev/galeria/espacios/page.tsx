@@ -85,9 +85,9 @@ export default function SpacesGallery() {
 
         <Specimen
           title="Inicio · teléfono, 390 px"
-          use="Una columna, bloques de al menos 160 px. Global Secondary: el tono de la etapa cambia con el hijo elegido."
+          use="Una columna, bloques de al menos 160 px, en el mismo ritmo de superficies. El tono es el de la etapa del hijo elegido."
         >
-          <div data-stage="global-secondary" className="w-full max-w-[390px] bg-ground">
+          <div data-stage="global-primary" className="w-full max-w-[390px] bg-ground">
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {INICIO_SET.map((p) => (
                 <li key={p.key} className="flex flex-col">

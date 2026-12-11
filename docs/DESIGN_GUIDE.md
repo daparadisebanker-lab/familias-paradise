@@ -292,10 +292,10 @@ On a family's Inicio, below the week's Momento and the next Momento's date, the 
 | `pendiente` | Outlined square, 2 px | «Pendiente de su respuesta» (only for something the family owes) |
 | `por_venir` | Dotted square | «Por venir en junio», «Llega en Global Secondary» |
 | `en_curso` | Half-filled square | «Semana 3 de 10», «Respuesta enviada», «Un día sin registro» |
-| `al_dia` | Short rule | «Al día», «Lo decide Valentina» |
+| `al_dia` | Short rule | «Al día», «Registro al día» (Bienestar: the record, never the child), «Lo decide Valentina» |
 | `sin_registros` | Dashed rule, softer ink | «Todavía sin registros», «No disponible ahora» |
 
-**The live-sentence rule.** Every panel says one thing about this child, written from rows read as the guardian, with the date and the source of those rows under it («Asistió dieciocho días de mayo, sin faltas.» · «Registro de asistencia · Mié 26 may»). No sentence is invented, averaged or predicted; a count is said in words; when there is nothing yet the sentence says so plainly («Valentina todavía no comparte metas con ustedes.»). A loader that fails gives its panel «No disponible ahora» and the panel stays a way in.
+**The live-sentence rule.** Every panel says one thing about this child, written from rows read as the guardian, with the date and the source of those rows under it («Asistió dieciocho días de mayo, sin faltas.» · «Registro de asistencia · Mié 26 may»). No sentence is invented, averaged or predicted; a count is said in words; when there is nothing yet the sentence says so plainly («Valentina todavía no comparte metas con ustedes.»). A source that rests on example data says so in the same line («Bimestres de ejemplo», «Fecha de ejemplo», «Práctica de ejemplo»). A loader that fails gives its panel «No disponible ahora» and the panel stays a way in.
 
 **Pages.** Each space page opens with the child's stage tint behind an eyebrow and a serif title, keeps «Inicio» one tap away, refreshes itself where rows can change (`LiveRefresh`), and ends with the spaces nav (`SpacesNav`: the eight spaces of the child, the current one marked) so a family moves between spaces without going back. Loading skeletons follow each layout (`SpacePanelSkeleton`, `SpacePageSkeleton`).
 

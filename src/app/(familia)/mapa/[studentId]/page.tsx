@@ -56,7 +56,7 @@ export default async function MapaRoute({ params }: { params: Promise<{ studentI
         </p>
       }
       records={[
-        `Lo que ${name} comparte · al ${formatShortDate(now)}`,
+        `Metas que ${name} comparte · al ${formatShortDate(now)}`,
         "Datos de ejemplo: estudiantes y registros ficticios",
       ]}
       bar={`${child.schoolYear} · ${formatSection(child.sectionName)}`}
@@ -87,7 +87,7 @@ export default async function MapaRoute({ params }: { params: Promise<{ studentI
           <Figure
             eyebrow={mapa.name}
             caption={`${capital(n)} ${n === 1 ? "meta" : "metas"} que ${name} comparte con su familia, con los Momentos que hablaron de cada una.`}
-            source={`Lo que ${name} comparte · al ${formatShortDate(now)}`}
+            source={`Metas que ${name} comparte · al ${formatShortDate(now)}`}
             surface="paper"
           >
             <div className="flex flex-col gap-8">

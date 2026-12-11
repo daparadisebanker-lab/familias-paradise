@@ -176,10 +176,12 @@ export function rutaPanel(view: RutaView, rc: RutaChild): SpacePanelData {
     sentence: linked
       ? `El último Momento de ${child.firstName} trae la práctica de ${shownMonth}: «${shown.title}».`
       : `La práctica de ${shownMonth} para su familia: «${shown.title}».`,
+    // The practices are the seed's examples until the school's programme arrives
+    // (docs/PENDING_SOURCES.md, «Espacios»): the panel says so, as the page does.
     source:
       linked && latest
-        ? `Ruta de familias · Momento del ${formatShortDate(latest.day)}`
-        : `Ruta de familias · ${view.schoolYear ?? ""}`.trim(),
+        ? `Práctica de ejemplo · Momento del ${formatShortDate(latest.day)}`
+        : `Práctica de ejemplo · Ruta de familias ${view.schoolYear ?? ""}`.trim(),
   };
 }
 

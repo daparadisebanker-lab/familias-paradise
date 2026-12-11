@@ -87,22 +87,20 @@ export default async function FuturoRoute({ params }: { params: Promise<{ studen
         title="Lo que ya lo prepara"
         lede={
           <p className="m-0">
-            Antes de Global Secondary, {name} ya empieza a pensar en qué se está volviendo bueno y a
-            quién sirve lo que hace.
+            Antes de Global Secondary, {name} ya trabaja las cuatro preguntas de{" "}
+            {child.stage === "early_years" ? "Mi camino" : "su Mapa Personal"}: Ser, Oficio,
+            Carácter y Contribución.
           </p>
         }
       >
-        <p className="m-0">
-          Esas preguntas viven en{" "}
-          <Link
-            href={spaceHref("mapa", child.id, child.stage)}
-            prefetch={false}
-            className="font-medium underline underline-offset-4 transition-state hover:text-stage-deep"
-          >
-            {child.stage === "early_years" ? "Mi camino" : "el Mapa Personal"} de {name}
-          </Link>
-          , con las metas que decide compartir con ustedes.
-        </p>
+        <p className="m-0">Ahí están las metas que {name} decide compartir con ustedes.</p>
+        <Link
+          href={spaceHref("mapa", child.id, child.stage)}
+          prefetch={false}
+          className="inline-flex min-h-[44px] items-center self-start font-medium underline underline-offset-4 transition-state hover:text-stage-deep"
+        >
+          Ver {child.stage === "early_years" ? "Mi camino" : "el Mapa Personal"} de {name}
+        </Link>
       </SpaceSection>
     </SpaceFrame>
   );

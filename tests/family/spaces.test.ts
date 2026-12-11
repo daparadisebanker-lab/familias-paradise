@@ -48,6 +48,8 @@ describe("the eight panels on Inicio (Rosa Torres)", () => {
     const by = Object.fromEntries(panels.map((p) => [p.key, p]));
     expect(by.bienestar!.sentence).toBe("Asistió dieciocho días de mayo, sin faltas.");
     expect(by.bienestar!.source).toMatch(/^Registro de asistencia · /);
+    // The state speaks of the record, never of the child.
+    expect(by.bienestar!.state).toEqual({ kind: "al_dia", label: "Registro al día" });
     expect(by.mapa!.sentence).toBe("Valentina comparte dos metas con ustedes: Ser y Oficio.");
     expect(by.futuro!.state.kind).toBe("por_venir");
     expect(by.futuro!.href).toBe(`/futuro/${V()}`);
@@ -55,6 +57,9 @@ describe("the eight panels on Inicio (Rosa Torres)", () => {
     expect(by.comunidad!.state).toEqual({ kind: "por_venir", label: "Por venir en junio" });
     expect(by.resumen!.state).toEqual({ kind: "en_curso", label: "Semana 3 de 10" });
     expect(by.ruta!.sentence).toMatch(/«Preguntar y esperar»/);
+    // The practices are the seed's examples until the school's programme arrives.
+    expect(by.ruta!.source).toMatch(/^Práctica de ejemplo · Momento del /);
+    expect(by.mapa!.source).toMatch(/^Metas que Valentina comparte · al /);
   });
 
   it("opens Paradise Ascend from Mateo's Futuro, and names Thiago's map «Mi camino»", async () => {
@@ -159,6 +164,7 @@ describe("the Mapa Personal a family reads", () => {
     );
     expect(p.sentence).toBe("Ana todavía no comparte metas con ustedes.");
     expect(p.state).toEqual({ kind: "sin_registros", label: "Lo decide Ana" });
+    expect(p.source).toMatch(/^Lo que Ana decide compartir · al /);
   });
 });
 
@@ -246,7 +252,10 @@ describe("pure sentences", () => {
   });
 
   it("attendance state: al día, days the school has not recorded, nothing yet", () => {
-    expect(attendanceState(month({ presente: 3 })).kind).toBe("al_dia");
+    expect(attendanceState(month({ presente: 3 }))).toEqual({
+      kind: "al_dia",
+      label: "Registro al día",
+    });
     expect(attendanceState(month({ presente: 3, sin_registro: 2 }))).toEqual({
       kind: "en_curso",
       label: "Dos días sin registro",
