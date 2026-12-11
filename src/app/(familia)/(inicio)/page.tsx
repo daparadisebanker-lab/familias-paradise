@@ -3,9 +3,10 @@ import { z } from "zod";
 
 import { ActivityStrip } from "@/components/calendar";
 import { DoorPage, StageDoors } from "@/components/stage";
-import { Eyebrow, Page, PageFooter, Record, TextLink, TopBar } from "@/components/ui";
+import { Eyebrow, Page, PageFooter, TextLink, TopBar } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
-import { Greeting, NextMomentoDay } from "@/components/vivo";
+import { STAGE_ATTR } from "@/lib/domain/enums";
+import { Greeting, MessageCard, NextMomentoDay } from "@/components/vivo";
 import { gradeOfSection } from "@/lib/calendar";
 import { activitiesFor } from "@/lib/calendar/activities";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
@@ -116,34 +117,42 @@ export default async function FamilyHome({
                 <Eyebrow as="h2" tone="on-night">
                   {thisWeek.length === 1 ? "Para la cena" : "Para la cena, una por cada uno"}
                 </Eyebrow>
-                <div
+                {/* One message card per child (the «vivo» kit's component 7): the child's
+                    stage tint, the question or the home task, one action: the Momento. */}
+                <ul
                   className={cn(
-                    "flex flex-col gap-6",
-                    thisWeek.length === 2 && "lg:grid lg:grid-cols-2 lg:gap-12",
-                    thisWeek.length > 2 && "lg:grid lg:grid-cols-3 lg:gap-12",
+                    "m-0 grid list-none grid-cols-1 gap-2 p-0",
+                    thisWeek.length > 1 && "lg:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]",
                   )}
                 >
                   {thisWeek.map((c) => {
                     // A question is said (italic, «»); an Early Years home task is asserted.
                     const task = c.window!.variant === "early_years";
                     return (
-                      <div key={c.student.id} className="flex flex-col gap-2">
-                        {thisWeek.length > 1 ? (
-                          <Record tone="on-night">{c.student.firstName}</Record>
-                        ) : null}
-                        <p
-                          className={
-                            task
-                              ? "m-0 font-voice text-30 leading-[1.15] font-medium tracking-[-0.01em]"
-                              : "hang-quote m-0 font-voice text-30 leading-[1.15] font-medium tracking-[-0.01em] italic"
-                          }
+                      <li
+                        key={c.student.id}
+                        data-stage={STAGE_ATTR[c.student.stage]}
+                        className="flex min-w-0"
+                      >
+                        <MessageCard
+                          className="flex-1"
+                          from={c.student.firstName}
+                          action={{
+                            href: `/ventana/${c.window!.id}`,
+                            label: `Ver el Momento de ${c.student.firstName}`,
+                          }}
+                          data-dinner={c.student.id}
                         >
-                          {task ? c.window!.question : `«${c.window!.question}»`}
-                        </p>
-                      </div>
+                          {task ? (
+                            c.window!.question
+                          ) : (
+                            <span className="italic">«{c.window!.question}»</span>
+                          )}
+                        </MessageCard>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               </section>
             ) : null}
 
