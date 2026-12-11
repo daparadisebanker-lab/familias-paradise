@@ -4,7 +4,7 @@ import { SectionSwitch } from "@/components/docente/SectionSwitch";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
 import { StageIcon } from "@/components/stage/icons/StageIcon";
 import { EmptyState, cn } from "@/components/ui";
-import { WeekRail, type RailEvent } from "@/components/vivo";
+import { WeekRail, railEvent, type RailEvent } from "@/components/vivo";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { formatDateTime, formatLongDate, formatTime, limaDateKey, numberWord } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
@@ -226,12 +226,7 @@ function railEvents(data: Awaited<ReturnType<typeof loadWeekHome>>): RailEvent[]
   });
   const n = data.next;
   if (n && n.date >= data.today && n.date <= addDaysKey(data.today, 6)) {
-    out.push({
-      day: n.date,
-      at: `${n.date}T${n.time ?? "12:00"}:00-05:00`,
-      when: n.time ? `${n.date.slice(8)} · ${n.time}` : `${Number(n.date.slice(8))} · sin hora`,
-      text: n.title,
-    });
+    out.push(railEvent(n.date, n.time, n.title));
   }
   return out;
 }

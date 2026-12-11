@@ -3,11 +3,13 @@ import Link from "next/link";
 import { ActivityList, Agenda, MonthView } from "@/components/calendar";
 import { LiveRefresh } from "@/components/live/LiveRefresh";
 import { BackArrow, EmptyState, Eyebrow, Page } from "@/components/ui";
+import { WeekRail, railEvent, schoolDays } from "@/components/vivo/time";
 import { activitiesFor } from "@/lib/calendar/activities";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { STAGE_ATTR } from "@/lib/domain/enums";
+import type { CalendarEvent } from "@/lib/calendar/types";
 import { loadFamilyCalendar } from "@/lib/family/calendar";
-import { limaDateKey, tieShortWords } from "@/lib/format";
+import { formatTime, limaDateKey, tieShortWords } from "@/lib/format";
 import { clockOffsetMs } from "@/lib/live/offset";
 import { requestClock } from "@/lib/request-clock";
 
@@ -59,17 +61,32 @@ export default async function FamilyCalendarRoute() {
         </Link>
       </header>
       <main className="flex flex-1 flex-col gap-12 pb-16 lg:gap-16">
-        <div className="flex flex-col gap-4 pt-6 lg:pt-12">
-          <Eyebrow>Calendario · {today.slice(0, 4)}</Eyebrow>
-          <h1 className="m-0 max-w-[18ch] font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-60">
-            {names.length === 0 ? "Calendario" : `Las fechas de ${joinNames(names)}`}
-          </h1>
-          <p className="m-0 max-w-[56ch] text-muted lg:text-20 lg:leading-[1.4]">
-            {tieShortWords(
-              "Cada fecha dice de dónde viene. Los avisos de la sección llegan aquí apenas el colegio los registra.",
-            )}
-          </p>
-          <LiveRefresh kinds={["evento"]} offsetMs={clockOffsetMs(now)} className="min-h-[20px]" />
+        <div className="fp-v-split pt-6 lg:pt-12">
+          <div className="flex flex-col gap-4">
+            <Eyebrow>Calendario · {today.slice(0, 4)}</Eyebrow>
+            <h1 className="m-0 max-w-[18ch] font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-60">
+              {names.length === 0 ? "Calendario" : `Las fechas de ${joinNames(names)}`}
+            </h1>
+            <p className="m-0 max-w-[56ch] text-muted lg:text-20 lg:leading-[1.4]">
+              {tieShortWords(
+                "Cada fecha dice de dónde viene. Los avisos de la sección llegan aquí apenas el colegio los registra.",
+              )}
+            </p>
+            <LiveRefresh
+              kinds={["evento"]}
+              offsetMs={clockOffsetMs(now)}
+              className="min-h-[20px]"
+            />
+          </div>
+          {calendar && children.length > 0 ? (
+            <WeekRail
+              label="Esta semana"
+              today={today}
+              nowAt={now.toISOString()}
+              nowLabel={formatTime(now)}
+              events={thisWeek(calendar.events, today)}
+            />
+          ) : null}
         </div>
 
         {!calendar || children.length === 0 ? (
@@ -110,4 +127,17 @@ export default async function FamilyCalendarRoute() {
 function joinNames(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? "";
   return `${names.slice(0, -1).join(", ")} y ${names.at(-1)}`;
+}
+
+/**
+ * The week rail's dates (the «vivo» kit's component 4): what falls on this school week's days,
+ * each on its first day inside the week, with its own time when it has one.
+ */
+function thisWeek(events: readonly CalendarEvent[], today: string) {
+  const days = schoolDays(today);
+  const first = days[0]!;
+  const last = days[days.length - 1]!;
+  return events
+    .filter((e) => e.date <= last && (e.end ?? e.date) >= first)
+    .map((e) => railEvent(e.date < first ? first : e.date, e.time, e.title));
 }

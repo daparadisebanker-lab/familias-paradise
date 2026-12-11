@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "@/components/ui/cn";
+import { formatTime } from "@/lib/format";
 
 import "./vivo.css";
 
@@ -31,6 +32,22 @@ function addDays(day: string, n: number): string {
 function weekdayOf(day: string): number {
   const [y, m, d] = day.split("-").map(Number) as [number, number, number];
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+/**
+ * A rail event from a Lima day and an optional wall-clock time ("16:00"): its instant as an
+ * ISO string (so events and the now line order as instants) and its short label («Vie ·
+ * 4:00 p. m.», or «Vie» for an untimed date, which sorts at the start of its day).
+ */
+export function railEvent(day: string, time: string | undefined, text: ReactNode): RailEvent {
+  const at = new Date(`${day}T${time ?? "00:00"}:00-05:00`);
+  const wd = WEEKDAYS[weekdayOf(day)]!;
+  return {
+    day,
+    at: at.toISOString(),
+    when: time ? `${wd} · ${formatTime(at)}` : `${wd} ${Number(day.slice(8))}`,
+    text,
+  };
 }
 
 /** Monday to Friday of the school week that holds `today` (a weekend shows the next one). */
@@ -83,7 +100,7 @@ export function WeekRail({
               <span className="sr-only">
                 {when === "hoy" ? "Hoy, " : ""}
                 {LONG[weekdayOf(d)]} {Number(d.slice(8))}
-                {n ? `: ${n === 1 ? "una cosa con hora" : `${n} cosas con hora`}` : ""}
+                {n ? `: ${n === 1 ? "una fecha" : `${n} fechas`}` : ""}
               </span>
             </li>
           );

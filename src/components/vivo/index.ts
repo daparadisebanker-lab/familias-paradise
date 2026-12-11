@@ -14,5 +14,5 @@ export {
 } from "./parts";
 export { NextMomentoDay } from "./NextMomentoDay";
 export { SpaceRing, type RingSpace } from "./SpaceRing";
-export { DayTimeline, WeekRail, schoolDays, type RailEvent } from "./time";
+export { DayTimeline, WeekRail, railEvent, schoolDays, type RailEvent } from "./time";
 export { Bars, Bubbles, GAUGE_MAX_TICKS, Gauge, StatTile, StatTiles } from "./tiles";
