@@ -6,7 +6,14 @@ import { authSecret } from "@/lib/env";
  * Small server-only crypto helpers. One AUTH_SECRET; a separate key per purpose, derived
  * with HMAC so that a leak of one digest type says nothing about another.
  */
-export type KeyPurpose = "session" | "auth-code" | "access-link" | "destination" | "media-url";
+export type KeyPurpose =
+  | "session"
+  | "auth-code"
+  | "access-link"
+  | "destination"
+  | "media-url"
+  // Live demo view links (src/lib/demo/link.ts); refused outside demo mode.
+  | "demo-view";
 
 export function deriveKey(purpose: KeyPurpose, secret = authSecret()): Buffer {
   return createHmac("sha256", secret).update(`familias-paradise:${purpose}:v1`).digest();

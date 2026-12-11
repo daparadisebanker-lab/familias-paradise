@@ -18,9 +18,9 @@ const NAV = [
 ];
 
 export default async function Layout({ children }: { children: ReactNode }) {
-  await requireStaff(AREA_ROLES.admin);
+  const actor = await requireStaff(AREA_ROLES.admin);
   return (
-    <StaffShell area="Administración" who="Oficina" nav={NAV}>
+    <StaffShell area="Administración" who="Oficina" nav={NAV} live={actor}>
       {children}
     </StaffShell>
   );

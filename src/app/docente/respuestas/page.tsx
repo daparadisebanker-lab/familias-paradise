@@ -60,6 +60,7 @@ export default async function Page() {
           {talks.waiting.length > 0 ? (
             <section
               aria-labelledby="talks"
+              data-live-kinds="conversacion"
               className={cn("flex min-w-0 flex-col", split && "lg:col-start-2 lg:row-start-1")}
             >
               <Eyebrow as="h2" className="pb-3">
@@ -81,6 +82,7 @@ export default async function Page() {
           {n > 0 ? (
             <section
               aria-labelledby="waiting"
+              data-live-kinds="respuesta"
               className={cn(
                 "flex max-w-[880px] min-w-0 flex-col",
                 split && "lg:col-start-1 lg:row-span-4 lg:row-start-1",

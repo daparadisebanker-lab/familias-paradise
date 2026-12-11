@@ -78,7 +78,9 @@ export default async function FamilyCalendarRoute() {
           </EmptyState>
         ) : (
           <>
-            <Agenda audience="familia" events={calendar.events} now={now} />
+            <div data-live-kinds="evento">
+              <Agenda audience="familia" events={calendar.events} now={now} />
+            </div>
             <section data-family-calendar className="border-t border-line pt-8">
               <MonthView
                 audience="familia"

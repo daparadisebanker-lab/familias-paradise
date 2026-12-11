@@ -256,7 +256,10 @@ function Panel({
   return (
     <main className={MAIN}>
       <header className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
+        <div
+          className="flex min-w-0 flex-col gap-4"
+          data-live-kinds="ventana_estado ventana_aprobada ventana_entregada"
+        >
           <Eyebrow>
             {formatSection(section.name)} · semana{NBSP}
             {data.week.number} · {formatDateTime(now)}
@@ -337,7 +340,10 @@ function TeacherPanel({ telar }: { telar: TelarData }) {
   return (
     <main className={MAIN}>
       <header className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
+        <div
+          className="flex min-w-0 flex-col gap-4"
+          data-live-kinds="ventana_estado ventana_aprobada ventana_entregada"
+        >
           <Eyebrow>
             {formatSection(section.name)} · semana{NBSP}
             {telar.week.number} · {formatDateTime(now)}

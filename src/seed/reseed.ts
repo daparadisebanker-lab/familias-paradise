@@ -36,6 +36,7 @@ export const DEMO_TABLES = [
   "data_requests",
   "deliveries",
   "delivery_messages",
+  "demo_live",
   "demo_seed",
   "draft_runs",
   "guardian_contacts",

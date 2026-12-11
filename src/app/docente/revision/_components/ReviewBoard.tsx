@@ -226,7 +226,12 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
                 r.state,
               );
               return (
-                <div role="listitem" key={keyOf(r)}>
+                <div
+                  role="listitem"
+                  key={keyOf(r)}
+                  data-live-kinds="ventana_estado ventana_aprobada ventana_entregada"
+                  data-live-student={r.studentId}
+                >
                   {/* Desktop row */}
                   <button
                     type="button"

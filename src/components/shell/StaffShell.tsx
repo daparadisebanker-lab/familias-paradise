@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
+import { LiveArea } from "@/components/live/LiveArea";
 import { SkipLink, TopBar, cn } from "@/components/ui";
+import type { Actor } from "@/lib/db";
 
 import { StaffNavLinks } from "./StaffNavLinks";
 
@@ -33,6 +35,7 @@ export function StaffShell({
   nav,
   who,
   width = "page",
+  live,
   children,
 }: {
   area: string;
@@ -41,6 +44,8 @@ export function StaffShell({
   who?: string;
   /** `page` (default): bar, navigation and content up to 1200 px. `full`: up to 1440 px. */
   width?: "page" | "full";
+  /** The signed-in person: the pages under the shell stay current (LiveArea, v2 §6). */
+  live?: Actor;
   children: ReactNode;
 }) {
   const row = width === "page" ? STAFF_ROW : "mx-auto w-full max-w-[1440px]";
@@ -61,7 +66,13 @@ export function StaffShell({
         />
       </nav>
       <div id="contenido" tabIndex={-1} className={cn(row, "flex-1 outline-none")}>
-        {children}
+        {live ? (
+          <LiveArea actor={live} statusClassName={STAFF_GUTTER}>
+            {children}
+          </LiveArea>
+        ) : (
+          children
+        )}
       </div>
     </div>
   );

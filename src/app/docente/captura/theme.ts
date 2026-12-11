@@ -15,6 +15,7 @@ ${SHELL} > nav { border-color: var(--night-soft); }
 ${SHELL} > div, ${SHELL} > nav > ul { max-width: 560px; }
 ${SHELL} > div > header, ${SHELL} > nav > ul { padding-inline: var(--s-24); }
 ${SHELL} :focus-visible { outline-color: var(--on-night); }
+${SHELL} [data-live-status] * { color: var(--on-night-muted); }
 [data-capture-bar] {
   position: absolute; top: 0; height: 56px; display: flex; align-items: center;
   right: max(var(--s-24), calc((100% - 560px) / 2 + var(--s-24)));
