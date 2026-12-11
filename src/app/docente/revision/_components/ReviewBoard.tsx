@@ -264,7 +264,6 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
                     ))}
                     <StateLabel state={r.state} />
                   </button>
-                  {/* Phone row */}
                   {/* Phone row; from 768 px it selects the window in the pane beside the list. */}
                   <button
                     type="button"
