@@ -1,0 +1,899 @@
+/*
+ * The «vivo» kit (DESIGN_GUIDE §15): the owner's five references turned into this product's
+ * pieces. Colour as the surface, one huge thing per screen, data drawn inside each card,
+ * soft shapes (design/tokens.css «Shape»), night beside cream, visible time. Still no
+ * shadows, no gradients, no scores: whole counts only, and a state is a shape and a word.
+ *
+ * Imported only by the kit's components (src/components/vivo), so it reaches a route only
+ * when a page on it uses the kit; the family layout and the Momento page never import it.
+ * Classes start with `fp-v-`. A world inflects them through the stage tokens it sets
+ * (--stage, --stage-tint, --stage-deep) and, where its nature differs, through rules rooted at
+ * [data-stage-world="…"]; nothing here selects :root, html, body or page chrome.
+ */
+
+@layer components {
+  /* ── 2. The greeting: one huge line, one status line ─────────────────────────────── */
+  .fp-v-greet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-16);
+  }
+  .fp-v-greet-title {
+    margin: 0;
+    font: 600 var(--t-60) / 0.92 var(--font-voice);
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+  .fp-v-greet-title > span {
+    display: block;
+  }
+  @media (min-width: 600px) {
+    .fp-v-greet-title {
+      font-size: var(--t-96);
+      line-height: 0.88;
+    }
+  }
+  @media (min-width: 1024px) {
+    .fp-v-greet-title {
+      font-size: var(--t-128);
+      line-height: 0.86;
+      letter-spacing: -0.04em;
+    }
+  }
+  .fp-v-status {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-12);
+    max-width: 40ch;
+    font: 500 var(--t-20) / 1.35 var(--font-ui);
+  }
+  /* The status line's mark: a small filled square, the knot of the record, not a light. */
+  .fp-v-status::before {
+    content: "";
+    flex: none;
+    width: var(--s-12);
+    height: var(--s-12);
+    border-radius: var(--shape-mark);
+    background: currentColor;
+    translate: 0 -1px;
+  }
+
+  /* A head and its time side by side from 1024 px (the teacher's home: headline · week). */
+  .fp-v-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-32);
+  }
+  @media (min-width: 1024px) {
+    .fp-v-split {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+      gap: var(--s-48);
+      align-items: start;
+    }
+  }
+
+  /* ── 3. A day as a giant numeral, with its agenda ────────────────────────────────── */
+  .fp-v-day {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--s-16);
+  }
+  .fp-v-day-num {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-8);
+    font: 600 var(--t-96) / 0.8 var(--font-ui);
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+  .fp-v-day-num small {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding-top: var(--s-4);
+    font: 500 var(--t-12) / 1.2 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  @media (min-width: 1024px) {
+    .fp-v-day-num {
+      font-size: var(--t-128);
+    }
+  }
+  .fp-v-day-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+    padding-top: var(--s-8);
+    min-width: 0;
+  }
+
+  /* ── 4. The week rail: five days, today's column, the now line ───────────────────── */
+  .fp-v-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-12);
+  }
+  .fp-v-rail-days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fp-v-rail-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-12) var(--s-4);
+    border-radius: var(--shape-panel);
+  }
+  .fp-v-rail-day b {
+    font: 600 var(--t-30) / 1 var(--font-ui);
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .fp-v-rail-day span {
+    font: 500 var(--t-11) / 1.2 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .fp-v-rail-day[data-when="pasado"] b {
+    color: var(--muted);
+  }
+  .fp-v-rail-day[data-when="hoy"] {
+    color: var(--on-night);
+    background: var(--night);
+  }
+  .fp-v-rail-day i {
+    display: flex;
+    gap: 2px;
+    min-height: 6px;
+  }
+  .fp-v-rail-day i::before {
+    content: "";
+    display: block;
+    width: calc(var(--n, 0) * 8px - 2px);
+    max-width: 30px;
+    height: 6px;
+    border-radius: var(--shape-pill);
+    background: currentColor;
+  }
+  @media (min-width: 600px) {
+    .fp-v-rail-day b {
+      font-size: var(--t-48);
+    }
+  }
+  .fp-v-agenda {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .fp-v-agenda > li {
+    display: grid;
+    grid-template-columns: calc(var(--s-96) + var(--s-32)) minmax(0, 1fr);
+    gap: var(--s-12);
+    align-items: baseline;
+    padding-block: var(--s-8);
+    border-top: 1px solid var(--line);
+  }
+  .fp-v-agenda > li:first-child {
+    border-top: 0;
+  }
+  /* Now: a night rule with the hour on a pill, where the week is at this minute. */
+  .fp-v-agenda > li[data-now] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--s-8);
+    padding-block: var(--s-4);
+    border-top: 0;
+  }
+  .fp-v-agenda > li[data-now]::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    border-radius: var(--shape-pill);
+    background: var(--night);
+  }
+  .fp-v-agenda > li + li[data-now],
+  .fp-v-agenda > li[data-now] + li {
+    border-top: 0;
+  }
+  .fp-v-agenda time {
+    white-space: nowrap;
+    font: 500 var(--t-11) / 1.4 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Pills: a state, a time, a count ─────────────────────────────────────────────── */
+  .fp-v-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-8);
+    min-height: var(--s-24);
+    padding: var(--s-4) var(--s-12);
+    border-radius: var(--shape-pill);
+    font: 500 var(--t-11) / 1.3 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-night);
+    background: var(--night);
+    white-space: nowrap;
+  }
+  .fp-v-pill[data-tone="soft"] {
+    color: var(--night);
+    background: var(--ground);
+  }
+  .fp-v-pill[data-tone="paper"] {
+    color: var(--night);
+    background: var(--paper);
+  }
+
+  /* ── 6. The ring of eight spaces: a state per segment, NO score ──────────────────── */
+  .fp-v-ring {
+    --ring-solid: var(--stage);
+    --ring-calm: var(--paper);
+    --ring-edge: var(--stage-deep);
+    --ring-ink: var(--night);
+    --ring-bubble: var(--paper);
+    --ring-w: 13;
+    position: relative;
+    width: min(100%, 320px);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+  .fp-v-ring svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .fp-v-ring path {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .fp-v-ring .edge {
+    stroke: var(--ring-edge);
+    stroke-width: calc(var(--ring-w) + 3);
+  }
+  .fp-v-ring .fill {
+    stroke: var(--ring-calm);
+    stroke-width: var(--ring-w);
+  }
+  .fp-v-ring [data-k="nuevo"] .fill,
+  .fp-v-ring [data-k="en_curso"] .half {
+    stroke: var(--ring-solid);
+  }
+  .fp-v-ring .half {
+    fill: none;
+    stroke-width: var(--ring-w);
+  }
+  .fp-v-ring [data-k="pendiente"] .edge {
+    stroke: var(--ring-ink);
+    stroke-width: calc(var(--ring-w) + 6);
+  }
+  .fp-v-ring [data-k="por_venir"] .edge,
+  .fp-v-ring [data-k="sin_registros"] .edge {
+    display: none;
+  }
+  .fp-v-ring [data-k="por_venir"] .fill {
+    stroke: var(--ring-ink);
+    stroke-width: 4;
+    stroke-dasharray: 0.001 0.1;
+  }
+  .fp-v-ring [data-k="sin_registros"] .fill {
+    stroke: var(--ring-ink);
+    opacity: 0.55;
+    stroke-width: 2;
+    stroke-linecap: butt;
+    stroke-dasharray: 0.12 0.08;
+  }
+  .fp-v-ring-centre {
+    position: absolute;
+    inset: 22%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-4);
+    text-align: center;
+  }
+  .fp-v-ring-centre b {
+    font: 600 var(--t-30) / 1 var(--font-voice);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  @container (min-width: 300px) {
+    .fp-v-ring-centre b {
+      font-size: var(--t-38);
+    }
+  }
+  .fp-v-ring-centre span {
+    font: 500 var(--t-11) / 1.3 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .fp-v-ring ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Each space's icon sits on its segment, in a bubble that is the link (44 px). */
+  .fp-v-ring-dot {
+    position: absolute;
+    left: calc(50% + cos(var(--a)) * 44%);
+    top: calc(50% + sin(var(--a)) * 44%);
+    translate: -50% -50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--shape-pill);
+    color: var(--ring-ink);
+    background: var(--ring-bubble);
+    text-decoration: none;
+    transition: scale 150ms var(--ease);
+  }
+  @media (hover: hover) {
+    .fp-v-ring-dot:hover {
+      scale: 1.08;
+    }
+  }
+  .fp-v-ring-dot:focus-visible {
+    outline-offset: 2px;
+  }
+  /* Inflections: Early Years full and round; Global Primary square modules; Global
+     Secondary traced fine, in yellow on night. */
+  [data-stage-world="early-years"] .fp-v-ring {
+    --ring-w: 16;
+  }
+  [data-stage-world="global-primary"] .fp-v-ring {
+    --ring-calm: var(--gp-tint);
+    --ring-bubble: var(--ground);
+  }
+  [data-stage-world="global-primary"] .fp-v-ring path {
+    stroke-linecap: butt;
+  }
+  [data-stage-world="global-secondary"] .fp-v-ring {
+    --ring-solid: var(--gs);
+    --ring-calm: var(--night);
+    --ring-edge: var(--gs);
+    --ring-ink: var(--on-night);
+    --ring-bubble: var(--night-soft);
+    --ring-w: 7;
+  }
+  [data-stage-world="global-secondary"] .fp-v-ring path {
+    stroke-linecap: butt;
+  }
+  [data-stage-world="global-secondary"] .fp-v-ring .edge {
+    stroke-width: calc(var(--ring-w) + 2);
+  }
+
+  /* ── 7. A message card: a tinted ground, who speaks, one sentence, one action ────── */
+  .fp-v-message {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-12);
+    padding: var(--s-24);
+    border-radius: var(--shape-panel);
+    color: var(--night);
+    background: var(--stage-tint);
+    overflow: hidden;
+  }
+  .fp-v-message[data-tone="night"] {
+    color: var(--on-night);
+    background: var(--night);
+  }
+  .fp-v-message[data-tone="paper"] {
+    background: var(--paper);
+  }
+  .fp-v-message-text {
+    margin: 0;
+    max-width: 30ch;
+    font: 600 var(--t-24) / 1.2 var(--font-voice);
+    letter-spacing: -0.005em;
+  }
+  /* The card's mark, drawn large in a corner: the stage's step, cut from the tint. */
+  .fp-v-message::after {
+    content: "";
+    position: absolute;
+    right: calc(var(--s-48) * -1);
+    bottom: calc(var(--s-48) * -1);
+    width: var(--s-96);
+    height: var(--s-96);
+    border-radius: var(--shape-panel);
+    background: var(--stage);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .fp-v-message[data-tone="night"]::after {
+    background: var(--night-soft);
+    opacity: 1;
+  }
+  .fp-v-message > * {
+    position: relative;
+    z-index: 1;
+  }
+  .fp-v-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-8);
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 var(--s-16) 0 var(--s-24);
+    border-radius: var(--shape-pill);
+    font: 600 var(--t-14) / 1 var(--font-ui);
+    color: var(--on-night);
+    background: var(--night);
+    text-decoration: none;
+    transition: background-color 150ms var(--ease);
+  }
+  .fp-v-message[data-tone="night"] .fp-v-action {
+    color: var(--night);
+    background: var(--on-night);
+  }
+
+  /* ── 10. The segmented pill switch ───────────────────────────────────────────────── */
+  .fp-v-switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    margin: 0;
+    padding: var(--s-4);
+    list-style: none;
+    border-radius: var(--shape-panel);
+    background: var(--paper);
+    max-width: 100%;
+  }
+  .fp-v-switch a {
+    display: flex;
+    align-items: center;
+    gap: var(--s-8);
+    min-height: 44px;
+    padding: 0 var(--s-16);
+    border-radius: var(--shape-pill);
+    font: 500 var(--t-14) / 1.2 var(--font-ui);
+    color: var(--night);
+    text-decoration: none;
+    transition:
+      background-color 150ms var(--ease),
+      color 150ms var(--ease);
+  }
+  @media (hover: hover) {
+    .fp-v-switch a:not([aria-current]):hover {
+      background: var(--ground);
+    }
+  }
+  .fp-v-switch a[aria-current] {
+    color: var(--on-night);
+    background: var(--night);
+  }
+
+  /* ── 11. Work card parts: the arrow, the meter (n of N in segments) ─────────────── */
+  .fp-v-arrow {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--s-48);
+    height: var(--s-48);
+    border-radius: var(--shape-pill);
+    border: 1.5px solid currentColor;
+    transition:
+      rotate 150ms var(--ease),
+      background-color 150ms var(--ease);
+  }
+  .fp-v-arrow svg {
+    width: 20px;
+    height: 20px;
+  }
+  .fp-v-meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+  }
+  .fp-v-meter-bar {
+    display: grid;
+    grid-template-columns: repeat(var(--of), minmax(0, 1fr));
+    gap: 2px;
+    height: var(--s-12);
+  }
+  .fp-v-meter-bar > span {
+    border-radius: var(--shape-pill);
+    background: currentColor;
+    opacity: 0.18;
+  }
+  .fp-v-meter-bar > span[data-on] {
+    opacity: 1;
+  }
+  .fp-v-meter-words {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-8);
+    font: 500 var(--t-11) / 1.3 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .fp-v-meter-words b {
+    font: 600 var(--t-24) / 1 var(--font-ui);
+    letter-spacing: -0.03em;
+    text-transform: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 15. Initials and their cluster (never a face) ───────────────────────────────── */
+  .fp-v-initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--s-32);
+    height: var(--s-32);
+    border-radius: var(--shape-pill);
+    font: 600 var(--t-11) / 1 var(--font-ui);
+    letter-spacing: 0.02em;
+    color: var(--night);
+    background: var(--stage-tint);
+    box-sizing: border-box;
+    border: 2px solid var(--fp-v-cluster-ground, var(--paper));
+  }
+  .fp-v-cluster {
+    display: inline-flex;
+    align-items: center;
+  }
+  .fp-v-cluster > * + * {
+    margin-left: calc(var(--s-8) * -1);
+  }
+  .fp-v-cluster > .fp-v-more {
+    color: var(--on-night);
+    background: var(--night);
+  }
+
+  /* ── 12. Night stat tiles: a gauge, bubbles, bars, in whole counts ───────────────── */
+  .fp-v-tiles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 600px) {
+    .fp-v-tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .fp-v-tiles {
+      grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    }
+  }
+  .fp-v-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-16);
+    min-height: 240px;
+    padding: var(--s-24);
+    border-radius: var(--shape-panel);
+    color: var(--on-night);
+    background: var(--night);
+  }
+  .fp-v-tile-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-12);
+    margin: 0;
+    font: 600 var(--t-16) / 1.3 var(--font-ui);
+  }
+  .fp-v-tile-figure {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 120px;
+  }
+  .fp-v-tile-count {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-8);
+    margin: 0;
+    font: 500 var(--t-12) / 1.3 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-night-muted);
+  }
+  .fp-v-tile-count b {
+    font: 600 var(--t-60) / 0.9 var(--font-ui);
+    letter-spacing: -0.05em;
+    text-transform: none;
+    color: var(--on-night);
+    font-variant-numeric: tabular-nums;
+  }
+  .fp-v-tile-note {
+    margin: 0;
+    font: 400 var(--t-14) / 1.4 var(--font-ui);
+    color: var(--on-night-muted);
+  }
+  /* The gauge: a half ring of ticks, one tick per unit when they fit, filled n of N. */
+  .fp-v-gauge {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    overflow: visible;
+  }
+  .fp-v-gauge line {
+    stroke: var(--night-soft);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .fp-v-gauge line[data-on] {
+    stroke: var(--on-night);
+  }
+  /* Bubbles: one circle per part, its area the count (labelled in words beside it). */
+  .fp-v-bubbles {
+    position: relative;
+    width: 100%;
+    max-width: 280px;
+    aspect-ratio: 2 / 1;
+  }
+  .fp-v-bubble {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: -50% -50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--d);
+    aspect-ratio: 1;
+    border-radius: var(--shape-pill);
+    font: 600 var(--t-20) / 1 var(--font-ui);
+    color: var(--night);
+    background: var(--on-night);
+  }
+  .fp-v-bubble[data-tone="soft"] {
+    color: var(--on-night);
+    background: var(--night-soft);
+  }
+  /* Bars: one column per week; the shown week is cream, the others night-soft; the
+     tooltip is the count of the shown week, always visible (no hover needed). */
+  .fp-v-bars {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    align-items: end;
+    gap: var(--s-4);
+    width: 100%;
+    height: 120px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fp-v-bars > li {
+    position: relative;
+    height: calc(var(--h) * 100%);
+    min-height: 2px;
+    border-radius: var(--shape-block) var(--shape-block) var(--shape-mark) var(--shape-mark);
+    background: var(--night-soft);
+  }
+  .fp-v-bars > li[data-on] {
+    background: var(--on-night);
+  }
+  .fp-v-bars > li[data-on] > span {
+    position: absolute;
+    bottom: calc(100% + var(--s-8));
+    left: 50%;
+    translate: -50% 0;
+    padding: var(--s-4) var(--s-8);
+    border-radius: var(--shape-pill);
+    font: 500 var(--t-11) / 1.2 var(--font-mono);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--night);
+    background: var(--on-night);
+  }
+
+  /* ── 13. Today's timeline: an hour rail with the now line ────────────────────────── */
+  .fp-v-timeline {
+    position: relative;
+    margin: 0;
+    padding: 0 0 0 var(--s-64);
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+  }
+  .fp-v-timeline > li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding: var(--s-12) var(--s-16);
+    border-radius: var(--shape-block);
+    background: var(--paper);
+  }
+  .fp-v-timeline > li > time {
+    position: absolute;
+    left: calc(var(--s-64) * -1);
+    top: var(--s-12);
+    font: 500 var(--t-11) / 1.4 var(--font-mono);
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .fp-v-timeline > li[data-now] {
+    padding: 0;
+    min-height: 2px;
+    background: var(--night);
+    margin-block: var(--s-8);
+  }
+  .fp-v-timeline > li[data-now] > time {
+    top: 50%;
+    translate: 0 -50%;
+    padding: 2px var(--s-8);
+    border-radius: var(--shape-pill);
+    color: var(--on-night);
+    background: var(--night);
+  }
+  .fp-v-timeline > li[data-past] {
+    color: var(--muted);
+    background: transparent;
+    outline: 1px dashed var(--line);
+    outline-offset: -1px;
+  }
+
+  /* ── 14. A list row that opens into its detail ───────────────────────────────────── */
+  .fp-v-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+  .fp-v-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-12);
+    min-height: 64px;
+    padding: var(--s-8) var(--s-12) var(--s-8) var(--s-8);
+    border-radius: var(--shape-block);
+    background: var(--paper);
+    transition: background-color 150ms var(--ease);
+  }
+  .fp-v-row a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .fp-v-row a {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .fp-v-row a:focus-visible {
+    outline: none;
+  }
+  .fp-v-row:has(a:focus-visible) {
+    outline: 2px solid var(--night);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .fp-v-row:hover {
+      background: var(--stage-tint);
+    }
+    .fp-v-row:hover .fp-v-initials {
+      --fp-v-cluster-ground: var(--stage-tint);
+      background: var(--paper);
+    }
+  }
+  .fp-v-row[data-open] {
+    border-radius: var(--shape-block) var(--shape-block) 0 0;
+    background: var(--stage-tint);
+  }
+  .fp-v-row-meta {
+    font: 400 var(--t-11) / 1.4 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .fp-v-row[data-open] .fp-v-row-meta {
+    color: var(--night);
+  }
+
+  /* ── Motion: once, on arrival; nothing with reduced motion; never a loop ─────────── */
+  @media (prefers-reduced-motion: no-preference) {
+    .fp-v-ring .fill,
+    .fp-v-ring .edge,
+    .fp-v-ring .half {
+      animation: fp-v-draw 700ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 50ms);
+    }
+    .fp-v-ring [data-k="por_venir"] .fill,
+    .fp-v-ring [data-k="sin_registros"] .fill {
+      animation-name: fp-v-fade;
+    }
+    .fp-v-ring-dot {
+      animation: fp-v-pop 360ms var(--ease) both;
+      animation-delay: calc(300ms + var(--i, 0) * 50ms);
+    }
+    .fp-v-meter-bar > span[data-on] {
+      animation: fp-v-fill 300ms var(--ease) both;
+      animation-delay: calc(var(--j, 0) * 12ms);
+    }
+    .fp-v-bars > li {
+      transform-origin: bottom;
+      animation: fp-v-grow 500ms var(--ease) both;
+      animation-delay: calc(var(--j, 0) * 40ms);
+    }
+    .fp-v-gauge line[data-on] {
+      animation: fp-v-fade 240ms var(--ease) both;
+      animation-delay: calc(var(--j, 0) * 6ms);
+    }
+    .fp-v-greet-title > span {
+      animation: fp-v-rise 520ms var(--ease) both;
+    }
+    .fp-v-greet-title > span + span {
+      animation-delay: 80ms;
+    }
+    @media (hover: hover) {
+      a:hover > .fp-v-arrow,
+      .fp-v-arrow:has(+ * a:hover),
+      [data-job]:hover .fp-v-arrow {
+        rotate: 45deg;
+      }
+    }
+  }
+}
+
+@keyframes fp-v-draw {
+  from {
+    stroke-dashoffset: 1;
+    stroke-dasharray: 1 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    stroke-dasharray: 1 0;
+  }
+}
+@keyframes fp-v-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fp-v-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes fp-v-fill {
+  from {
+    opacity: 0.18;
+  }
+}
+@keyframes fp-v-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes fp-v-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
