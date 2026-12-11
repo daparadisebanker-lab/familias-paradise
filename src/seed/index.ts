@@ -6,6 +6,7 @@ import { addDays } from "@/lib/format";
 import type { MediaStore } from "@/lib/ports/media";
 
 import { planAscend } from "./ascend";
+import { seedAcademics } from "./academics";
 import { insertRows, withRows } from "./batch";
 import { at, sendAt, weekFriday, weekStart } from "./calendar";
 import {
@@ -281,6 +282,7 @@ class Seeder {
     await this.studentAndInsights();
     await this.familyWindow();
     await this.ascend();
+    await seedAcademics(this.tx);
     await this.q(
       `insert into public.demo_seed (id, version, seeded_at) values (true, $1, now())
        on conflict (id) do update set version = excluded.version, seeded_at = excluded.seeded_at`,

@@ -54,4 +54,12 @@ export const RLS_TEST_FILES: Record<string, string> = {
   thread_patterns: "tests/rls/family.test.ts",
   ascend_steps: "tests/rls/ascend.test.ts",
   ascend_records: "tests/rls/ascend.test.ts",
+  attendance: "tests/rls/academics.test.ts",
+  changes: "tests/rls/academics.test.ts",
+  curriculum_statements: "tests/rls/academics.test.ts",
+  curriculum_subjects: "tests/rls/academics.test.ts",
+  curriculum_units: "tests/rls/academics.test.ts",
+  learning_evidence: "tests/rls/academics.test.ts",
+  learning_results: "tests/rls/academics.test.ts",
+  school_events: "tests/rls/academics.test.ts",
 };

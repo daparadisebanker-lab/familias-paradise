@@ -1,0 +1,1564 @@
+{
+  "_note": "Early Years (3, 4 y 5 años): ocho áreas; por edad, lo que inicia, practica y consolida, y ejemplos «Trabajado en 2026». Horas de inglés en Early Years: no están en los datos del sitio (docs/PENDING_SOURCES.md).",
+  "stage": "early_years",
+  "convertedFrom": "Sitio web del colegio (paradise-tacna)",
+  "grades": [
+    {
+      "grade": 3,
+      "label": "3 años",
+      "summary": null,
+      "subjects": [
+        {
+          "id": "early_years:3:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Números, formas y problemas. De comparar a contar, y de contar a resolver.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:3:mat:p1",
+              "text": "Mucho y poco, grande y pequeño, arriba y abajo, y los números del 0 al 3",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.3.intro"
+            },
+            {
+              "id": "early_years:3:mat:p2",
+              "text": "Cuenta hasta 5, agrupa por color y tamaño, y forma series de dos colores",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.3.prac"
+            },
+            {
+              "id": "early_years:3:mat:p3",
+              "text": "Compara pesos y largos, cuenta hasta 10, reconoce números hasta el 15 y descubre la simetría",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.3.cons"
+            },
+            {
+              "id": "early_years:3:mat:p4",
+              "text": "Compara y cuenta hasta 10",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.3.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:3:mat:t1",
+              "title": "«La balanza de los objetos»: descubre qué pesa mucho y qué pesa poco",
+              "why": "Comparar con las manos antes que con números da sentido a «más» y «menos».",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.3.ex[0]"
+            },
+            {
+              "id": "early_years:3:mat:t2",
+              "title": "«Mi tren de colores» y «¿Qué color sigue?»",
+              "why": "Encontrar patrones es la base del pensamiento matemático.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.3.ex[1]"
+            },
+            {
+              "id": "early_years:3:mat:t3",
+              "title": "«Descubrimos el número 10» y «Contamos del 1 al 10»",
+              "why": "Une el nombre de cada número con una cantidad real.",
+              "when": "III bimestre · septiembre y octubre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.3.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:3:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Hablar, leer y escribir en castellano. De jugar con los sonidos a leer y escribir oraciones.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:3:com:p1",
+              "text": "Dice su nombre y su edad, imita sonidos, reconoce el sonido de las vocales y fortalece la mano",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.3.intro"
+            },
+            {
+              "id": "early_years:3:com:p2",
+              "text": "Traza líneas rectas, curvas y en zigzag; lee imágenes y pictogramas",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.3.prac"
+            },
+            {
+              "id": "early_years:3:com:p3",
+              "text": "Rimas y trabalenguas, trazo y unión de vocales, sonido al inicio y al final de las palabras",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.3.cons"
+            },
+            {
+              "id": "early_years:3:com:p4",
+              "text": "Juega con sonidos y traza vocales",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.3.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:3:com:t1",
+              "title": "«El juego de las sombras»: une cada figura con su sombra",
+              "why": "Mirar formas con atención prepara para reconocer letras.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.3.ex[0]"
+            },
+            {
+              "id": "early_years:3:com:t2",
+              "title": "«La vocal viajera» y «Busco mi vocal»",
+              "why": "Primero escucha el sonido, después lo escribe.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.3.ex[1]"
+            },
+            {
+              "id": "early_years:3:com:t3",
+              "title": "«Rimas divertidas» y trabalenguas",
+              "why": "Jugar con los sonidos entrena el oído para la lectura.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.3.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:3:lec",
+          "key": "lec",
+          "name": "Plan Lector",
+          "position": 3,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Cuentos y lectura. De escuchar un cuento a contarlo y presentarlo ante otros.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:3:lec:p1",
+              "text": "Cuentos sobre la familia, adivinanzas, rimas y títeres",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.3.intro"
+            },
+            {
+              "id": "early_years:3:lec:p2",
+              "text": "Comprende cuentos como «El monstruo de colores»",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.3.prac"
+            },
+            {
+              "id": "early_years:3:lec:p3",
+              "text": "Ordena la secuencia de un cuento, imagina qué pasará y lo cuenta a su manera",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.3.cons"
+            },
+            {
+              "id": "early_years:3:lec:p4",
+              "text": "Describe y ordena un cuento",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.3.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:3:lec:t1",
+              "title": "Cuento «Qajelo, canción de amor»: describe sus imágenes y ordena la historia",
+              "why": "Contar en orden es el primer paso para comprender.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.3.ex[0]"
+            },
+            {
+              "id": "early_years:3:lec:t2",
+              "title": "Cuento «El monstruo de colores»",
+              "why": "Pone nombre a las emociones.",
+              "when": "II bimestre",
+              "bimesters": [2],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.3.ex[1]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:3:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Del sonido de cada letra a leer en inglés. Primero el sonido de cada letra (método Jolly Phonics), luego palabras y después oraciones.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:3:ing:p1",
+              "text": "Saludos, emociones, colores y los sonidos s y a",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.3.intro"
+            },
+            {
+              "id": "early_years:3:ing:p2",
+              "text": "Familia, animales, acciones y los sonidos t e i",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.3.prac"
+            },
+            {
+              "id": "early_years:3:ing:p3",
+              "text": "Partes de la casa, cara y cuerpo, números hasta el 10 y los sonidos p y n; presenta su primer libro en inglés",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.3.cons"
+            },
+            {
+              "id": "early_years:3:ing:p4",
+              "text": "Primeros sonidos y palabras",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.3.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:3:ing:t1",
+              "title": "«The angry monster» y «The sleepy monster»",
+              "why": "Nombra emociones también en inglés.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.3.ex[0]"
+            },
+            {
+              "id": "early_years:3:ing:t2",
+              "title": "«Hunting P words» y «Tracing the letter P»",
+              "why": "Primero el sonido, después la letra.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.3.ex[1]"
+            },
+            {
+              "id": "early_years:3:ing:t3",
+              "title": "Exposición «My Home Book»",
+              "why": "Presenta en inglés ante otros desde los 3 años.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.3.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:3:cie",
+          "key": "cie",
+          "name": "Ciencia",
+          "position": 5,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Explorar y experimentar. De observar con los sentidos a investigar con preguntas.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:3:cie:p1",
+              "text": "La higiene, el día y la noche, y la lonchera saludable",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.3.intro"
+            },
+            {
+              "id": "early_years:3:cie:p2",
+              "text": "Seres vivos y objetos sin vida, animales de casa, de granja y salvajes, y sus primeros experimentos",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.3.prac"
+            },
+            {
+              "id": "early_years:3:cie:p3",
+              "text": "El agua, las estaciones, una semilla que germina y los sentidos; después, el sistema solar y las texturas",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.3.cons"
+            },
+            {
+              "id": "early_years:3:cie:p4",
+              "text": "Observa con los sentidos",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.3.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:3:cie:t1",
+              "title": "Experimento de germinación con un frejolito y las partes de la planta",
+              "why": "Observa un cambio real a lo largo de varios días.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.3.ex[0]"
+            },
+            {
+              "id": "early_years:3:cie:t2",
+              "title": "«Mi nariz curiosa» y «Sabores mágicos»",
+              "why": "Aprende a observar con todo el cuerpo.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.3.ex[1]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:3:per",
+          "key": "per",
+          "name": "Personal Social",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Yo, los demás y mi ciudad. De conocerse a sí mismo a cuidar de los demás y de su ciudad.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:3:per:p1",
+              "text": "Su identidad, su familia, sus emociones y los acuerdos del aula",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.3.intro"
+            },
+            {
+              "id": "early_years:3:per:p2",
+              "text": "Su cuerpo, «las palabras mágicas», sus derechos y deberes, y los símbolos patrios",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.3.prac"
+            },
+            {
+              "id": "early_years:3:per:p3",
+              "text": "Tacna y sus símbolos, el semáforo y las señales; la puntualidad, la honestidad, el respeto y la solidaridad",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.3.cons"
+            },
+            {
+              "id": "early_years:3:per:p4",
+              "text": "Se reconoce y sigue acuerdos",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.3.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:3:per:t1",
+              "title": "«Jugamos al semáforo» y «Camino seguro»",
+              "why": "La seguridad vial convertida en juego y en hábito.",
+              "when": "III bimestre · septiembre y octubre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.3.ex[0]"
+            },
+            {
+              "id": "early_years:3:per:t2",
+              "title": "«La bandera de Tacna: símbolo de nuestra ciudad»",
+              "why": "Siente que pertenece a su ciudad.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.3.ex[1]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:3:glo",
+          "key": "glo",
+          "name": "Perspectivas globales",
+          "position": 7,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Mirar el mundo. De celebrar fechas importantes a investigar un tema y exponerlo.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:3:glo:p1",
+              "text": "El Día de la Tierra, del agua y las costumbres de cada familia",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.3.intro"
+            },
+            {
+              "id": "early_years:3:glo:p2",
+              "text": "Animales de la costa, la sierra y la selva, y los medios de transporte",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.3.prac"
+            },
+            {
+              "id": "early_years:3:glo:p3",
+              "text": "Los abuelos, la paz, la primavera y su transporte favorito; la prehistoria y los dinosaurios",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.3.cons"
+            },
+            {
+              "id": "early_years:3:glo:p4",
+              "text": "Celebra y comparte",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.3.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:3:glo:t1",
+              "title": "«Mis abuelitos, mis grandes compañeros»",
+              "why": "Valora a las generaciones de su familia.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.3.ex[0]"
+            },
+            {
+              "id": "early_years:3:glo:t2",
+              "title": "«Mi transporte favorito»",
+              "why": "Expresa sus gustos y los compara con otros.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.3.ex[1]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:3:art",
+          "key": "art",
+          "name": "Arte",
+          "position": 8,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Manos que crean. De explorar materiales a crear y exponer una obra propia.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:3:art:p1",
+              "text": "Pintura con los dedos, puntillismo, bolitas de papel y rasgado",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.3.intro"
+            },
+            {
+              "id": "early_years:3:art:p2",
+              "text": "Pintura y estampado con objetos",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.3.prac"
+            },
+            {
+              "id": "early_years:3:art:p3",
+              "text": "Papel crepé, soplado, modelado, collage y punzado",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.3.cons"
+            },
+            {
+              "id": "early_years:3:art:p4",
+              "text": "Explora materiales",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.3.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:3:art:t1",
+              "title": "«Soplo mágico» y «Soplamos arte»: pintar soplando",
+              "why": "Controla el aire y el gesto fino jugando.",
+              "when": "III bimestre · agosto y septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.3.ex[0]"
+            },
+            {
+              "id": "early_years:3:art:t2",
+              "title": "«Pintando con papel»: color con papel crepé",
+              "why": "Descubre que un material puede transformar a otro.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.3.ex[1]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 4,
+      "label": "4 años",
+      "summary": null,
+      "subjects": [
+        {
+          "id": "early_years:4:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Números, formas y problemas. De comparar a contar, y de contar a resolver.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:4:mat:p1",
+              "text": "Figuras, posiciones en el espacio y los números del 0 al 5",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.4.intro"
+            },
+            {
+              "id": "early_years:4:mat:p2",
+              "text": "Números del 1 al 10, secuencias de dos y tres elementos, largo y grosor",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.4.prac"
+            },
+            {
+              "id": "early_years:4:mat:p3",
+              "text": "Números hasta el 15 en la recta numérica, mayor, menor e igual, primero, segundo y tercero, el tangram y el reloj",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.4.cons"
+            },
+            {
+              "id": "early_years:4:mat:p4",
+              "text": "Ordena y compara hasta 15",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.4.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:4:mat:t1",
+              "title": "«Somos detectives» y «Construyo mi casita» con el tangram",
+              "why": "Armar figuras con piezas desarrolla el pensamiento espacial.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.4.ex[0]"
+            },
+            {
+              "id": "early_years:4:mat:t2",
+              "title": "«La recta numérica: lanza y avanza» y «El número perdido»",
+              "why": "Ver los números en orden prepara para sumar y restar.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.4.ex[1]"
+            },
+            {
+              "id": "early_years:4:mat:t3",
+              "title": "«Juguemos con el reloj: ¿qué hora es?»",
+              "why": "Su primera idea de que el tiempo se puede medir.",
+              "when": "III bimestre · septiembre y octubre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.4.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:4:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Hablar, leer y escribir en castellano. De jugar con los sonidos a leer y escribir oraciones.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:4:com:p1",
+              "text": "Conversa con sus compañeros, da sus datos y ordena las letras de su nombre",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.4.intro"
+            },
+            {
+              "id": "early_years:4:com:p2",
+              "text": "Une vocales y reconoce el sonido al inicio y al final de las palabras",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.4.prac"
+            },
+            {
+              "id": "early_years:4:com:p3",
+              "text": "Escribe las vocales en letra ligada, reconoce la M y la P, crea sus propias rimas y separa palabras en sílabas",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.4.cons"
+            },
+            {
+              "id": "early_years:4:com:p4",
+              "text": "Crea rimas y escribe vocales ligadas",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.4.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:4:com:t1",
+              "title": "«Conocemos a la reina a» hasta «la reina u»: las vocales en letra ligada",
+              "why": "Un trazo continuo y fluido antes de escribir palabras.",
+              "when": "III bimestre · agosto y septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.4.ex[0]"
+            },
+            {
+              "id": "early_years:4:com:t2",
+              "title": "La letra M con un caminito de plastilina, una bandeja sensorial y una búsqueda del tesoro",
+              "why": "Aprender una letra con el tacto, la vista y el movimiento.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.4.ex[1]"
+            },
+            {
+              "id": "early_years:4:com:t3",
+              "title": "«Creamos rimas con animales» y «Producción de rimas propias»",
+              "why": "Pasa de repetir a crear con el lenguaje.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.4.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:4:lec",
+          "key": "lec",
+          "name": "Plan Lector",
+          "position": 3,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Cuentos y lectura. De escuchar un cuento a contarlo y presentarlo ante otros.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:4:lec:p1",
+              "text": "Poesías, canciones y «El monstruo de colores» en castellano y en inglés",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.4.intro"
+            },
+            {
+              "id": "early_years:4:lec:p2",
+              "text": "«¿A qué sabe la luna?» y «El viaje al cielo»: personajes y secuencias",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.4.prac"
+            },
+            {
+              "id": "early_years:4:lec:p3",
+              "text": "Relaciona causas y efectos y opina sobre los personajes, en dos idiomas",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.4.cons"
+            },
+            {
+              "id": "early_years:4:lec:p4",
+              "text": "Explica por qué pasan las cosas",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.4.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:4:lec:t1",
+              "title": "«Con los ojos abiertos yo veo» y «With my eyes open I see»",
+              "why": "El mismo cuento en dos idiomas une ambas lenguas.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.4.ex[0]"
+            },
+            {
+              "id": "early_years:4:lec:t2",
+              "title": "Relaciones de causa y efecto entre los personajes",
+              "why": "Entender por qué pasan las cosas en una historia.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.4.ex[1]"
+            },
+            {
+              "id": "early_years:4:lec:t3",
+              "title": "Cuento «¿A qué sabe la luna?»",
+              "why": "Imaginar y predecir.",
+              "when": "II bimestre",
+              "bimesters": [2],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.4.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:4:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Del sonido de cada letra a leer en inglés. Primero el sonido de cada letra (método Jolly Phonics), luego palabras y después oraciones.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:4:ing:p1",
+              "text": "Saludos, útiles, clima, emociones y los sonidos s, a y t",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.4.intro"
+            },
+            {
+              "id": "early_years:4:ing:p2",
+              "text": "Familia, animales y oficios; los sonidos i, p y n; primeras palabras frecuentes como «the» e «is»",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.4.prac"
+            },
+            {
+              "id": "early_years:4:ing:p3",
+              "text": "Los sonidos c, e y h; lee «cat», «hat», «hen» y «ten», y actúa un cuento",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.4.cons"
+            },
+            {
+              "id": "early_years:4:ing:p4",
+              "text": "Lee sus primeras palabras",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.4.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:4:ing:t1",
+              "title": "«Let’s read short words: cat and hat» y «hen and ten»",
+              "why": "Su primera lectura real en inglés: unir sonidos para leer.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.4.ex[0]"
+            },
+            {
+              "id": "early_years:4:ing:t2",
+              "title": "«Mixing black and white colors... now is gray!»",
+              "why": "Aprende inglés haciendo un experimento.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.4.ex[1]"
+            },
+            {
+              "id": "early_years:4:ing:t3",
+              "title": "«Story Role-Play»",
+              "why": "Usa el inglés para actuar una historia.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.4.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:4:cie",
+          "key": "cie",
+          "name": "Ciencia",
+          "position": 5,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Explorar y experimentar. De observar con los sentidos a investigar con preguntas.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:4:cie:p1",
+              "text": "El día y la noche, la higiene y el cuidado del ambiente",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.4.intro"
+            },
+            {
+              "id": "early_years:4:cie:p2",
+              "text": "Partes y ciclo de vida de la planta, germinación y hábitats de los animales",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.4.prac"
+            },
+            {
+              "id": "early_years:4:cie:p3",
+              "text": "Experimentos de color, el ciclo y los estados del agua, la feria de ciencias, los cinco sentidos y los órganos del cuerpo",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.4.cons"
+            },
+            {
+              "id": "early_years:4:cie:p4",
+              "text": "Experimenta y lo explica",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.4.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:4:cie:t1",
+              "title": "«Pequeños científicos»: experimentos de nube de colores y arco iris",
+              "why": "Observa, predice y comprueba.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.4.ex[0]"
+            },
+            {
+              "id": "early_years:4:cie:t2",
+              "title": "Exposición de experimentos y Feria de Ciencias",
+              "why": "Explica ante otros lo que descubrió.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.4.ex[1]"
+            },
+            {
+              "id": "early_years:4:cie:t3",
+              "title": "El ciclo del agua y los estados del agua",
+              "why": "Entiende que la materia cambia.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.4.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:4:per",
+          "key": "per",
+          "name": "Personal Social",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Yo, los demás y mi ciudad. De conocerse a sí mismo a cuidar de los demás y de su ciudad.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:4:per:p1",
+              "text": "Autoestima, su cuerpo, su familia y sus responsabilidades en casa",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.4.intro"
+            },
+            {
+              "id": "early_years:4:per:p2",
+              "text": "El mapa y las regiones del Perú, y el campesino y sus productos",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.4.prac"
+            },
+            {
+              "id": "early_years:4:per:p3",
+              "text": "Recorre Tacna por sus lugares reales, conoce las señales de tránsito y practica la honestidad y la empatía",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.4.cons"
+            },
+            {
+              "id": "early_years:4:per:p4",
+              "text": "Practica la honestidad y la empatía",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.4.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:4:per:t1",
+              "title": "Lugares de Tacna: el Paseo Cívico y el Parque de la Locomotora",
+              "why": "Conoce su ciudad por sus lugares reales.",
+              "when": "III bimestre · agosto y septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.4.ex[0]"
+            },
+            {
+              "id": "early_years:4:per:t2",
+              "title": "«Decimos siempre la verdad» y «¿Cómo se siente mi amigo?»",
+              "why": "Los valores se aprenden con situaciones, no con definiciones.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.4.ex[1]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:4:glo",
+          "key": "glo",
+          "name": "Perspectivas globales",
+          "position": 7,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Mirar el mundo. De celebrar fechas importantes a investigar un tema y exponerlo.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:4:glo:p1",
+              "text": "Fechas del cuidado del planeta y costumbres familiares",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.4.intro"
+            },
+            {
+              "id": "early_years:4:glo:p2",
+              "text": "Insectos y animales del mundo y del Perú, y ciudades del Perú",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.4.prac"
+            },
+            {
+              "id": "early_years:4:glo:p3",
+              "text": "Transportes del mundo por tierra, aire y agua, y el Día del Niño con sus emociones",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.4.cons"
+            },
+            {
+              "id": "early_years:4:glo:p4",
+              "text": "Compara y clasifica",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.4.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:4:glo:t1",
+              "title": "Medios de transporte del mundo: terrestre, aéreo y acuático, y su clasificación",
+              "why": "Clasifica con criterios y mira más allá de su ciudad.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.4.ex[0]"
+            },
+            {
+              "id": "early_years:4:glo:t2",
+              "title": "«Día del Niño: mis emociones y yo»",
+              "why": "Se reconoce y expresa lo que siente.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.4.ex[1]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:4:art",
+          "key": "art",
+          "name": "Arte",
+          "position": 8,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Manos que crean. De explorar materiales a crear y exponer una obra propia.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:4:art:p1",
+              "text": "Rasgado, bolitas de papel y pintura con los dedos",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.4.intro"
+            },
+            {
+              "id": "early_years:4:art:p2",
+              "text": "Collage, pegado, esparcido y soplado",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.4.prac"
+            },
+            {
+              "id": "early_years:4:art:p3",
+              "text": "Trozado, corte y ensamble, y su propio atrapasueños",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.4.cons"
+            },
+            {
+              "id": "early_years:4:art:p4",
+              "text": "Corta, ensambla y combina",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.4.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:4:art:t1",
+              "title": "«Elaboro mi atrapasueños» y «Decoro mi atrapasueños»",
+              "why": "Un producto propio que reúne varias técnicas.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.4.ex[0]"
+            },
+            {
+              "id": "early_years:4:art:t2",
+              "title": "Técnica de corte y técnica de ensamble",
+              "why": "Usar tijeras: un hito de la motricidad fina.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.4.ex[1]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 5,
+      "label": "5 años",
+      "summary": null,
+      "subjects": [
+        {
+          "id": "early_years:5:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Números, formas y problemas. De comparar a contar, y de contar a resolver.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:5:mat:p1",
+              "text": "Números del 0 al 10, derecha e izquierda, antes y después",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.5.intro"
+            },
+            {
+              "id": "early_years:5:mat:p2",
+              "text": "Números del 10 al 20, mayor que y menor que, secuencias con color, tamaño y forma",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.5.prac"
+            },
+            {
+              "id": "early_years:5:mat:p3",
+              "text": "Decenas y unidades, números hasta el 50, de 10 en 10 hasta el 100, sumas, restas y problemas que los propios niños inventan",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.5.cons"
+            },
+            {
+              "id": "early_years:5:mat:p4",
+              "text": "Suma, resta y resuelve problemas",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.5.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:5:mat:t1",
+              "title": "«Descubrimos cómo se forma una decena» y «Construimos números con decenas y unidades»",
+              "why": "Comprender que 23 son dos decenas y tres unidades: la gran idea de la matemática escolar.",
+              "when": "III bimestre · agosto y septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.5.ex[0]"
+            },
+            {
+              "id": "early_years:5:mat:t2",
+              "title": "«Descubrimos la suma juntando colecciones» y «Descubrimos la resta quitando elementos»",
+              "why": "Primero opera con objetos; después, con signos.",
+              "when": "IV bimestre · noviembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.5.ex[1]"
+            },
+            {
+              "id": "early_years:5:mat:t3",
+              "title": "«Creamos y resolvemos problemas matemáticos cotidianos» y la Feria Matemática",
+              "why": "La matemática sirve para resolver su vida diaria.",
+              "when": "IV bimestre · noviembre y diciembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.mat.ages.5.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:5:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Hablar, leer y escribir en castellano. De jugar con los sonidos a leer y escribir oraciones.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:5:com:p1",
+              "text": "Escribe su nombre y apellidos, traza vocales en mayúscula y minúscula y conoce la M",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.5.intro"
+            },
+            {
+              "id": "early_years:5:com:p2",
+              "text": "Forma su nombre con letras móviles, agrega y quita sílabas, y reconoce la M y la P",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.5.prac"
+            },
+            {
+              "id": "early_years:5:com:p3",
+              "text": "Lee y escribe sílabas, palabras y oraciones con nueve consonantes, y reconoce sustantivos y verbos",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.5.cons"
+            },
+            {
+              "id": "early_years:5:com:p4",
+              "text": "Lee y escribe oraciones",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.5.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:5:com:t1",
+              "title": "«Formamos sílabas con la S» y «Jugamos formando palabras»",
+              "why": "De la letra a la sílaba, y de la sílaba a la palabra.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.5.ex[0]"
+            },
+            {
+              "id": "early_years:5:com:t2",
+              "title": "Lee oraciones y escribe oraciones sencillas a partir de imágenes",
+              "why": "Ya escribe sus propias ideas.",
+              "when": "IV bimestre · noviembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.5.ex[1]"
+            },
+            {
+              "id": "early_years:5:com:t3",
+              "title": "«Escribimos nuestros dos nombres y apellidos completos»",
+              "why": "Su identidad escrita, lista para Global Primary.",
+              "when": "IV bimestre · diciembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.com.ages.5.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:5:lec",
+          "key": "lec",
+          "name": "Plan Lector",
+          "position": 3,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Cuentos y lectura. De escuchar un cuento a contarlo y presentarlo ante otros.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:5:lec:p1",
+              "text": "Comprende cuentos narrados y ordena sus escenas",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.5.intro"
+            },
+            {
+              "id": "early_years:5:lec:p2",
+              "text": "Ordena y relata cuentos de cuatro escenas, recita poesías y canta",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.5.prac"
+            },
+            {
+              "id": "early_years:5:lec:p3",
+              "text": "Reconoce las emociones de los personajes, lee anuncios y pósters, y crea rimas y adivinanzas para un festival",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.5.cons"
+            },
+            {
+              "id": "early_years:5:lec:p4",
+              "text": "Relata y presenta en público",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.5.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:5:lec:t1",
+              "title": "Cuento «Sachacuna, el bosque de las emociones»: cómo se sienten los personajes",
+              "why": "Comprender emociones a través de la lectura.",
+              "when": "III bimestre · agosto y septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.5.ex[0]"
+            },
+            {
+              "id": "early_years:5:lec:t2",
+              "title": "«Descubrimos qué nos quieren decir los anuncios» y «Leemos y describimos un póster»",
+              "why": "Lee los textos reales que lo rodean.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.5.ex[1]"
+            },
+            {
+              "id": "early_years:5:lec:t3",
+              "title": "Festival de rimas, trabalenguas y adivinanzas",
+              "why": "Habla en público con confianza.",
+              "when": "IV bimestre · diciembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.lec.ages.5.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:5:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Del sonido de cada letra a leer en inglés. Primero el sonido de cada letra (método Jolly Phonics), luego palabras y después oraciones.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:5:ing:p1",
+              "text": "Seis sonidos de letras, preguntas más completas y relatos",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.5.intro"
+            },
+            {
+              "id": "early_years:5:ing:p2",
+              "text": "Doce sonidos, palabras cortas y oraciones con tarjetas, como «He is a doctor»",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.5.prac"
+            },
+            {
+              "id": "early_years:5:ing:p3",
+              "text": "25 sonidos de letras, lectura de oraciones con apoyo y presentaciones en inglés",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.5.cons"
+            },
+            {
+              "id": "early_years:5:ing:p4",
+              "text": "Lee y escribe oraciones cortas",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.5.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:5:ing:t1",
+              "title": "«Let’s write: The cat sat on the mat»",
+              "why": "Escribe su primera oración en inglés.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.5.ex[0]"
+            },
+            {
+              "id": "early_years:5:ing:t2",
+              "title": "«My favorite food graph» y «Show and tell: my food»",
+              "why": "Usa el inglés para contar, comparar y presentar.",
+              "when": "IV bimestre · noviembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.5.ex[1]"
+            },
+            {
+              "id": "early_years:5:ing:t3",
+              "title": "Cuento «Sharing is caring»: lo leen y lo actúan",
+              "why": "Comprende una historia completa en inglés.",
+              "when": "III bimestre · septiembre y octubre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.ing.ages.5.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:5:cie",
+          "key": "cie",
+          "name": "Ciencia",
+          "position": 5,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Explorar y experimentar. De observar con los sentidos a investigar con preguntas.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:5:cie:p1",
+              "text": "El aseo, la alimentación y el cuidado del ambiente",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.5.intro"
+            },
+            {
+              "id": "early_years:5:cie:p2",
+              "text": "Plantas y animales: hábitats y clasificación",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.5.prac"
+            },
+            {
+              "id": "early_years:5:cie:p3",
+              "text": "Cinco sistemas del cuerpo, el Sol, la Luna y los planetas, las fuerzas y las rampas; expone en la feria de descubrimientos",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.5.cons"
+            },
+            {
+              "id": "early_years:5:cie:p4",
+              "text": "Investiga a partir de preguntas",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.5.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:5:cie:t1",
+              "title": "«Construimos rampas» y «¿Qué objetos ruedan por una rampa?»",
+              "why": "Prueba ideas y compara resultados, como un científico.",
+              "when": "IV bimestre · noviembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.5.ex[0]"
+            },
+            {
+              "id": "early_years:5:cie:t2",
+              "title": "«Construimos una representación del sistema solar»",
+              "why": "Representa lo que no se puede tocar.",
+              "when": "IV bimestre · noviembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.5.ex[1]"
+            },
+            {
+              "id": "early_years:5:cie:t3",
+              "title": "«¿Qué pasaría si no tuviéramos huesos?»",
+              "why": "Aprende a partir de una pregunta.",
+              "when": "III bimestre · octubre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.cie.ages.5.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:5:per",
+          "key": "per",
+          "name": "Personal Social",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Yo, los demás y mi ciudad. De conocerse a sí mismo a cuidar de los demás y de su ciudad.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:5:per:p1",
+              "text": "La convivencia, la autoestima y cómo reconocer situaciones de peligro",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.5.intro"
+            },
+            {
+              "id": "early_years:5:per:p2",
+              "text": "Los símbolos patrios, las regiones y la independencia del Perú",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.5.prac"
+            },
+            {
+              "id": "early_years:5:per:p3",
+              "text": "La historia de Tacna, ser un peatón responsable, sus derechos y deberes, y las profesiones de su comunidad",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.5.cons"
+            },
+            {
+              "id": "early_years:5:per:p4",
+              "text": "Conoce sus derechos y su comunidad",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.5.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:5:per:t1",
+              "title": "«Derecho a la identidad, a tener un nombre, una familia y recibir amor y protección»",
+              "why": "Sabe que tiene derechos y que debe respetar los de otros.",
+              "when": "IV bimestre · noviembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.5.ex[0]"
+            },
+            {
+              "id": "early_years:5:per:t2",
+              "title": "«Aprendemos a ser peatones responsables»",
+              "why": "La seguridad vial pasa de regla a responsabilidad.",
+              "when": "III bimestre · septiembre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.5.ex[1]"
+            },
+            {
+              "id": "early_years:5:per:t3",
+              "title": "«La historia de la reincorporación de Tacna»",
+              "why": "Conoce la historia de su ciudad.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.per.ages.5.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:5:glo",
+          "key": "glo",
+          "name": "Perspectivas globales",
+          "position": 7,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Mirar el mundo. De celebrar fechas importantes a investigar un tema y exponerlo.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:5:glo:p1",
+              "text": "Fechas del cuidado del planeta y diferentes costumbres familiares",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.5.intro"
+            },
+            {
+              "id": "early_years:5:glo:p2",
+              "text": "Animales del Perú y del mundo, y animales en peligro de extinción",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.5.prac"
+            },
+            {
+              "id": "early_years:5:glo:p3",
+              "text": "El transporte del pasado y del futuro, y un proyecto de paleontología con su propio dinosaurio y una exposición",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.5.cons"
+            },
+            {
+              "id": "early_years:5:glo:p4",
+              "text": "Investiga y expone un proyecto",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.5.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:5:glo:t1",
+              "title": "«¡Pequeños paleontólogos en acción!», «Diseñamos nuestro dinosaurio creativo» y la exposición",
+              "why": "Su primer proyecto completo: pregunta, investigación, producto y presentación.",
+              "when": "IV bimestre · noviembre y diciembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.5.ex[0]"
+            },
+            {
+              "id": "early_years:5:glo:t2",
+              "title": "«Imaginamos el transporte del futuro»",
+              "why": "Imagina soluciones, no solo aprende datos.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.5.ex[1]"
+            },
+            {
+              "id": "early_years:5:glo:t3",
+              "title": "«¿Qué aprendemos de nuestros abuelos?»",
+              "why": "Escucha y valora la experiencia de su familia.",
+              "when": "III bimestre · agosto",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.glo.ages.5.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "early_years:5:art",
+          "key": "art",
+          "name": "Arte",
+          "position": 8,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Manos que crean. De explorar materiales a crear y exponer una obra propia.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art (plain, thread)",
+          "canDo": [
+            {
+              "id": "early_years:5:art:p1",
+              "text": "Rasgado, recorte, punzado, salpicado y esponjado",
+              "phase": "inicia",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.5.intro"
+            },
+            {
+              "id": "early_years:5:art:p2",
+              "text": "Modelado con plastilina y creaciones con materiales distintos",
+              "phase": "practica",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.5.prac"
+            },
+            {
+              "id": "early_years:5:art:p3",
+              "text": "Mosaico, telar, bordado, flores de papel enrollado, un robot en 3D y su gran obra expuesta",
+              "phase": "consolida",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.5.cons"
+            },
+            {
+              "id": "early_years:5:art:p4",
+              "text": "Teje, borda y expone",
+              "phase": "al_cerrar",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.5.snap"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "early_years:5:art:t1",
+              "title": "«Conocemos el telar» y «Tejemos con dos o más colores en nuestro panel textil»",
+              "why": "Coordinación fina y paciencia, unidas a una tradición textil.",
+              "when": "IV bimestre · octubre y noviembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.5.ex[0]"
+            },
+            {
+              "id": "early_years:5:art:t2",
+              "title": "«Construimos en tres dimensiones»: su robot",
+              "why": "Planifica y construye en volumen.",
+              "when": "IV bimestre · diciembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.5.ex[1]"
+            },
+            {
+              "id": "early_years:5:art:t3",
+              "title": "«Mi gran creación artística»: la planifica y la expone",
+              "why": "Decide, mezcla técnicas y presenta su obra.",
+              "when": "IV bimestre · diciembre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · early-years.json · areas.art.ages.5.ex[2]"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1860 @@
+{
+  "_note": "Global Primary (1.º a 6.º): lo que sabe hacer al cerrar cada grado, por curso; inglés 7 horas a la semana con metas YLE; ejemplos «Trabajado en 2026». Sin unidades por bimestre en el sitio.",
+  "stage": "global_primary",
+  "convertedFrom": "Sitio web del colegio (paradise-tacna)",
+  "grades": [
+    {
+      "grade": 1,
+      "label": "1.º de primaria",
+      "summary": {
+        "text": "Lee cuentos completos y escribe los suyos. Suma y resta hasta 100.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · summaries.1"
+      },
+      "subjects": [
+        {
+          "id": "global_primary:1:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Domina los números hasta 100; suma y resta con canje; mide en cm, m, g y kg; lee pictogramas y barras. Usa dinero y fracciones sencillas como ampliación",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Matemática",
+          "canDo": [
+            {
+              "id": "global_primary:1:mat:p1",
+              "text": "Domina los números hasta 100",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Matemática"
+            },
+            {
+              "id": "global_primary:1:mat:p2",
+              "text": "Suma y resta con canje",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Matemática"
+            },
+            {
+              "id": "global_primary:1:mat:p3",
+              "text": "Mide en cm, m, g y kg",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Matemática"
+            },
+            {
+              "id": "global_primary:1:mat:p4",
+              "text": "Lee pictogramas y barras",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Matemática"
+            },
+            {
+              "id": "global_primary:1:mat:p5",
+              "text": "Usa dinero y fracciones sencillas como ampliación",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:1:mat:t1",
+              "title": "Mini-Market y feria con dinero: «¿Qué vendimos más?»",
+              "why": "Usa los números para comprar, vender y leer un gráfico.",
+              "when": "I y IV bimestre",
+              "bimesters": [1, 4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.mat.g.1.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:1:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Lee todo el alfabeto y las sílabas trabadas; lee cuentos completos del plan lector; escribe cuentos, descripciones e instrucciones con mayúscula y punto",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_primary:1:com:p1",
+              "text": "Lee todo el alfabeto y las sílabas trabadas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Comunicación"
+            },
+            {
+              "id": "global_primary:1:com:p2",
+              "text": "Lee cuentos completos del plan lector",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Comunicación"
+            },
+            {
+              "id": "global_primary:1:com:p3",
+              "text": "Escribe cuentos, descripciones e instrucciones con mayúscula y punto",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:1:com:t1",
+              "title": "Lee cuentos completos del plan lector, como «El secreto de Óscar»",
+              "why": "Disfruta un libro entero y lo comenta.",
+              "when": "Todo el año",
+              "bimesters": [1, 2, 3, 4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.com.g.1.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:1:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": 7,
+          "englishTarget": "Meta de 1.º: YLE Starters",
+          "summary": "Se presenta; describe su ropa, su casa y su colegio; hace un afiche “All About Me” y lo expone. Meta en 1.º y 2.º: YLE Starters.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Inglés",
+          "canDo": [
+            {
+              "id": "global_primary:1:ing:p1",
+              "text": "Se presenta",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Inglés"
+            },
+            {
+              "id": "global_primary:1:ing:p2",
+              "text": "Describe su ropa, su casa y su colegio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Inglés"
+            },
+            {
+              "id": "global_primary:1:ing:p3",
+              "text": "Hace un afiche “All About Me” y lo expone",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:1:ing:t1",
+              "title": "Afiche «All About Me», expuesto en inglés",
+              "why": "Se presenta en inglés ante su clase.",
+              "when": "IV bimestre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.ing.g.1.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:1:cie",
+          "key": "cie",
+          "name": "Ciencia y Tecnología",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Estudia el cuerpo, los ecosistemas, la energía, la electricidad estática, la materia y las máquinas simples; construye una polea",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Ciencia y Tecnología",
+          "canDo": [
+            {
+              "id": "global_primary:1:cie:p1",
+              "text": "Estudia el cuerpo, los ecosistemas, la energía, la electricidad estática, la materia y las máquinas simples",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Ciencia y Tecnología"
+            },
+            {
+              "id": "global_primary:1:cie:p2",
+              "text": "Construye una polea",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Ciencia y Tecnología"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:1:cie:t1",
+              "title": "Una polea sencilla y un molinete",
+              "why": "Construye para entender cómo funciona una máquina.",
+              "when": "III y IV bimestre",
+              "bimesters": [3, 4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.cie.g.1.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:1:per",
+          "key": "per",
+          "name": "Personal Social",
+          "position": 5,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Ordena su historia personal en una línea de tiempo; conoce su familia escolar, el Alto de la Alianza, las regiones del Perú y sus trabajadores",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Personal Social",
+          "canDo": [
+            {
+              "id": "global_primary:1:per:p1",
+              "text": "Ordena su historia personal en una línea de tiempo",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Personal Social"
+            },
+            {
+              "id": "global_primary:1:per:p2",
+              "text": "Conoce su familia escolar, el Alto de la Alianza, las regiones del Perú y sus trabajadores",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Personal Social"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:1:per:t1",
+              "title": "Su línea de tiempo personal",
+              "why": "Ordena su propia historia.",
+              "when": "II bimestre",
+              "bimesters": [2],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.per.g.1.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:1:glo",
+          "key": "glo",
+          "name": "Perspectivas globales",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Entrevista a una persona mayor sobre cómo era crecer; reflexiona sobre cómo aprende; usa la tecnología con reglas; presenta en un Show & Tell",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Perspectivas globales",
+          "canDo": [
+            {
+              "id": "global_primary:1:glo:p1",
+              "text": "Entrevista a una persona mayor sobre cómo era crecer",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:1:glo:p2",
+              "text": "Reflexiona sobre cómo aprende",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:1:glo:p3",
+              "text": "Usa la tecnología con reglas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:1:glo:p4",
+              "text": "Presenta en un Show & Tell",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Perspectivas globales"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:1:glo:t1",
+              "title": "Mural «Creciendo juntos» con la visita de una persona mayor",
+              "why": "Escucha y valora la experiencia de otras generaciones.",
+              "when": "III bimestre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.glo.g.1.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:1:art",
+          "key": "art",
+          "name": "Arte y Educación Física",
+          "position": 7,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Rotación visual, teatro de títeres y coro; muestra de arte contemporáneo. Educación Física: Diagnóstico motor y test de carrera; lanzar, recibir, equilibrio y ritmo.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Arte y Educación Física",
+          "canDo": [
+            {
+              "id": "global_primary:1:art:p1",
+              "text": "Arte: Rotación visual, teatro de títeres y coro",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Arte y Educación Física"
+            },
+            {
+              "id": "global_primary:1:art:p2",
+              "text": "Muestra de arte contemporáneo",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Arte y Educación Física"
+            },
+            {
+              "id": "global_primary:1:art:p3",
+              "text": "Educación Física: Diagnóstico motor y test de carrera",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Arte y Educación Física"
+            },
+            {
+              "id": "global_primary:1:art:p4",
+              "text": "Lanzar, recibir, equilibrio y ritmo",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Arte y Educación Física"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:1:art:t1",
+              "title": "Títeres, festival de coros y concierto de aula",
+              "why": "Se presenta ante otros con confianza.",
+              "when": "Todo el año",
+              "bimesters": [1, 2, 3, 4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.art.g.1.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:1:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Respira y se calma; espera su turno; piensa antes de actuar; dice la verdad; sabe a quién pedir ayuda",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_primary:1:tut:p1",
+              "text": "Respira y se calma",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:1:tut:p2",
+              "text": "Espera su turno",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:1:tut:p3",
+              "text": "Piensa antes de actuar",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:1:tut:p4",
+              "text": "Dice la verdad",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:1:tut:p5",
+              "text": "Sabe a quién pedir ayuda",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.1 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:1:tut:t1",
+              "title": "Mural «Yo puedo hacerlo» y medalla de fortalezas",
+              "why": "Reconoce lo que ya sabe hacer.",
+              "when": "Todo el año",
+              "bimesters": [1, 2, 3, 4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.tut.g.1.ex[0]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 2,
+      "label": "2.º de primaria",
+      "summary": {
+        "text": "Lee y escribe cuentos y poemas. Multiplica con las tablas hasta el 8.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · summaries.2"
+      },
+      "subjects": [
+        {
+          "id": "global_primary:2:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Trabaja con números hasta 999 y con conjuntos; multiplica con las tablas del 2 al 8 y reparte en partes iguales; mide en metros y centímetros; calcula perímetros y compara áreas en cuadrícula; usa la mitad y la tercera parte",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Matemática",
+          "canDo": [
+            {
+              "id": "global_primary:2:mat:p1",
+              "text": "Trabaja con números hasta 999 y con conjuntos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Matemática"
+            },
+            {
+              "id": "global_primary:2:mat:p2",
+              "text": "Multiplica con las tablas del 2 al 8 y reparte en partes iguales",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Matemática"
+            },
+            {
+              "id": "global_primary:2:mat:p3",
+              "text": "Mide en metros y centímetros",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Matemática"
+            },
+            {
+              "id": "global_primary:2:mat:p4",
+              "text": "Calcula perímetros y compara áreas en cuadrícula",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Matemática"
+            },
+            {
+              "id": "global_primary:2:mat:p5",
+              "text": "Usa la mitad y la tercera parte",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:2:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Repasa el abecedario y las sílabas trabadas; lee cuentos y poesías y opina sobre ellos; escribe sus propios cuentos y poemas con mayúscula y punto; declama y expone",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_primary:2:com:p1",
+              "text": "Repasa el abecedario y las sílabas trabadas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Comunicación"
+            },
+            {
+              "id": "global_primary:2:com:p2",
+              "text": "Lee cuentos y poesías y opina sobre ellos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Comunicación"
+            },
+            {
+              "id": "global_primary:2:com:p3",
+              "text": "Escribe sus propios cuentos y poemas con mayúscula y punto",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Comunicación"
+            },
+            {
+              "id": "global_primary:2:com:p4",
+              "text": "Declama y expone",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:2:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": 7,
+          "englishTarget": "Meta de 2.º: YLE Starters",
+          "summary": "Describe lo que hacen las personas; pregunta con What, Where y How many; prepara y expone en inglés su póster «My Zoo and Town Guide»; practica deletreo cada semana. Meta en 1.º y 2.º: YLE Starters.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Inglés",
+          "canDo": [
+            {
+              "id": "global_primary:2:ing:p1",
+              "text": "Describe lo que hacen las personas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Inglés"
+            },
+            {
+              "id": "global_primary:2:ing:p2",
+              "text": "Pregunta con What, Where y How many",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Inglés"
+            },
+            {
+              "id": "global_primary:2:ing:p3",
+              "text": "Prepara y expone en inglés su póster «My Zoo and Town Guide»",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Inglés"
+            },
+            {
+              "id": "global_primary:2:ing:p4",
+              "text": "Practica deletreo cada semana",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:2:ing:t1",
+              "title": "Póster «My Zoo and Town Guide», expuesto en inglés, y Spelling Bee semanal",
+              "why": "Usa el inglés para guiar a otros.",
+              "when": "IV bimestre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.ing.g.2.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:2:cie",
+          "key": "cie",
+          "name": "Ciencia y Tecnología",
+          "position": 4,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Compara ciclos de vida y hábitats de la costa, la sierra y la selva; explora la luz y la sombra; separa mezclas; hace su primer experimento con una sola variable",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Ciencia y Tecnología",
+          "canDo": [
+            {
+              "id": "global_primary:2:cie:p1",
+              "text": "Compara ciclos de vida y hábitats de la costa, la sierra y la selva",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Ciencia y Tecnología"
+            },
+            {
+              "id": "global_primary:2:cie:p2",
+              "text": "Explora la luz y la sombra",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Ciencia y Tecnología"
+            },
+            {
+              "id": "global_primary:2:cie:p3",
+              "text": "Separa mezclas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Ciencia y Tecnología"
+            },
+            {
+              "id": "global_primary:2:cie:p4",
+              "text": "Hace su primer experimento con una sola variable",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Ciencia y Tecnología"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:2:per",
+          "key": "per",
+          "name": "Personal Social",
+          "position": 5,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Descubre el pasado en fotos antiguas y testimonios de su familia; ordena su día en una secuencia; distingue causas y consecuencias; dibuja el croquis de su comunidad y conoce las señales de tránsito",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Personal Social",
+          "canDo": [
+            {
+              "id": "global_primary:2:per:p1",
+              "text": "Descubre el pasado en fotos antiguas y testimonios de su familia",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Personal Social"
+            },
+            {
+              "id": "global_primary:2:per:p2",
+              "text": "Ordena su día en una secuencia",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Personal Social"
+            },
+            {
+              "id": "global_primary:2:per:p3",
+              "text": "Distingue causas y consecuencias",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Personal Social"
+            },
+            {
+              "id": "global_primary:2:per:p4",
+              "text": "Dibuja el croquis de su comunidad y conoce las señales de tránsito",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Personal Social"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:2:per:t1",
+              "title": "Croquis de su comunidad con puntos de referencia",
+              "why": "Lee y dibuja el espacio donde vive.",
+              "when": "III bimestre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.per.g.2.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:2:glo",
+          "key": "glo",
+          "name": "Perspectivas globales",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Investiga hábitos saludables y arma un menú; graba una «radio infantil» sobre sus derechos; diseña un comedero para los animales del colegio; dibuja un mapa de los alimentos de su región",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Perspectivas globales",
+          "canDo": [
+            {
+              "id": "global_primary:2:glo:p1",
+              "text": "Investiga hábitos saludables y arma un menú",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:2:glo:p2",
+              "text": "Graba una «radio infantil» sobre sus derechos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:2:glo:p3",
+              "text": "Diseña un comedero para los animales del colegio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:2:glo:p4",
+              "text": "Dibuja un mapa de los alimentos de su región",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Perspectivas globales"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:2:glo:t1",
+              "title": "Diseñan y construyen un comedero para los animales del colegio",
+              "why": "Resuelven un problema real de su colegio, con un objeto que funciona.",
+              "when": "II bimestre",
+              "bimesters": [2],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.glo.g.2.ex[0]"
+            },
+            {
+              "id": "global_primary:2:glo:t2",
+              "title": "«Radio infantil»: graban audios sobre sus derechos",
+              "why": "Explica una idea importante con su propia voz.",
+              "when": "I bimestre",
+              "bimesters": [1],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.glo.g.2.ex[1]"
+            },
+            {
+              "id": "global_primary:2:glo:t3",
+              "title": "Mapa de alimentos locales de la región",
+              "why": "Conecta lo que come con su tierra.",
+              "when": "II bimestre",
+              "bimesters": [2],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.glo.g.2.ex[2]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:2:art",
+          "key": "art",
+          "name": "Arte y Educación Física",
+          "position": 7,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Dibujo y mezcla de colores; canciones y ritmos tradicionales del Perú, con un concierto en el aula. Educación Física: Corre, salta, lanza y recibe con control; juega en equipo con reglas sencillas.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Arte y Educación Física",
+          "canDo": [
+            {
+              "id": "global_primary:2:art:p1",
+              "text": "Arte: Dibujo y mezcla de colores",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Arte y Educación Física"
+            },
+            {
+              "id": "global_primary:2:art:p2",
+              "text": "Canciones y ritmos tradicionales del Perú, con un concierto en el aula",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Arte y Educación Física"
+            },
+            {
+              "id": "global_primary:2:art:p3",
+              "text": "Educación Física: Corre, salta, lanza y recibe con control",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Arte y Educación Física"
+            },
+            {
+              "id": "global_primary:2:art:p4",
+              "text": "Juega en equipo con reglas sencillas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Arte y Educación Física"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:2:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Nombra sus emociones y usa la respiración para calmarse; construye con su aula las normas de convivencia; resuelve conflictos con palabras; valora la diversidad y las fiestas de Tacna",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_primary:2:tut:p1",
+              "text": "Nombra sus emociones y usa la respiración para calmarse",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:2:tut:p2",
+              "text": "Construye con su aula las normas de convivencia",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:2:tut:p3",
+              "text": "Resuelve conflictos con palabras",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:2:tut:p4",
+              "text": "Valora la diversidad y las fiestas de Tacna",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.2 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "label": "3.º de primaria",
+      "summary": {
+        "text": "Encuentra la idea principal. Multiplica y divide. Lleva un cuaderno de indagación.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · summaries.3"
+      },
+      "subjects": [
+        {
+          "id": "global_primary:3:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Trabaja hasta 10 000; multiplica y divide con las tablas hasta el 10; halla la fracción de una cantidad; calcula perímetros; hace gráficos de barras con escala",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Matemática",
+          "canDo": [
+            {
+              "id": "global_primary:3:mat:p1",
+              "text": "Trabaja hasta 10 000",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Matemática"
+            },
+            {
+              "id": "global_primary:3:mat:p2",
+              "text": "Multiplica y divide con las tablas hasta el 10",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Matemática"
+            },
+            {
+              "id": "global_primary:3:mat:p3",
+              "text": "Halla la fracción de una cantidad",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Matemática"
+            },
+            {
+              "id": "global_primary:3:mat:p4",
+              "text": "Calcula perímetros",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Matemática"
+            },
+            {
+              "id": "global_primary:3:mat:p5",
+              "text": "Hace gráficos de barras con escala",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:3:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Encuentra la idea principal y la organiza en esquemas; escribe cartas, descripciones y relatos con párrafos; lee en voz alta con fluidez y expone con apoyo visual",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_primary:3:com:p1",
+              "text": "Encuentra la idea principal y la organiza en esquemas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Comunicación"
+            },
+            {
+              "id": "global_primary:3:com:p2",
+              "text": "Escribe cartas, descripciones y relatos con párrafos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Comunicación"
+            },
+            {
+              "id": "global_primary:3:com:p3",
+              "text": "Lee en voz alta con fluidez y expone con apoyo visual",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:3:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": 7,
+          "englishTarget": "Meta de 3.º: YLE Movers",
+          "summary": "Cuenta lo que hizo en pasado simple; escribe un párrafo; lee un libro graduado al mes. Meta en 3.º y 4.º: YLE Movers.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Inglés",
+          "canDo": [
+            {
+              "id": "global_primary:3:ing:p1",
+              "text": "Cuenta lo que hizo en pasado simple",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Inglés"
+            },
+            {
+              "id": "global_primary:3:ing:p2",
+              "text": "Escribe un párrafo",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Inglés"
+            },
+            {
+              "id": "global_primary:3:ing:p3",
+              "text": "Lee un libro graduado al mes",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:3:cie",
+          "key": "cie",
+          "name": "Ciencia y Tecnología",
+          "position": 4,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Estudia las plantas y su ciclo de vida, el suelo, los imanes y los cambios de estado del agua; lleva un cuaderno de indagación",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Ciencia y Tecnología",
+          "canDo": [
+            {
+              "id": "global_primary:3:cie:p1",
+              "text": "Estudia las plantas y su ciclo de vida, el suelo, los imanes y los cambios de estado del agua",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Ciencia y Tecnología"
+            },
+            {
+              "id": "global_primary:3:cie:p2",
+              "text": "Lleva un cuaderno de indagación",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Ciencia y Tecnología"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:3:per",
+          "key": "per",
+          "name": "Personal Social",
+          "position": 5,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Conoce la historia, las tradiciones y la geografía de Tacna; distingue las regiones naturales del Perú; identifica las autoridades e instituciones de su comunidad",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Personal Social",
+          "canDo": [
+            {
+              "id": "global_primary:3:per:p1",
+              "text": "Conoce la historia, las tradiciones y la geografía de Tacna",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Personal Social"
+            },
+            {
+              "id": "global_primary:3:per:p2",
+              "text": "Distingue las regiones naturales del Perú",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Personal Social"
+            },
+            {
+              "id": "global_primary:3:per:p3",
+              "text": "Identifica las autoridades e instituciones de su comunidad",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Personal Social"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:3:glo",
+          "key": "glo",
+          "name": "Perspectivas globales",
+          "position": 6,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Investiga cómo viven, se comunican y se transportan las personas en distintos lugares; distingue un hecho de una opinión; trabaja en equipo con roles",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Perspectivas globales",
+          "canDo": [
+            {
+              "id": "global_primary:3:glo:p1",
+              "text": "Investiga cómo viven, se comunican y se transportan las personas en distintos lugares",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:3:glo:p2",
+              "text": "Distingue un hecho de una opinión",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:3:glo:p3",
+              "text": "Trabaja en equipo con roles",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Perspectivas globales"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:3:art",
+          "key": "art",
+          "name": "Arte y Educación Física",
+          "position": 7,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Artes peruanas (textil y cerámica), pintura en relieve y práctica con instrumentos. Educación Física: Postura, coordinación y juegos predeportivos de atletismo y fútbol.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Arte y Educación Física",
+          "canDo": [
+            {
+              "id": "global_primary:3:art:p1",
+              "text": "Arte: Artes peruanas (textil y cerámica), pintura en relieve y práctica con instrumentos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Arte y Educación Física"
+            },
+            {
+              "id": "global_primary:3:art:p2",
+              "text": "Educación Física: Postura, coordinación y juegos predeportivos de atletismo y fútbol",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Arte y Educación Física"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:3:art:t1",
+              "title": "Exposición «Mi pequeño mundo creativo» y muestra de talentos musicales",
+              "why": "Planifica una obra y la muestra.",
+              "when": "IV bimestre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.art.g.3.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:3:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Organiza su agenda y sus materiales; cumple compromisos sin recordatorio",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_primary:3:tut:p1",
+              "text": "Organiza su agenda y sus materiales",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:3:tut:p2",
+              "text": "Cumple compromisos sin recordatorio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.3 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        }
+      ]
+    },
+    {
+      "grade": 4,
+      "label": "4.º de primaria",
+      "summary": {
+        "text": "Lee y escribe biografías y noticias. Usa fracciones y ecuaciones. Construye una máquina simple.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · summaries.4"
+      },
+      "subjects": [
+        {
+          "id": "global_primary:4:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Trabaja hasta 99 999; multiplica por dos cifras y divide; plantea ecuaciones sencillas; halla múltiplos y divisores; opera con fracciones y decimales; clasifica ángulos, triángulos y cuadriláteros; presenta sus problemas en una feria matemática",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Matemática",
+          "canDo": [
+            {
+              "id": "global_primary:4:mat:p1",
+              "text": "Trabaja hasta 99 999",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Matemática"
+            },
+            {
+              "id": "global_primary:4:mat:p2",
+              "text": "Multiplica por dos cifras y divide",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Matemática"
+            },
+            {
+              "id": "global_primary:4:mat:p3",
+              "text": "Plantea ecuaciones sencillas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Matemática"
+            },
+            {
+              "id": "global_primary:4:mat:p4",
+              "text": "Halla múltiplos y divisores",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Matemática"
+            },
+            {
+              "id": "global_primary:4:mat:p5",
+              "text": "Opera con fracciones y decimales",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Matemática"
+            },
+            {
+              "id": "global_primary:4:mat:p6",
+              "text": "Clasifica ángulos, triángulos y cuadriláteros",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Matemática"
+            },
+            {
+              "id": "global_primary:4:mat:p7",
+              "text": "Presenta sus problemas en una feria matemática",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:4:mat:t1",
+              "title": "«Feria Matemática de Nuestro Entorno» y «Feria de la Equidad: fracciones y formas»",
+              "why": "Usa fracciones y formas en situaciones reales.",
+              "when": "III bimestre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.mat.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:4:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Lee y escribe biografías, poemas, mitos y noticias; prepara y realiza entrevistas; usa conectores y acentúa correctamente; expone y dramatiza diálogos",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_primary:4:com:p1",
+              "text": "Lee y escribe biografías, poemas, mitos y noticias",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Comunicación"
+            },
+            {
+              "id": "global_primary:4:com:p2",
+              "text": "Prepara y realiza entrevistas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Comunicación"
+            },
+            {
+              "id": "global_primary:4:com:p3",
+              "text": "Usa conectores y acentúa correctamente",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Comunicación"
+            },
+            {
+              "id": "global_primary:4:com:p4",
+              "text": "Expone y dramatiza diálogos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:4:com:t1",
+              "title": "Noticia sobre una acción solidaria y entrevistas",
+              "why": "Investiga, pregunta y escribe para otros.",
+              "when": "IV bimestre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.com.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:4:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": 7,
+          "englishTarget": "Meta de 4.º: YLE Movers",
+          "summary": "Describe dónde vive, un parque, el clima y cómo se siente; expone en inglés un día en el campo. Meta en 3.º y 4.º: YLE Movers.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Inglés",
+          "canDo": [
+            {
+              "id": "global_primary:4:ing:p1",
+              "text": "Describe dónde vive, un parque, el clima y cómo se siente",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Inglés"
+            },
+            {
+              "id": "global_primary:4:ing:p2",
+              "text": "Expone en inglés un día en el campo",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:4:ing:t1",
+              "title": "Expone en inglés un día en el campo",
+              "why": "Habla en inglés de algo que vivió.",
+              "when": "4.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.ing.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:4:cie",
+          "key": "cie",
+          "name": "Ciencia y Tecnología",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Observa la célula; estudia la digestión y las cadenas alimenticias de los ecosistemas; investiga las fuerzas y construye el prototipo de una máquina simple",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Ciencia y Tecnología",
+          "canDo": [
+            {
+              "id": "global_primary:4:cie:p1",
+              "text": "Observa la célula",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Ciencia y Tecnología"
+            },
+            {
+              "id": "global_primary:4:cie:p2",
+              "text": "Estudia la digestión y las cadenas alimenticias de los ecosistemas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Ciencia y Tecnología"
+            },
+            {
+              "id": "global_primary:4:cie:p3",
+              "text": "Investiga las fuerzas y construye el prototipo de una máquina simple",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Ciencia y Tecnología"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:4:cie:t1",
+              "title": "Prototipo de una máquina simple: plano inclinado, cuña o rueda",
+              "why": "Diseña, construye y prueba.",
+              "when": "IV bimestre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.cie.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:4:per",
+          "key": "per",
+          "name": "Personal Social",
+          "position": 5,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Conoce sus derechos y su DNI; arma una mochila de emergencia y un plan de evacuación; estudia a los primeros pobladores del Perú; lee mapas y dibuja croquis",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Personal Social",
+          "canDo": [
+            {
+              "id": "global_primary:4:per:p1",
+              "text": "Conoce sus derechos y su DNI",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Personal Social"
+            },
+            {
+              "id": "global_primary:4:per:p2",
+              "text": "Arma una mochila de emergencia y un plan de evacuación",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Personal Social"
+            },
+            {
+              "id": "global_primary:4:per:p3",
+              "text": "Estudia a los primeros pobladores del Perú",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Personal Social"
+            },
+            {
+              "id": "global_primary:4:per:p4",
+              "text": "Lee mapas y dibuja croquis",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Personal Social"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:4:per:t1",
+              "title": "Mochila de emergencia, plan y croquis de evacuación del aula",
+              "why": "Se prepara para cuidar de sí y de otros.",
+              "when": "I y IV bimestre",
+              "bimesters": [1, 4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.per.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:4:glo",
+          "key": "glo",
+          "name": "Perspectivas globales",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Investiga cómo ayudar a que todos se sientan parte de un grupo y de dónde viene su comida; reparte tareas en equipo y recoge datos con entrevistas y cuestionarios",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Perspectivas globales",
+          "canDo": [
+            {
+              "id": "global_primary:4:glo:p1",
+              "text": "Investiga cómo ayudar a que todos se sientan parte de un grupo y de dónde viene su comida",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:4:glo:p2",
+              "text": "Reparte tareas en equipo y recoge datos con entrevistas y cuestionarios",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Perspectivas globales"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:4:glo:t1",
+              "title": "Reto «Helping people to belong»",
+              "why": "Busca que nadie se quede fuera.",
+              "when": "I bimestre",
+              "bimesters": [1],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.glo.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:4:art",
+          "key": "art",
+          "name": "Arte y Educación Física",
+          "position": 7,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Dibujo y bodegón, teatro, música peruana con concierto instrumental y pintura en relieve. Educación Física: Postura, coordinación y juegos predeportivos de atletismo y fútbol.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Arte y Educación Física",
+          "canDo": [
+            {
+              "id": "global_primary:4:art:p1",
+              "text": "Arte: Dibujo y bodegón, teatro, música peruana con concierto instrumental y pintura en relieve",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Arte y Educación Física"
+            },
+            {
+              "id": "global_primary:4:art:p2",
+              "text": "Educación Física: Postura, coordinación y juegos predeportivos de atletismo y fútbol",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Arte y Educación Física"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:4:art:t1",
+              "title": "Exposición «Mi pequeño mundo creativo» y muestra de talentos musicales",
+              "why": "Planifica una obra y la muestra.",
+              "when": "IV bimestre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.art.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:4:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Practica la empatía y la inclusión; resuelve conflictos sin violencia; organiza con su aula un reto de solidaridad",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_primary:4:tut:p1",
+              "text": "Practica la empatía y la inclusión",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:4:tut:p2",
+              "text": "Resuelve conflictos sin violencia",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:4:tut:p3",
+              "text": "Organiza con su aula un reto de solidaridad",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.4 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:4:tut:t1",
+              "title": "Un reto de solidaridad organizado por su aula",
+              "why": "Los valores se practican con acciones.",
+              "when": "4.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.tut.g.4.ex[0]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 5,
+      "label": "5.º de primaria",
+      "summary": {
+        "text": "Defiende su opinión en una mesa redonda. Investiga los ODS. Construye y prueba una estructura.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · summaries.5"
+      },
+      "subjects": [
+        {
+          "id": "global_primary:5:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Opera con decimales y porcentajes; usa la proporcionalidad directa; calcula áreas y volúmenes; halla la media, la mediana y la moda; resuelve problemas de varios pasos",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Matemática",
+          "canDo": [
+            {
+              "id": "global_primary:5:mat:p1",
+              "text": "Opera con decimales y porcentajes",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Matemática"
+            },
+            {
+              "id": "global_primary:5:mat:p2",
+              "text": "Usa la proporcionalidad directa",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Matemática"
+            },
+            {
+              "id": "global_primary:5:mat:p3",
+              "text": "Calcula áreas y volúmenes",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Matemática"
+            },
+            {
+              "id": "global_primary:5:mat:p4",
+              "text": "Halla la media, la mediana y la moda",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Matemática"
+            },
+            {
+              "id": "global_primary:5:mat:p5",
+              "text": "Resuelve problemas de varios pasos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:5:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Lee leyendas, mitos y Tradiciones peruanas; usa figuras literarias en sus textos; analiza el sujeto y el predicado; defiende su opinión en una mesa redonda",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_primary:5:com:p1",
+              "text": "Lee leyendas, mitos y Tradiciones peruanas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Comunicación"
+            },
+            {
+              "id": "global_primary:5:com:p2",
+              "text": "Usa figuras literarias en sus textos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Comunicación"
+            },
+            {
+              "id": "global_primary:5:com:p3",
+              "text": "Analiza el sujeto y el predicado",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Comunicación"
+            },
+            {
+              "id": "global_primary:5:com:p4",
+              "text": "Defiende su opinión en una mesa redonda",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:5:com:t1",
+              "title": "Mesa redonda sobre la solidaridad, a partir de las Tradiciones peruanas",
+              "why": "Defiende una opinión con razones.",
+              "when": "IV bimestre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.com.g.5.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:5:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": 7,
+          "englishTarget": "Meta de 5.º: YLE Flyers",
+          "summary": "Escribe historias y correos; expone en inglés un tema de Ciencia o de Perspectivas globales. Meta en 5.º: YLE Flyers.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Inglés",
+          "canDo": [
+            {
+              "id": "global_primary:5:ing:p1",
+              "text": "Escribe historias y correos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Inglés"
+            },
+            {
+              "id": "global_primary:5:ing:p2",
+              "text": "Expone en inglés un tema de Ciencia o de Perspectivas globales",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:5:cie",
+          "key": "cie",
+          "name": "Ciencia y Tecnología",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Estudia la célula, los sentidos y los cambios del cuerpo, la materia, las mezclas y la energía; diseña y construye una estructura para probar fuerzas",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Ciencia y Tecnología",
+          "canDo": [
+            {
+              "id": "global_primary:5:cie:p1",
+              "text": "Estudia la célula, los sentidos y los cambios del cuerpo, la materia, las mezclas y la energía",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Ciencia y Tecnología"
+            },
+            {
+              "id": "global_primary:5:cie:p2",
+              "text": "Diseña y construye una estructura para probar fuerzas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Ciencia y Tecnología"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:5:cie:t1",
+              "title": "Una estructura con materiales reutilizables para probar fuerzas",
+              "why": "Prueba, mide y mejora su diseño.",
+              "when": "IV bimestre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.cie.g.5.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:5:per",
+          "key": "per",
+          "name": "Personal Social",
+          "position": 5,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Recorre la historia del Perú a través de sus presidentes en una línea de tiempo y expone sobre uno; reconoce la diversidad cultural del país",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Personal Social",
+          "canDo": [
+            {
+              "id": "global_primary:5:per:p1",
+              "text": "Recorre la historia del Perú a través de sus presidentes en una línea de tiempo y expone sobre uno",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Personal Social"
+            },
+            {
+              "id": "global_primary:5:per:p2",
+              "text": "Reconoce la diversidad cultural del país",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Personal Social"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:5:per:t1",
+              "title": "Línea de tiempo de los presidentes del Perú y exposición sobre uno",
+              "why": "Ordena la historia y la explica.",
+              "when": "III bimestre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.per.g.5.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:5:glo",
+          "key": "glo",
+          "name": "Perspectivas globales",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Compara el reciclaje y la vida saludable en distintos países con encuestas; debate en un foro tipo ONU; hace un proyecto de investigación sobre los Objetivos de Desarrollo Sostenible",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Perspectivas globales",
+          "canDo": [
+            {
+              "id": "global_primary:5:glo:p1",
+              "text": "Compara el reciclaje y la vida saludable en distintos países con encuestas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:5:glo:p2",
+              "text": "Debate en un foro tipo ONU",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:5:glo:p3",
+              "text": "Hace un proyecto de investigación sobre los Objetivos de Desarrollo Sostenible",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Perspectivas globales"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:5:glo:t1",
+              "title": "Debate tipo foro de la ONU y proyecto de investigación sobre los ODS",
+              "why": "Investiga un problema global y lo debate.",
+              "when": "IV bimestre",
+              "bimesters": [4],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.glo.g.5.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:5:art",
+          "key": "art",
+          "name": "Arte y Educación Física",
+          "position": 7,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Dibujo con volumen, obra de teatro con títeres y canto con repertorio peruano. Educación Física: Pruebas de condición física, atletismo y fútbol.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Arte y Educación Física",
+          "canDo": [
+            {
+              "id": "global_primary:5:art:p1",
+              "text": "Arte: Dibujo con volumen, obra de teatro con títeres y canto con repertorio peruano",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Arte y Educación Física"
+            },
+            {
+              "id": "global_primary:5:art:p2",
+              "text": "Educación Física: Pruebas de condición física, atletismo y fútbol",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Arte y Educación Física"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:5:art:t1",
+              "title": "Obra con títeres, escenografía y vestuario propios",
+              "why": "Crea una obra completa en equipo.",
+              "when": "II bimestre",
+              "bimesters": [2],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.art.g.5.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:5:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Entiende los cambios de la pubertad y cuida su cuerpo; navega internet con seguridad",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_primary:5:tut:p1",
+              "text": "Entiende los cambios de la pubertad y cuida su cuerpo",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:5:tut:p2",
+              "text": "Navega internet con seguridad",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.5 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        }
+      ]
+    },
+    {
+      "grade": 6,
+      "label": "6.º de primaria",
+      "summary": {
+        "text": "Argumenta por escrito. Opera con enteros y expresiones algebraicas. Investiga temas globales.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · summaries.6"
+      },
+      "subjects": [
+        {
+          "id": "global_primary:6:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Trabaja hasta la centena de millón y con números romanos; reduce expresiones algebraicas y resuelve ecuaciones e inecuaciones; opera con números enteros; organiza datos en diagramas de árbol y gráficos; hace los cálculos de una feria escolar",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Matemática",
+          "canDo": [
+            {
+              "id": "global_primary:6:mat:p1",
+              "text": "Trabaja hasta la centena de millón y con números romanos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Matemática"
+            },
+            {
+              "id": "global_primary:6:mat:p2",
+              "text": "Reduce expresiones algebraicas y resuelve ecuaciones e inecuaciones",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Matemática"
+            },
+            {
+              "id": "global_primary:6:mat:p3",
+              "text": "Opera con números enteros",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Matemática"
+            },
+            {
+              "id": "global_primary:6:mat:p4",
+              "text": "Organiza datos en diagramas de árbol y gráficos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Matemática"
+            },
+            {
+              "id": "global_primary:6:mat:p5",
+              "text": "Hace los cálculos de una feria escolar",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:6:mat:t1",
+              "title": "Organizan con cálculos una feria escolar",
+              "why": "La matemática resuelve un problema real.",
+              "when": "I bimestre",
+              "bimesters": [1],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.mat.g.6.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:6:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Lee textos expositivos, crónicas e infografías; escribe textos argumentativos con conectores; aplica la tilde diacrítica; participa en entrevistas y debates",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_primary:6:com:p1",
+              "text": "Lee textos expositivos, crónicas e infografías",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Comunicación"
+            },
+            {
+              "id": "global_primary:6:com:p2",
+              "text": "Escribe textos argumentativos con conectores",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Comunicación"
+            },
+            {
+              "id": "global_primary:6:com:p3",
+              "text": "Aplica la tilde diacrítica",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Comunicación"
+            },
+            {
+              "id": "global_primary:6:com:p4",
+              "text": "Participa en entrevistas y debates",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:6:com:t1",
+              "title": "Texto argumentativo sobre un tema de su interés",
+              "why": "Sostiene una idea con argumentos.",
+              "when": "III bimestre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.com.g.6.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:6:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": 7,
+          "englishTarget": "Meta de 6.º: A2 Key for Schools",
+          "summary": "Lee textos auténticos sencillos; debate en inglés con apoyo. Meta en 6.º: A2 Key for Schools.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Inglés",
+          "canDo": [
+            {
+              "id": "global_primary:6:ing:p1",
+              "text": "Lee textos auténticos sencillos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Inglés"
+            },
+            {
+              "id": "global_primary:6:ing:p2",
+              "text": "Debate en inglés con apoyo",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:6:cie",
+          "key": "cie",
+          "name": "Ciencia y Tecnología",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Estudia los niveles de organización de la vida, los sistemas nervioso y endocrino, la biodiversidad y las áreas protegidas del Perú, y la energía y sus fuentes renovables",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Ciencia y Tecnología",
+          "canDo": [
+            {
+              "id": "global_primary:6:cie:p1",
+              "text": "Estudia los niveles de organización de la vida, los sistemas nervioso y endocrino, la biodiversidad y las áreas protegidas del Perú, y la energía y sus fuentes renovables",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Ciencia y Tecnología"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:6:per",
+          "key": "per",
+          "name": "Personal Social",
+          "position": 5,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Explica las regiones naturales, los climas y los recursos del Perú y cómo prevenir desastres; investiga la historia republicana a través de sus presidentes",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Personal Social",
+          "canDo": [
+            {
+              "id": "global_primary:6:per:p1",
+              "text": "Explica las regiones naturales, los climas y los recursos del Perú y cómo prevenir desastres",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Personal Social"
+            },
+            {
+              "id": "global_primary:6:per:p2",
+              "text": "Investiga la historia republicana a través de sus presidentes",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Personal Social"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:6:per:t1",
+              "title": "Línea de tiempo de los presidentes del Perú y exposición sobre uno",
+              "why": "Ordena la historia y la explica.",
+              "when": "III bimestre",
+              "bimesters": [3],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.per.g.6.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:6:glo",
+          "key": "glo",
+          "name": "Perspectivas globales",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Investiga la globalización, las tradiciones de distintas culturas, la educación en el mundo y la migración; compara perspectivas con evidencia",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Perspectivas globales",
+          "canDo": [
+            {
+              "id": "global_primary:6:glo:p1",
+              "text": "Investiga la globalización, las tradiciones de distintas culturas, la educación en el mundo y la migración",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Perspectivas globales"
+            },
+            {
+              "id": "global_primary:6:glo:p2",
+              "text": "Compara perspectivas con evidencia",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Perspectivas globales"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_primary:6:glo:t1",
+              "title": "Pósteres sobre la globalización y presentación de una tradición cultural",
+              "why": "Compara culturas con respeto.",
+              "when": "I bimestre",
+              "bimesters": [1],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-primary.json · areas.glo.g.6.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_primary:6:art",
+          "key": "art",
+          "name": "Arte y Educación Física",
+          "position": 7,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Dibujo con teoría del color, obra de teatro y canto con repertorio peruano. Educación Física: Pruebas de condición física, atletismo y fútbol.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Arte y Educación Física",
+          "canDo": [
+            {
+              "id": "global_primary:6:art:p1",
+              "text": "Arte: Dibujo con teoría del color, obra de teatro y canto con repertorio peruano",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Arte y Educación Física"
+            },
+            {
+              "id": "global_primary:6:art:p2",
+              "text": "Educación Física: Pruebas de condición física, atletismo y fútbol",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Arte y Educación Física"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_primary:6:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Prepara el paso a secundaria; se fija metas y revisa cómo le fue",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_primary:6:tut:p1",
+              "text": "Prepara el paso a secundaria",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Tutoría y Valores"
+            },
+            {
+              "id": "global_primary:6:tut:p2",
+              "text": "Se fija metas y revisa cómo le fue",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-primary.json · grades.6 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        }
+      ]
+    }
+  ]
+}

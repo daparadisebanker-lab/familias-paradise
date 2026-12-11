@@ -124,6 +124,7 @@ await step("family pages pass (Inicio, a window, the reply, the thread, the acco
     firstLink("/ventana/"),
     async (page) => `${await firstLink("/ventana/")(page)}/responder`,
     firstLink("/hilo/"),
+    async (page) => (await firstLink("/hilo/")(page)).replace("/hilo/", "/aprendizajes/"),
     "/cuenta",
     "/cuenta/autorizaciones",
   ]),
@@ -140,6 +141,9 @@ await step("teacher pages pass, with a skip link first", () =>
       "/docente/respuestas",
       "/docente/panel",
       "/docente/estudiantes",
+      "/docente/asistencia",
+      "/docente/aprendizajes",
+      "/docente/avisos",
     ],
     { skipLink: true },
   ),
@@ -157,9 +161,11 @@ await step("leadership and office pages pass", async () => {
 });
 
 await step("student pages pass, with a skip link first", () =>
-  checkAreas("student:mateo", ["/estudiante", "/estudiante/ventanas", "/estudiante/mapa"], {
-    skipLink: true,
-  }),
+  checkAreas(
+    "student:mateo",
+    ["/estudiante", "/estudiante/ventanas", "/estudiante/mapa", "/estudiante/aprendizajes"],
+    { skipLink: true },
+  ),
 );
 
 await step("sign-in pages pass", async () => {

@@ -12,6 +12,7 @@ export function StudentNav({ mapaLabel }: { mapaLabel: string }) {
     { href: "/estudiante", label: "Esta semana" },
     { href: "/estudiante/ventanas", label: "Mi hilo" },
     { href: "/estudiante/mapa", label: mapaLabel },
+    { href: "/estudiante/aprendizajes", label: "Aprendizajes" },
     { href: "/estudiante/ascend", label: "Ascend" },
   ];
   return (

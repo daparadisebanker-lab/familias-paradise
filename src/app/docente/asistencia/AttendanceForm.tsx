@@ -1,0 +1,95 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { Button, Record, cn } from "@/components/ui";
+
+import { markAttendanceAction, type AttendanceState } from "./actions";
+
+type Status = "presente" | "tardanza" | "falta_justificada" | "falta";
+
+const OPTIONS: { value: Status; label: string }[] = [
+  { value: "presente", label: "Presente" },
+  { value: "tardanza", label: "Tarde" },
+  { value: "falta_justificada", label: "Falta justificada" },
+  { value: "falta", label: "Falta" },
+];
+
+export interface AttendanceRow {
+  id: string;
+  name: string;
+  status: Status | null;
+}
+
+/**
+ * Today's attendance in one pass: every student starts as «Presente» (or as recorded), the
+ * teacher taps only the exceptions and saves once. Native radios, so it works before the
+ * page hydrates and with a keyboard; each option is a 44 px target. A chosen exception is
+ * a night block; «Presente» stays quiet so the exceptions stand out down the list.
+ */
+export function AttendanceForm({
+  sectionId,
+  rows,
+  saved,
+}: {
+  sectionId: string;
+  rows: AttendanceRow[];
+  saved: boolean;
+}) {
+  const [state, dispatch, pending] = useActionState<AttendanceState, FormData>(
+    markAttendanceAction,
+    { status: "idle" },
+  );
+  return (
+    <form action={dispatch} className="flex flex-col gap-6" data-attendance-form>
+      <input type="hidden" name="sectionId" value={sectionId} />
+      <ol className="m-0 list-none border-b border-line p-0">
+        {rows.map((r) => (
+          <li key={r.id} className="border-t border-line py-3">
+            <div className="flex flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-center lg:gap-6">
+              <span aria-hidden="true" className="text-16 font-semibold">
+                {r.name}
+              </span>
+              <fieldset className="m-0 grid min-w-0 grid-cols-4 gap-1 border-0 p-0">
+                <legend className="sr-only">{r.name}</legend>
+                {OPTIONS.map((o) => (
+                  <label
+                    key={o.value}
+                    className={cn(
+                      "flex min-h-[44px] cursor-pointer items-center justify-center rounded-sm border border-line px-1 text-center text-14 leading-[1.1] font-medium transition-state has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
+                      o.value === "presente"
+                        ? "text-muted has-[:checked]:border-night has-[:checked]:bg-paper has-[:checked]:text-night"
+                        : "has-[:checked]:border-night has-[:checked]:bg-night has-[:checked]:text-on-night",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name={`a:${r.id}`}
+                      value={o.value}
+                      defaultChecked={(r.status ?? "presente") === o.value}
+                      className="sr-only"
+                    />
+                    {o.label}
+                  </label>
+                ))}
+              </fieldset>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-col gap-3 lg:max-w-[420px]">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Guardando…" : saved ? "Guardar cambios" : "Guardar asistencia de hoy"}
+        </Button>
+        <div role="status" aria-live="polite" className="min-h-[20px]">
+          {state.status === "saved" ? <Record tone="inherit">{state.message}</Record> : null}
+          {state.status === "error" ? (
+            <p role="alert" className="m-0 text-14 text-danger">
+              {state.error}
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </form>
+  );
+}
