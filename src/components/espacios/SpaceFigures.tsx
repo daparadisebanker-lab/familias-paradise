@@ -419,8 +419,10 @@ function Meses({
               m.state === "ahora" && "font-medium",
             )}
           >
-            <span className="lg:hidden">{m.label.slice(0, 1)}</span>
-            <span className="hidden lg:inline">{m.label.slice(0, 3)}</span>
+            {/* By the panel's width (a container query), not the screen's: a narrow panel
+                of a four-column world reads one letter a month. */}
+            <span className="@min-[26rem]:hidden">{m.label.slice(0, 1)}</span>
+            <span className="hidden @min-[26rem]:inline">{m.label.slice(0, 3)}</span>
           </span>
         </div>
       ))}

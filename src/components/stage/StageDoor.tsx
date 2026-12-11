@@ -23,6 +23,14 @@ export interface DoorMomento {
   state: "nuevo" | "visto" | "en_camino" | "sin_momento";
   /** One short line («Llegó el vie 21 may · todavía no lo abren»). */
   text: string;
+  /**
+   * The Momento itself, one tap from the door (a second target above the door's own: the
+   * name enters the world, this opens the Momento). With `href`, `action` is the visible
+   * label («Ver el Momento») and `actionFor` the child's name, added for screen readers.
+   */
+  href?: string;
+  action?: string;
+  actionFor?: string;
 }
 
 /** One live line about the child, from a real row, with its source and date (mono). */
@@ -158,12 +166,24 @@ function LiveLine({ line, className }: { line: DoorLine | null; className?: stri
 function MomentoLine({ stage, momento }: { stage: Stage; momento: DoorMomento }) {
   const icon = MOMENTO_ICON[momento.state];
   return (
-    <p className="m-0 flex min-w-0 items-start gap-2 text-14 leading-[1.35]">
-      {icon ? <StageIcon name={icon} stage={stage} size={20} className="mt-[-1px]" /> : null}
-      <span className={momento.state === "nuevo" ? "font-semibold" : undefined}>
-        {momento.text}
-      </span>
-    </p>
+    <div className="flex min-w-0 flex-col gap-1" data-door-momento={momento.state}>
+      <p className="m-0 flex min-w-0 items-start gap-2 text-14 leading-[1.35]">
+        {icon ? <StageIcon name={icon} stage={stage} size={20} className="mt-[-1px]" /> : null}
+        <span className={momento.state === "nuevo" ? "font-semibold" : undefined}>
+          {momento.text}
+        </span>
+      </p>
+      {momento.href && momento.action ? (
+        <Link
+          href={momento.href}
+          prefetch={false}
+          className="fp-door-action relative z-[1] inline-flex min-h-[44px] items-center self-start pl-7 text-14 font-semibold underline decoration-1 underline-offset-4"
+        >
+          {momento.action}
+          {momento.actionFor ? <span className="sr-only"> de {momento.actionFor}</span> : null}
+        </Link>
+      ) : null}
+    </div>
   );
 }
 

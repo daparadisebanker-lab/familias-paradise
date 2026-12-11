@@ -17,7 +17,11 @@ import { cn } from "../ui/cn";
 export type DoorFigureData =
   | {
       kind: "dias";
-      days: { label: string; state: "presente" | "ausente" | "sin_clases" | "por_venir" }[];
+      days: {
+        label: string;
+        /** `sin_registro`: a school day gone by that the section has not recorded (a small dot). */
+        state: "presente" | "ausente" | "sin_clases" | "por_venir" | "sin_registro";
+      }[];
       caption: string;
     }
   | {
@@ -81,6 +85,8 @@ function Days({
                   strokeWidth="2"
                   strokeDasharray="2 3"
                 />
+              ) : d.state === "sin_registro" ? (
+                <rect x="11" y="11" width="6" height="6" rx="1" fill="currentColor" />
               ) : (
                 <path d="M6 14H22" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
               )}

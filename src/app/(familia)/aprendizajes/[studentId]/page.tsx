@@ -1,15 +1,13 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
-import { LearningPage } from "@/components/academico/LearningPage";
-import { SpacesNav } from "@/components/espacios";
-import { BackArrow, Page } from "@/components/ui";
+import { LearningPage, learningRecords } from "@/components/academico/LearningPage";
+import { WorldIntro, WorldSheet } from "@/components/espacios";
+import { bimesterName } from "@/lib/academics/bimesters";
 import { loadAttendanceMonth } from "@/lib/academics/attendance";
 import { loadLearning } from "@/lib/academics/learning";
 import { isMonth } from "@/lib/academics/school-days";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
-import { STAGE_ATTR } from "@/lib/domain/enums";
 import { formatSection, limaDateKey } from "@/lib/format";
 import { clockOffsetMs } from "@/lib/live/offset";
 import { requestClock } from "@/lib/request-clock";
@@ -46,21 +44,16 @@ export default async function LearningRoute({
   const base = `/aprendizajes/${view.student.id}`;
 
   return (
-    <Page stage={STAGE_ATTR[view.student.stage]} width="page">
-      <header className="flex h-[56px] items-center justify-between gap-4">
-        <Link
-          href={`/?hijo=${view.student.id}#espacios`}
-          prefetch={false}
-          className="flex min-h-[44px] items-center gap-2 text-[15px] font-medium no-underline transition-state hover:text-stage-deep active:text-stage-deep"
-        >
-          <BackArrow />
-          Inicio
-        </Link>
-        <div className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
-          {view.student.schoolYear} · {formatSection(view.student.sectionName)}
-        </div>
-      </header>
-      <main className="flex flex-1 flex-col pb-16">
+    <main className="flex flex-1 flex-col" data-space-page="aprendizajes">
+      <WorldIntro
+        stage={view.student.stage}
+        icon="aprendizajes"
+        eyebrow={`Aprendizajes · ${formatSection(view.student.sectionName)} · ${bimesterName(view.now.bimester)}`}
+        title={`Lo que ${name} está aprendiendo`}
+        lede="Por curso: en qué se trabaja ahora, lo que ya puede hacer y quién lo observó. No hay promedios ni comparaciones con otros estudiantes."
+        records={learningRecords(view)}
+      />
+      <WorldSheet>
         <LearningPage
           view={view}
           month={month}
@@ -69,13 +62,9 @@ export default async function LearningRoute({
           monthHref={(m) => `${base}?mes=${m}#bienestar`}
           offsetMs={clockOffsetMs(now)}
           bienestarHref={`/bienestar/${view.student.id}`}
+          headless
         />
-        <SpacesNav
-          child={{ id: view.student.id, firstName: name, stage: view.student.stage }}
-          current="aprendizajes"
-          className="mt-16 lg:mt-24"
-        />
-      </main>
-    </Page>
+      </WorldSheet>
+    </main>
   );
 }
