@@ -7,7 +7,7 @@ import { Button, Eyebrow } from "@/components/ui";
 import { confirmCode, requestCode, resendCode, type SignInState } from "./actions";
 
 const input =
-  "min-h-[56px] w-full rounded-sm border border-night bg-paper px-4 text-20 text-night placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 aria-[invalid=true]:border-danger";
+  "min-h-[56px] w-full rounded-block border border-night bg-paper px-4 text-20 text-night placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 aria-[invalid=true]:border-danger";
 
 const OFFLINE = "No hay conexión en este momento. Revise su señal e intente otra vez.";
 

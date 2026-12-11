@@ -22,10 +22,10 @@ export const familiasTheme = {
   },
   fontSize: {
     11: '11px', 12: '12px', 14: '14px', 16: '16px', 20: '20px', 24: '24px',
-    30: '30px', 38: '38px', 48: '48px', 60: '60px', 76: '76px',
+    30: '30px', 38: '38px', 48: '48px', 60: '60px', 76: '76px', 96: '96px', 128: '128px',
   },
   spacing: { 1: '4px', 2: '8px', 3: '12px', 4: '16px', 6: '24px', 8: '32px', 12: '48px', 16: '64px', 24: '96px' },
-  borderRadius: { DEFAULT: '2px', none: '0', full: '9999px' },
+  borderRadius: { panel: '24px', block: '14px', pill: '999px', mark: '2px', none: '0', full: '9999px' },
   transitionTimingFunction: { paradise: 'cubic-bezier(.2, 0, 0, 1)', shutter: 'cubic-bezier(.5, 0, .15, 1)' },
   transitionDuration: { state: '150ms' },
 } as const;

@@ -68,7 +68,7 @@ export function Figure({
       data-surface={surface}
       className={cn(
         "fp-figure m-0 flex min-w-0 flex-col gap-4",
-        surface === "paper" && "rounded-sm bg-paper p-6",
+        surface === "paper" && "rounded-panel bg-paper p-6",
         className,
       )}
     >

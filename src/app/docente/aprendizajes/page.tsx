@@ -17,7 +17,7 @@ import { EvidenceForm, ResultForm } from "./LearningForms";
 export const metadata = { title: "Aprendizajes" };
 
 const field =
-  "min-h-[44px] w-full rounded-sm border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+  "min-h-[44px] w-full rounded-block border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : null);
 

@@ -166,7 +166,7 @@ function Evidencias({ columns }: { columns: { n: number; fresh: number }[] }) {
                 <span
                   key={k}
                   className={cn(
-                    "block size-3 shrink-0 rounded-sm bg-current",
+                    "block size-3 shrink-0 rounded-mark bg-current",
                     k < items.length - 4 && "hidden lg:block",
                   )}
                 />
@@ -288,7 +288,7 @@ function Ascend({
             <span
               style={height}
               className={cn(
-                "block h-[max(6px,calc((100%_-_30px)*var(--f)))] w-full shrink-0 rounded-sm",
+                "block h-[max(6px,calc((100%_-_30px)*var(--f)))] w-full shrink-0 rounded-mark",
                 !active || s.state === "pendiente"
                   ? "border border-dotted border-current"
                   : s.state === "hecho"
@@ -364,7 +364,7 @@ function Bimestres({
         <div key={b.roman} className="flex h-full min-w-0 flex-col gap-1">
           <span
             className={cn(
-              "relative block min-h-0 flex-1 overflow-hidden rounded-sm",
+              "relative block min-h-0 flex-1 overflow-hidden rounded-mark",
               b.state === "hecho" && "bg-current",
               b.state === "en_curso" && "border border-current",
               b.state === "por_venir" && "border border-dotted border-current",
@@ -406,7 +406,7 @@ function Meses({
           <span className="flex w-full flex-1 items-end">
             <span
               className={cn(
-                "block w-full rounded-sm",
+                "block w-full rounded-mark",
                 m.state === "hecho" && "h-2 bg-current",
                 m.state === "ahora" && "h-full border border-stage-deep bg-stage",
                 m.state === "por_venir" && "h-2 border border-dotted border-current",
@@ -463,7 +463,10 @@ function Fecha({
       {marks.length ? (
         <div className="flex min-w-0 flex-1 flex-wrap content-end gap-1 self-stretch">
           {marks.map((_, i) => (
-            <span key={i} className="block size-3 rounded-sm border border-dotted border-current" />
+            <span
+              key={i}
+              className="block size-3 rounded-mark border border-dotted border-current"
+            />
           ))}
         </div>
       ) : date ? null : (

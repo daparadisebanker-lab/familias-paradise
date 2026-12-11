@@ -79,7 +79,7 @@ export function ChildWordsCapture({
             aria-describedby={`${id}-count`}
             aria-invalid={over || undefined}
             className={cn(
-              "w-full resize-y rounded-sm border bg-paper p-4 font-voice text-20 leading-[1.3] font-semibold text-night focus-visible:outline-2 focus-visible:outline-offset-2",
+              "w-full resize-y rounded-block border bg-paper p-4 font-voice text-20 leading-[1.3] font-semibold text-night focus-visible:outline-2 focus-visible:outline-offset-2",
               over ? "border-danger" : "border-night",
             )}
           />

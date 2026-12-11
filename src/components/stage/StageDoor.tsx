@@ -241,7 +241,7 @@ function EarlyYearsDoor(p: BodyProps) {
     <div className="fp-door-field flex flex-1 flex-col">
       <div className="flex items-start justify-between gap-4 p-6 pb-0 lg:p-8 lg:pb-0">
         <StageLine stage={p.stage} section={p.section} />
-        <span className="fp-plate flex shrink-0 items-center justify-center rounded-sm p-2">
+        <span className="fp-plate flex shrink-0 items-center justify-center rounded-block p-2">
           <StageLogo stage={p.stage} height={64} />
         </span>
       </div>
@@ -268,7 +268,7 @@ function PrimaryDoor(p: BodyProps) {
       <div className="fp-door-tile col-span-2 flex flex-col gap-4 p-6 lg:p-8">
         <div className="flex items-start justify-between gap-4">
           <StageLine stage={p.stage} section={p.section} />
-          <span className="fp-plate flex shrink-0 items-center justify-center rounded-sm p-2">
+          <span className="fp-plate flex shrink-0 items-center justify-center rounded-block p-2">
             <StageLogo stage={p.stage} height={56} />
           </span>
         </div>
@@ -296,7 +296,7 @@ function SecondaryDoor(p: BodyProps) {
     <div className="fp-door-field flex flex-1 flex-col">
       <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 lg:px-8">
         <StageLine stage={p.stage} section={p.section} />
-        <span className="fp-plate flex shrink-0 items-center justify-center rounded-sm">
+        <span className="fp-plate flex shrink-0 items-center justify-center rounded-block">
           <StageLogo stage={p.stage} height={52} />
         </span>
       </div>

@@ -269,7 +269,7 @@ export function ReplyRecorder({
             <button
               type="button"
               onClick={start}
-              className="flex size-[128px] items-center justify-center rounded-sm bg-night text-on-night transition-state hover:bg-night-soft active:scale-[.96] active:bg-night-soft"
+              className="flex size-[128px] items-center justify-center rounded-pill bg-night text-on-night transition-state hover:bg-night-soft active:scale-[.96] active:bg-night-soft"
               aria-label="Grabar mi respuesta"
             >
               <MicIcon size={40} />
@@ -363,7 +363,7 @@ export function ReplyRecorder({
               rows={6}
               onChange={(e) => setText(e.target.value)}
               aria-describedby="respuesta-ayuda"
-              className="w-full rounded-sm border border-muted bg-paper p-4 text-16 leading-[1.5] text-night"
+              className="w-full rounded-block border border-muted bg-paper p-4 text-16 leading-[1.5] text-night"
             />
             <Record className="text-right">
               <span id="respuesta-ayuda">

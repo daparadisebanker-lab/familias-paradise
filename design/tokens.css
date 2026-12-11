@@ -25,13 +25,22 @@
   --font-mono: 'DM Mono', ui-monospace, monospace;         /* the record */
   --t-11: 11px; --t-12: 12px; --t-14: 14px; --t-16: 16px; --t-20: 20px; --t-24: 24px;
   --t-30: 30px; --t-38: 38px; --t-48: 48px; --t-60: 60px; --t-76: 76px;
+  /* Display: the one huge thing on a screen (a greeting, a day, a count). Never body text. */
+  --t-96: 96px; --t-128: 128px;
 
   /* Space (8-point grid) */
   --s-4: 4px; --s-8: 8px; --s-12: 12px; --s-16: 16px; --s-24: 24px; --s-32: 32px;
   --s-48: 48px; --s-64: 64px; --s-96: 96px;
 
-  /* Shape and motion */
-  --radius: 2px;
+  /* Shape («vivo», 11 Dec 2026): soft panels and pills. The owner can return to the 2 px
+     rule here alone: set panel, block and pill to 2px. Marks in figures stay exact (2 px). */
+  --shape-panel: 24px;   /* panels, doors, thresholds, sheets, the dock, the rail */
+  --shape-block: 14px;   /* blocks inside a panel: tiles, plates, inputs, notes, date blocks */
+  --shape-pill: 999px;   /* controls: buttons, chips, switches, state pills, nav items */
+  --shape-mark: 2px;     /* the record's marks: knots, state squares, shares, bars */
+  --radius: var(--shape-mark); /* older name for a mark's corner */
+
+  /* Motion */
   --ease: cubic-bezier(.2, 0, 0, 1);          /* state changes and the rise */
   --ease-shutter: cubic-bezier(.5, 0, .15, 1); /* the shutters: a hand's push, no long creep */
   --t-state: 150ms;
@@ -72,8 +81,8 @@ body { margin: 0; background: var(--ground); color: var(--night); font: 400 var(
 .voice-name { font: 600 var(--t-76)/.95 var(--font-voice); letter-spacing: -.03em; margin: 0; }
 .voice-moment { font: 600 var(--t-30)/1.15 var(--font-voice); letter-spacing: -.01em; margin: 0; }
 .voice-question { font: italic 500 var(--t-38)/1.08 var(--font-voice); letter-spacing: -.01em; margin: 0; }
-.btn-primary { font: 600 var(--t-16)/1 var(--font-ui); min-height: 56px; padding: 0 var(--s-32); border: 0; border-radius: var(--radius); background: var(--night); color: var(--on-night); }
-.btn-secondary { font: 500 15px/1 var(--font-ui); min-height: 48px; padding: 0 var(--s-24); border: 1px solid var(--night); border-radius: var(--radius); background: transparent; color: var(--night); }
+.btn-primary { font: 600 var(--t-16)/1 var(--font-ui); min-height: 56px; padding: 0 var(--s-32); border: 0; border-radius: var(--shape-pill); background: var(--night); color: var(--on-night); }
+.btn-secondary { font: 500 15px/1 var(--font-ui); min-height: 48px; padding: 0 var(--s-24); border: 1px solid var(--night); border-radius: var(--shape-pill); background: transparent; color: var(--night); }
 :focus-visible { outline: 2px solid var(--night); outline-offset: 2px; }
 
 @keyframes openL { to { transform: translateX(-101%); } }

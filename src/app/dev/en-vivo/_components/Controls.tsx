@@ -31,7 +31,7 @@ export function Controls({ student, back }: { student: LiveStudent | null; back:
           <select
             name="estudiante"
             defaultValue={student?.id}
-            className="min-h-[48px] max-w-full rounded-sm border border-night bg-paper px-3"
+            className="min-h-[48px] max-w-full rounded-block border border-night bg-paper px-3"
           >
             {liveStudents().map((s) => (
               <option key={s.id} value={s.id}>

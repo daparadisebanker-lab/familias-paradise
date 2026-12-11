@@ -285,7 +285,7 @@ export default function CalendarGallery() {
           name="MonthView · solo fuentes reales, sobre papel"
           use="Marzo de 2027 con lo que existe hoy: los Momentos y la semana sin Momento del calendario semanal. El mes no tiene fechas del colegio, y la nota bajo la lista lo dice."
         >
-          <div data-stage="global-primary" className="rounded-sm bg-paper p-6">
+          <div data-stage="global-primary" className="rounded-panel bg-paper p-6">
             <MonthView
               audience="familia"
               events={real}

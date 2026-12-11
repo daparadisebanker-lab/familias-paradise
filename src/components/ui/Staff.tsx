@@ -15,7 +15,7 @@ export function CheckSquare({ state, label }: { state: "pass" | "fail" | "na"; l
       <span
         aria-hidden="true"
         className={cn(
-          "block size-3 shrink-0 rounded-sm",
+          "block size-3 shrink-0 rounded-mark",
           state === "pass" && "border border-ey-deep bg-ey",
           state === "fail" && "border-2 border-gp-deep",
           state === "na" && "border border-line",
@@ -56,7 +56,7 @@ export function FlagBlock({
   action?: ReactNode;
 }) {
   return (
-    <div role="note" className="flex flex-col gap-2 rounded-sm bg-alert-bg p-4 text-alert-ink">
+    <div role="note" className="flex flex-col gap-2 rounded-block bg-alert-bg p-4 text-alert-ink">
       <div className="font-semibold">{title}</div>
       {children ? <div className="text-14">{children}</div> : null}
       {action ? <div className="pt-1">{action}</div> : null}

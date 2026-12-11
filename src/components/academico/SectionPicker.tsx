@@ -30,7 +30,7 @@ export function SectionPicker({
                 prefetch={false}
                 aria-current={here ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[44px] items-center rounded-sm border px-4 text-[15px] font-medium no-underline transition-state",
+                  "flex min-h-[44px] items-center rounded-pill border px-4 text-[15px] font-medium no-underline transition-state",
                   here
                     ? "border-night bg-night text-on-night"
                     : "border-line text-night hover:border-night",

@@ -14,7 +14,7 @@ import { Button, cn } from "@/components/ui";
 export type AscendFormState = { error?: string; ok?: number };
 
 const field =
-  "min-h-[44px] w-full rounded-sm border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+  "min-h-[44px] w-full rounded-block border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
 
 export interface AscendFormOption {
   value: string;
@@ -130,7 +130,7 @@ export function AscendNoteForm({
           maxLength={200}
           required
           aria-describedby={`${id}-help`}
-          className="min-h-[96px] w-full resize-y rounded-sm border border-night bg-paper p-3 text-16 leading-[1.45] text-night focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="min-h-[96px] w-full resize-y rounded-block border border-night bg-paper p-3 text-16 leading-[1.45] text-night focus-visible:outline-2 focus-visible:outline-offset-2"
         />
       </div>
       {state.error ? (

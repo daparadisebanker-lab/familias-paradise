@@ -130,7 +130,7 @@ function WorldBand({ child, place }: { child: WorldChild; place: WorldPlace }) {
             {child.firstName} · {world.label} · {formatSection(child.sectionName)}
           </p>
         </div>
-        <span className="fp-plate flex shrink-0 items-center justify-center rounded-sm p-[6px]">
+        <span className="fp-plate flex shrink-0 items-center justify-center rounded-block p-[6px]">
           <StageLogo stage={child.stage} height={48} />
         </span>
       </div>
@@ -304,7 +304,7 @@ export function WorldSheet({
       <div
         data-sheet="page"
         className={cn(
-          "mx-auto flex w-full max-w-[calc(var(--container-page)+96px)] flex-col rounded-sm px-4 pt-8 pb-12 tablet:px-8 lg:px-12 lg:pt-12 lg:pb-16",
+          "mx-auto flex w-full max-w-[calc(var(--container-page)+96px)] flex-col rounded-panel px-4 pt-8 pb-12 tablet:px-8 lg:px-12 lg:pt-12 lg:pb-16",
           className,
         )}
         {...rest}
@@ -353,9 +353,9 @@ export function WorldSpaceSkeleton() {
     <div role="status" aria-label="Cargando" className="fp-delayed flex flex-col" data-skeleton>
       <div className="fp-threshold flex flex-col">
         <div className="mx-auto flex w-full max-w-(--container-page) flex-col gap-4 px-6 pt-6 pb-8 tablet:px-8 lg:px-12 lg:pt-8 lg:pb-12">
-          <span className="block h-3 w-1/3 max-w-[240px] rounded-sm bg-current opacity-15" />
-          <span className="block h-12 w-4/5 max-w-[560px] rounded-sm bg-current opacity-15 lg:h-16" />
-          <span className="block h-4 w-3/5 max-w-[480px] rounded-sm bg-current opacity-10" />
+          <span className="block h-3 w-1/3 max-w-[240px] rounded-pill bg-current opacity-15" />
+          <span className="block h-12 w-4/5 max-w-[560px] rounded-block bg-current opacity-15 lg:h-16" />
+          <span className="block h-4 w-3/5 max-w-[480px] rounded-pill bg-current opacity-10" />
         </div>
         <div className="relative h-(--world-step-h)">
           <StageStep />
@@ -365,7 +365,7 @@ export function WorldSpaceSkeleton() {
         {[0, 1].map((i) => (
           <div key={i} className="fp-wsection">
             <div className="fp-wsection-head">
-              <span className="block h-8 w-1/2 rounded-sm bg-current opacity-15" />
+              <span className="block h-8 w-1/2 rounded-block bg-current opacity-15" />
             </div>
             <div data-sheet="block" className="fp-block">
               <span className="block h-24 w-full lg:h-[192px]" />

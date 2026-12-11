@@ -11,7 +11,7 @@ export function BlockAction({ className, type = "button", ...props }: ComponentP
     <button
       type={type}
       className={cn(
-        "flex min-h-[44px] items-center justify-center rounded-sm bg-night px-4 text-[15px] font-medium text-on-night transition-state hover:bg-night-soft disabled:opacity-60",
+        "flex min-h-[44px] items-center justify-center rounded-pill bg-night px-4 text-[15px] font-medium text-on-night transition-state hover:bg-night-soft disabled:opacity-60",
         className,
       )}
       {...props}
@@ -28,7 +28,7 @@ export function CheckCell({ state, label }: { state: CheckState; label: string }
       <span
         aria-hidden="true"
         className={cn(
-          "block size-3 shrink-0 rounded-sm transition-colors",
+          "block size-3 shrink-0 rounded-mark transition-colors",
           state === "pass" && "border border-ey-deep bg-ey",
           state === "fail" && "border-2 border-gp-deep",
         )}
@@ -120,7 +120,7 @@ export function CountedField({
         aria-describedby={`${id}-count`}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
-          "w-full resize-y rounded-sm border bg-paper px-4 py-3 text-night outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-night",
+          "w-full resize-y rounded-block border bg-paper px-4 py-3 text-night outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-night",
           over ? "border-gp-deep" : "border-line",
           "text-16",
         )}

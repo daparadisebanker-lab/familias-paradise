@@ -52,7 +52,7 @@ export function ChildSwitch({
                 aria-current={on ? "true" : undefined}
                 data-child={c.id}
                 className={cn(
-                  "flex min-h-[44px] items-center gap-2 rounded-sm px-4 text-16 font-medium no-underline transition-state",
+                  "flex min-h-[44px] items-center gap-2 rounded-pill px-4 text-16 font-medium no-underline transition-state",
                   on
                     ? "bg-night text-on-night"
                     : "bg-paper text-night hover:bg-ground active:bg-line",
@@ -60,7 +60,7 @@ export function ChildSwitch({
               >
                 <span
                   aria-hidden="true"
-                  className="block size-3 shrink-0 rounded-sm border border-stage-deep bg-stage"
+                  className="block size-3 shrink-0 rounded-mark border border-stage-deep bg-stage"
                 />
                 {c.firstName}
               </Link>
@@ -128,7 +128,7 @@ export function SpacesNav({
                 aria-current={on ? "page" : undefined}
                 data-space-link={key}
                 className={cn(
-                  "flex min-h-[44px] w-full min-w-0 items-center gap-2 rounded-sm px-3 py-2 text-14 leading-[1.3] font-medium no-underline transition-state",
+                  "flex min-h-[44px] w-full min-w-0 items-center gap-2 rounded-pill px-3 py-2 text-14 leading-[1.3] font-medium no-underline transition-state",
                   world
                     ? "fp-navtile"
                     : on

@@ -7,7 +7,7 @@ import { Button, Record, cn } from "@/components/ui";
 import { addNoticeAction, type NoticeState } from "./actions";
 
 const field =
-  "min-h-[44px] w-full rounded-sm border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+  "min-h-[44px] w-full rounded-block border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
 const labelText = "text-14 font-medium";
 
 const KINDS = [
@@ -34,7 +34,7 @@ export function NoticeForm({ sectionId, today }: { sectionId: string; today: str
           {KINDS.map((k, i) => (
             <label
               key={k.value}
-              className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-sm border border-line px-2 text-14 font-medium transition-state has-[:checked]:border-night has-[:checked]:bg-night has-[:checked]:text-on-night has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+              className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-pill border border-line px-2 text-14 font-medium transition-state has-[:checked]:border-night has-[:checked]:bg-night has-[:checked]:text-on-night has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
             >
               <input
                 type="radio"

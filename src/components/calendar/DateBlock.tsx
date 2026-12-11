@@ -105,7 +105,7 @@ export function DateBlock({
       data-size={size}
       data-surface={surface}
       className={cn(
-        "inline-flex shrink-0 flex-col overflow-hidden rounded-sm text-center align-top",
+        "inline-flex shrink-0 flex-col overflow-hidden rounded-block text-center align-top",
         even ? EVEN[size] : s.leaf,
         t.leaf,
         className,

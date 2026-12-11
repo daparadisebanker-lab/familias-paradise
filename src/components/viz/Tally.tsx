@@ -69,7 +69,7 @@ export function Tally({
               {it.n > 0 ? (
                 <span
                   className={cn(
-                    "block h-full min-w-[2px] rounded-sm",
+                    "block h-full min-w-[2px] rounded-mark",
                     tone === "stage" ? "border border-stage-deep bg-stage" : "bg-muted",
                   )}
                   style={

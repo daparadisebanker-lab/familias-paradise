@@ -159,7 +159,7 @@ export function HardWeekForm({
               id={`${ids}-g`}
               value={f.goalId}
               onChange={(e) => set("goalId")(e.target.value)}
-              className="min-h-[48px] w-full rounded-sm border border-line bg-ground px-4 text-16 text-night"
+              className="min-h-[48px] w-full rounded-block border border-line bg-ground px-4 text-16 text-night"
             >
               <option value="">Sin vincular a una meta</option>
               {row.goals.map((g) => (

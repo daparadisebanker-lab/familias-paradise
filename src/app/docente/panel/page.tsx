@@ -562,7 +562,7 @@ function Delegation({ data }: { data: PanelData }) {
               id="delegateId"
               name="delegateId"
               required
-              className="min-h-[48px] w-full rounded-sm border border-line bg-paper px-4 text-16 text-night"
+              className="min-h-[48px] w-full rounded-block border border-line bg-paper px-4 text-16 text-night"
             >
               {data.coordinators.map((c) => (
                 <option key={c.id} value={c.id}>

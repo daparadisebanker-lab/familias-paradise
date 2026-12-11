@@ -418,7 +418,7 @@ function FilterChip({
       prefetch={false}
       aria-current={selected ? "true" : undefined}
       className={cn(
-        "inline-flex min-h-[44px] items-center rounded-sm border border-night px-4 text-14 font-medium no-underline transition-state active:scale-[.98]",
+        "inline-flex min-h-[44px] items-center rounded-pill border border-night px-4 text-14 font-medium no-underline transition-state active:scale-[.98]",
         selected
           ? "bg-night text-on-night active:bg-night-soft"
           : "bg-transparent text-night hover:bg-paper active:bg-paper",

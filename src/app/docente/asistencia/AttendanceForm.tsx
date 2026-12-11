@@ -56,7 +56,7 @@ export function AttendanceForm({
                   <label
                     key={o.value}
                     className={cn(
-                      "flex min-h-[44px] cursor-pointer items-center justify-center rounded-sm border border-line px-1 text-center text-14 leading-[1.1] font-medium transition-state has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
+                      "flex min-h-[44px] cursor-pointer items-center justify-center rounded-pill border border-line px-1 text-center text-14 leading-[1.1] font-medium transition-state has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
                       o.value === "presente"
                         ? "text-muted has-[:checked]:border-night has-[:checked]:bg-paper has-[:checked]:text-night"
                         : "has-[:checked]:border-night has-[:checked]:bg-night has-[:checked]:text-on-night",

@@ -75,7 +75,7 @@ export default async function RutaRoute({
         <section
           aria-labelledby="practica"
           data-ruta-practice={practice.month}
-          className="-mx-6 flex flex-col gap-4 bg-night px-6 py-12 text-on-night tablet:mx-0 tablet:rounded-sm tablet:px-8 lg:px-12 lg:py-16"
+          className="-mx-6 flex flex-col gap-4 bg-night px-6 py-12 text-on-night tablet:mx-0 tablet:rounded-panel tablet:px-8 lg:px-12 lg:py-16"
         >
           <div className="flex items-center gap-2 font-mono text-11 leading-[1.5] font-medium tracking-[0.1em] text-on-night-muted uppercase">
             <span aria-hidden="true" className="block h-px w-[20px] shrink-0 bg-current" />
@@ -132,7 +132,7 @@ export default async function RutaRoute({
                 <Link
                   href={`/ventana/${latest.id}/responder`}
                   prefetch={false}
-                  className="inline-flex min-h-[56px] items-center justify-center rounded-sm bg-night px-8 text-16 font-semibold text-on-night no-underline transition-state hover:bg-night-soft active:scale-[0.98]"
+                  className="inline-flex min-h-[56px] items-center justify-center rounded-pill bg-night px-8 text-16 font-semibold text-on-night no-underline transition-state hover:bg-night-soft active:scale-[0.98]"
                 >
                   Responder el Momento
                 </Link>

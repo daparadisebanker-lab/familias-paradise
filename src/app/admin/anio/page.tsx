@@ -120,7 +120,7 @@ export default async function YearPage({ searchParams }: { searchParams: SearchP
 
         <Block title="Conservación del audio de captura" id="conservacion">
           <div className="@container flex flex-col gap-4 border-t border-line pt-4 md:max-w-[720px] lg:max-w-none">
-            <p role="note" className="m-0 rounded-sm bg-alert-bg p-4 text-14 text-alert-ink">
+            <p role="note" className="m-0 rounded-block bg-alert-bg p-4 text-14 text-alert-ink">
               <strong className="font-semibold">
                 {s.mode === "simulacion" ? "Modo simulación." : "Modo activo."}
               </strong>{" "}

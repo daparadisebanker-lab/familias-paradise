@@ -87,7 +87,7 @@ export function WritingSurface({
           aria-describedby="moment-help moment-count"
           aria-invalid={over || undefined}
           className={cn(
-            "min-h-[200px] w-full resize-y rounded-sm border bg-paper p-4 text-20 leading-[1.4] text-night placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2",
+            "min-h-[200px] w-full resize-y rounded-block border bg-paper p-4 text-20 leading-[1.4] text-night placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2",
             over ? "border-danger" : "border-night",
           )}
           placeholder="Esta semana…"
@@ -146,7 +146,7 @@ export function WritingSurface({
                   onChange={() => setObservedOn(d.value)}
                   className="peer sr-only"
                 />
-                <span className="inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border border-night px-4 text-14 font-medium transition-colors peer-checked:bg-night peer-checked:text-on-night peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 hover:bg-paper peer-checked:hover:bg-night">
+                <span className="inline-flex min-h-[44px] cursor-pointer items-center rounded-pill border border-night px-4 text-14 font-medium transition-colors peer-checked:bg-night peer-checked:text-on-night peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 hover:bg-paper peer-checked:hover:bg-night">
                   {d.label}
                 </span>
               </label>
@@ -173,7 +173,7 @@ export function WritingSurface({
           aria-describedby="question-help question-count"
           aria-invalid={questionOver || undefined}
           className={cn(
-            "min-h-[56px] w-full rounded-sm border bg-paper px-4 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2",
+            "min-h-[56px] w-full rounded-block border bg-paper px-4 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2",
             questionOver ? "border-danger" : "border-night",
           )}
         />

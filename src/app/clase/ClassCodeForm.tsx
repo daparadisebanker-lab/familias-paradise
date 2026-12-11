@@ -28,7 +28,7 @@ export function ClassCodeForm() {
         required
         aria-invalid={Boolean(state.error)}
         aria-describedby={state.error ? "code-error" : "code-help"}
-        className="min-h-[56px] w-full rounded-sm border border-night bg-paper px-4 font-mono text-24 tracking-[0.2em] text-night uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="min-h-[56px] w-full rounded-block border border-night bg-paper px-4 font-mono text-24 tracking-[0.2em] text-night uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
       />
       {state.error ? (
         <p id="code-error" role="alert" className="m-0 text-14 text-danger">

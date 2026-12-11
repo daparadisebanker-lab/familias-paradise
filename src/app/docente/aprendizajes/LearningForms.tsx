@@ -7,7 +7,7 @@ import { Button, Record, cn } from "@/components/ui";
 import { addEvidenceAction, setResultAction, type LearningFormState } from "./actions";
 
 const field =
-  "min-h-[44px] w-full rounded-sm border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+  "min-h-[44px] w-full rounded-block border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
 const labelText = "text-14 font-medium";
 
 export interface ScaleOption {
@@ -60,7 +60,7 @@ function ScaleChoice({
         {options.map((o) => (
           <label
             key={o.value || "none"}
-            className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-sm border border-line px-2 text-center text-14 leading-[1.1] font-medium transition-state has-[:checked]:border-night has-[:checked]:bg-night has-[:checked]:text-on-night has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+            className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-pill border border-line px-2 text-center text-14 leading-[1.1] font-medium transition-state has-[:checked]:border-night has-[:checked]:bg-night has-[:checked]:text-on-night has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
           >
             <input
               type="radio"

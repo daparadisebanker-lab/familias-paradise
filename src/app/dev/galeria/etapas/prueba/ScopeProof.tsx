@@ -92,7 +92,7 @@ export function ScopeProof() {
             type="button"
             onClick={() => mount(s)}
             disabled={stage !== null}
-            className="flex min-h-[48px] items-center rounded-sm border border-night px-6 text-[15px] font-medium disabled:opacity-60"
+            className="flex min-h-[48px] items-center rounded-pill border border-night px-6 text-[15px] font-medium disabled:opacity-60"
           >
             {label}
           </button>
@@ -101,7 +101,7 @@ export function ScopeProof() {
           type="button"
           onClick={unmount}
           disabled={stage === null}
-          className="flex min-h-[48px] items-center rounded-sm bg-night px-6 text-[15px] font-semibold text-on-night disabled:opacity-60"
+          className="flex min-h-[48px] items-center rounded-pill bg-night px-6 text-[15px] font-semibold text-on-night disabled:opacity-60"
         >
           Desmontar el mundo
         </button>
@@ -125,7 +125,7 @@ export function ScopeProof() {
         <StageScope
           stage={stage}
           enter
-          className="flex flex-col gap-4 rounded-sm p-6"
+          className="flex flex-col gap-4 rounded-panel p-6"
           data-proof-world
         >
           <p className="fp-world-name">Un mundo montado</p>

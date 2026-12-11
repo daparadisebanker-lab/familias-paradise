@@ -86,7 +86,7 @@ export default function StageGallery() {
                     key={stage}
                     stage={stage}
                     as="article"
-                    className="flex flex-col gap-4 rounded-sm p-6"
+                    className="flex flex-col gap-4 rounded-panel p-6"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex flex-col gap-1">
@@ -97,7 +97,7 @@ export default function StageGallery() {
                           {w.nature}
                         </h3>
                       </div>
-                      <span className="fp-plate shrink-0 rounded-sm p-2">
+                      <span className="fp-plate shrink-0 rounded-block p-2">
                         <StageLogo stage={stage} height={64} />
                       </span>
                     </div>

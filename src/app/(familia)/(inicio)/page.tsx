@@ -111,7 +111,7 @@ export default async function FamilyHome({
             {thisWeek.length > 0 ? (
               <section
                 data-print="night"
-                className="-mx-6 mt-12 flex flex-col gap-3 bg-night px-6 py-12 text-on-night tablet:mx-0 tablet:rounded-sm tablet:px-8 lg:mt-16 lg:px-12"
+                className="-mx-6 mt-12 flex flex-col gap-3 bg-night px-6 py-12 text-on-night tablet:mx-0 tablet:rounded-panel tablet:px-8 lg:mt-16 lg:px-12"
               >
                 <Eyebrow as="h2" tone="on-night">
                   {thisWeek.length === 1 ? "Para la cena" : "Para la cena, una por cada uno"}

@@ -149,7 +149,7 @@ export default function SpacesGallery() {
                 ["night", "bg-night text-on-night"],
               ] as const
             ).map(([s, cls]) => (
-              <ul key={s} className={`m-0 flex list-none flex-col gap-3 rounded-sm p-6 ${cls}`}>
+              <ul key={s} className={`m-0 flex list-none flex-col gap-3 rounded-panel p-6 ${cls}`}>
                 {SPACE_STATE_KINDS.map((k) => (
                   <li key={k}>
                     <SpaceState kind={k} surface={s}>

@@ -184,7 +184,7 @@ export default async function DevHome({
           href="/dev/en-vivo"
           prefetch={false}
           data-live-entry
-          className="flex min-h-[56px] items-center justify-between gap-4 rounded-sm bg-night px-6 text-16 font-semibold text-on-night no-underline transition-state hover:bg-night-soft"
+          className="flex min-h-[56px] items-center justify-between gap-4 rounded-pill bg-night px-6 text-16 font-semibold text-on-night no-underline transition-state hover:bg-night-soft"
         >
           <span>Demostración en vivo: Docente y Familia en dos pantallas</span>
           <span aria-hidden="true">→</span>
@@ -343,7 +343,7 @@ export default async function DevHome({
                 <input
                   type="datetime-local"
                   name="at"
-                  className="min-h-[48px] rounded-sm border border-night bg-paper px-3"
+                  className="min-h-[48px] rounded-block border border-night bg-paper px-3"
                 />
               </label>
               <Button type="submit" variant="secondary">

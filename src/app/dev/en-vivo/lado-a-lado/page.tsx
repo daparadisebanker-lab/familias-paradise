@@ -59,7 +59,7 @@ export default async function SideBySide() {
           title="Vista Docente"
           className="h-[calc(100dvh-2rem)] min-h-[600px] min-w-0 flex-1 bg-ground"
         />
-        <div className="shrink-0 rounded-sm bg-night p-3" data-phone>
+        <div className="shrink-0 rounded-panel bg-night p-3" data-phone>
           <Pane
             src={familia}
             title="Vista Familia (teléfono)"

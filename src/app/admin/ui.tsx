@@ -48,7 +48,7 @@ export function Flash({ ok, error, detail }: { ok?: string; error?: string; deta
     );
   if (error)
     return (
-      <p role="alert" className="m-0 rounded-sm bg-alert-bg p-4 text-14 text-alert-ink">
+      <p role="alert" className="m-0 rounded-block bg-alert-bg p-4 text-14 text-alert-ink">
         {ERROR[error] ?? ERROR.guardar}
         {detail ? ` ${detail}` : ""}
       </p>
@@ -221,11 +221,11 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 export const input =
-  "min-h-[44px] w-full rounded-sm border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+  "min-h-[44px] w-full rounded-block border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
 export const smallButton =
-  "inline-flex min-h-[44px] items-center justify-center rounded-sm border border-night px-4 text-[15px] font-medium text-night transition-colors hover:bg-paper";
+  "inline-flex min-h-[44px] items-center justify-center rounded-pill border border-night px-4 text-[15px] font-medium text-night transition-colors hover:bg-paper";
 export const darkButton =
-  "inline-flex min-h-[44px] items-center justify-center rounded-sm bg-night px-4 text-[15px] font-semibold text-on-night transition-colors hover:bg-night-soft";
+  "inline-flex min-h-[44px] items-center justify-center rounded-pill bg-night px-4 text-[15px] font-semibold text-on-night transition-colors hover:bg-night-soft";
 
 /** "27 may 2027 · 4:00 p. m." in Lima time. */
 export function stamp(at: DateInput): string {

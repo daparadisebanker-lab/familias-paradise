@@ -33,7 +33,7 @@ export function StudentNav({ mapaLabel }: { mapaLabel: string }) {
               <Link
                 href={item.href}
                 aria-current={current ? "page" : undefined}
-                className="fp-navtile flex min-h-[44px] w-full min-w-0 items-center gap-2 rounded-sm px-3 py-2 text-[15px] leading-[1.3] font-medium no-underline transition-state"
+                className="fp-navtile flex min-h-[44px] w-full min-w-0 items-center gap-2 rounded-pill px-3 py-2 text-[15px] leading-[1.3] font-medium no-underline transition-state"
               >
                 <StageIcon
                   name={item.icon}

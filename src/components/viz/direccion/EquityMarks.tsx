@@ -51,7 +51,7 @@ export function EquityMarks({
               <span
                 key={i}
                 className={cn(
-                  "block size-[10px] shrink-0 rounded-sm",
+                  "block size-[10px] shrink-0 rounded-mark",
                   i < s.without ? "border-2 border-night" : "bg-line",
                 )}
               />
@@ -70,11 +70,11 @@ export function EquityLegend() {
   return (
     <ul aria-label="Leyenda" className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
       <li className={item}>
-        <span aria-hidden="true" className="block size-[10px] rounded-sm border-2 border-night" />
+        <span aria-hidden="true" className="block size-[10px] rounded-mark border-2 border-night" />
         Dos semanas o más sin Momento
       </li>
       <li className={item}>
-        <span aria-hidden="true" className="block size-[10px] rounded-sm bg-line" />
+        <span aria-hidden="true" className="block size-[10px] rounded-mark bg-line" />
         Resto de la sección
       </li>
     </ul>

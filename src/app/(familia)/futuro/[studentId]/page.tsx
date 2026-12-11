@@ -60,7 +60,7 @@ export default async function FuturoRoute({ params }: { params: Promise<{ studen
           </p>
         }
       >
-        <div className="rounded-sm bg-paper p-6 lg:p-8">
+        <div className="rounded-panel bg-paper p-6 lg:p-8">
           <SpaceFigure figure={panel.figure} surface="paper" />
         </div>
         <ol className="m-0 flex list-none flex-col p-0" data-ascend-stages>

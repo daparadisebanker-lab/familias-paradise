@@ -67,7 +67,7 @@ export function Notice({ children, tone = "ok" }: { children: ReactNode; tone?: 
       role={tone === "alert" ? "alert" : "status"}
       className={
         tone === "alert"
-          ? "m-0 rounded-sm bg-alert-bg p-4 text-14 text-alert-ink"
+          ? "m-0 rounded-block bg-alert-bg p-4 text-14 text-alert-ink"
           : "m-0 border-t border-line pt-3 text-14 text-ey-deep"
       }
     >
@@ -77,7 +77,7 @@ export function Notice({ children, tone = "ok" }: { children: ReactNode; tone?: 
 }
 
 export const field =
-  "min-h-[48px] w-full rounded-sm border border-night bg-paper px-4 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+  "min-h-[48px] w-full rounded-block border border-night bg-paper px-4 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
 
 /**
  * The account pages at every width: the page margins (24 · 32 · 48 px, up to 1200 px), the

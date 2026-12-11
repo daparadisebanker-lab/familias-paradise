@@ -90,7 +90,7 @@ export default async function ResumenRoute({
     >
       {/* The page's tools: a neutral island on the world's ground (host ink and ground). */}
       <HostIsland
-        className="flex flex-col gap-6 rounded-sm p-3 tablet:flex-row tablet:items-center tablet:justify-between"
+        className="flex flex-col gap-6 rounded-block p-3 tablet:flex-row tablet:items-center tablet:justify-between"
         data-print="hide"
       >
         {s.available.length > 1 ? (
@@ -102,7 +102,7 @@ export default async function ResumenRoute({
                 prefetch={false}
                 aria-current={b === s.bimester ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm px-4 font-mono text-12 font-medium tracking-[0.06em] no-underline transition-state",
+                  "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-pill px-4 font-mono text-12 font-medium tracking-[0.06em] no-underline transition-state",
                   b === s.bimester ? "bg-night text-on-night" : "bg-paper text-night hover:bg-line",
                 )}
               >

@@ -40,7 +40,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
               <p className="m-0 font-mono text-12 leading-[1.4] font-medium tracking-[0.08em] uppercase">
                 Global Secondary · Su espacio
               </p>
-              <span className="fp-plate flex shrink-0 items-center justify-center rounded-sm p-[6px]">
+              <span className="fp-plate flex shrink-0 items-center justify-center rounded-block p-[6px]">
                 <StageLogo stage="global_secondary" height={40} />
               </span>
             </div>

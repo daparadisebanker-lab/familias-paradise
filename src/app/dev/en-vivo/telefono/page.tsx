@@ -30,7 +30,7 @@ export default async function PhoneEntry() {
             {/* A plain link: the target is a route that signs this phone in, not a page. */}
             <a
               href={href}
-              className="flex min-h-[56px] w-full items-center justify-center rounded-sm bg-night px-8 text-center text-16 leading-none font-semibold text-on-night no-underline transition-state hover:bg-night-soft active:bg-night-soft"
+              className="flex min-h-[56px] w-full items-center justify-center rounded-pill bg-night px-8 text-center text-16 leading-none font-semibold text-on-night no-underline transition-state hover:bg-night-soft active:bg-night-soft"
             >
               Abrir vista Familia
             </a>

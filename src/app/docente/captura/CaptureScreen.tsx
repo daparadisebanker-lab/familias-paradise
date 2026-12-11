@@ -566,7 +566,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
                   data-autofocus
                   onClick={() => void save()}
                   disabled={child.state.kind === "recording" || imageBusy}
-                  className="flex min-h-[56px] w-full items-center justify-center rounded-sm bg-on-night px-8 text-16 leading-none font-semibold text-night transition-colors hover:bg-on-night-muted disabled:opacity-60"
+                  className="flex min-h-[56px] w-full items-center justify-center rounded-pill bg-on-night px-8 text-16 leading-none font-semibold text-night transition-colors hover:bg-on-night-muted disabled:opacity-60"
                 >
                   Guardar el momento
                 </button>
@@ -689,7 +689,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
                   type="button"
                   onClick={markAbsent}
                   disabled={absencePending}
-                  className="flex min-h-[48px] items-center justify-center rounded-sm border border-on-night px-6 text-[15px] font-medium transition-colors hover:bg-night disabled:opacity-60"
+                  className="flex min-h-[48px] items-center justify-center rounded-pill border border-on-night px-6 text-[15px] font-medium transition-colors hover:bg-night disabled:opacity-60"
                 >
                   Marcar ausente
                 </button>
@@ -730,7 +730,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
                     onClick={() => choose(s.id)}
                     disabled={recording}
                     className={cn(
-                      "inline-flex min-h-[44px] items-center rounded-sm border px-4 text-14 font-medium transition-colors disabled:opacity-60",
+                      "inline-flex min-h-[44px] items-center rounded-pill border px-4 text-14 font-medium transition-colors disabled:opacity-60",
                       isSel
                         ? "border-on-night bg-on-night text-night"
                         : done
@@ -819,7 +819,7 @@ function Notice({ title, help }: { title: string; help?: string }) {
   return (
     <div
       role="alert"
-      className="mx-6 mt-4 flex flex-col gap-1 rounded-sm bg-alert-bg p-4 text-alert-ink"
+      className="mx-6 mt-4 flex flex-col gap-1 rounded-block bg-alert-bg p-4 text-alert-ink"
     >
       <div className="font-semibold">{title}</div>
       {help ? <div className="text-14">{help}</div> : null}
@@ -839,7 +839,7 @@ function RecorderErrorRow({ error, onRetry }: { error: RecorderError; onRetry?: 
           type="button"
           data-autofocus
           onClick={onRetry}
-          className="flex min-h-[48px] w-fit items-center justify-center rounded-sm border border-on-night px-6 text-[15px] font-medium transition-colors hover:bg-night"
+          className="flex min-h-[48px] w-fit items-center justify-center rounded-pill border border-on-night px-6 text-[15px] font-medium transition-colors hover:bg-night"
         >
           Intentar de nuevo
         </button>
@@ -877,7 +877,7 @@ function SavedRow({
           type="button"
           data-autofocus
           onClick={onNext}
-          className="flex min-h-[48px] items-center justify-center rounded-sm border border-on-night px-6 text-[15px] font-medium transition-colors hover:bg-night-soft"
+          className="flex min-h-[48px] items-center justify-center rounded-pill border border-on-night px-6 text-[15px] font-medium transition-colors hover:bg-night-soft"
         >
           Siguiente: {next.shortName}
         </button>
@@ -950,7 +950,7 @@ function DictationBox({
         onChange={(e) => onChange(e.target.value)}
         rows={3}
         maxLength={DICTATION_LIMITS.max}
-        className="w-full rounded-sm border border-on-night-muted bg-night p-3 text-16 text-on-night"
+        className="w-full rounded-block border border-on-night-muted bg-night p-3 text-16 text-on-night"
       />
       <p className="m-0 text-14 text-on-night-muted">
         Pasa por el mismo camino que una grabación: se transcribe y se arma el borrador.
@@ -959,7 +959,7 @@ function DictationBox({
         type="button"
         onClick={onUse}
         disabled={!ok}
-        className="flex min-h-[48px] w-fit items-center justify-center rounded-sm border border-on-night px-6 text-[15px] font-medium transition-colors hover:bg-night disabled:opacity-60"
+        className="flex min-h-[48px] w-fit items-center justify-center rounded-pill border border-on-night px-6 text-[15px] font-medium transition-colors hover:bg-night disabled:opacity-60"
       >
         Usar este dictado
       </button>
@@ -1043,7 +1043,7 @@ function EarlyYearsExtras({
           <button
             type="button"
             onClick={() => void child.start()}
-            className="flex min-h-[48px] w-fit items-center gap-3 rounded-sm border border-on-night px-4 text-[15px] font-medium transition-colors hover:bg-night-soft"
+            className="flex min-h-[48px] w-fit items-center gap-3 rounded-pill border border-on-night px-4 text-[15px] font-medium transition-colors hover:bg-night-soft"
           >
             <MicIcon size={20} />
             Grabar lo que dice {student.firstName}

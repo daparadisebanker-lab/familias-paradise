@@ -20,7 +20,7 @@ export function IconSheet({ stages = STAGES }: { stages?: readonly Stage[] }) {
           stage={stage}
           as="section"
           aria-label={`Íconos · ${STAGE_WORLDS[stage].label}`}
-          className="flex flex-col gap-6 rounded-sm p-6 lg:p-8"
+          className="flex flex-col gap-6 rounded-panel p-6 lg:p-8"
           data-icon-sheet={STAGE_WORLDS[stage].attr}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">

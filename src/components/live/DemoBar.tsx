@@ -111,7 +111,7 @@ export async function DemoBar({ view, actor }: { view: LiveView; actor: Actor })
               <select
                 name="estudiante"
                 defaultValue={student?.id}
-                className="min-h-[48px] max-w-full rounded-sm border border-night bg-ground px-3"
+                className="min-h-[48px] max-w-full rounded-block border border-night bg-ground px-3"
               >
                 {liveStudents().map((s) => (
                   <option key={s.id} value={s.id}>

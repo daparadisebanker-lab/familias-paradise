@@ -111,7 +111,7 @@ function CaptureRoom({
     >
       <div
         data-capture-room
-        className="mx-auto flex w-full max-w-[640px] flex-col rounded-sm bg-night text-on-night max-tablet:min-h-[calc(100dvh-116px-env(safe-area-inset-bottom))] tablet:min-h-[720px] [&_:focus-visible]:outline-on-night"
+        className="mx-auto flex w-full max-w-[640px] flex-col bg-night text-on-night max-tablet:min-h-[calc(100dvh-116px-env(safe-area-inset-bottom))] tablet:min-h-[720px] tablet:rounded-panel [&_:focus-visible]:outline-on-night"
       >
         <div
           data-capture-door

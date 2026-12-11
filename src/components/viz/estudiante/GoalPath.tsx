@@ -126,7 +126,7 @@ export function GoalWeeks({
           <Link
             href={href(m.week)}
             prefetch={false}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-line px-3 font-mono text-11 tracking-[0.06em] text-night uppercase no-underline transition-state hover:border-night hover:bg-paper"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-pill border border-line px-3 font-mono text-11 tracking-[0.06em] text-night uppercase no-underline transition-state hover:border-night hover:bg-paper"
           >
             <Knot size={8} />
             {m.weekLabel}

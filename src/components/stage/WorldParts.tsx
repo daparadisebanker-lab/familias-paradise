@@ -57,7 +57,7 @@ export function WorldThreshold({
               <p className="m-0 max-w-[40ch] text-16 leading-[1.5]">{line ?? world.line}</p>
             </div>
             <span
-              className="fp-plate fp-enter flex shrink-0 items-center justify-center rounded-sm p-2 tablet:p-3"
+              className="fp-plate fp-enter flex shrink-0 items-center justify-center rounded-block p-2 tablet:p-3"
               style={enterIndex(1)}
             >
               <StageLogo stage={stage} height={72} className="tablet:hidden" />
@@ -122,7 +122,7 @@ export function StagePanel({
   const size = PANEL_ICON_SIZE[stage];
   const iconEl =
     stage === "global_primary" ? (
-      <span className="fp-tile flex size-12 shrink-0 items-center justify-center rounded-sm">
+      <span className="fp-tile flex size-12 shrink-0 items-center justify-center rounded-block">
         <StageIcon name={icon} stage={stage} size={size} />
       </span>
     ) : (

@@ -104,7 +104,7 @@ function OpenMomento({ view }: { view: ChildWorldView }) {
     <Link
       href={`/ventana/${w.id}`}
       prefetch={false}
-      className="fp-action inline-flex min-h-[56px] items-center justify-center self-start rounded-sm px-6 text-16 font-semibold no-underline"
+      className="fp-action inline-flex min-h-[56px] items-center justify-center self-start rounded-pill px-6 text-16 font-semibold no-underline"
       data-open-momento
     >
       {current ? "Ver el Momento" : "Ver el último Momento"}
@@ -234,7 +234,7 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
           )}
         </div>
         <div
-          className="fp-enter relative flex flex-col gap-3 rounded-sm bg-gp p-(--world-pad) text-night"
+          className="fp-enter relative flex flex-col gap-3 rounded-panel bg-gp p-(--world-pad) text-night"
           style={enterIndex(3)}
         >
           <p className="m-0 font-voice text-30 leading-[1.15] font-semibold">Para la cena</p>
@@ -254,7 +254,7 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
     >
       <div
         data-sheet="words"
-        className="fp-enter relative flex flex-col gap-6 rounded-sm p-(--world-pad) lg:p-8"
+        className="fp-enter relative flex flex-col gap-6 rounded-panel p-(--world-pad) lg:p-8"
         style={enterIndex(1)}
       >
         <MomentoEyebrow view={view} stage={stage} />
@@ -311,7 +311,7 @@ function YearAndCalendar({ view, now }: { view: ChildWorldView; now: Date }) {
     <section
       aria-labelledby="ano"
       data-sheet=""
-      className="fp-enter grid grid-cols-1 gap-8 rounded-sm p-6 tablet:grid-cols-2 lg:gap-12 lg:p-8"
+      className="fp-enter grid grid-cols-1 gap-8 rounded-panel p-6 tablet:grid-cols-2 lg:gap-12 lg:p-8"
       style={enterIndex(10)}
       data-world-year
       data-live-kinds="evento ventana_entregada"

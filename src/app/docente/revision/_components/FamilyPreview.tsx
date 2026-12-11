@@ -136,7 +136,7 @@ export function FamilyPreview({
           <NoQuestion />
         )}
         <div className="flex flex-col gap-3 px-6 pt-12">
-          <div className="flex min-h-[56px] items-center justify-center rounded-sm bg-night px-8 text-16 font-semibold text-on-night">
+          <div className="flex min-h-[56px] items-center justify-center rounded-pill bg-night px-8 text-16 font-semibold text-on-night">
             {talkToTutor(tutorTitle)}
           </div>
         </div>

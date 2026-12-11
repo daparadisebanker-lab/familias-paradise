@@ -63,7 +63,7 @@ export function SpacePanel({
       data-space-state={panel.state.kind}
       data-surface={surface}
       className={cn(
-        "group @container flex min-h-[160px] min-w-0 flex-col gap-4 rounded-sm p-6 no-underline transition-state lg:min-h-[320px] lg:gap-6 lg:p-8",
+        "group @container flex min-h-[160px] min-w-0 flex-col gap-4 rounded-panel p-6 no-underline transition-state lg:min-h-[320px] lg:gap-6 lg:p-8",
         SURFACE[surface],
         PRESSED[surface],
         className,
@@ -123,7 +123,7 @@ export function SpaceState({
 
 /** Filled (nuevo), outlined (pendiente), dotted (por venir), half (en curso), a rule (al día), a dashed rule (sin registros). */
 export function StateShape({ kind }: { kind: SpaceStateKind }) {
-  const square = "relative block size-3 shrink-0 overflow-hidden rounded-sm";
+  const square = "relative block size-3 shrink-0 overflow-hidden rounded-mark";
   switch (kind) {
     case "nuevo":
       return <span aria-hidden="true" className={cn(square, "bg-current")} />;
@@ -182,20 +182,20 @@ export function SpacePanelSkeleton({ surface }: { surface: SpaceSurface }) {
       aria-hidden="true"
       data-skeleton
       className={cn(
-        "flex min-h-[160px] flex-col gap-4 rounded-sm p-6 lg:min-h-[320px] lg:gap-6 lg:p-8",
+        "flex min-h-[160px] flex-col gap-4 rounded-panel p-6 lg:min-h-[320px] lg:gap-6 lg:p-8",
         SURFACE[surface],
       )}
     >
       <div className="flex items-center justify-between gap-4">
-        <span className="block h-4 w-1/3 rounded-sm bg-current opacity-15" />
-        <span className="block h-3 w-24 rounded-sm bg-current opacity-15" />
+        <span className="block h-4 w-1/3 rounded-pill bg-current opacity-15" />
+        <span className="block h-3 w-24 rounded-pill bg-current opacity-15" />
       </div>
       <span className="block h-16 w-full border-b border-dashed border-current opacity-30 lg:h-24" />
       <span className="mt-auto flex flex-col gap-2">
-        <span className="block h-6 w-full rounded-sm bg-current opacity-10" />
-        <span className="block h-6 w-2/3 rounded-sm bg-current opacity-10" />
+        <span className="block h-6 w-full rounded-block bg-current opacity-10" />
+        <span className="block h-6 w-2/3 rounded-block bg-current opacity-10" />
       </span>
-      <span className="block h-3 w-1/2 rounded-sm bg-current opacity-15" />
+      <span className="block h-3 w-1/2 rounded-pill bg-current opacity-15" />
     </div>
   );
 }
@@ -245,7 +245,7 @@ export function WorldSpacePanel({
   const size = WORLD_ICON_SIZE[stage];
   const icon =
     stage === "global_primary" ? (
-      <span className="fp-tile flex size-12 shrink-0 items-center justify-center rounded-sm">
+      <span className="fp-tile flex size-12 shrink-0 items-center justify-center rounded-block">
         <StageIcon name={panel.key} stage={stage} size={size} />
       </span>
     ) : (
@@ -300,12 +300,12 @@ export function WorldSpacePanelSkeleton({ tone, className }: { tone?: "alt"; cla
       className={cn("fp-panel flex flex-col gap-4 p-(--world-pad)", className)}
     >
       <div className="flex items-center justify-between gap-4">
-        <span className="block size-8 rounded-sm bg-current opacity-15" />
-        <span className="block h-3 w-24 rounded-sm bg-current opacity-15" />
+        <span className="block size-8 rounded-block bg-current opacity-15" />
+        <span className="block h-3 w-24 rounded-pill bg-current opacity-15" />
       </div>
-      <span className="block h-[20px] w-1/3 rounded-sm bg-current opacity-15" />
+      <span className="block h-[20px] w-1/3 rounded-pill bg-current opacity-15" />
       <span className="block h-16 w-full border-b border-dashed border-current opacity-30" />
-      <span className="mt-auto block h-6 w-2/3 rounded-sm bg-current opacity-10" />
+      <span className="mt-auto block h-6 w-2/3 rounded-block bg-current opacity-10" />
     </div>
   );
 }

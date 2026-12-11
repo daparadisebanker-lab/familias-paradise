@@ -162,7 +162,7 @@ function Turn({ turn, tutor, first }: { turn: ThreadTurn; tutor: string; first: 
       </div>
       <div className="col-start-2 flex min-w-0 flex-col gap-3">
         {turn.replies.map((r) => (
-          <div key={r.id} className="flex flex-col gap-1 rounded-sm bg-paper p-4" data-reply>
+          <div key={r.id} className="flex flex-col gap-1 rounded-block bg-paper p-4" data-reply>
             <Record>Su respuesta · {formatShortDate(r.at)}</Record>
             <p className="m-0">
               {r.text ??
@@ -196,7 +196,7 @@ function Turn({ turn, tutor, first }: { turn: ThreadTurn; tutor: string; first: 
             <Link
               href={`/ventana/${turn.id}/responder`}
               prefetch={false}
-              className="inline-flex min-h-[48px] items-center self-start rounded-sm border border-night px-6 text-[15px] font-medium no-underline transition-state hover:bg-paper"
+              className="inline-flex min-h-[48px] items-center self-start rounded-pill border border-night px-6 text-[15px] font-medium no-underline transition-state hover:bg-paper"
             >
               Responder este Momento
             </Link>

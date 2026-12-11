@@ -173,6 +173,7 @@
     width: var(--world-step-w);
     height: var(--world-step-h);
     background: var(--fp-step-ground, var(--world-ground));
+    border-top-left-radius: var(--shape-block);
     pointer-events: none;
   }
   /* Global Secondary does not cut: it traces the step with a hairline. */
@@ -213,7 +214,7 @@
     min-height: var(--world-panel-min);
     color: var(--world-surface-ink);
     background: var(--world-surface);
-    border-radius: var(--radius);
+    border-radius: var(--shape-panel);
   }
   [data-stage-world] .fp-panel[data-tone="alt"] {
     background: var(--world-alt);
@@ -239,13 +240,12 @@
   /* Global Secondary: each panel opens under a yellow hairline with a short heavy lead. */
   [data-stage-world="global-secondary"] .fp-panel {
     border-top: 1px solid var(--gs);
-    border-radius: 0 0 var(--radius) var(--radius);
   }
   [data-stage-world="global-secondary"] .fp-panel::before {
     content: "";
     position: absolute;
     top: -2px;
-    left: 0;
+    left: var(--shape-panel);
     width: var(--s-24);
     height: 3px;
     background: var(--gs);
@@ -319,7 +319,10 @@
   [data-stage-world][data-world-variant="puerta"] .fp-door-field,
   [data-stage-world][data-world-variant="puerta"] .fp-door-tile {
     background: var(--world-field);
-    border-radius: var(--radius);
+    border-radius: var(--shape-panel);
+  }
+  [data-stage-world][data-world-variant="puerta"] .fp-door-tile {
+    border-radius: var(--shape-block);
   }
   [data-stage-world][data-world-variant="puerta"] .fp-door-tile[data-tile="red"] {
     background: var(--gp);
@@ -398,7 +401,7 @@
     position: relative;
     color: var(--night);
     padding: var(--world-block-pad);
-    border-radius: var(--radius);
+    border-radius: var(--shape-panel);
     background: var(--world-block);
   }
   /* Global Primary: a module on the board, opened by a short red lead (the work's tile). */
@@ -406,7 +409,7 @@
     content: "";
     position: absolute;
     top: 0;
-    left: 0;
+    left: var(--shape-panel);
     width: var(--s-24);
     height: 4px;
     background: var(--gp);
@@ -414,13 +417,12 @@
   /* Global Secondary: a light sheet laid on night under a yellow hairline and its lead. */
   [data-stage-world="global-secondary"] [data-sheet="block"] {
     border-top: 1px solid var(--gs);
-    border-radius: 0 0 var(--radius) var(--radius);
   }
   [data-stage-world="global-secondary"] [data-sheet="block"]::before {
     content: "";
     position: absolute;
     top: -2px;
-    left: 0;
+    left: var(--shape-panel);
     width: var(--s-24);
     height: 3px;
     background: var(--gs);
@@ -445,7 +447,7 @@
   }
   [data-stage-world] .fp-wsection-head {
     background: var(--world-head);
-    border-radius: var(--radius);
+    border-radius: var(--shape-panel);
   }
   /* Global Primary's heading is a tinted module: its lede reads in night (AA on the tint). */
   [data-stage-world="global-primary"] .fp-wsection-head {
@@ -520,12 +522,12 @@
   [data-stage-world] .fp-intro-icon {
     width: var(--s-64);
     height: var(--s-64);
-    border-radius: var(--radius);
+    border-radius: var(--shape-block);
   }
   [data-stage-world="early-years"] .fp-intro-icon {
     background: var(--paper);
     color: var(--night);
-    border-radius: var(--s-16);
+    border-radius: var(--shape-pill);
   }
   [data-stage-world="global-primary"] .fp-intro-icon {
     width: var(--s-48);
@@ -556,11 +558,11 @@
   [data-stage-world] .fp-section-icon {
     width: var(--s-48);
     height: var(--s-48);
-    border-radius: var(--radius);
+    border-radius: var(--shape-block);
   }
   [data-stage-world="early-years"] .fp-section-icon {
     background: var(--ey-tint);
-    border-radius: var(--s-12);
+    border-radius: var(--shape-pill);
   }
   [data-stage-world="global-primary"] .fp-section-icon {
     width: var(--s-32);
@@ -592,9 +594,10 @@
     min-height: var(--s-48);
     padding-inline: var(--s-16);
   }
+  /* Global Secondary traces its tiles with the yellow hairline, as it traces the step. */
   [data-stage-world="global-secondary"] .fp-navtile {
-    border-top: 1px solid var(--gs);
-    border-radius: 0 0 var(--radius) var(--radius);
+    box-sizing: border-box;
+    border: 1px solid var(--gs);
   }
   [data-stage-world] .fp-navtile[aria-current] {
     color: var(--world-ground);

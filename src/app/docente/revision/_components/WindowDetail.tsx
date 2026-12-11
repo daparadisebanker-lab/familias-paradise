@@ -170,7 +170,7 @@ export function WindowDetail({
             row.rerecordRequested ? (
               <Link
                 href={`/docente/captura?estudiante=${row.studentId}`}
-                className="flex min-h-[44px] items-center justify-center rounded-sm bg-night px-4 text-[15px] font-medium text-on-night transition-colors hover:bg-night-soft"
+                className="flex min-h-[44px] items-center justify-center rounded-pill bg-night px-4 text-[15px] font-medium text-on-night transition-colors hover:bg-night-soft"
               >
                 Nueva grabación pedida · Grabar ahora
               </Link>
@@ -514,7 +514,7 @@ export function WindowDetail({
             rows={2}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full rounded-sm border border-line bg-paper px-4 py-3 text-16 text-night"
+            className="w-full rounded-block border border-line bg-paper px-4 py-3 text-16 text-night"
           />
           <div className="flex flex-wrap gap-3">
             <BlockAction type="submit" disabled={pending || reason.trim().length < 5}>
@@ -629,7 +629,7 @@ function EmptyWindow({
       <div className="flex flex-wrap gap-3">
         <Link
           href={`/docente/captura?estudiante=${row.studentId}`}
-          className="flex min-h-[48px] items-center justify-center rounded-sm border border-night px-6 text-[15px] font-medium transition-colors hover:bg-paper"
+          className="flex min-h-[48px] items-center justify-center rounded-pill border border-night px-6 text-[15px] font-medium transition-colors hover:bg-paper"
         >
           Grabar un momento
         </Link>

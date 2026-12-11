@@ -128,7 +128,7 @@ function Counted({
               <span aria-hidden="true" className="block h-2">
                 {n > 0 ? (
                   <span
-                    className={cn("block h-full min-w-[2px] rounded-sm", bar)}
+                    className={cn("block h-full min-w-[2px] rounded-mark", bar)}
                     style={{ width }}
                   />
                 ) : null}
@@ -148,7 +148,7 @@ function Counted({
                 {n > 0 ? (
                   <span
                     className={cn(
-                      "absolute inset-x-0 bottom-0 block min-h-[2px] rounded-t-sm",
+                      "rounded-t-sm absolute inset-x-0 bottom-0 block min-h-[2px]",
                       bar,
                     )}
                     style={{ height: `${(fillFraction(n, max) * 100).toFixed(2)}%` }}

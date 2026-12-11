@@ -383,7 +383,7 @@ function Horizontal({ path, anchor }: { path: PathData; anchor: string }) {
                   <a
                     href={`#${anchor}-${c.step.key}`}
                     aria-label={cellName(c)}
-                    className="absolute top-0 bottom-0 rounded-sm transition-state hover:bg-(--viz-hover) focus-visible:bg-(--viz-hover)"
+                    className="absolute top-0 bottom-0 rounded-mark transition-state hover:bg-(--viz-hover) focus-visible:bg-(--viz-hover)"
                     style={{ left: pct(c.index, cols), width: pct(1, cols) }}
                   />
                 ) : null}

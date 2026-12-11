@@ -63,7 +63,7 @@ export function SchoolPhoto({
     >
       <div
         className={cn(
-          "relative w-full overflow-hidden rounded-sm bg-paper",
+          "relative w-full overflow-hidden rounded-block bg-paper",
           RATIO[ratio],
           frameClassName,
         )}

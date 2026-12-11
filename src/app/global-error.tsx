@@ -16,7 +16,7 @@ export default function GlobalError({
         <button
           type="button"
           onClick={() => retry()}
-          className="min-h-[56px] w-full rounded-sm bg-night text-on-night"
+          className="min-h-[56px] w-full rounded-pill bg-night text-on-night"
         >
           Intentar de nuevo
         </button>

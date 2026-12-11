@@ -73,10 +73,10 @@ export function CountBar({
   const w = (v: number) => `${((Math.min(v, scale) / scale) * 100).toFixed(2)}%`;
   return (
     <span aria-hidden="true" className={cn("relative block h-2", className)}>
-      <span className="absolute inset-y-0 left-0 rounded-sm bg-line" style={{ width: w(of) }} />
+      <span className="absolute inset-y-0 left-0 rounded-mark bg-line" style={{ width: w(of) }} />
       {n > 0 ? (
         <span
-          className="absolute inset-y-0 left-0 min-w-[2px] rounded-sm bg-night"
+          className="absolute inset-y-0 left-0 min-w-[2px] rounded-mark bg-night"
           style={{ width: w(n) }}
         />
       ) : null}

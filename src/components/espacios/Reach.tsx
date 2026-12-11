@@ -34,9 +34,9 @@ export function ReachBlock({
       aria-labelledby="escribir"
       data-print="hide"
       className={cn(
-        "flex flex-col gap-6 px-6 py-12 text-on-night tablet:rounded-sm tablet:px-8 lg:px-12",
+        "flex flex-col gap-6 px-6 py-12 text-on-night tablet:rounded-panel tablet:px-8 lg:px-12",
         // In a world the night block is the world's (night-soft on the night world).
-        bleed ? "-mx-6 bg-night tablet:mx-0" : "fp-reach rounded-sm",
+        bleed ? "-mx-6 bg-night tablet:mx-0" : "fp-reach rounded-panel",
         className,
       )}
     >
@@ -58,14 +58,14 @@ export function ReachBlock({
           <Link
             href={action.href}
             prefetch={false}
-            className="inline-flex min-h-[56px] items-center justify-center rounded-sm bg-on-night px-8 text-16 font-semibold text-night no-underline transition-state hover:bg-on-night-muted active:scale-[0.98]"
+            className="inline-flex min-h-[56px] items-center justify-center rounded-pill bg-on-night px-8 text-16 font-semibold text-night no-underline transition-state hover:bg-on-night-muted active:scale-[0.98]"
           >
             {action.label}
           </Link>
         ) : null}
         <a
           href={SCHOOL_WHATSAPP}
-          className="inline-flex min-h-[48px] items-center justify-center rounded-sm border border-on-night px-6 text-[15px] font-medium text-on-night no-underline transition-state hover:bg-night-soft"
+          className="inline-flex min-h-[48px] items-center justify-center rounded-pill border border-on-night px-6 text-[15px] font-medium text-on-night no-underline transition-state hover:bg-night-soft"
         >
           WhatsApp del colegio · {SCHOOL_PHONE}
         </a>

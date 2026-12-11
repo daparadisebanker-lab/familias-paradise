@@ -278,7 +278,7 @@ function MonthButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-12 items-center justify-center rounded-sm text-night transition-state hover:bg-(--viz-hover) active:bg-(--viz-hover) disabled:cursor-default disabled:text-line disabled:hover:bg-transparent"
+      className="flex size-12 items-center justify-center rounded-pill text-night transition-state hover:bg-(--viz-hover) active:bg-(--viz-hover) disabled:cursor-default disabled:text-line disabled:hover:bg-transparent"
     >
       <svg
         aria-hidden="true"

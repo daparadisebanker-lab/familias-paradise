@@ -42,7 +42,7 @@ export default async function TextsPage({ searchParams }: { searchParams: Search
       <Flash ok={one(params.ok)} error={one(params.error)} />
       <p
         role="note"
-        className="m-0 rounded-sm bg-alert-bg p-4 text-14 text-alert-ink md:max-w-[720px]"
+        className="m-0 rounded-block bg-alert-bg p-4 text-14 text-alert-ink md:max-w-[720px]"
       >
         <strong className="font-semibold">Los textos actuales son provisionales.</strong> Están
         pendientes de revisión legal y no son asesoría legal. Deben revisarse y aprobarse antes de

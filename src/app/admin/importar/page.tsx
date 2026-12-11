@@ -75,7 +75,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Searc
                 type="file"
                 name={f}
                 accept=".csv,text/csv"
-                className="min-h-[44px] text-14 file:mr-3 file:min-h-[44px] file:rounded-sm file:border file:border-night file:bg-transparent file:px-4 file:font-medium"
+                className="min-h-[44px] text-14 file:mr-3 file:min-h-[44px] file:rounded-pill file:border file:border-night file:bg-transparent file:px-4 file:font-medium"
               />
             </label>
           ))}

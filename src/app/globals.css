@@ -44,6 +44,8 @@
   --text-48: 48px;
   --text-60: 60px;
   --text-76: 76px;
+  --text-96: 96px;
+  --text-128: 128px;
 
   --spacing-*: initial;
   --spacing-0: 0px;
@@ -59,7 +61,6 @@
   --spacing-24: 96px;
 
   --radius-*: initial;
-  --radius-sm: 2px;
   --radius-full: 9999px;
 
   --shadow-*: initial;
@@ -81,6 +82,11 @@
   --color-stage: var(--stage);
   --color-stage-tint: var(--stage-tint);
   --color-stage-deep: var(--stage-deep);
+  /* Shape from design/tokens.css (one place to change): rounded-panel, -block, -pill, -mark. */
+  --radius-panel: var(--shape-panel);
+  --radius-block: var(--shape-block);
+  --radius-pill: var(--shape-pill);
+  --radius-mark: var(--shape-mark);
   --font-voice: var(--font-cormorant), Georgia, serif;
   --font-ui: var(--font-interface), system-ui, sans-serif;
   --font-mono: var(--font-dm-mono), ui-monospace, monospace;
@@ -227,7 +233,7 @@
     width: var(--knot, var(--viz-knot));
     height: var(--knot, var(--viz-knot));
     border: 1px solid var(--stage-deep);
-    border-radius: var(--radius);
+    border-radius: var(--shape-mark);
     background: var(--stage);
   }
   /* Open knot: «semana difícil». Same size, outline only, no stage colour. Not a warning. */
@@ -251,7 +257,7 @@
     width: var(--knot, var(--viz-knot));
     height: var(--knot, var(--viz-knot));
     border: 1px solid var(--muted);
-    border-radius: var(--radius);
+    border-radius: var(--shape-mark);
   }
   /* State of this week's window: the square fills as the work goes, night only. */
   .fp-state {
@@ -263,7 +269,7 @@
     height: var(--viz-knot);
     overflow: hidden;
     border: 1px solid var(--night);
-    border-radius: var(--radius);
+    border-radius: var(--shape-mark);
   }
   .fp-state[data-state="sin_momento"] {
     border-style: dashed;
@@ -296,7 +302,7 @@
     width: var(--share, var(--s-16));
     height: var(--share, var(--s-16));
     overflow: hidden;
-    border-radius: var(--radius);
+    border-radius: var(--shape-mark);
     background: var(--line);
   }
   .fp-share::after {

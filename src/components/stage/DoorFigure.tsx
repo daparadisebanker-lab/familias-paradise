@@ -174,7 +174,7 @@ function Ascend({ figure }: { figure: Extract<DoorFigureData, { kind: "ascend" }
             <li key={label} className="flex items-center">
               <span
                 className={cn(
-                  "block size-[14px] rounded-sm",
+                  "block size-[14px] rounded-mark",
                   i < figure.step && "bg-on-night",
                   i === figure.step && "bg-gs",
                   i > figure.step && "border border-on-night-muted bg-night",

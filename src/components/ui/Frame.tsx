@@ -15,7 +15,7 @@ export function SkipLink() {
   return (
     <a
       href="#contenido"
-      className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2 focus-visible:z-10 focus-visible:flex focus-visible:min-h-[44px] focus-visible:items-center focus-visible:rounded-sm focus-visible:bg-night focus-visible:px-4 focus-visible:text-14 focus-visible:font-semibold focus-visible:text-on-night"
+      className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2 focus-visible:z-10 focus-visible:flex focus-visible:min-h-[44px] focus-visible:items-center focus-visible:rounded-pill focus-visible:bg-night focus-visible:px-4 focus-visible:text-14 focus-visible:font-semibold focus-visible:text-on-night"
     >
       Saltar al contenido
     </a>

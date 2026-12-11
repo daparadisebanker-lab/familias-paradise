@@ -313,7 +313,7 @@ export default async function StudentHomePage({
               <div className="flex flex-col gap-3 tablet:flex-row tablet:items-center tablet:gap-8">
                 <Link
                   href="/estudiante?editar=1"
-                  className="flex min-h-[48px] items-center justify-center rounded-sm border border-night px-6 text-[15px] font-medium no-underline transition-state hover:bg-paper"
+                  className="flex min-h-[48px] items-center justify-center rounded-pill border border-night px-6 text-[15px] font-medium no-underline transition-state hover:bg-paper"
                 >
                   Cambiar mi texto
                 </Link>

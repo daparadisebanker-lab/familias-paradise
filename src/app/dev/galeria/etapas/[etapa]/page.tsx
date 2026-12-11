@@ -176,7 +176,7 @@ export default async function StageWorldSample({
                 state={r.state}
                 action={
                   r.action ? (
-                    <span className="inline-flex min-h-[44px] items-center rounded-sm bg-night px-4 text-14 font-semibold text-on-night">
+                    <span className="inline-flex min-h-[44px] items-center rounded-pill bg-night px-4 text-14 font-semibold text-on-night">
                       {r.action}
                     </span>
                   ) : undefined
@@ -263,7 +263,7 @@ function MomentoBlock({ stage, sample }: { stage: Stage; sample: WorldSample }) 
           </p>
         </div>
         <div
-          className="fp-enter relative flex flex-col gap-3 rounded-sm bg-gp p-(--world-pad) text-night"
+          className="fp-enter relative flex flex-col gap-3 rounded-panel bg-gp p-(--world-pad) text-night"
           style={enterIndex(3)}
         >
           <p className="m-0 font-voice text-30 leading-[1.15] font-semibold">Para la cena</p>
@@ -278,7 +278,7 @@ function MomentoBlock({ stage, sample }: { stage: Stage; sample: WorldSample }) 
     <section className="grid grid-cols-1 gap-(--world-gap) lg:grid-cols-[2fr_1fr]">
       <div
         data-sheet="words"
-        className="fp-enter relative flex flex-col gap-6 rounded-sm p-(--world-pad) lg:p-8"
+        className="fp-enter relative flex flex-col gap-6 rounded-panel p-(--world-pad) lg:p-8"
         style={enterIndex(1)}
       >
         <p className="m-0 flex items-center gap-2 font-mono text-11 tracking-[0.1em] uppercase">
@@ -307,7 +307,7 @@ function YearAndCalendar({ stage, sample }: { stage: Stage; sample: WorldSample 
   return (
     <section
       data-sheet=""
-      className="fp-enter grid grid-cols-1 gap-8 rounded-sm p-6 tablet:grid-cols-2 lg:p-8"
+      className="fp-enter grid grid-cols-1 gap-8 rounded-panel p-6 tablet:grid-cols-2 lg:p-8"
       style={enterIndex(10)}
     >
       <div className="flex min-w-0 flex-col gap-4">

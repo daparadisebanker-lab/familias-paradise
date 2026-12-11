@@ -40,7 +40,7 @@ export function StaffFrame({
       <div className="fp-band" aria-hidden="true" />
       <header className="fp-threshold flex flex-col">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-4 lg:px-8">
-          <span className="fp-plate flex shrink-0 items-center justify-center rounded-sm p-1">
+          <span className="fp-plate flex shrink-0 items-center justify-center rounded-block p-1">
             <StageLogo stage={stage} height={44} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">

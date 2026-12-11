@@ -23,7 +23,7 @@ import { OpenView } from "./_components/OpenView";
 export const metadata = { title: "Demostración en vivo" };
 
 const BIG =
-  "flex min-h-[72px] w-full items-center justify-center rounded-sm bg-night px-8 text-center text-20 leading-none font-semibold text-on-night no-underline transition-state hover:bg-night-soft active:bg-night-soft";
+  "flex min-h-[72px] w-full items-center justify-center rounded-pill bg-night px-8 text-center text-20 leading-none font-semibold text-on-night no-underline transition-state hover:bg-night-soft active:bg-night-soft";
 const LINK = "flex min-h-[44px] items-center underline underline-offset-4";
 
 /**
