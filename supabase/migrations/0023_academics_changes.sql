@@ -135,3 +135,34 @@ create policy changes_select on public.changes for select to authenticated using
     else false
   end
 );
+
+-- ── One schema whichever order the migrations run in ─────────────────────────────────
+-- 0020–0023 sort before 0100–0800. On a fresh database they run first, and the blanket
+-- "revoke all on all functions in schema app from public; grant execute … to
+-- authenticated, service_role" at the end of 0100 reaches their functions; on the hosted
+-- demo they run after 0800 (db:hosted applies what is not recorded yet, in name order) and
+-- nothing would. Revoked and granted here, function by function (a blanket grant here would
+-- undo 0101's revoke in that order), so both orders end in the same schema. The trigger
+-- functions cannot be called directly, only fired; the two read functions are RLS-safe.
+revoke all on function app.section_grade(text) from public;
+revoke all on function app.attendance_guard() from public;
+revoke all on function app.learning_record_guard() from public;
+revoke all on function app.learning_evidence_statement_guard() from public;
+revoke all on function app.school_events_guard() from public;
+revoke all on function app.my_family_scopes() from public;
+revoke all on function app.changes_on_record() from public;
+revoke all on function app.changes_on_event() from public;
+revoke all on function app.changes_on_window() from public;
+revoke all on function app.changes_on_window_child() from public;
+grant execute on function
+  app.section_grade(text),
+  app.attendance_guard(),
+  app.learning_record_guard(),
+  app.learning_evidence_statement_guard(),
+  app.school_events_guard(),
+  app.my_family_scopes(),
+  app.changes_on_record(),
+  app.changes_on_event(),
+  app.changes_on_window(),
+  app.changes_on_window_child()
+  to authenticated, service_role;
