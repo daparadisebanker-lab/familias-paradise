@@ -10,11 +10,11 @@ export function StudentNav({ mapaLabel }: { mapaLabel: string }) {
   const path = usePathname();
   const items = [
     { href: "/estudiante", label: "Esta semana" },
-    { href: "/estudiante/ventanas", label: "Mis ventanas" },
+    { href: "/estudiante/ventanas", label: "Mi hilo" },
     { href: "/estudiante/mapa", label: mapaLabel },
   ];
   return (
-    <nav aria-label="Secciones" className="border-b border-line px-6">
+    <nav aria-label="Secciones" className="border-b border-line">
       <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0">
         {items.map((item) => {
           const current =

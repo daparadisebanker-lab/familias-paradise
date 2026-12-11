@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Eyebrow, Record } from "@/components/ui";
+import { Eyebrow, Page, PageFooter, Record, TopBar } from "@/components/ui";
 import { formatDayMonth, limaParts, type DateInput } from "@/lib/format";
 
 /** "15 feb 2027" */
@@ -24,7 +24,7 @@ export function Section({
     <section
       id={id}
       aria-labelledby={id ? `${id}-t` : undefined}
-      className="flex flex-col gap-4 px-6 pt-12"
+      className="flex scroll-mt-6 flex-col gap-4 pt-12"
     >
       <Eyebrow as="h2" className="scroll-mt-4">
         <span id={id ? `${id}-t` : undefined}>{eyebrow}</span>
@@ -78,3 +78,29 @@ export function Notice({ children, tone = "ok" }: { children: ReactNode; tone?: 
 
 export const field =
   "min-h-[48px] w-full rounded-sm border border-night bg-paper px-4 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+
+/**
+ * The account pages at every width: the page margins (24 · 32 · 48 px, up to 1200 px), the
+ * bar back to Inicio, the content, and the mono footer. Phone: one column as before.
+ */
+export function AccountScreen({
+  right,
+  footer,
+  children,
+}: {
+  right: string;
+  footer?: { record?: ReactNode; note?: ReactNode };
+  children: ReactNode;
+}) {
+  return (
+    <Page>
+      <TopBar home="/" right={right} className="px-0!" />
+      {children}
+      {footer ? (
+        <div className="[&>footer]:px-0">
+          <PageFooter record={footer.record} note={footer.note} />
+        </div>
+      ) : null}
+    </Page>
+  );
+}

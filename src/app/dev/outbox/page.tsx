@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Button, Eyebrow, Record } from "@/components/ui";
+import { Button, Eyebrow, Page, Record } from "@/components/ui";
 import { asSystem } from "@/lib/db";
 import {
   renderEmail,
@@ -53,36 +53,43 @@ export default async function Outbox({
     ),
   );
   return (
-    <main className="mx-auto flex max-w-[960px] flex-col gap-8 px-6 py-12">
-      <div className="flex flex-col gap-4">
-        <Eyebrow as="h1">Bandeja de prueba · nada sale de este equipo</Eyebrow>
-        <p className="m-0 text-muted">
-          Cada mensaje se muestra como lo vería la familia. Los enlaces abren en este equipo.
-        </p>
-        <form action={runDeliveryNow} className="flex flex-wrap items-center gap-4">
-          <Button type="submit" variant="secondary">
-            Enviar las ventanas aprobadas
-          </Button>
-          <Link href="/dev" className="text-14 underline underline-offset-4">
-            Volver a la demo
-          </Link>
-        </form>
-        {typeof sp.enviados === "string" ? (
-          <Record>
-            Enviados {sp.enviados} · sin canal {String(sp.sin_canal ?? "0")} · pendientes{" "}
-            {String(sp.pendientes ?? "0")}
-          </Record>
+    <Page>
+      <main className="flex flex-col gap-8 py-12 lg:gap-12">
+        <div className="flex max-w-[720px] flex-col gap-4">
+          <Eyebrow as="h1">Bandeja de prueba · nada sale de este equipo</Eyebrow>
+          <p className="m-0 text-muted">
+            Cada mensaje se muestra como lo vería la familia. Los enlaces abren en este equipo.
+          </p>
+          <form action={runDeliveryNow} className="flex flex-wrap items-center gap-4">
+            <Button type="submit" variant="secondary">
+              Enviar las ventanas aprobadas
+            </Button>
+            <Link
+              href="/dev"
+              className="flex min-h-[44px] items-center text-14 underline underline-offset-4"
+            >
+              Volver a la demo
+            </Link>
+          </form>
+          {typeof sp.enviados === "string" ? (
+            <Record>
+              Enviados {sp.enviados} · sin canal {String(sp.sin_canal ?? "0")} · pendientes{" "}
+              {String(sp.pendientes ?? "0")}
+            </Record>
+          ) : null}
+        </div>
+        {rows.length === 0 ? (
+          <p className="m-0 text-muted">
+            Todavía no hay mensajes. Pida un código en «Entrar» o envíe las ventanas aprobadas.
+          </p>
         ) : null}
-      </div>
-      {rows.length === 0 ? (
-        <p className="m-0 text-muted">
-          Todavía no hay mensajes. Pida un código en «Entrar» o envíe las ventanas aprobadas.
-        </p>
-      ) : null}
-      {rows.map((r) => (
-        <Message key={r.id} row={r} />
-      ))}
-    </main>
+        <div className="gap-y-10 grid min-w-0 grid-cols-1 gap-x-12 lg:grid-cols-2">
+          {rows.map((r) => (
+            <Message key={r.id} row={r} />
+          ))}
+        </div>
+      </main>
+    </Page>
   );
 }
 
@@ -104,7 +111,7 @@ function Message({ row }: { row: Row }) {
     rendered = { kind: "raw" };
   }
   return (
-    <section className="flex flex-col gap-3 border-t border-line pt-4">
+    <section className="flex min-w-0 flex-col gap-3 border-t border-line pt-4">
       <Record>
         {row.channel === "whatsapp" ? "WhatsApp" : "Correo"} · {row.template} · {row.to_address} ·{" "}
         {formatDateTime(row.created_at)}

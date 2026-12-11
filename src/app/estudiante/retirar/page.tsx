@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { Eyebrow } from "@/components/ui";
+import { Decision } from "@/components/student/Decision";
 import { requireStudent } from "@/lib/auth/guards";
 import { requestClock } from "@/lib/request-clock";
 import { loadStudentHome } from "@/lib/student/submissions";
@@ -19,11 +19,7 @@ export default async function WithdrawPage() {
     redirect("/estudiante");
   }
   return (
-    <main className="flex flex-1 flex-col gap-6 px-6 pt-8 pb-12">
-      <Eyebrow as="h1">Retirar mi texto</Eyebrow>
-      <p className="m-0 font-voice text-38 leading-[1.1] font-semibold tracking-[-0.02em]">
-        ¿Retirar lo que escribió esta semana?
-      </p>
+    <Decision eyebrow="Retirar mi texto" title="¿Retirar lo que escribió esta semana?">
       <p className="m-0">
         Su tutoría ya no lo enviará y su familia no lo recibirá. Esta semana no podrá enviarlo de
         nuevo.
@@ -41,6 +37,6 @@ export default async function WithdrawPage() {
       >
         Volver sin retirarlo
       </Link>
-    </main>
+    </Decision>
   );
 }
