@@ -83,7 +83,7 @@ export default async function Outbox({
             Todavía no hay mensajes. Pida un código en «Entrar» o envíe las ventanas aprobadas.
           </p>
         ) : null}
-        <div className="gap-y-10 grid min-w-0 grid-cols-1 gap-x-12 lg:grid-cols-2">
+        <div className="gap-y-12 grid min-w-0 grid-cols-1 gap-x-12 lg:grid-cols-2">
           {rows.map((r) => (
             <Message key={r.id} row={r} />
           ))}
