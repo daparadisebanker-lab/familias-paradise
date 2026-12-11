@@ -42,9 +42,7 @@ export default async function AttendancePage({
       <StaffPageHead
         icon="asistencia"
         eyebrow={`Asistencia · ${formatShortDate(today)}`}
-        title={
-          section ? `Asistencia de hoy, ${formatSection(section.name)}` : "Asistencia de hoy"
-        }
+        title={section ? `Asistencia de hoy, ${formatSection(section.name)}` : "Asistencia de hoy"}
         lead="Todos empiezan como presentes. Toque solo a quien llegó tarde o faltó, y guarde una vez."
         meet={{
           icon: "bienestar",

@@ -40,7 +40,10 @@ export function WorkState({
     ) : kind === "al_dia" ? (
       <span aria-hidden="true" className="block h-[2px] w-3 shrink-0 bg-current" />
     ) : (
-      <span aria-hidden="true" className="block w-3 shrink-0 border-t border-dashed border-current" />
+      <span
+        aria-hidden="true"
+        className="block w-3 shrink-0 border-t border-dashed border-current"
+      />
     );
   return (
     <span

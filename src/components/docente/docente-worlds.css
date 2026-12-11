@@ -85,7 +85,9 @@
     background: var(--gp-tint);
   }
   [data-stage-world="early-years"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-muted,
-  [data-stage-world="global-primary"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-muted {
+  [data-stage-world="global-primary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-job-muted {
     color: var(--night);
   }
   /* Global Secondary: every job opens under a yellow hairline with a short heavy lead; the
@@ -107,10 +109,14 @@
     color: var(--on-night);
     background: var(--night);
   }
-  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-muted {
+  [data-stage-world="global-secondary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-job-muted {
     color: var(--on-night-muted);
   }
-  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job[data-lead] :focus-visible {
+  [data-stage-world="global-secondary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    :focus-visible {
     outline-color: var(--on-night);
   }
 
@@ -128,7 +134,9 @@
     background: var(--gp-tint);
     border-radius: var(--radius);
   }
-  [data-stage-world="global-primary"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-icon {
+  [data-stage-world="global-primary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-job-icon {
     background: var(--gp);
   }
 
@@ -160,7 +168,9 @@
       font-size: var(--t-30);
       line-height: 1.15;
     }
-    [data-stage-world="early-years"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-line {
+    [data-stage-world="early-years"][data-world-variant="personal"]
+      .fp-job[data-lead]
+      .fp-job-line {
       font-size: var(--t-38);
       line-height: 1.08;
     }
@@ -173,10 +183,14 @@
     border-top: 1px solid var(--line);
   }
   [data-stage-world="early-years"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-meet,
-  [data-stage-world="global-primary"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-meet {
+  [data-stage-world="global-primary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-job-meet {
     border-top-color: var(--night);
   }
-  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-meet {
+  [data-stage-world="global-secondary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-job-meet {
     border-top-color: var(--night-soft);
   }
 

@@ -63,7 +63,7 @@ export default async function TeacherHome({
         />
         <Link
           href={replies.href}
-          className="flex max-w-[560px] min-h-[160px] flex-col gap-3 rounded-sm bg-paper p-6 text-night no-underline transition-state hover:bg-line"
+          className="flex min-h-[160px] max-w-[560px] flex-col gap-3 rounded-sm bg-paper p-6 text-night no-underline transition-state hover:bg-line"
         >
           <span className="flex items-start justify-between gap-4">
             <StageIcon name="respuestas" stage="host" size={24} />
@@ -86,7 +86,10 @@ export default async function TeacherHome({
         }
       : null,
     s && section.role !== "teacher"
-      ? { icon: "revision" as const, text: `${s.aprobado} ${s.aprobado === 1 ? "aprobado" : "aprobados"}` }
+      ? {
+          icon: "revision" as const,
+          text: `${s.aprobado} ${s.aprobado === 1 ? "aprobado" : "aprobados"}`,
+        }
       : null,
     {
       icon: "respuestas" as const,

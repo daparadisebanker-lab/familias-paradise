@@ -122,7 +122,9 @@ export async function loadWeekHome(
   const [day, events, panel, learning] = await Promise.all([
     loadSectionDay(actor, section.id, today),
     loadEvents(actor, { from: today, sectionId: section.id, limit: 20 }),
-    section.role === "teacher" ? Promise.resolve(null) : loadPanel(actor, { sectionId: section.id, now }),
+    section.role === "teacher"
+      ? Promise.resolve(null)
+      : loadPanel(actor, { sectionId: section.id, now }),
     sectionLearning(actor, section.id, telar.week.number),
   ]);
   if (day) {
@@ -175,7 +177,11 @@ async function sectionLearning(
     return {
       bimester,
       evidence: Number(ev?.n ?? 0),
-      lastEvidenceOn: last ? (last instanceof Date ? last.toISOString().slice(0, 10) : String(last)) : null,
+      lastEvidenceOn: last
+        ? last instanceof Date
+          ? last.toISOString().slice(0, 10)
+          : String(last)
+        : null,
       withResult: Number(rs?.n ?? 0),
     };
   });

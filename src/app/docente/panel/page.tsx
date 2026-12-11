@@ -302,9 +302,7 @@ function Panel({
           {
             icon: "respuestas",
             text:
-              data.replies.waiting === 0
-                ? "Respuestas al día"
-                : `${data.replies.waiting} por leer`,
+              data.replies.waiting === 0 ? "Respuestas al día" : `${data.replies.waiting} por leer`,
           },
         ]}
       >
