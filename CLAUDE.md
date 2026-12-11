@@ -1,6 +1,6 @@
 # CLAUDE.md — Familias Paradise
 
-Private web app for the families, teachers and leadership of Paradise International College (Tacna, Peru). First module: the weekly window ("Ventana de la semana"). It has its own repository (split from the public-site repository `paradise-tacna` with its history on 10 Dec 2026), Vercel project and Supabase project. The school's content rules (no religion, no Cambridge claims, no director or teacher names, approved figures only) are in `docs/SCHOOL_CONTENT_RULES.md` and apply here in full.
+Private web app for the families, teachers and leadership of Paradise International College (Tacna, Peru). First module: the weekly moment («Momento de la semana»; code, URLs and tables keep `ventana`/`window`). It has its own repository (split from the public-site repository `paradise-tacna` with its history on 10 Dec 2026), Vercel project and Supabase project. The school's content rules (no religion, no Cambridge claims, no director or teacher names, approved figures only) are in `docs/SCHOOL_CONTENT_RULES.md` and apply here in full.
 
 Also read `AGENTS.md` (Next.js 16 is not the Next.js you remember: read `node_modules/next/dist/docs/` before writing Next code).
 
