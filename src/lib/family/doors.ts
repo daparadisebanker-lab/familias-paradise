@@ -145,7 +145,8 @@ export function doorLine(facts: DoorFacts | undefined, today: string): DoorLine 
   }
   const a = facts.lastAttendance;
   if (a) {
-    const when = a.day === today ? "hoy" : `el ${formatShortDate(a.day).toLocaleLowerCase("es-PE")}`;
+    const when =
+      a.day === today ? "hoy" : `el ${formatShortDate(a.day).toLocaleLowerCase("es-PE")}`;
     return {
       text: `${ATTENDANCE_WORD[a.status] ?? "Registro de asistencia"} ${when}.`,
       source: `Asistencia · ${formatShortDate(a.day)}`,
@@ -200,7 +201,9 @@ export function doorMomento(child: HomeChild, now: Date): DoorMomento {
     case "feriado":
       return {
         state: "sin_momento",
-        text: thisWeek.label ? `Sin Momento esta semana: ${thisWeek.label}` : "Sin Momento: no hay clases",
+        text: thisWeek.label
+          ? `Sin Momento esta semana: ${thisWeek.label}`
+          : "Sin Momento: no hay clases",
       };
     case "sin_ventana":
       return {
@@ -273,7 +276,8 @@ export function momentosFigure(year: FamilyYear): DoorFigureData | null {
   return {
     kind: "momentos",
     weeks,
-    caption: n === 0 ? "Todavía ningún Momento" : `${n} ${n === 1 ? "Momento" : "Momentos"} este año`,
+    caption:
+      n === 0 ? "Todavía ningún Momento" : `${n} ${n === 1 ? "Momento" : "Momentos"} este año`,
   };
 }
 
@@ -307,7 +311,10 @@ export function buildDoors(
     let figure: DoorFigureData | null = null;
     if (student.stage === "global_primary" && year) figure = momentosFigure(year);
     else if (student.stage === "global_secondary")
-      figure = ascendFigure(secondaryGrade(student.stage, student.sectionName), f?.ascendCount ?? 0);
+      figure = ascendFigure(
+        secondaryGrade(student.stage, student.sectionName),
+        f?.ascendCount ?? 0,
+      );
     if (!figure && f) figure = attendanceFigure(f, today);
     return {
       stage: student.stage,

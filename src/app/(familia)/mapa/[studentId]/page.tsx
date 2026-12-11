@@ -65,7 +65,11 @@ export default async function MapaRoute({ params }: { params: Promise<{ studentI
       offsetMs={clockOffsetMs(now)}
     >
       {n === 0 ? (
-        <SpaceSection id="metas" icon={{ name: "mapa", stage: child.stage }} title="Todavía no comparte metas">
+        <SpaceSection
+          id="metas"
+          icon={{ name: "mapa", stage: child.stage }}
+          title="Todavía no comparte metas"
+        >
           <p className="m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]">
             {name} todavía no comparte metas con ustedes.
           </p>

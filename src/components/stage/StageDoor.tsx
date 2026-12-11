@@ -177,7 +177,7 @@ function MomentoLine({ stage, momento }: { stage: Stage; momento: DoorMomento })
         <Link
           href={momento.href}
           prefetch={false}
-          className="fp-door-action relative z-[1] inline-flex min-h-[44px] items-center self-start pl-7 text-14 font-semibold underline decoration-1 underline-offset-4"
+          className="fp-door-action relative z-[1] inline-flex min-h-[44px] items-center self-start pl-[28px] text-14 font-semibold underline decoration-1 underline-offset-4"
         >
           {momento.action}
           {momento.actionFor ? <span className="sr-only"> de {momento.actionFor}</span> : null}

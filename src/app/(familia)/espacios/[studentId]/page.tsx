@@ -59,9 +59,14 @@ export default async function ChildWorldPage({
       />
       <MomentoBlock view={view} />
 
-      <section aria-labelledby="espacios" className="flex flex-col gap-6" data-spaces={student.id}>
+      <section
+        id="espacios"
+        aria-labelledby="espacios-titulo"
+        className="flex flex-col gap-6"
+        data-spaces={student.id}
+      >
         <div className="flex flex-col gap-2">
-          <WorldHeading stage={stage} id="espacios">
+          <WorldHeading stage={stage} id="espacios-titulo">
             Los espacios de {name}
           </WorldHeading>
           <p className="fp-muted m-0 max-w-[56ch]">
@@ -69,11 +74,7 @@ export default async function ChildWorldPage({
           </p>
         </div>
         <Suspense fallback={<WorldPanelsSkeleton stage={stage} />}>
-          <WorldPanels
-            actor={actor}
-            now={now}
-            child={{ id: student.id, firstName: name, stage }}
-          />
+          <WorldPanels actor={actor} now={now} child={{ id: student.id, firstName: name, stage }} />
         </Suspense>
       </section>
 
@@ -298,7 +299,7 @@ function YearAndCalendar({ view, now }: { view: ChildWorldView; now: Date }) {
     <section
       aria-labelledby="ano"
       data-sheet=""
-      className="fp-enter grid grid-cols-1 gap-10 rounded-sm p-6 tablet:grid-cols-2 tablet:gap-8 lg:p-8"
+      className="fp-enter grid grid-cols-1 gap-8 rounded-sm p-6 tablet:grid-cols-2 lg:gap-12 lg:p-8"
       style={enterIndex(10)}
       data-world-year
     >
@@ -326,7 +327,9 @@ function YearAndCalendar({ view, now }: { view: ChildWorldView; now: Date }) {
             prefetch={false}
             className="inline-flex min-h-[44px] items-center self-start"
           >
-            {yearCount === 1 ? "Ver el Momento de este año" : `Ver los ${yearCount} Momentos de este año`}
+            {yearCount === 1
+              ? "Ver el Momento de este año"
+              : `Ver los ${yearCount} Momentos de este año`}
           </TextLink>
         ) : null}
       </div>

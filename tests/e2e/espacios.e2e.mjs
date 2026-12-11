@@ -1,7 +1,8 @@
-// The family's espacios on Inicio (owner's brief §2–§3): eight panels for a Global Primary
-// child, each with a live sentence and its source; the child switch moves the panels to
-// another child; a Global Secondary child's Futuro opens Paradise Ascend and an Early Years
-// child's does not; every panel leads to a real page, and each page leads to the others.
+// The family's espacios (owner's brief §2–§3, DESIGN_GUIDE §13): Inicio opens one stage door
+// per child; each door enters that child's world (/espacios/[id]), where the eight spaces are
+// the stage's panels, each with a live sentence and its source. A Global Secondary child's
+// Futuro opens Paradise Ascend and an Early Years child's does not; every panel leads to a
+// real page inside the same world, and each page leads to the others and back.
 // Run by `pnpm test:e2e`. Fictional seed only.
 import { createHash } from "node:crypto";
 
@@ -49,7 +50,7 @@ async function panels(page) {
   return page.locator("#espacios [data-space]").evaluateAll((as) =>
     as.map((a) => ({
       key: a.dataset.space,
-      href: a.getAttribute("href"),
+      href: a.querySelector("a.fp-panel-link")?.getAttribute("href") ?? null,
       state: a.dataset.spaceState,
       sentence: a.querySelector("[data-space-sentence]")?.textContent?.trim() ?? "",
       source: a.querySelector("[data-space-source]")?.textContent?.trim() ?? "",
@@ -59,11 +60,48 @@ async function panels(page) {
 }
 
 await step(
-  "Inicio shows eight panels for a Global Primary child, each with a live sentence",
+  "Inicio opens one stage door per child, eldest first, into that child's world",
   async () => {
     const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
     watchErrors(page, errors);
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    const doors = await page
+      .locator("[data-doors] a.fp-door-link")
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    assert.deepEqual(doors, [
+      `/espacios/${MATEO}`,
+      `/espacios/${VALENTINA}`,
+      `/espacios/${THIAGO}`,
+    ]);
+    const stages = await page
+      .locator("[data-doors] [data-world-variant='puerta']")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("data-stage-world")));
+    assert.deepEqual(stages, ["global-secondary", "global-primary", "early-years"]);
+    // The old child switch and «?hijo=» panels are gone from Inicio; «?hijo=» now opens the world.
+    assert.equal(await page.locator("[data-child-switch]").count(), 0);
+    assert.equal(await page.locator("#espacios").count(), 0);
     await page.goto(`${BASE}/?hijo=${VALENTINA}`, { waitUntil: "networkidle" });
+    assert.ok(page.url().endsWith(`/espacios/${VALENTINA}`), page.url());
+    // Entering through the door lands in the world, which leads back to Inicio.
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await page.locator(`[data-doors] a.fp-door-link[href="/espacios/${THIAGO}"]`).click();
+    await page.waitForURL(`**/espacios/${THIAGO}`);
+    await page.locator(`[data-world-root][data-stage-world="early-years"]`).waitFor();
+    assert.match(await page.locator("h1").innerText(), /Thiago/);
+    await ctx.close();
+  },
+);
+
+await step(
+  "Valentina's world shows eight panels of Global Primary, each with a live sentence",
+  async () => {
+    const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
+    watchErrors(page, errors);
+    await page.goto(`${BASE}/espacios/${VALENTINA}`, { waitUntil: "networkidle" });
+    assert.equal(
+      await page.locator("[data-world-root]").getAttribute("data-stage-world"),
+      "global-primary",
+    );
     const section = page.locator("#espacios");
     assert.equal(await section.getAttribute("data-spaces"), VALENTINA);
     const list = await panels(page);
@@ -82,46 +120,58 @@ await step(
     assert.equal(by.mapa.sentence, "Valentina comparte dos metas con ustedes: Ser y Oficio.");
     assert.equal(by.futuro.state, "por_venir");
     assert.match(by.comunidad.sentence, /Reunión de aula con las familias/);
-    // The panels sit under the next Momento.
+    // The panels sit under this week's Momento, and the year and the dates under them.
     const order = await page.evaluate(() => {
-      const a = document.querySelector("[data-next-momento]");
+      const a = document.querySelector("[data-world-momento]");
       const b = document.querySelector("#espacios");
-      return a && b ? a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING : 0;
+      const c = document.querySelector("[data-world-year]");
+      const after = (x, y) =>
+        x && y ? x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING : 0;
+      return Boolean(after(a, b) && after(b, c));
     });
-    assert.ok(order, "the espacios sit under «Próximo Momento»");
+    assert.ok(order, "Momento, then the espacios, then the year");
     await ctx.close();
   },
 );
 
 await step(
-  "the child switch moves the panels; Futuro opens Ascend only in Global Secondary",
+  "each child's world holds their panels; Futuro opens Ascend only in Global Secondary",
   async () => {
     const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: DESKTOP });
     watchErrors(page, errors);
-    await page.goto(`${BASE}/?hijo=${VALENTINA}`, { waitUntil: "networkidle" });
-    const sw = page.locator("[data-child-switch]");
-    assert.equal(await sw.locator("a").count(), 3);
-    await sw.locator(`a[data-child="${MATEO}"]`).click();
-    await page.waitForURL((u) => u.search.includes(MATEO));
+    await page.goto(`${BASE}/espacios/${MATEO}`, { waitUntil: "networkidle" });
     await page.locator(`#espacios[data-spaces="${MATEO}"]`).waitFor();
-    assert.equal(await sw.locator(`a[data-child="${MATEO}"]`).getAttribute("aria-current"), "true");
-    const futuro = page.locator('#espacios [data-space="futuro"]');
+    assert.equal(
+      await page.locator("[data-world-root]").getAttribute("data-stage-world"),
+      "global-secondary",
+    );
+    const futuro = page.locator('#espacios [data-space="futuro"] a.fp-panel-link');
     assert.equal(await futuro.getAttribute("href"), `/ascend/${MATEO}`);
     await futuro.click();
     await page.waitForURL(`**/ascend/${MATEO}`);
     assert.match(await page.locator("h1").innerText(), /Mateo/);
+    // Ascend is inside Mateo's world, and its band leads back to his spaces.
+    assert.equal(
+      await page.locator("[data-world-root]").getAttribute("data-stage-world"),
+      "global-secondary",
+    );
+    await page.locator("[data-world-band] a", { hasText: "Los espacios de Mateo" }).click();
+    await page.waitForURL(`**/espacios/${MATEO}`);
 
-    await page.goto(`${BASE}/?hijo=${THIAGO}`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/espacios/${THIAGO}`, { waitUntil: "networkidle" });
     const ey = page.locator('#espacios [data-space="futuro"]');
-    assert.equal(await ey.getAttribute("href"), `/futuro/${THIAGO}`);
+    assert.equal(await ey.locator("a.fp-panel-link").getAttribute("href"), `/futuro/${THIAGO}`);
     assert.match(await ey.innerText(), /Llega en Global Secondary/i);
-    await ey.click();
+    await ey.locator("a.fp-panel-link").click();
     await page.waitForURL(`**/futuro/${THIAGO}`);
     assert.doesNotMatch(page.url(), /\/ascend\//);
     assert.match(await page.locator("h1").innerText(), /Llega en Global Secondary/);
     // Thiago's map is «Mi camino».
-    await page.goto(`${BASE}/?hijo=${THIAGO}`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/espacios/${THIAGO}`, { waitUntil: "networkidle" });
     assert.match(await page.locator('#espacios [data-space="mapa"]').innerText(), /Mi camino/);
+    // Ascend is Global Secondary only: Thiago's is a 404.
+    const res = await fetchAs(page, `/ascend/${THIAGO}`);
+    assert.equal(res.status, 404);
     await ctx.close();
   },
 );
@@ -129,12 +179,22 @@ await step(
 await step("every panel leads to a real page, and every page to the other spaces", async () => {
   const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
   watchErrors(page, errors);
-  await page.goto(`${BASE}/?hijo=${VALENTINA}`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/espacios/${VALENTINA}`, { waitUntil: "networkidle" });
   const list = await panels(page);
+  assert.equal(list.length, 8, "eight panels to follow");
+  const PER_CHILD = ["bienestar", "aprendizajes", "mapa", "futuro", "resumen"];
   for (const p of list) {
     const res = await page.goto(`${BASE}${p.href}`, { waitUntil: "networkidle" });
     assert.equal(res?.status(), 200, `${p.key} → ${p.href}`);
     assert.equal(await page.locator("h1").count(), 1, `${p.key}: one h1`);
+    // A space of one child lives in the child's world; the family spaces stay on the host.
+    const world = page.locator("[data-world-root]");
+    if (PER_CHILD.includes(p.key)) {
+      assert.equal(await world.getAttribute("data-stage-world"), "global-primary", p.key);
+      assert.equal(await world.getAttribute("data-world-place"), p.key);
+    } else {
+      assert.equal(await world.count(), 0, `${p.key} stays on the host`);
+    }
     const nav = page.locator("[data-spaces-nav]");
     assert.equal(await nav.locator("[data-space-link]").count(), 8, `${p.key}: the spaces nav`);
     assert.equal(
@@ -162,7 +222,15 @@ await step("a private goal never reaches the family's Mapa Personal", async () =
 
 await step("another family's child is a 404 on every space page", async () => {
   const { ctx, page } = await persona(browser, "Carmen Paredes", { viewport: PHONE });
-  for (const path of ["bienestar", "mapa", "futuro", "resumen"]) {
+  for (const path of [
+    "espacios",
+    "bienestar",
+    "aprendizajes",
+    "mapa",
+    "futuro",
+    "resumen",
+    "hilo",
+  ]) {
     const res = await fetchAs(page, `/${path}/${VALENTINA}`);
     assert.equal(res.status, 404, `/${path}/<Valentina> as another family`);
   }

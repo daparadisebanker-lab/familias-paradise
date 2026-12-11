@@ -76,8 +76,8 @@ export default async function FamilyHome({
           <main className="-mx-6 flex flex-1 flex-col">
             {home.pendingLinks > 0 ? (
               <StateScreen eyebrow="Inicio" title="Estamos confirmando sus datos." role="status">
-                El colegio está verificando que usted es apoderado o apoderada. Cuando termine,
-                aquí verá el Momento de cada semana. No necesita hacer nada más.
+                El colegio está verificando que usted es apoderado o apoderada. Cuando termine, aquí
+                verá el Momento de cada semana. No necesita hacer nada más.
               </StateScreen>
             ) : (
               <StateScreen eyebrow="Inicio" title="Todavía no hay estudiantes en su cuenta.">

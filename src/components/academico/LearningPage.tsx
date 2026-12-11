@@ -98,7 +98,10 @@ export function LearningPage({
         <section
           aria-labelledby="bienestar"
           data-bienestar-compact
-          className="mt-12 grid grid-cols-1 gap-6 border-t border-line pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
+          className={
+            "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16" +
+            (headless ? " pt-4" : " mt-12 border-t border-line pt-12")
+          }
         >
           <div className="flex flex-col gap-4">
             <h2

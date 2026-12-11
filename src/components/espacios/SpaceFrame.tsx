@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { LiveRefresh } from "@/components/live/LiveRefresh";
 import { HostIsland } from "@/components/stage/StageScope";
 import type { StageIconName } from "@/components/stage/icons/StageIcon";
-import type { Stage } from "@/lib/domain/enums";
+import { STAGE_ATTR, type Stage } from "@/lib/domain/enums";
 import type { SpaceKey } from "@/lib/family/spaces/types";
 import type { ChangeKind } from "@/lib/live/types";
 
@@ -111,8 +111,10 @@ export function SpaceFrame({
       </main>
     );
   }
+  // The host page keeps the child's stage tokens for the marks inside its figures (a kind
+  // mark, a knot): accents only, on a neutral host frame.
   return (
-    <Page width="page">
+    <Page stage={STAGE_ATTR[child.stage]} width="page">
       <header className="flex h-[56px] items-center justify-between gap-4" data-print="hide">
         <Link
           href="/"
@@ -208,7 +210,7 @@ export function SpaceSection({
 
 /**
  * The skeleton of a space page while it loads: the same frame (the bar, the intro block
- * where the stage tint will be, in paper until the child is known), the title's shape and
+ * in paper, as on the page), the title's shape and
  * two sections in the page's grid.
  */
 export function SpacePageSkeleton() {

@@ -33,11 +33,11 @@ await resetDemo(browser);
 const EVIDENCE = "Midió el patio con una cinta métrica y comparó el resultado con sus pasos.";
 const latencies = [];
 
-/** The /aprendizajes/<id> of a family's child, found from the thread links on Inicio. */
+/** The /aprendizajes/<id> of a family's child, found from the stage doors on Inicio. */
 async function childPage(page, firstName) {
   await page.goto(`${BASE}/`);
   const hrefs = await page
-    .locator('main a[href^="/hilo/"]')
+    .locator("[data-doors] a.fp-door-link")
     .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   for (const id of new Set(hrefs.map((h) => h.split("/")[2].split("?")[0]))) {
     await page.goto(`${BASE}/aprendizajes/${id}`);

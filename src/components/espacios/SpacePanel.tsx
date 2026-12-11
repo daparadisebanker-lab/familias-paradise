@@ -303,7 +303,7 @@ export function WorldSpacePanelSkeleton({ tone, className }: { tone?: "alt"; cla
         <span className="block size-8 rounded-sm bg-current opacity-15" />
         <span className="block h-3 w-24 rounded-sm bg-current opacity-15" />
       </div>
-      <span className="block h-5 w-1/3 rounded-sm bg-current opacity-15" />
+      <span className="block h-[20px] w-1/3 rounded-sm bg-current opacity-15" />
       <span className="block h-16 w-full border-b border-dashed border-current opacity-30" />
       <span className="mt-auto block h-6 w-2/3 rounded-sm bg-current opacity-10" />
     </div>

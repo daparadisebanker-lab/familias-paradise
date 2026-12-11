@@ -152,7 +152,9 @@ export function SpacesNav({
               !world && "hover:text-stage-deep",
             )}
           >
-            {world && current !== null ? `Volver a los espacios de ${child.firstName}` : "Volver a Inicio"}
+            {world && current !== null
+              ? `Volver a los espacios de ${child.firstName}`
+              : "Volver a Inicio"}
           </Link>
         </li>
       </ul>

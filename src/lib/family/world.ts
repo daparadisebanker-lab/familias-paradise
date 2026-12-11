@@ -46,10 +46,9 @@ export async function loadChildWorld(
         )
       : Promise.resolve(null),
     withActor(actor, (tx) =>
-      tx.maybeOne<{ section_id: string }>(
-        "select section_id from public.students where id = $1",
-        [studentId],
-      ),
+      tx.maybeOne<{ section_id: string }>("select section_id from public.students where id = $1", [
+        studentId,
+      ]),
     ),
     loadFamilyYear(actor, studentId, now),
   ]);

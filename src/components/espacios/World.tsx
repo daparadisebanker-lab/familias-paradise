@@ -12,7 +12,7 @@ import {
   type StageIconName,
 } from "@/components/stage";
 import type { Stage } from "@/lib/domain/enums";
-import { spaceName, type SpaceKey } from "@/lib/family/spaces/types";
+import type { SpaceKey } from "@/lib/family/spaces/types";
 import { formatSection } from "@/lib/format";
 
 import { Record as RecordLine } from "../ui/Eyebrow";
@@ -112,9 +112,8 @@ export function ChildWorldShell({
 /** The world's band above a space: the way back to the world, and where you are. */
 function WorldBand({ child, place }: { child: WorldChild; place: WorldPlace }) {
   const world = STAGE_WORLDS[child.stage];
-  const name = place === "hilo" ? "El hilo" : spaceName(place, child.stage);
   return (
-    <div className="fp-threshold" data-world-band data-print="hide">
+    <div className="fp-threshold" data-world-band={place} data-print="hide">
       <div className="mx-auto flex w-full max-w-(--container-page) items-start justify-between gap-4 px-6 pt-4 tablet:px-8 lg:px-12 lg:pt-6">
         <div className="flex min-w-0 flex-col gap-2">
           <Link
@@ -125,14 +124,11 @@ function WorldBand({ child, place }: { child: WorldChild; place: WorldPlace }) {
             <BackArrow />
             Los espacios de {child.firstName}
           </Link>
-          <p className="m-0 flex min-w-0 items-center gap-2 font-mono text-12 leading-[1.4] font-medium tracking-[0.08em] uppercase">
-            <StageIcon name={place} stage={child.stage} size={20} className="shrink-0" />
-            <span className="min-w-0">
-              {name} · {world.label} · {formatSection(child.sectionName)}
-            </span>
+          <p className="m-0 min-w-0 font-mono text-12 leading-[1.4] font-medium tracking-[0.08em] uppercase">
+            {child.firstName} · {world.label} · {formatSection(child.sectionName)}
           </p>
         </div>
-        <span className="fp-plate flex shrink-0 items-center justify-center rounded-sm p-1.5">
+        <span className="fp-plate flex shrink-0 items-center justify-center rounded-sm p-[6px]">
           <StageLogo stage={child.stage} height={48} />
         </span>
       </div>
@@ -176,7 +172,9 @@ export function WorldIntro({
         <h1 className="fp-space-title max-w-[20ch] text-balance [overflow-wrap:anywhere]">
           {title}
         </h1>
-        {lede ? <div className="m-0 max-w-[56ch] text-16 lg:text-20 lg:leading-[1.4]">{lede}</div> : null}
+        {lede ? (
+          <div className="m-0 max-w-[56ch] text-16 lg:text-20 lg:leading-[1.4]">{lede}</div>
+        ) : null}
         {records.length ? (
           <ul className="m-0 flex list-none flex-col gap-1 p-0 pt-2">
             {records.map((r) => (

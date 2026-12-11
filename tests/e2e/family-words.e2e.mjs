@@ -25,7 +25,7 @@ const FORBIDDEN = [
 /** Paths a crawl may follow for this area. Downloads and media are not pages. */
 const FAMILY = (p) =>
   (p === "/" ||
-    /^\/(ventana|hilo|aprendizajes|ascend|calendario|cuenta|bienestar|mapa|futuro|comunicacion|resumen|ruta|comunidad)(\/|$)/.test(
+    /^\/(ventana|hilo|espacios|aprendizajes|ascend|calendario|cuenta|bienestar|mapa|futuro|comunicacion|resumen|ruta|comunidad)(\/|$)/.test(
       p,
     )) &&
   !/^\/cuenta\/datos/.test(p) &&
@@ -80,18 +80,22 @@ await resetDemo(browser);
 
 await step("no family page names internal documents, «ventana» or «herramienta»", async () => {
   const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
-  // Each child's spaces, whether or not Inicio links them yet.
+  // Each child's world and spaces, whether or not a page links them yet. Inicio's doors
+  // name the children (/espacios/[id]).
   await page.goto(`${BASE}/`);
   const ids = [
     ...new Set(
       (
         await page
-          .locator('a[href^="/hilo/"]')
+          .locator("[data-doors] a.fp-door-link")
           .evaluateAll((as) => as.map((a) => a.getAttribute("href")))
       ).map((h) => h.split("/")[2].split("?")[0]),
     ),
   ];
+  assert.equal(ids.length, 3, "three doors on Inicio");
   const spaces = ids.flatMap((id) => [
+    `/espacios/${id}`,
+    `/hilo/${id}`,
     `/bienestar/${id}`,
     `/aprendizajes/${id}`,
     `/mapa/${id}`,
@@ -105,6 +109,7 @@ await step("no family page names internal documents, «ventana» or «herramient
   const pages = await crawl(page, ["/", "/calendario", ...spaces], FAMILY, 120);
   assert.ok(pages.length >= 8, `crawled only ${pages.length} family pages`);
   for (const kind of [
+    "/espacios/",
     "/hilo/",
     "/aprendizajes/",
     "/calendario",

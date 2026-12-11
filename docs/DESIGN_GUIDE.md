@@ -268,9 +268,9 @@ A family never reads «herramientas». Each part of the family layer is named by
 
 ### Espacios y paneles
 
-On a family's Inicio, below the week's Momento and the next Momento's date, the eight espacios of one child stand as **panels**: blocks with height and width, never a list of hairline rows. The same eight panels are the way into eight pages. Built with `SpacePanel` (`src/components/espacios`), one loader per space in `src/lib/family/spaces/` (each reads through `withActor`, so row-level security decides), all of them in `/dev/galeria/espacios`.
+In a child's world (`/espacios/[id]`, §13), under this week's Momento, the eight espacios of that child stand as **panels**: blocks with height and width, never a list of hairline rows. The same eight panels are the way into eight pages. Inicio no longer lists them: it opens one stage door per child (§13). Built with `WorldSpacePanel` (inside a world) and `SpacePanel` (the host version, kept for the gallery), one loader per space in `src/lib/family/spaces/` (each reads through `withActor`, so row-level security decides), all of them in `/dev/galeria/espacios`.
 
-**Anatomy, top to bottom.** The whole panel is one link (≥ 44 px, the global 2 px night focus ring outside it; hover underlines the name).
+**Anatomy, top to bottom.** In a world each panel is a `<section data-space>` whose name is the link (`.fp-panel-link`, ≥ 44 px; its target covers the panel); the stage icon of the space leads it (48 px in Early Years, 32 px on a red tile in Global Primary, 24 px in Global Secondary).
 
 | Part | Voice | Size |
 |---|---|---|
@@ -282,7 +282,7 @@ On a family's Inicio, below the week's Momento and the next Momento's date, the 
 
 **Surfaces.** Paper, night or the child's stage tint, in a three-step rhythm (stage · paper · night: Bienestar, Aprendizajes, Mapa Personal, Futuro, Comunicación, Resumen del bimestre, Ruta de familias, Comunidad), so no two panels that touch share a surface, in one column or in two. No shadow, no border, no gradient; 2 px radius; 8 px between panels (12 px from 1024). The stage tint carries night text only: muted is under 4.5:1 on a tint. The stage colour itself appears only as a background (a knot's fill, the bimester in course, this month).
 
-**Grid.** One column on a phone (each panel full width, at least 160 px tall), two from 768 px, two within the 1200 px page at 1440. With two or three children, a switch above the panels (`ChildSwitch`, 44 px segments, `aria-current`) moves them to another child (`/?hijo=<id>#espacios`); with one child there is no switch.
+**Grid.** One column on a phone (each panel full width, at least 160 px tall). From 600 px each world lays them out its own way (`.fp-spaces-grid`): Early Years in two columns with the first and last panel across the row (few, large, with air); Global Primary in two, then three columns from 1024 px like a work board; Global Secondary in two, then four columns like a notebook. There is no child switch on Inicio any more: each child has a door. `/?hijo=<id>` (old links) redirects to that child's world.
 
 **States.** Told by a shape and a word, never by colour alone:
 
@@ -297,7 +297,7 @@ On a family's Inicio, below the week's Momento and the next Momento's date, the 
 
 **The live-sentence rule.** Every panel says one thing about this child, written from rows read as the guardian, with the date and the source of those rows under it («Asistió dieciocho días de mayo, sin faltas.» · «Registro de asistencia · Mié 26 may»). No sentence is invented, averaged or predicted; a count is said in words; when there is nothing yet the sentence says so plainly («Valentina todavía no comparte metas con ustedes.»). A source that rests on example data says so in the same line («Bimestres de ejemplo», «Fecha de ejemplo», «Práctica de ejemplo»). A loader that fails gives its panel «No disponible ahora» and the panel stays a way in.
 
-**Pages.** Each space page opens with the child's stage tint behind an eyebrow and a serif title, keeps «Inicio» one tap away, refreshes itself where rows can change (`LiveRefresh`), and ends with the spaces nav (`SpacesNav`: the eight spaces of the child, the current one marked) so a family moves between spaces without going back. Loading skeletons follow each layout (`SpacePanelSkeleton`, `SpacePageSkeleton`).
+**Pages.** A space of one child (Bienestar, Aprendizajes, Mapa Personal, Futuro or Paradise Ascend, Resumen del bimestre, and the hilo) lives inside the child's world: a band with «Los espacios de [nombre]» and the stage logo, the intro in the world's field (the space's icon, eyebrow, the one h1 in the world's voice, the records), then the body on the world's reading sheet (`WorldSheet`: the host's ground and ink, so every figure reads AA in every world), and at the foot the spaces as the world's tiles (`SpacesNav world`, each with its stage icon, the current one inverted). The spaces of the whole family (Comunicación, Ruta de familias, Comunidad) and the family calendar stay on the host: «Inicio» one tap away, the switch between children under the title, the spaces nav at the foot. Pages refresh themselves where rows can change (`LiveRefresh`). Loading skeletons are drawn inside the world (`WorldSpaceSkeleton`, `WorldPanelsSkeleton`) because the world is the segment's layout.
 
 **Do**
 
@@ -307,7 +307,7 @@ On a family's Inicio, below the week's Momento and the next Momento's date, the 
 
 **Don't**
 
-- No hairline-row list of the spaces, no icons in a grid, no cards with borders or shadows.
+- No hairline-row list of the spaces, no cards with borders or shadows. Icons only from the stage kit (§13), never a grid of icons on their own.
 - No private goal of the Mapa Personal anywhere on a family surface: not drawn, not counted, not dashed. The dashed line is the student's own map.
 - No health data, diagnoses or scores in Bienestar; no invented dates, programmes or figures in Ruta de familias or Comunidad.
 - Never «herramientas».
@@ -412,6 +412,10 @@ only says whose stage it is.
 | State | 12 px square: dashed muted (sin momento), night outline (capturado), half night (borrador), full night (aprobado), 2 px red-deep box with a centre (por revisar) | Where this week's Momento stands (telar) |
 | Share | 16 px square of `--line` that fills with night from the bottom, n of a whole | How much of a section received a Momento (tela). Neutral, never stage colour |
 
+### Door figures
+
+Each stage door draws one small figure from the same marks (`DoorFigure`, `src/components/stage`): the week as five days (present, absent, no classes, still to come, and a day of school with no record yet, drawn as a 6 px filled square so it never reads as an absence), the year's Momentos as modules, or Paradise Ascend's three steps (3.º–5.º, only with records). Each has its caption in words («Esta semana · vino 3 de 3 días», «11 Momentos este año»); the figure itself is decorative.
+
 ### Components (`src/components/viz`, data helpers in `src/lib/viz`)
 
 | Component | Use |
@@ -510,9 +514,18 @@ Motion plays once, on entering, with `transform` and `opacity` only, and not at 
 - **Host chrome inside a world stays host-styled**: wrap it in `HostIsland` (`data-host`), which takes back the host's ground, ink and focus ring. The top bar and its wordmark, the demo bar and the account link are host chrome. Put the top bar outside the scope when you can; use an island when you cannot.
 - Proof: `tests/stage/scope-mount.test.ts` mounts and unmounts every stage and variant beside a host in a real browser engine and requires the host's computed styles, tokens, attributes and scroll to be identical before, during and after; `tests/e2e/stage-worlds.e2e.mjs` walks gallery host → each door → the child's world → back and compares host screenshots pixel for pixel, and does the same with Rosa's real Inicio after a world was opened.
 
+### In the family area (what is built)
+
+- **Inicio is the doors.** A greeting and one line that says what is new («Llegaron 2 de 3 Momentos…»), then one `StageDoor` per child, eldest first (`[data-doors]`): one child gets one wide door; two children two doors side by side from 768 px; three children a row of two and one across; two children in one stage get two doors of the same world, each with its own name and line. Each door carries the child's live line (the newest evidence, Paradise Ascend record or attendance, read as the guardian through `withActor` in `src/lib/family/doors.ts`, with its date and source in mono), this week's Momento in words (and «Ver el Momento de [nombre]» when there is one), and the stage's lead figure. Under the doors stay host: pending links, «Para la cena» (the week's questions, night block), the next Momento's date with «Ver el calendario de la familia», the school's activities by stage, and the footer. Inicio has no child switch.
+- **Each child's world** is `/espacios/[id]`: the route's layout (`WorldLayout` → `ChildWorldShell`) guards the child, puts the host bar (wordmark to Inicio, year · section) outside the world, and opens one `StageScope variant="familia"` for everything below it. The world page shows the threshold (the door's other side: name, section, logo, «Volver a Inicio»), this week's Momento in the stage's own form (Early Years: a big jade panel with «En su voz» and «Para la casa»; Global Primary: a red module with «Su frase» and «Para la cena»; Global Secondary: a sheet with the student's own words in quotes, the tutor's line and the question under a yellow hairline), the eight spaces as that stage's panels, and the year (the hilo strip, the next Momento, the section's next dates).
+- **Every page of one child** (Bienestar, Aprendizajes, Mapa Personal, Futuro, Paradise Ascend, Resumen del bimestre, the hilo) has the same layout with its place, so its skeleton is inside the world and the band leads back to the world. A page of one child never brings its own stage frame or second spaces nav (a unit test reads the routes: `tests/family/worlds-routes.test.ts`).
+- **The student** (Global Secondary only) lives in the Global Secondary world: the host bar with «Estudiante», the night field with the five places as tiles with their icons (Esta semana, Mi hilo, Mi Mapa, Aprendizajes, Ascend), and each page on the reading sheet.
+- **Print** (Resumen del bimestre, any space): the world's ground and field go white, the ink is night, and the host bar, the band, the step and the tiles do not print.
+- **Proof** (law 2): besides the gallery walk, `tests/e2e/stage-worlds.e2e.mjs` walks Rosa's real Inicio → each door → the child's world → a space → back to the world → Inicio by the wordmark, on a phone and a desktop, checks that nothing was set on `<html>`, `<body>` or `:root` at each stop, and compares Inicio's screenshots pixel for pixel; it also prints Resumen in each world. `tests/e2e/accessibility.e2e.mjs` runs axe (WCAG 2.1 AA), the 44 px targets and the 320 px reflow on every page of one child in each of the three worlds, and checks that entering a world has no motion with reduced motion.
+
 ### Variants
 
-- **`familia`** (immersive): a child's world, the whole content area below the host bar. Opens with `WorldThreshold` (the world's field, the child's name in the world's voice, the logo on its plate, the world's line and an always-visible «Volver a Inicio»). Panels are `StagePanel`.
+- **`familia`** (immersive): a child's world, the whole content area below the host bar. The world page opens with `WorldThreshold` (the world's field, the child's name in the world's voice, the logo on its plate, the world's line and an always-visible «Volver a Inicio»); a space opens with the band and `WorldIntro`. Panels are `WorldSpacePanel` (the gallery's `StagePanel` is the same idea with sample data). Section headings inside a world are `WorldHeading` (the stage icon on its plate, the world's voice); the main action is `.fp-action` (the world inverted: its ground on its ink; paper on night on a sheet and in Global Primary).
 - **`puerta`**: the door itself (`StageDoor`), a panel on the host that previews the world. `StageDoors` lays out one, two or three children: full-width blocks of at least 160 px on a phone, a 2-column grid from 768 px, an odd last door across the whole row. Two children in one stage get two doors of the same world, each with its own name and line.
 - **`personal`** (staff): denser and work-first. The stage is a calm frame around the section a teacher works in (`StaffFrame`: an 8 px band of the stage colour, a header plate in the world's field with the section, the logo and the week's counts, the stepped corner), and the work stays on the host's ground in rows (`StaffRow`). Panel titles return to the interface face; gaps 8 px; the name 30 px. A teacher with sections in two stages changes world by section: one scope per section, never one per page.
 
