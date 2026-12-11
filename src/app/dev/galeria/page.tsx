@@ -68,6 +68,12 @@ export default async function Gallery() {
         >
           Ver las figuras: el hilo, el telar, la tela
         </TextLink>
+        <TextLink
+          href="/dev/galeria/calendario"
+          className="inline-flex min-h-[44px] items-center self-start"
+        >
+          Ver el calendario: fechas y fuentes
+        </TextLink>
       </header>
 
       <div className="border-y border-line">
