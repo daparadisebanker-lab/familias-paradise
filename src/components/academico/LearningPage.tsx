@@ -1,0 +1,100 @@
+import { Eyebrow, Record } from "@/components/ui";
+import { LiveRefresh } from "@/components/live/LiveRefresh";
+import type { AttendanceMonth } from "@/lib/academics/attendance";
+import { BIMESTER_CALENDAR, bimesterName } from "@/lib/academics/bimesters";
+import type { LearningView } from "@/lib/academics/learning";
+import { GRADING_SCALE } from "@/lib/academics/scale";
+import { formatDateTime, formatSection } from "@/lib/format";
+
+import { AttendanceSection } from "./AttendanceSection";
+import { LearningSubjects } from "./LearningSubjects";
+
+/**
+ * The body of Aprendizajes, shared by the family page and the student's: a title, the
+ * labels that say what is an example, «Bienestar» (this month's attendance) and the
+ * subjects. The page around it supplies the frame (the family page its own header, the
+ * student area its layout). `who` is how the page names the student: the family reads
+ * «Valentina», the student reads «usted».
+ */
+export function LearningPage({
+  view,
+  month,
+  who,
+  title,
+  monthHref,
+  offsetMs,
+}: {
+  view: LearningView;
+  month: AttendanceMonth | null;
+  who: string;
+  title: string;
+  monthHref: (month: string) => string;
+  offsetMs: number;
+}) {
+  const { student, now } = view;
+  return (
+    <div className="flex flex-col">
+      <div className="flex flex-col gap-4 pt-6 lg:pt-12">
+        <Eyebrow>
+          Aprendizajes · {formatSection(student.sectionName)} · {bimesterName(now.bimester)}
+        </Eyebrow>
+        <h1 className="m-0 max-w-[16ch] font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance break-words lg:text-60">
+          {title}
+        </h1>
+        <p className="m-0 max-w-[56ch] text-muted lg:text-20 lg:leading-[1.4]">
+          Por curso: en qué se trabaja ahora, lo que ya puede hacer y quién lo observó. No hay
+          promedios ni comparaciones con otros estudiantes.
+        </p>
+        <ul className="m-0 flex list-none flex-col gap-1 p-0 pt-2">
+          <li>
+            <Record>Datos de ejemplo: estudiantes y registros ficticios</Record>
+          </li>
+          <li>
+            <Record>{GRADING_SCALE.label}</Record>
+          </li>
+          {BIMESTER_CALENDAR.confirmed ? null : (
+            <li>
+              <Record>{BIMESTER_CALENDAR.label}</Record>
+            </li>
+          )}
+          {view.lastRecordedAt ? (
+            <li>
+              <Record>Último registro · {formatDateTime(view.lastRecordedAt)}</Record>
+            </li>
+          ) : null}
+        </ul>
+        <LiveRefresh
+          kinds={["asistencia", "evidencia", "resultado"]}
+          studentId={student.id}
+          offsetMs={offsetMs}
+          className="min-h-[20px]"
+        />
+      </div>
+
+      {month ? (
+        <section
+          aria-labelledby="bienestar"
+          className="mt-12 grid grid-cols-1 gap-8 border-t border-line pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
+        >
+          <div className="flex flex-col gap-4">
+            <h2
+              id="bienestar"
+              className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em]"
+            >
+              Bienestar
+            </h2>
+            <p className="m-0 max-w-[44ch] text-muted">
+              La asistencia de cada día, como la registra la sección por la mañana. Es una lectura
+              para acompañar, no una nota.
+            </p>
+          </div>
+          <AttendanceSection data={month} name={who} hrefFor={monthHref} />
+        </section>
+      ) : null}
+
+      <div className="mt-12">
+        <LearningSubjects view={view} name={who} />
+      </div>
+    </div>
+  );
+}

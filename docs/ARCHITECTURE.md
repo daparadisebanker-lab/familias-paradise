@@ -97,7 +97,7 @@ Files are `NNNN_area_description.sql`. The local runner (`src/lib/db/internal/mi
 
 | Range | Owner |
 |---|---|
-| 0001–0099 | Foundations (0001 foundations, 0002 people, 0003 curriculum, 0004 windows, 0005 auth and operations, 0006 RLS) |
+| 0001–0099 | Foundations (0001 foundations, 0002 people, 0003 curriculum, 0004 windows, 0005 auth and operations, 0006 RLS); v2 sub-ranges: 0020–0029 Aprendizajes and the change feed (§13d) |
 | 0100–0199 | Account and admin (E1-03, E1-07…E1-10) |
 | 0200–0299 | Capture (E2) |
 | 0300–0399 | Drafting (E3) |
@@ -140,7 +140,7 @@ To add a real adapter: implement the interface in the port's file (or a sibling)
 | Area | Path | Guard (in `layout.tsx`) | Who |
 |---|---|---|---|
 | Access | `(acceso)/entrar`, `(acceso)/e/[token]` | none | anyone |
-| Family | `(familia)/(inicio)`, `ventana/[id]`, `ventana/[id]/responder`, `hilo/[studentId]` | `requireConsentedGuardian()` (consent step first) | verified guardians who answered the consent step |
+| Family | `(familia)/(inicio)`, `ventana/[id]`, `ventana/[id]/responder`, `hilo/[studentId]`, `aprendizajes/[studentId]` | `requireConsentedGuardian()` (consent step first) | verified guardians who answered the consent step |
 | Account | `/cuenta` | `getActor()` signed in | anyone signed in |
 | Teacher | `/docente/*` | `requireStaff(AREA_ROLES.docente)` | teacher, tutor, coordinator, psychology |
 | Leadership | `/direccion` | `requireStaff(AREA_ROLES.direccion)` | coordinator, leadership |
@@ -285,6 +285,14 @@ The build follows each recommendation until the school decides otherwise.
 - **Retention job (D-10).** `retencion-audio` runs daily at 3:17 a. m. Lima (key: Lima date). It runs in `simulacion` (counts only) until the office sets `activo`, which the database allows only with a recorded legal confirmation.
 - **Roster import (D-01).** CSV import is built; the SIEWEB adapter seam is in `docs/ROSTER_IMPORT.md`.
 - **Data requests.** `data_requests` holds deletion requests (resolved by hand) and a record of each data download.
+
+## 13d. Aprendizajes and the change feed (v2 §5, 0020–0023)
+
+- **Curriculum reference.** `content/curriculum/{early-years,global-primary,global-secondary}.json`, converted from the public website's files by `scripts/academics/convert-curriculum.ts` (every item keeps its `source`; examples keep «Trabajado en 2026»), loaded into `curriculum_subjects`, `curriculum_units` (empty until the 2027 syllabi) and `curriculum_statements` by `loadCurriculum(tx)` (the seed calls it). Gaps: `docs/PENDING_SOURCES.md`.
+- **Scale and bimesters.** One file each: `src/lib/academics/scale.ts` (the example scale, labelled «Escala de ejemplo, pendiente de confirmar con el Reglamento Interno» wherever it shows) and `src/lib/academics/bimesters.ts` (example weeks 1–10, 11–20, 21–30, 31–40). Records store the scale id they were written with.
+- **Write paths** (`src/lib/academics/*`, zod-validated, audited without text): `markSectionAttendance` (everyone present unless named, one statement, rewrites only changed rows), `addEvidence`, `setResult`, `addSectionEvent`. Teacher screens: `/docente/asistencia`, `/docente/aprendizajes`, `/docente/avisos`.
+- **Read paths.** `loadLearning`, `loadAttendanceMonth` (family `/aprendizajes/[studentId]`, student `/estudiante/aprendizajes`), `loadEvents` → `CalendarEvent { id, kind, kindLabel, title, body, time, audience, source, isExample } & ({ date } | { range: { from, to } })` for the calendar.
+- **Change feed.** Triggers write `public.changes (id, occurred_at, kind, entity_id, student_id, section_id)` in the writing transaction for attendance, evidence, results, school events, window state/approval/delivery and replies. `changesSince(actor, cursor)` (`src/lib/live/changes.ts`) and `GET /api/cambios?desde=` return `{ cursor, changes: [{ id, kind, entityId, studentId, sectionId, at }], more }`: no content, RLS decides who sees what. Polling only (no LISTEN/NOTIFY, one short transaction per call), so it works behind a transaction-mode pooler and on PGlite. Clients poll every 500 ms (`pollChanges`, `LiveRefresh`) and dedupe by id; a write reaches a poller in well under a second (tests/academics/changes.test.ts, tests/e2e/academico.e2e.mjs).
 
 ## 14. Hosted demo (fictional data only)
 

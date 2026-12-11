@@ -5,13 +5,14 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/components/ui";
 
-/** Three places, in plain words. The current one is underlined and marked for readers. */
+/** Four places, in plain words. The current one is underlined and marked for readers. */
 export function StudentNav({ mapaLabel }: { mapaLabel: string }) {
   const path = usePathname();
   const items = [
     { href: "/estudiante", label: "Esta semana" },
     { href: "/estudiante/ventanas", label: "Mi hilo" },
     { href: "/estudiante/mapa", label: mapaLabel },
+    { href: "/estudiante/aprendizajes", label: "Aprendizajes" },
   ];
   return (
     <nav aria-label="Secciones" className="border-b border-line">

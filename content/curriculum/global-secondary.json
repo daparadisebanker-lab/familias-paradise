@@ -1,0 +1,1326 @@
+{
+  "_note": "Global Secondary (1.º a 5.º): lo que sabe hacer al cerrar cada grado, por curso; inglés 7 horas a la semana en grupos por nivel; GP - Social Sciences en 1.º y 2.º, Business de 3.º a 5.º (clave glo). Sin unidades por bimestre en el sitio.",
+  "stage": "global_secondary",
+  "convertedFrom": "Sitio web del colegio (paradise-tacna)",
+  "grades": [
+    {
+      "grade": 1,
+      "label": "1.º de secundaria",
+      "summary": {
+        "text": "Clasifica el reino animal en laboratorio, investiga temas globales como el agua y la migración, y organiza una campaña de buen trato. Inglés en tres grupos por nivel: básico A2, intermedio B1 y avanzado B2.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · summaries.1"
+      },
+      "subjects": [
+        {
+          "id": "global_secondary:1:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Opera con enteros y racionales; resuelve ecuaciones lineales; aplica porcentajes a precios e impuestos; transforma figuras; organiza datos en tablas de frecuencia",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Matemática",
+          "canDo": [
+            {
+              "id": "global_secondary:1:mat:p1",
+              "text": "Opera con enteros y racionales",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Matemática"
+            },
+            {
+              "id": "global_secondary:1:mat:p2",
+              "text": "Resuelve ecuaciones lineales",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Matemática"
+            },
+            {
+              "id": "global_secondary:1:mat:p3",
+              "text": "Aplica porcentajes a precios e impuestos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Matemática"
+            },
+            {
+              "id": "global_secondary:1:mat:p4",
+              "text": "Transforma figuras",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Matemática"
+            },
+            {
+              "id": "global_secondary:1:mat:p5",
+              "text": "Organiza datos en tablas de frecuencia",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:1:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Distingue géneros literarios; resume y parafrasea; escribe textos expositivos con fuentes; practica oratoria",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_secondary:1:com:p1",
+              "text": "Distingue géneros literarios",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Comunicación"
+            },
+            {
+              "id": "global_secondary:1:com:p2",
+              "text": "Resume y parafrasea",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Comunicación"
+            },
+            {
+              "id": "global_secondary:1:com:p3",
+              "text": "Escribe textos expositivos con fuentes",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Comunicación"
+            },
+            {
+              "id": "global_secondary:1:com:p4",
+              "text": "Practica oratoria",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:1:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": 7,
+          "englishTarget": "Grupos por nivel: A2, B1, B2",
+          "summary": "Se desenvuelve con soltura en situaciones cotidianas y empieza a explicar y opinar por escrito. Grupos por nivel: básico A2, intermedio B1, avanzado B2.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Inglés",
+          "canDo": [
+            {
+              "id": "global_secondary:1:ing:p1",
+              "text": "Se desenvuelve con soltura en situaciones cotidianas y empieza a explicar y opinar por escrito",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:1:cie",
+          "key": "cie",
+          "name": "Biología, Física y Química",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Clasifica el reino animal con observación en laboratorio; estudia los ecosistemas, las redes tróficas y los ciclos de la materia; compara los biomas y las áreas naturales protegidas del Perú; diseña un prototipo para proteger la fauna local",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Biología, Física y Química",
+          "canDo": [
+            {
+              "id": "global_secondary:1:cie:p1",
+              "text": "Clasifica el reino animal con observación en laboratorio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Biología, Física y Química"
+            },
+            {
+              "id": "global_secondary:1:cie:p2",
+              "text": "Estudia los ecosistemas, las redes tróficas y los ciclos de la materia",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Biología, Física y Química"
+            },
+            {
+              "id": "global_secondary:1:cie:p3",
+              "text": "Compara los biomas y las áreas naturales protegidas del Perú",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Biología, Física y Química"
+            },
+            {
+              "id": "global_secondary:1:cie:p4",
+              "text": "Diseña un prototipo para proteger la fauna local",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Biología, Física y Química"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:1:cie:t1",
+              "title": "Clasifica el reino animal con observación en laboratorio",
+              "why": "Aprende ciencia observando, no solo leyendo.",
+              "when": "1.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.cie.g.1.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:1:soc",
+          "key": "soc",
+          "name": "Ciencias Sociales y DPCC",
+          "position": 5,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "En Ciencias Sociales: primeras civilizaciones y Andes centrales; geografía del Perú. En DPCC: convivencia, manejo de conflictos y cultura de paz, con una campaña de buen trato; ciudadanía digital responsable",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Ciencias Sociales y DPCC",
+          "canDo": [
+            {
+              "id": "global_secondary:1:soc:p1",
+              "text": "En Ciencias Sociales: primeras civilizaciones y Andes centrales",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Ciencias Sociales y DPCC"
+            },
+            {
+              "id": "global_secondary:1:soc:p2",
+              "text": "Geografía del Perú",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Ciencias Sociales y DPCC"
+            },
+            {
+              "id": "global_secondary:1:soc:p3",
+              "text": "En DPCC: convivencia, manejo de conflictos y cultura de paz, con una campaña de buen trato",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Ciencias Sociales y DPCC"
+            },
+            {
+              "id": "global_secondary:1:soc:p4",
+              "text": "Ciudadanía digital responsable",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Ciencias Sociales y DPCC"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:1:soc:t1",
+              "title": "Campaña de buen trato",
+              "why": "La convivencia se practica con acciones.",
+              "when": "1.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.soc.g.1.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:1:glo",
+          "key": "glo",
+          "name": "GP - Social Sciences",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Investiga el acceso al agua, la migración, el trabajo del futuro y la sostenibilidad; compara perspectivas con evidencia y las presenta en casos de estudio y pósteres",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · GP - Social Sciences",
+          "canDo": [
+            {
+              "id": "global_secondary:1:glo:p1",
+              "text": "Investiga el acceso al agua, la migración, el trabajo del futuro y la sostenibilidad",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · GP - Social Sciences"
+            },
+            {
+              "id": "global_secondary:1:glo:p2",
+              "text": "Compara perspectivas con evidencia y las presenta en casos de estudio y pósteres",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · GP - Social Sciences"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:1:glo:t1",
+              "title": "Casos de estudio sobre el acceso al agua y la migración",
+              "why": "Compara perspectivas con evidencia.",
+              "when": "1.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.glo.g.1.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:1:art",
+          "key": "art",
+          "name": "Arte, Educación Física y EPT",
+          "position": 7,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Lenguaje visual y música. Educación Física: Deportes colectivos y salud. EPT: Ofimática y pensamiento computacional.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Arte, Educación Física y EPT",
+          "canDo": [
+            {
+              "id": "global_secondary:1:art:p1",
+              "text": "Arte: Lenguaje visual y música",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:1:art:p2",
+              "text": "Educación Física: Deportes colectivos y salud",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:1:art:p3",
+              "text": "EPT: Ofimática y pensamiento computacional",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Arte, Educación Física y EPT"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:1:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Se adapta a secundaria; organiza su estudio; cuida su autoestima",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_secondary:1:tut:p1",
+              "text": "Se adapta a secundaria",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Tutoría y Valores"
+            },
+            {
+              "id": "global_secondary:1:tut:p2",
+              "text": "Organiza su estudio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Tutoría y Valores"
+            },
+            {
+              "id": "global_secondary:1:tut:p3",
+              "text": "Cuida su autoestima",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.1 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        }
+      ]
+    },
+    {
+      "grade": 2,
+      "label": "2.º de secundaria",
+      "summary": {
+        "text": "Construye tesis y contraargumentos, grafica funciones y escribe informes de laboratorio. Inglés en tres grupos por nivel: básico A2, intermedio B1 y avanzado B2.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · summaries.2"
+      },
+      "subjects": [
+        {
+          "id": "global_secondary:2:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Resuelve sistemas de ecuaciones; grafica funciones lineales; aplica Pitágoras y semejanza; calcula medidas de tendencia central y de dispersión",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Matemática",
+          "canDo": [
+            {
+              "id": "global_secondary:2:mat:p1",
+              "text": "Resuelve sistemas de ecuaciones",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Matemática"
+            },
+            {
+              "id": "global_secondary:2:mat:p2",
+              "text": "Grafica funciones lineales",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Matemática"
+            },
+            {
+              "id": "global_secondary:2:mat:p3",
+              "text": "Aplica Pitágoras y semejanza",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Matemática"
+            },
+            {
+              "id": "global_secondary:2:mat:p4",
+              "text": "Calcula medidas de tendencia central y de dispersión",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:2:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Estudia literatura peruana; construye tesis, argumentos y contraargumentos; redacta ensayos; cita para no copiar",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_secondary:2:com:p1",
+              "text": "Estudia literatura peruana",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Comunicación"
+            },
+            {
+              "id": "global_secondary:2:com:p2",
+              "text": "Construye tesis, argumentos y contraargumentos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Comunicación"
+            },
+            {
+              "id": "global_secondary:2:com:p3",
+              "text": "Redacta ensayos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Comunicación"
+            },
+            {
+              "id": "global_secondary:2:com:p4",
+              "text": "Cita para no copiar",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:2:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": 7,
+          "englishTarget": "Grupos por nivel: A2, B1, B2",
+          "summary": "Narra, explica y opina en textos de 120 a 150 palabras; mantiene una conversación sobre temas conocidos. Grupos por nivel: básico A2, intermedio B1, avanzado B2.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Inglés",
+          "canDo": [
+            {
+              "id": "global_secondary:2:ing:p1",
+              "text": "Narra, explica y opina en textos de 120 a 150 palabras",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Inglés"
+            },
+            {
+              "id": "global_secondary:2:ing:p2",
+              "text": "Mantiene una conversación sobre temas conocidos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:2:cie",
+          "key": "cie",
+          "name": "Biología, Física y Química",
+          "position": 4,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Estudia los sistemas del cuerpo humano, el átomo, la tabla periódica y el movimiento; escribe informes de laboratorio",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Biología, Física y Química",
+          "canDo": [
+            {
+              "id": "global_secondary:2:cie:p1",
+              "text": "Estudia los sistemas del cuerpo humano, el átomo, la tabla periódica y el movimiento",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Biología, Física y Química"
+            },
+            {
+              "id": "global_secondary:2:cie:p2",
+              "text": "Escribe informes de laboratorio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Biología, Física y Química"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:2:soc",
+          "key": "soc",
+          "name": "Ciencias Sociales y DPCC",
+          "position": 5,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "En Ciencias Sociales: Grecia, Roma y Edad Media; Perú prehispánico. En DPCC: emociones, sexualidad responsable y ciudadanía escolar",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Ciencias Sociales y DPCC",
+          "canDo": [
+            {
+              "id": "global_secondary:2:soc:p1",
+              "text": "En Ciencias Sociales: Grecia, Roma y Edad Media",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Ciencias Sociales y DPCC"
+            },
+            {
+              "id": "global_secondary:2:soc:p2",
+              "text": "Perú prehispánico",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Ciencias Sociales y DPCC"
+            },
+            {
+              "id": "global_secondary:2:soc:p3",
+              "text": "En DPCC: emociones, sexualidad responsable y ciudadanía escolar",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Ciencias Sociales y DPCC"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:2:glo",
+          "key": "glo",
+          "name": "GP - Social Sciences",
+          "position": 6,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Hace un proyecto de equipo con un producto final y reflexiona sobre su aporte personal",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · GP - Social Sciences",
+          "canDo": [
+            {
+              "id": "global_secondary:2:glo:p1",
+              "text": "Hace un proyecto de equipo con un producto final y reflexiona sobre su aporte personal",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · GP - Social Sciences"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:2:art",
+          "key": "art",
+          "name": "Arte, Educación Física y EPT",
+          "position": 7,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Artes escénicas. Educación Física: Condición física y hábitos saludables. EPT: Diseño y prototipado.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Arte, Educación Física y EPT",
+          "canDo": [
+            {
+              "id": "global_secondary:2:art:p1",
+              "text": "Arte: Artes escénicas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:2:art:p2",
+              "text": "Educación Física: Condición física y hábitos saludables",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:2:art:p3",
+              "text": "EPT: Diseño y prototipado",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Arte, Educación Física y EPT"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:2:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Maneja emociones intensas; reconoce relaciones sanas y la presión de grupo",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_secondary:2:tut:p1",
+              "text": "Maneja emociones intensas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Tutoría y Valores"
+            },
+            {
+              "id": "global_secondary:2:tut:p2",
+              "text": "Reconoce relaciones sanas y la presión de grupo",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.2 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "label": "3.º de secundaria",
+      "summary": {
+        "text": "Empieza su orientación con Ascend. Escribe un reportaje sobre una profesión, estudia los tejidos humanos y presenta su producto en una feria de emprendimiento. Inglés en tres grupos por nivel: básico A2/B1, intermedio B1/B2 y avanzado B2/C1.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · summaries.3"
+      },
+      "subjects": [
+        {
+          "id": "global_secondary:3:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "En Álgebra, maneja polinomios, productos notables y ecuaciones cuadráticas. En Geometría, calcula áreas y volúmenes. En Estadística, trabaja muestreo y probabilidad clásica",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Matemática",
+          "canDo": [
+            {
+              "id": "global_secondary:3:mat:p1",
+              "text": "En Álgebra, maneja polinomios, productos notables y ecuaciones cuadráticas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Matemática"
+            },
+            {
+              "id": "global_secondary:3:mat:p2",
+              "text": "En Geometría, calcula áreas y volúmenes",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Matemática"
+            },
+            {
+              "id": "global_secondary:3:mat:p3",
+              "text": "En Estadística, trabaja muestreo y probabilidad clásica",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:3:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Lee textos expositivos y escribe un reportaje sobre una profesión y su campo laboral en el Perú; usa vocabulario especializado y corrige los vicios del lenguaje",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_secondary:3:com:p1",
+              "text": "Lee textos expositivos y escribe un reportaje sobre una profesión y su campo laboral en el Perú",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Comunicación"
+            },
+            {
+              "id": "global_secondary:3:com:p2",
+              "text": "Usa vocabulario especializado y corrige los vicios del lenguaje",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:3:com:t1",
+              "title": "Reportaje sobre una profesión y su campo laboral en el Perú",
+              "why": "Investiga su futuro con fuentes reales.",
+              "when": "3.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.com.g.3.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:3:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": 7,
+          "englishTarget": "Grupos por nivel: A2/B1, B1/B2, B2/C1",
+          "summary": "Discute temas de actualidad; escribe artículos, reseñas y cartas formales. Grupos por nivel: básico A2/B1, intermedio B1/B2, avanzado B2/C1.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Inglés",
+          "canDo": [
+            {
+              "id": "global_secondary:3:ing:p1",
+              "text": "Discute temas de actualidad",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Inglés"
+            },
+            {
+              "id": "global_secondary:3:ing:p2",
+              "text": "Escribe artículos, reseñas y cartas formales",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:3:cie",
+          "key": "cie",
+          "name": "Biología, Física y Química",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "En Biología, estudia los tejidos del cuerpo humano con observación al microscopio y diseña un prototipo ergonómico para prevenir lesiones",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Biología, Física y Química",
+          "canDo": [
+            {
+              "id": "global_secondary:3:cie:p1",
+              "text": "En Biología, estudia los tejidos del cuerpo humano con observación al microscopio y diseña un prototipo ergonómico para prevenir lesiones",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Biología, Física y Química"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:3:cie:t1",
+              "title": "Prototipo ergonómico para prevenir lesiones",
+              "why": "Aplica la biología a un problema real.",
+              "when": "3.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.cie.g.3.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:3:soc",
+          "key": "soc",
+          "name": "Ciencias Sociales y DPCC",
+          "position": 5,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "En Ciencias Sociales: Edad Moderna, Conquista y Virreinato; geografía económica. En DPCC: ética, decisiones y participación",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Ciencias Sociales y DPCC",
+          "canDo": [
+            {
+              "id": "global_secondary:3:soc:p1",
+              "text": "En Ciencias Sociales: Edad Moderna, Conquista y Virreinato",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Ciencias Sociales y DPCC"
+            },
+            {
+              "id": "global_secondary:3:soc:p2",
+              "text": "Geografía económica",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Ciencias Sociales y DPCC"
+            },
+            {
+              "id": "global_secondary:3:soc:p3",
+              "text": "En DPCC: ética, decisiones y participación",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Ciencias Sociales y DPCC"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:3:glo",
+          "key": "glo",
+          "name": "Business",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Prepara su currículum y una entrevista de trabajo; aprende ventas, organización de empresas, contabilidad y banca; presenta su producto en una feria de emprendimiento",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Business",
+          "canDo": [
+            {
+              "id": "global_secondary:3:glo:p1",
+              "text": "Prepara su currículum y una entrevista de trabajo",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Business"
+            },
+            {
+              "id": "global_secondary:3:glo:p2",
+              "text": "Aprende ventas, organización de empresas, contabilidad y banca",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Business"
+            },
+            {
+              "id": "global_secondary:3:glo:p3",
+              "text": "Presenta su producto en una feria de emprendimiento",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Business"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:3:glo:t1",
+              "title": "Su producto en una feria de emprendimiento",
+              "why": "Vende, explica y aprende de clientes reales.",
+              "when": "3.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.glo.g.3.ex[0]"
+            },
+            {
+              "id": "global_secondary:3:glo:t2",
+              "title": "Su currículum y una entrevista de trabajo",
+              "why": "Practica cómo presentarse antes de necesitarlo.",
+              "when": "3.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.glo.g.3.ex[1]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:3:art",
+          "key": "art",
+          "name": "Arte, Educación Física y EPT",
+          "position": 7,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Dibujo, teoría del color y arte urbano; teatro con improvisación y expresión vocal. Educación Física: Deporte de elección y arbitraje. EPT: Programación básica.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Arte, Educación Física y EPT",
+          "canDo": [
+            {
+              "id": "global_secondary:3:art:p1",
+              "text": "Arte: Dibujo, teoría del color y arte urbano",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:3:art:p2",
+              "text": "Teatro con improvisación y expresión vocal",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:3:art:p3",
+              "text": "Educación Física: Deporte de elección y arbitraje",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:3:art:p4",
+              "text": "EPT: Programación básica",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Arte, Educación Física y EPT"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:3:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Explora intereses y vocación; practica la integridad académica; cuida su salud mental",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_secondary:3:tut:p1",
+              "text": "Explora intereses y vocación",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Tutoría y Valores"
+            },
+            {
+              "id": "global_secondary:3:tut:p2",
+              "text": "Practica la integridad académica",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Tutoría y Valores"
+            },
+            {
+              "id": "global_secondary:3:tut:p3",
+              "text": "Cuida su salud mental",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.3 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        }
+      ]
+    },
+    {
+      "grade": 4,
+      "label": "4.º de secundaria",
+      "summary": {
+        "text": "Modela datos reales con funciones y hace un plan de acción comunitaria. Inglés en tres grupos por nivel: básico A2/B1, intermedio B1/B2 y avanzado B2/C1.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · summaries.4"
+      },
+      "subjects": [
+        {
+          "id": "global_secondary:4:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Diseña una investigación estadística con datos de su comunidad; modela la tendencia con funciones lineales y cuadráticas y analiza su dominio y rango",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Matemática",
+          "canDo": [
+            {
+              "id": "global_secondary:4:mat:p1",
+              "text": "Diseña una investigación estadística con datos de su comunidad",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Matemática"
+            },
+            {
+              "id": "global_secondary:4:mat:p2",
+              "text": "Modela la tendencia con funciones lineales y cuadráticas y analiza su dominio y rango",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:4:mat:t1",
+              "title": "Investigación estadística con datos de su comunidad",
+              "why": "Usa la matemática para entender su entorno.",
+              "when": "4.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.mat.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:4:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Estudia las funciones del lenguaje y la literatura española medieval; escribe un cuento sobre su futuro profesional",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_secondary:4:com:p1",
+              "text": "Estudia las funciones del lenguaje y la literatura española medieval",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Comunicación"
+            },
+            {
+              "id": "global_secondary:4:com:p2",
+              "text": "Escribe un cuento sobre su futuro profesional",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:4:com:t1",
+              "title": "Un cuento sobre su futuro profesional",
+              "why": "Imagina quién quiere ser.",
+              "when": "4.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.com.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:4:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": 7,
+          "englishTarget": "Grupos por nivel: A2/B1, B1/B2, B2/C1",
+          "summary": "Argumenta en ensayos; sigue clases y charlas en inglés. Grupos por nivel: básico A2/B1, intermedio B1/B2, avanzado B2/C1.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Inglés",
+          "canDo": [
+            {
+              "id": "global_secondary:4:ing:p1",
+              "text": "Argumenta en ensayos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Inglés"
+            },
+            {
+              "id": "global_secondary:4:ing:p2",
+              "text": "Sigue clases y charlas en inglés",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:4:cie",
+          "key": "cie",
+          "name": "Biología, Física y Química",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "En Química, domina la nomenclatura inorgánica, el mol y las reacciones químicas; construye un prototipo que neutraliza residuos ácidos y lo prueba midiendo el pH",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Biología, Física y Química",
+          "canDo": [
+            {
+              "id": "global_secondary:4:cie:p1",
+              "text": "En Química, domina la nomenclatura inorgánica, el mol y las reacciones químicas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Biología, Física y Química"
+            },
+            {
+              "id": "global_secondary:4:cie:p2",
+              "text": "Construye un prototipo que neutraliza residuos ácidos y lo prueba midiendo el pH",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Biología, Física y Química"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:4:cie:t1",
+              "title": "Prototipo que neutraliza residuos ácidos",
+              "why": "Diseña una solución y la prueba.",
+              "when": "4.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.cie.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:4:soc",
+          "key": "soc",
+          "name": "Ciencias Sociales y DPCC",
+          "position": 5,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "En Ciencias Sociales: revoluciones, Independencia y República. En DPCC: liderazgo, asuntos públicos y un plan de acción comunitaria",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Ciencias Sociales y DPCC",
+          "canDo": [
+            {
+              "id": "global_secondary:4:soc:p1",
+              "text": "En Ciencias Sociales: revoluciones, Independencia y República",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Ciencias Sociales y DPCC"
+            },
+            {
+              "id": "global_secondary:4:soc:p2",
+              "text": "En DPCC: liderazgo, asuntos públicos y un plan de acción comunitaria",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Ciencias Sociales y DPCC"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:4:soc:t1",
+              "title": "Plan de acción comunitaria",
+              "why": "Propone algo concreto para su comunidad.",
+              "when": "4.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.soc.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:4:glo",
+          "key": "glo",
+          "name": "Business",
+          "position": 6,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Analiza casos reales de empresas: tipos de organización, objetivos, motivación, selección de personal y comunicación interna",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Business",
+          "canDo": [
+            {
+              "id": "global_secondary:4:glo:p1",
+              "text": "Analiza casos reales de empresas: tipos de organización, objetivos, motivación, selección de personal y comunicación interna",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Business"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:4:glo:t1",
+              "title": "Análisis de casos reales de empresas",
+              "why": "Entiende cómo funciona una organización.",
+              "when": "4.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.glo.g.4.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:4:art",
+          "key": "art",
+          "name": "Arte, Educación Física y EPT",
+          "position": 7,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Proyecto personal con portafolio. Educación Física: Plan de entrenamiento propio. EPT: Emprendimiento digital.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Arte, Educación Física y EPT",
+          "canDo": [
+            {
+              "id": "global_secondary:4:art:p1",
+              "text": "Arte: Proyecto personal con portafolio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:4:art:p2",
+              "text": "Educación Física: Plan de entrenamiento propio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:4:art:p3",
+              "text": "EPT: Emprendimiento digital",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Arte, Educación Física y EPT"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:4:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Hace orientación vocacional con Ascend; compara carreras, países y costos",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_secondary:4:tut:p1",
+              "text": "Hace orientación vocacional con Ascend",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Tutoría y Valores"
+            },
+            {
+              "id": "global_secondary:4:tut:p2",
+              "text": "Compara carreras, países y costos",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.4 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        }
+      ]
+    },
+    {
+      "grade": 5,
+      "label": "5.º de secundaria",
+      "summary": {
+        "text": "Escribe el ensayo de su proyecto de vida y cierra la secundaria con trigonometría, genética y estequiometría. Inglés en tres grupos por nivel: básico A2/B1, intermedio B1/B2 y avanzado B2/C1.",
+        "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · summaries.5"
+      },
+      "subjects": [
+        {
+          "id": "global_secondary:5:mat",
+          "key": "mat",
+          "name": "Matemática",
+          "position": 1,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "En Aritmética y Álgebra, trabaja lógica, conjuntos, proporciones y porcentajes aplicados a préstamos e inversiones. En Geometría y Trigonometría, domina la trigonometría avanzada y la geometría del espacio",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Matemática",
+          "canDo": [
+            {
+              "id": "global_secondary:5:mat:p1",
+              "text": "En Aritmética y Álgebra, trabaja lógica, conjuntos, proporciones y porcentajes aplicados a préstamos e inversiones",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Matemática"
+            },
+            {
+              "id": "global_secondary:5:mat:p2",
+              "text": "En Geometría y Trigonometría, domina la trigonometría avanzada y la geometría del espacio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Matemática"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:5:mat:t1",
+              "title": "Porcentajes aplicados a préstamos e inversiones",
+              "why": "Decide con números en su vida adulta.",
+              "when": "5.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.mat.g.5.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:5:com",
+          "key": "com",
+          "name": "Comunicación",
+          "position": 2,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Escribe un ensayo académico sobre su proyecto de vida; domina la oración compuesta; estudia la literatura de la República",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Comunicación",
+          "canDo": [
+            {
+              "id": "global_secondary:5:com:p1",
+              "text": "Escribe un ensayo académico sobre su proyecto de vida",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Comunicación"
+            },
+            {
+              "id": "global_secondary:5:com:p2",
+              "text": "Domina la oración compuesta",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Comunicación"
+            },
+            {
+              "id": "global_secondary:5:com:p3",
+              "text": "Estudia la literatura de la República",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Comunicación"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:5:com:t1",
+              "title": "Ensayo académico sobre su proyecto de vida",
+              "why": "Escribe con rigor sobre su propio futuro.",
+              "when": "5.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.com.g.5.ex[0]"
+            }
+          ]
+        },
+        {
+          "id": "global_secondary:5:ing",
+          "key": "ing",
+          "name": "Inglés",
+          "position": 3,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": 7,
+          "englishTarget": "Grupos por nivel: A2/B1, B1/B2, B2/C1",
+          "summary": "Usa el inglés para estudiar: lee textos académicos, escribe ensayos y presenta. Grupos por nivel: básico A2/B1, intermedio B1/B2, avanzado B2/C1.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Inglés",
+          "canDo": [
+            {
+              "id": "global_secondary:5:ing:p1",
+              "text": "Usa el inglés para estudiar: lee textos académicos, escribe ensayos y presenta",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Inglés"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:5:cie",
+          "key": "cie",
+          "name": "Biología, Física y Química",
+          "position": 4,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "En Biología, biomoléculas, genética molecular y metabolismo. En Física, caída libre, movimiento parabólico, leyes de Newton y equilibrio. En Química, nomenclatura, reacciones redox y estequiometría",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Biología, Física y Química",
+          "canDo": [
+            {
+              "id": "global_secondary:5:cie:p1",
+              "text": "En Biología, biomoléculas, genética molecular y metabolismo",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Biología, Física y Química"
+            },
+            {
+              "id": "global_secondary:5:cie:p2",
+              "text": "En Física, caída libre, movimiento parabólico, leyes de Newton y equilibrio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Biología, Física y Química"
+            },
+            {
+              "id": "global_secondary:5:cie:p3",
+              "text": "En Química, nomenclatura, reacciones redox y estequiometría",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Biología, Física y Química"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:5:soc",
+          "key": "soc",
+          "name": "Ciencias Sociales y DPCC",
+          "position": 5,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "En Ciencias Sociales: el mundo de 1920 a 1950, América Latina de 1950 a 1980 y el Perú del siglo XX al nuevo milenio. En DPCC: Constitución, deliberación sobre asuntos públicos y proyecto de vida",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Ciencias Sociales y DPCC",
+          "canDo": [
+            {
+              "id": "global_secondary:5:soc:p1",
+              "text": "En Ciencias Sociales: el mundo de 1920 a 1950, América Latina de 1950 a 1980 y el Perú del siglo XX al nuevo milenio",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Ciencias Sociales y DPCC"
+            },
+            {
+              "id": "global_secondary:5:soc:p2",
+              "text": "En DPCC: Constitución, deliberación sobre asuntos públicos y proyecto de vida",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Ciencias Sociales y DPCC"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:5:glo",
+          "key": "glo",
+          "name": "Business",
+          "position": 6,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Lanza un emprendimiento real o simulado junto con EPT y lo presenta ante un jurado",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Business",
+          "canDo": [
+            {
+              "id": "global_secondary:5:glo:p1",
+              "text": "Lanza un emprendimiento real o simulado junto con EPT y lo presenta ante un jurado",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Business"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:5:art",
+          "key": "art",
+          "name": "Arte, Educación Física y EPT",
+          "position": 7,
+          "fromSyllabus2026": false,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Arte: Portafolio final y muestra pública; útil para postular a carreras creativas. Educación Física: Actividad física para toda la vida. EPT: Bases de datos y análisis con SQL; proyecto productivo con Business.",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Arte, Educación Física y EPT",
+          "canDo": [
+            {
+              "id": "global_secondary:5:art:p1",
+              "text": "Arte: Portafolio final y muestra pública",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:5:art:p2",
+              "text": "Útil para postular a carreras creativas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:5:art:p3",
+              "text": "Educación Física: Actividad física para toda la vida",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:5:art:p4",
+              "text": "EPT: Bases de datos y análisis con SQL",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Arte, Educación Física y EPT"
+            },
+            {
+              "id": "global_secondary:5:art:p5",
+              "text": "Proyecto productivo con Business",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Arte, Educación Física y EPT"
+            }
+          ],
+          "units": [],
+          "worked2026": []
+        },
+        {
+          "id": "global_secondary:5:tut",
+          "key": "tut",
+          "name": "Tutoría y Valores",
+          "position": 8,
+          "fromSyllabus2026": true,
+          "hoursPerWeek": null,
+          "englishTarget": null,
+          "summary": "Fortalece la convivencia de su promoción; trabaja autoconocimiento, emociones y toma de decisiones; postula a la universidad con plan y alternativas",
+          "summarySource": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Tutoría y Valores",
+          "canDo": [
+            {
+              "id": "global_secondary:5:tut:p1",
+              "text": "Fortalece la convivencia de su promoción",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Tutoría y Valores"
+            },
+            {
+              "id": "global_secondary:5:tut:p2",
+              "text": "Trabaja autoconocimiento, emociones y toma de decisiones",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Tutoría y Valores"
+            },
+            {
+              "id": "global_secondary:5:tut:p3",
+              "text": "Postula a la universidad con plan y alternativas",
+              "source": "Sitio web del colegio (paradise-tacna) · grades-global-secondary.json · grades.5 · Tutoría y Valores"
+            }
+          ],
+          "units": [],
+          "worked2026": [
+            {
+              "id": "global_secondary:5:tut:t1",
+              "title": "Postulación con plan principal y alternativas",
+              "why": "Sale del colegio con una ruta clara.",
+              "when": "5.º · 2026",
+              "bimesters": [],
+              "label": "Trabajado en 2026",
+              "source": "Sitio web del colegio (paradise-tacna) · recorrido-global-secondary.json · areas.tut.g.5.ex[0]"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
