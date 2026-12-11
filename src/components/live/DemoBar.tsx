@@ -1,8 +1,6 @@
 import "server-only";
 
-import Link from "next/link";
-
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { buttonClassName } from "@/components/ui/button-styles";
 import { Record } from "@/components/ui/Eyebrow";
 import {
   advanceToFriday,
@@ -89,21 +87,21 @@ export async function DemoBar({ view, actor }: { view: LiveView; actor: Actor })
           ) : null}
           <div className="flex flex-wrap gap-2">
             {href ? (
-              <ButtonLink href={href} variant="secondary" prefetch={false}>
+              <a href={href} className={buttonClassName("secondary")}>
                 Ir al paso
-              </ButtonLink>
+              </a>
             ) : null}
             <form action={advanceToFriday}>
-              <Button type="submit" variant="secondary">
+              <button type="submit" className={buttonClassName("secondary")}>
                 Adelantar al viernes 4:00 p. m.
-              </Button>
+              </button>
             </form>
             {student ? (
               <form action={resetLiveDemo}>
                 <input type="hidden" name="estudiante" value={student.id} />
-                <Button type="submit" variant="secondary">
+                <button type="submit" className={buttonClassName("secondary")}>
                   Reiniciar
-                </Button>
+                </button>
               </form>
             ) : null}
           </div>
@@ -123,22 +121,21 @@ export async function DemoBar({ view, actor }: { view: LiveView; actor: Actor })
                 ))}
               </select>
             </label>
-            <Button type="submit" variant="secondary">
+            <button type="submit" className={buttonClassName("secondary")}>
               Elegir y reiniciar
-            </Button>
+            </button>
           </form>
           <div className="flex flex-wrap items-center gap-x-6">
-            <Link
+            <a
               href="/dev/en-vivo"
-              prefetch={false}
               className="flex min-h-[44px] items-center text-14 underline underline-offset-4"
             >
               Demostración en vivo
-            </Link>
+            </a>
             <form action={leaveLiveDemo}>
-              <Button type="submit" variant="text" className="min-h-[44px] text-14">
+              <button type="submit" className={buttonClassName("text", "min-h-[44px] text-14")}>
                 Salir de la demostración
-              </Button>
+              </button>
             </form>
           </div>
         </div>

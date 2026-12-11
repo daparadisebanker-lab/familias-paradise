@@ -900,7 +900,7 @@
 }
 
 /*
- * What a live refresh changed (src/components/live/LiveProvider.tsx): an element marked
+ * What a live refresh changed (src/components/live/LiveLayer.tsx): an element marked
  * `data-live-kinds` gets `data-live-flash` for 2.4 s when a change of its kind lands. One
  * calm outline that fades; with reduced motion the outline simply shows, then goes.
  */

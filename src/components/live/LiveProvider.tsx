@@ -1,21 +1,18 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
-  useTransition,
+  type ComponentType,
   type ReactNode,
 } from "react";
 
-import { Record } from "@/components/ui/Eyebrow";
-import { formatTime } from "@/lib/format";
 import type { Change } from "@/lib/live/types";
+
+import type { LiveLayerProps } from "./LiveLayer";
 
 /**
  * One live layer per area (v2 §6). Mounted by the family layout, the staff shell and the
@@ -23,8 +20,7 @@ import type { Change } from "@/lib/live/types";
  *
  *  - ONE poller per tab (`pollChanges`, 500 ms, paused when hidden, backoff on errors),
  *    started from the cursor of the server render, so nothing written after the page was
- *    rendered is missed. Its code loads after the page has settled (`LIVE_START_MS`): the
- *    first paint carries none of it (the Momento page keeps its weight budget);
+ *    rendered is missed;
  *  - when something lands, ONE `router.refresh()` (the normal loaders, the normal RLS);
  *  - then a brief, calm mark on what changed: every element that declares
  *    `data-live-kinds="asistencia evidencia"` (space- or comma-separated change kinds) and,
@@ -34,11 +30,20 @@ import type { Change } from "@/lib/live/types";
  *  - the status line «Recién actualizado · 10:42 a. m.» (Lima time, the page's clock),
  *    shown by the area unless a page shows its own (`LiveRefresh` registers itself).
  *
+ * Weight: this file needs React only. The poller, the refresh, the mark and the status line
+ * live in `LiveLayer`, loaded `LIVE_START_MS` after the page's load event, so the first
+ * paint carries none of it (the Momento page keeps its 300 KB budget; tests/e2e/weekly-loop).
+ * Nothing here may import `next/link` or a module that does (such as ui/Button.tsx): the
+ * bundler counts a layout's client references by import graph, and that alone added 13 KB
+ * to every family page.
+ *
  * `demo` changes (the live demo reset or moved its clock) refresh the page silently.
  */
+export type LiveListener = (changes: Change[], realMs: number) => void;
+
 interface LiveContextValue {
   /** `realMs`: the real time the changes landed (add the page's clock offset to show it). */
-  subscribe(fn: (changes: Change[], realMs: number) => void): () => void;
+  subscribe(fn: LiveListener): () => void;
   /** A page that shows its own status line hides the area's. */
   claimStatus(): () => void;
 }
@@ -49,28 +54,8 @@ export function useLive(): LiveContextValue | null {
   return useContext(LiveContext);
 }
 
-export const FLASH_MS = 2400;
-/** The poller's code loads this long after the page mounts. */
+/** The live layer's code loads this long after the page's load event. */
 export const LIVE_START_MS = 1200;
-
-/** Mark the elements that show what changed (see the contract above). */
-export function flashChanged(changes: readonly Change[], root: ParentNode = document): number {
-  let n = 0;
-  for (const el of root.querySelectorAll<HTMLElement>("[data-live-kinds]")) {
-    const kinds = (el.dataset.liveKinds ?? "").split(/[\s,]+/).filter(Boolean);
-    const student = el.dataset.liveStudent;
-    const hit = changes.some(
-      (c) => kinds.includes(c.kind) && (!student || !c.studentId || c.studentId === student),
-    );
-    if (!hit) continue;
-    el.removeAttribute("data-live-flash");
-    void el.offsetWidth; // restart the fade if it was already running
-    el.setAttribute("data-live-flash", "");
-    window.setTimeout(() => el.removeAttribute("data-live-flash"), FLASH_MS);
-    n += 1;
-  }
-  return n;
-}
 
 export function LiveProvider({
   cursor,
@@ -92,66 +77,59 @@ export function LiveProvider({
   statusClassName?: string;
   children: ReactNode;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  // The real time a change landed; shown with the clock offset of the latest render, so
-  // after «Adelantar al viernes» the line shows the new demo time, not the old one.
-  const [landed, setLanded] = useState<number | null>(null);
+  const [listeners] = useState(() => new Set<LiveListener>());
   const [claims, setClaims] = useState(0);
   // Set once the first poll answered (tests and the demo wait for it).
   const [ready, setReady] = useState(false);
-  const toFlash = useRef<Change[]>([]);
-  const listeners = useRef(new Set<(changes: Change[], realMs: number) => void>());
+  const [Layer, setLayer] = useState<ComponentType<LiveLayerProps> | null>(null);
 
   useEffect(() => {
-    let stop: (() => void) | null = null;
     let gone = false;
-    const timer = window.setTimeout(() => {
-      void import("@/lib/live/client").then(({ pollChanges }) => {
-        if (gone) return;
-        stop = pollChanges({
-          cursor,
-          url: view ? `/api/cambios?vista=${view}` : "/api/cambios",
-          onReady: () => setReady(true),
-          onChanges: (changes) => {
-            const shown = changes.filter((c) => c.kind !== "demo");
-            if (shown.length > 0) {
-              const at = Date.now();
-              toFlash.current.push(...shown);
-              setLanded(at);
-              for (const fn of listeners.current) fn(shown, at);
-            }
-            startTransition(() => router.refresh());
-          },
+    let timer: number | undefined;
+    // Counted from the page's load event, not from mount: on a slow first visit the page's
+    // own fonts and scripts finish first, and the live code never competes with them.
+    const start = () => {
+      timer = window.setTimeout(() => {
+        void import("./LiveLayer").then((m) => {
+          if (!gone) setLayer(() => m.LiveLayer);
         });
-      });
-    }, LIVE_START_MS);
+      }, LIVE_START_MS);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
     return () => {
       gone = true;
+      window.removeEventListener("load", start);
       window.clearTimeout(timer);
-      stop?.();
     };
-    // The cursor only seeds the first poll; a new render must not restart the poller.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, router]);
-
-  // When the refreshed page is in, mark what changed.
-  useEffect(() => {
-    if (pending || toFlash.current.length === 0) return;
-    const batch = toFlash.current;
-    toFlash.current = [];
-    flashChanged(batch);
-  }, [pending, landed]);
-
-  const subscribe = useCallback((fn: (changes: Change[], realMs: number) => void) => {
-    listeners.current.add(fn);
-    return () => listeners.current.delete(fn);
   }, []);
-  const claimStatus = useCallback(() => {
-    setClaims((n) => n + 1);
-    return () => setClaims((n) => n - 1);
-  }, []);
-  const value = useMemo(() => ({ subscribe, claimStatus }), [subscribe, claimStatus]);
+
+  const value = useMemo<LiveContextValue>(
+    () => ({
+      subscribe(fn) {
+        listeners.add(fn);
+        return () => {
+          listeners.delete(fn);
+        };
+      },
+      claimStatus() {
+        setClaims((n) => n + 1);
+        return () => setClaims((n) => n - 1);
+      },
+    }),
+    [listeners],
+  );
+
+  const layer = Layer ? (
+    <Layer
+      cursor={cursor}
+      offsetMs={offsetMs}
+      view={view ?? null}
+      showStatus={status && claims === 0}
+      listeners={listeners}
+      onReady={() => setReady(true)}
+    />
+  ) : null;
 
   return (
     <LiveContext.Provider value={value}>
@@ -163,13 +141,11 @@ export function LiveProvider({
           data-live-ready={ready ? "" : undefined}
           className={statusClassName}
         >
-          {landed && claims === 0 ? (
-            <Record className="py-2">
-              Recién actualizado · {formatTime(new Date(landed + offsetMs))}
-            </Record>
-          ) : null}
+          {layer}
         </div>
-      ) : null}
+      ) : (
+        layer
+      )}
       {children}
     </LiveContext.Provider>
   );
