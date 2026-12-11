@@ -132,6 +132,8 @@ export function LearningPage({
       ) : month ? (
         <section
           aria-labelledby="bienestar"
+          data-live-kinds="asistencia"
+          data-live-student={student.id}
           className="mt-12 grid grid-cols-1 gap-8 border-t border-line pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
         >
           <div className="flex flex-col gap-4">
@@ -150,7 +152,7 @@ export function LearningPage({
         </section>
       ) : null}
 
-      <div className="mt-12">
+      <div className="mt-12" data-live-kinds="evidencia resultado" data-live-student={student.id}>
         <LearningSubjects view={view} name={who} />
       </div>
     </div>

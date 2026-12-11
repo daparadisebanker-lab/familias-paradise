@@ -248,6 +248,7 @@ function Panel({
     <main className={MAIN}>
       <StaffPageHead
         icon="telar"
+        liveKinds="ventana_estado ventana_aprobada ventana_entregada"
         eyebrow={`Mi sección · semana${NBSP}${data.week.number} · ${formatDateTime(now)}`}
         title={
           data.week.isHoliday
@@ -352,6 +353,7 @@ function TeacherPanel({ telar }: { telar: TelarData }) {
     <main className={MAIN}>
       <StaffPageHead
         icon="telar"
+        liveKinds="ventana_estado ventana_aprobada ventana_entregada"
         eyebrow={`Mi sección · semana${NBSP}${telar.week.number} · ${formatDateTime(now)}`}
         title={`Los Momentos de ${formatSection(section.name)}, semana a semana.`}
         titleClassName="max-w-[22ch]"

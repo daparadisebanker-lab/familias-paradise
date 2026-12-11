@@ -8,6 +8,12 @@ export const CHANGE_KINDS = [
   "ventana_aprobada",
   "ventana_entregada",
   "respuesta",
+  // 0040 (v2 §6, the live demo):
+  "conversacion",
+  "ventana_retirada",
+  "ascend",
+  "hilo",
+  "demo",
 ] as const;
 export type ChangeKind = (typeof CHANGE_KINDS)[number];
 
@@ -16,7 +22,8 @@ export interface Change {
   id: string;
   kind: ChangeKind;
   /** The changed record: attendance, learning_evidence, learning_results, school_events,
-   *  windows (ventana_estado, ventana_entregada), approvals or replies. */
+   *  windows (ventana_estado, ventana_entregada, ventana_retirada), approvals, replies,
+   *  conversation_requests, ascend_records, thread_patterns, or (demo) the demo student. */
   entityId: string;
   studentId: string | null;
   sectionId: string | null;

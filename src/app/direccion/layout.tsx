@@ -7,7 +7,7 @@ import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 export default async function Layout({ children }: { children: ReactNode }) {
   const actor = await requireStaff(AREA_ROLES.direccion);
   return (
-    <StaffShell area="Dirección" nav={staffNav("direccion", actor.role)}>
+    <StaffShell area="Dirección" nav={staffNav("direccion", actor.role)} live={actor}>
       {children}
     </StaffShell>
   );

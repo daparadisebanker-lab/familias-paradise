@@ -898,3 +898,27 @@
     widows: 3;
   }
 }
+
+/*
+ * What a live refresh changed (src/components/live/LiveLayer.tsx): an element marked
+ * `data-live-kinds` gets `data-live-flash` for 2.4 s when a change of its kind lands. One
+ * calm outline that fades; with reduced motion the outline simply shows, then goes.
+ */
+[data-live-flash] {
+  outline: 2px solid var(--color-night);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-live-flash] {
+    animation: fp-live-flash 2400ms var(--ease-paradise) both;
+  }
+}
+@keyframes fp-live-flash {
+  0%,
+  40% {
+    outline-color: var(--color-night);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}

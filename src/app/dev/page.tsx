@@ -180,6 +180,15 @@ export default async function DevHome({
   return (
     <Page>
       <main className="flex flex-col gap-16 py-12 lg:gap-24 lg:py-16">
+        <Link
+          href="/dev/en-vivo"
+          prefetch={false}
+          data-live-entry
+          className="flex min-h-[56px] items-center justify-between gap-4 rounded-sm bg-night px-6 text-16 font-semibold text-on-night no-underline transition-state hover:bg-night-soft"
+        >
+          <span>Demostración en vivo: Docente y Familia en dos pantallas</span>
+          <span aria-hidden="true">→</span>
+        </Link>
         <header className="grid grid-cols-1 gap-8 tablet:grid-cols-[minmax(0,1fr)_minmax(0,280px)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
           <div className="flex min-w-0 flex-col gap-8 tablet:justify-between">
             <div className="flex flex-col gap-3">

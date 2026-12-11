@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { WorldSheet } from "@/components/espacios";
+import { LiveArea } from "@/components/live/LiveArea";
 import { StageLogo, StageScope, StageStep } from "@/components/stage";
 import { SkipLink, TopBar } from "@/components/ui";
 import { requireStudent } from "@/lib/auth/guards";
@@ -15,7 +16,7 @@ import { StudentNav } from "./StudentNav";
  * The pages read everything as the student (withActor); the layout only guards the area.
  */
 export default async function StudentLayout({ children }: { children: ReactNode }) {
-  await requireStudent();
+  const actor = await requireStudent();
   return (
     <div className="flex min-h-dvh flex-col bg-ground text-night" data-student-area>
       <SkipLink />
@@ -51,7 +52,9 @@ export default async function StudentLayout({ children }: { children: ReactNode 
         </div>
         <WorldSheet className="flex-1">
           <div id="contenido" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-            {children}
+            <LiveArea actor={actor} statusClassName="">
+              {children}
+            </LiveArea>
           </div>
         </WorldSheet>
         <div className="h-8 lg:h-16" aria-hidden="true" />

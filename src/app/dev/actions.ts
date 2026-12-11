@@ -9,6 +9,7 @@ import { AuthError } from "@/lib/auth/errors";
 import { homeFor } from "@/lib/auth/guards";
 import { createSession } from "@/lib/auth/sessions";
 import { resetLocalDemoDatabase } from "@/lib/db/demo";
+import { VIEW_COOKIE } from "@/lib/demo/views";
 import { SUBJECT_KINDS } from "@/lib/domain/enums";
 import { JOBS } from "@/lib/jobs";
 import { runJob } from "@/lib/jobs/run";
@@ -42,6 +43,9 @@ export async function signInAs(form: FormData): Promise<void> {
     throw error;
   }
   await setSessionCookie(session);
+  // A persona chosen here wins over the live demo's view sessions in this browser.
+  const jar = await cookies();
+  for (const name of Object.values(VIEW_COOKIE)) jar.delete(name);
   redirect(next ?? homeFor(session.actor));
 }
 
@@ -66,7 +70,9 @@ export async function runJobNow(form: FormData): Promise<void> {
 export async function resetDemo(): Promise<void> {
   requireDemo();
   await resetLocalDemoDatabase();
-  (await cookies()).delete("fp_session");
+  const jar = await cookies();
+  jar.delete("fp_session");
+  for (const name of Object.values(VIEW_COOKIE)) jar.delete(name);
   redirect("/dev?reset=1");
 }
 

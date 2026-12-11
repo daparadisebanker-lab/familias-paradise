@@ -98,6 +98,7 @@ export function StaffPageHead({
   children,
   className,
   titleClassName,
+  liveKinds,
 }: {
   icon: StageIconName;
   eyebrow: ReactNode;
@@ -107,9 +108,15 @@ export function StaffPageHead({
   children?: ReactNode;
   className?: string;
   titleClassName?: string;
+  /** The change kinds the live demo highlights here (`data-live-kinds`, v2 §6). */
+  liveKinds?: string;
 }) {
   return (
-    <header data-staff-head className={cn("flex max-w-[880px] min-w-0 flex-col gap-4", className)}>
+    <header
+      data-staff-head
+      data-live-kinds={liveKinds}
+      className={cn("flex max-w-[880px] min-w-0 flex-col gap-4", className)}
+    >
       <div className="flex items-center gap-3">
         <StageIcon name={icon} stage="host" size={24} />
         <Eyebrow>{eyebrow}</Eyebrow>
