@@ -89,7 +89,8 @@ export default async function ThreadPage({
       </header>
       <main className="flex flex-1 flex-col">
         {/* From 600 px a school photo of the stage stands beside the title: context, a group
-            at school, captioned as the school's. Never a photo of this child. From 1024 px it
+            at school, captioned as the school's, and a line under it says the child's own photos arrive
+            with their Momento. Never a photo of this child. From 1024 px it
             spans the title and the question filter, so the year figure does not move down. */}
         <div className="grid grid-cols-1 tablet:grid-cols-[minmax(0,1fr)_minmax(0,280px)] tablet:gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,384px)] lg:gap-x-12">
           <div className="flex min-w-0 flex-col gap-3 pt-6 lg:pt-12">
@@ -111,6 +112,7 @@ export default async function ThreadPage({
             <SchoolPhoto
               photo={stagePhoto(student.stage)}
               ratio="3/2"
+              remark={`Una imagen de la etapa, para acompañar el hilo. Las fotos de ${name} le llegan en su Momento de la semana.`}
               sizes="(min-width: 1024px) 384px, 280px"
             />
           </div>

@@ -31,6 +31,7 @@ export function SchoolPhoto({
   sizes,
   ratio = "3/2",
   caption = true,
+  remark,
   eager = false,
   className,
   frameClassName,
@@ -42,6 +43,12 @@ export function SchoolPhoto({
   ratio?: PhotoRatio;
   /** Show «Foto del colegio · …» under the photo. Turn off only when the page says it. */
   caption?: boolean;
+  /**
+   * A sentence under the caption, in the interface voice, when the photo sits beside a
+   * person's name and must not read as theirs (the hilo: «Las fotos de Mateo le llegan en
+   * su Momento de la semana.»).
+   */
+  remark?: string;
   /** Load at once (a photo at the top of a wide screen). Default: lazy. */
   eager?: boolean;
   className?: string;
@@ -73,8 +80,13 @@ export function SchoolPhoto({
         {children}
       </div>
       {caption ? (
-        <figcaption className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-balance text-muted uppercase">
-          Foto del colegio · {photo.caption}
+        <figcaption className="flex flex-col gap-1">
+          <span className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-balance text-muted uppercase">
+            Foto del colegio · {photo.caption}
+          </span>
+          {remark ? (
+            <span className="text-14 leading-[1.45] text-pretty text-muted">{remark}</span>
+          ) : null}
         </figcaption>
       ) : null}
     </figure>
