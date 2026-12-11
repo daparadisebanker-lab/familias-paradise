@@ -623,17 +623,20 @@ export function planHistory(input: HistoryInput): HistoryPlan {
             const text = w.hard
               ? r.pick(HARD_REPLIES)
               : voice(r.pick(REPLIES[ctx.section.stage]), s.pronoun, r);
-            const ackAt = r.chance(w.hard ? 1 : 0.85)
-              ? nextSchoolMorning(limaDay(created), r)
-              : null;
-            const acked = ackAt !== null && ackAt.getTime() < NOW;
+            // Most replies are read the next school morning. The rest wait for the 18 h
+            // reminder and are read the school morning after it. Only the recent ones are
+            // still unread on the demo day: a tutor does not leave a reply from April unread.
+            const prompt = r.chance(w.hard ? 1 : 0.85);
+            const reminder = plusMinutes(created, 18 * 60 + r.int(1, 50));
+            const ackAt = nextSchoolMorning(limaDay(prompt ? created : reminder), r);
+            const acked = ackAt.getTime() < NOW;
             w.reply = {
               from,
               text,
               at: created,
               ackBy: acked ? tutor : null,
               ackAt: acked ? ackAt : null,
-              reminderAt: acked ? null : plusMinutes(created, 18 * 60 + r.int(1, 50)),
+              reminderAt: prompt && acked ? null : reminder,
             };
           }
         }
