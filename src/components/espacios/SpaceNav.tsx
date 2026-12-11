@@ -40,7 +40,8 @@ export function ChildSwitch({
       >
         {label}
       </span>
-      <ul className="m-0 flex list-none flex-wrap gap-1 p-0">
+      {/* The «vivo» segmented switch (component 10): one track, the current child in night. */}
+      <ul className="m-0 inline-flex max-w-full list-none flex-wrap gap-1 self-start rounded-panel border border-line bg-paper p-1">
         {items.map((c) => {
           const on = c.id === selectedId;
           return (
@@ -55,7 +56,7 @@ export function ChildSwitch({
                   "flex min-h-[44px] items-center gap-2 rounded-pill px-4 text-16 font-medium no-underline transition-state",
                   on
                     ? "bg-night text-on-night"
-                    : "bg-paper text-night hover:bg-ground active:bg-line",
+                    : "bg-transparent text-night hover:bg-ground active:bg-line",
                 )}
               >
                 <span

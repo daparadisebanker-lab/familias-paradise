@@ -606,6 +606,7 @@
   }
   .fp-v-tile-count {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: var(--s-8);
     margin: 0;
@@ -613,6 +614,13 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--on-night-muted);
+  }
+  /* A tile with no figure keeps its count at the foot, level with its neighbours'. */
+  .fp-v-tile-head + .fp-v-tile-count {
+    margin-top: auto;
+  }
+  .fp-v-tile-n {
+    display: contents;
   }
   .fp-v-tile-count b {
     font: 600 var(--t-60) / 0.9 var(--font-ui);
@@ -635,7 +643,7 @@
   }
   .fp-v-gauge line {
     stroke: var(--night-soft);
-    stroke-width: 3;
+    stroke-width: var(--tick, 3);
     stroke-linecap: round;
   }
   .fp-v-gauge line[data-on] {
@@ -792,10 +800,10 @@
     outline-offset: 2px;
   }
   @media (hover: hover) {
-    .fp-v-row:hover {
+    .fp-v-row:not([data-action]):hover {
       background: var(--stage-tint);
     }
-    .fp-v-row:hover .fp-v-initials {
+    .fp-v-row:not([data-action]):hover .fp-v-initials {
       --fp-v-cluster-ground: var(--stage-tint);
       background: var(--paper);
     }
@@ -803,6 +811,40 @@
   .fp-v-row[data-open] {
     border-radius: var(--shape-block) var(--shape-block) 0 0;
     background: var(--stage-tint);
+  }
+  .fp-v-row-name {
+    font-weight: 600;
+  }
+  /* A row with its own action (a form): the action sits under the name on a phone and at
+     the row's end from 600 px; what it opens (a code, a confirmation) grows the row. */
+  .fp-v-row[data-action] {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    padding: var(--s-12);
+  }
+  .fp-v-row[data-action] > .fp-v-initials {
+    margin-top: var(--s-4);
+  }
+  .fp-v-row-action {
+    grid-column: 2;
+    min-width: 0;
+  }
+  @media (min-width: 600px) {
+    .fp-v-row[data-action] {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    .fp-v-row-action {
+      grid-column: auto;
+    }
+  }
+  /* Rows two across from 768 px, where a page lists many (a section's students). */
+  @media (min-width: 768px) {
+    .fp-v-rows[data-cols="2"] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
   }
   .fp-v-row-meta {
     font: 400 var(--t-11) / 1.4 var(--font-mono);

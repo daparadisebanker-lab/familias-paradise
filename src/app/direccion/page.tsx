@@ -2,9 +2,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { StaffPageHead } from "@/components/docente/parts";
+import {
+  Bars,
+  Bubbles,
+  GAUGE_MAX_TICKS,
+  Gauge,
+  StatTile,
+  StatTiles,
+} from "@/components/vivo/tiles";
 import { cn, EmptyState, Eyebrow, FlagBlock, Record } from "@/components/ui";
 import { Figure, Loom, SmallMultiples, Steps, TELA_LEGEND } from "@/components/viz";
-import { CountBar, CountOf, UnitMarks } from "@/components/viz/direccion/Counts";
+import { CountOf, UnitMarks } from "@/components/viz/direccion/Counts";
 import type { LegendItem } from "@/components/viz";
 import { EquityLegend, EquityMarks, StageTag } from "@/components/viz/direccion/EquityMarks";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
@@ -111,52 +119,19 @@ function mondayAfter(week: { starts_on: string }): string {
   return formatLongDate(limaInstant(addDays(week.starts_on, 7), 12));
 }
 
-/** One measure of the opening: «99 de 150», its bar on the school's scale, what it counts. */
-function LeadMeasure({
-  measure,
-  n,
-  of,
-  scale,
-  words,
-  pending,
-}: {
-  /** The plain name of the measure (read by the end-to-end tests: `data-measure`). */
-  measure: string;
-  n: number;
-  of: number;
-  scale: number;
-  /** What is counted, out of what, and when: one short sentence after the numbers. */
-  words: string;
-  /** Before the Friday send: the measure does not exist yet; say when it will. */
-  pending?: string;
-}) {
-  return (
-    <div data-measure={measure} className="flex flex-col gap-2 border-t border-line py-3">
-      {pending ? (
-        <>
-          <span className="text-16 font-medium">{words}</span>
-          <span className="text-14 text-muted">{pending}</span>
-        </>
-      ) : (
-        <>
-          <CountOf
-            data-measure-value
-            n={n}
-            of={of}
-            className="text-20 leading-[1.2] font-semibold"
-            wholeClassName="text-16 font-medium text-muted"
-          />
-          <CountBar n={n} of={of} scale={scale} />
-          <span className="text-14 leading-[1.45]">{words}</span>
-        </>
-      )}
-    </div>
-  );
+/** The weeks before and including the one shown, oldest first (at most eight). */
+function weeksUpTo(d: Dashboard) {
+  return d.trend
+    .filter((t) => new Date(t.send_at) <= new Date(d.week.send_at))
+    .sort((x, y) => x.number - y.number)
+    .slice(-8);
 }
 
 /**
- * The opening: one large figure (students who received their window, as squares, one per
- * student), then three measures that follow from it, each «n de N» with the whole named.
+ * The opening, as the «vivo» kit's night tiles (DESIGN_GUIDE §15, component 12): the students
+ * who received their window (a gauge, one tick per student), then three measures that follow
+ * from it, each «n de N» with the whole named and one figure drawn inside it. Whole numbers
+ * only; before the Friday send the delivered measures say when they will exist.
  */
 function Lead({ d }: { d: Dashboard }) {
   const delivered = d.deadlinePassed;
@@ -167,64 +142,80 @@ function Lead({ d }: { d: Dashboard }) {
     ? "Estudiantes que recibieron su Momento"
     : "Estudiantes con un momento registrado";
   const n = delivered ? d.coverage.n : t.with_moment;
+  const weeks = weeksUpTo(d);
+  const opened = d.openedBeforeMonday;
   return (
-    <section
-      aria-label="Lo principal de la semana"
-      className="grid min-w-0 grid-cols-1 content-start gap-6 tablet:grid-cols-2 tablet:gap-x-8 lg:grid-cols-1"
-    >
-      <div data-measure={leadLabel} className="flex flex-col gap-3">
-        <Eyebrow className="mb-2">
+    <section aria-labelledby="lo-principal" className="flex min-w-0 flex-col gap-4">
+      <Eyebrow as="h2">
+        <span id="lo-principal">
           {delivered ? `Semana ${d.week.number}, entregada` : `Semana ${d.week.number}, en curso`}
-        </Eyebrow>
-        <CountOf
-          data-measure-value
-          n={n}
+        </span>
+      </Eyebrow>
+      <StatTiles label="Lo principal de la semana" cols={4}>
+        <StatTile
+          measure={leadLabel}
+          title={delivered ? "Recibieron su Momento" : "Tienen un momento registrado"}
+          aside={`Sem ${d.week.number}`}
+          done={n}
           of={t.enrolled}
-          tabular={false}
-          className="font-voice text-60 leading-none font-semibold tracking-[-0.02em] [font-variant-numeric:lining-nums] lg:text-76"
-          wholeClassName="text-muted"
+          unit="estudiantes"
+          figure={<Gauge done={n} of={t.enrolled} />}
+          note={
+            (delivered ? `El ${sentOn}. ` : "Hasta ahora. ") +
+            (t.enrolled <= GAUGE_MAX_TICKS
+              ? "Un trazo por estudiante."
+              : "Los trazos se llenan en la misma proporción.")
+          }
         />
-        <UnitMarks n={n} of={t.enrolled} size={8} className="max-w-[400px] pt-1" />
-        <p className="m-0 text-16 leading-[1.45]">
-          {delivered
-            ? `estudiantes recibieron su Momento el ${sentOn}. Un cuadro por estudiante.`
-            : `estudiantes tienen un momento registrado hasta ahora. Un cuadro por estudiante.`}
-        </p>
-      </div>
-      <div className="flex flex-col self-end">
-        <LeadMeasure
+        <StatTile
           measure="Momentos abiertos antes del lunes"
-          n={d.openedBeforeMonday.n}
-          of={d.openedBeforeMonday.of}
-          scale={t.enrolled}
-          words={
-            delivered
-              ? `Momentos entregados que la familia abrió antes del ${mondayAfter(d.week)}.`
-              : "Momentos abiertos antes del lunes"
+          title="Abiertos antes del lunes"
+          done={opened.n}
+          of={opened.of}
+          unit="entregados"
+          figure={
+            <Bubbles
+              parts={[
+                { label: "abiertos", n: opened.n },
+                { label: "sin abrir", n: Math.max(opened.of - opened.n, 0) },
+              ]}
+            />
           }
+          note={`Abiertos antes del ${mondayAfter(d.week)}: ${opened.n}; sin abrir: ${Math.max(opened.of - opened.n, 0)}.`}
           pending={delivered ? undefined : after}
         />
-        <LeadMeasure
+        <StatTile
           measure="Momentos con respuesta de la familia"
-          n={d.replied.n}
+          title="Con respuesta de la familia"
+          done={d.replied.n}
           of={d.replied.of}
-          scale={t.enrolled}
-          words={
-            delivered
-              ? "Momentos entregados con respuesta de la familia, contados hasta hoy."
-              : "Momentos con respuesta de la familia"
+          unit="entregados"
+          figure={
+            weeks.length > 1 ? (
+              <Bars
+                series={weeks.map((w) => ({ label: `Sem ${w.number}`, n: w.replied }))}
+                shown={weeks.findIndex((w) => w.week_id === d.week.id)}
+                scale={Math.max(1, ...weeks.map((w) => w.replied))}
+              />
+            ) : null
+          }
+          note={
+            weeks.length > 1
+              ? `Contados hasta hoy. Respuestas de las semanas ${weeks[0]!.number} a ${weeks[weeks.length - 1]!.number}; la columna clara es la semana ${d.week.number}.`
+              : "Contados hasta hoy."
           }
           pending={delivered ? undefined : after}
         />
-        <LeadMeasure
+        <StatTile
           measure="Estudiantes con dos semanas o más sin Momento"
-          n={d.equityTotal}
+          title="Dos semanas o más sin Momento"
+          done={d.equityTotal}
           of={t.enrolled}
-          scale={t.enrolled}
-          words={`estudiantes llevan dos semanas seguidas o más sin Momento, hasta la semana ${d.week.number}.`}
+          unit="estudiantes"
+          note={`Seguidas, hasta la semana ${d.week.number}. Las ausencias y las semanas sin clases no cuentan.`}
         />
-      </div>
-      <Record className="tablet:col-span-2 lg:col-span-1">
+      </StatTiles>
+      <Record>
         {delivered
           ? `Fuente: Momentos entregados el ${formatDateTime(d.week.send_at)} Las respuestas se cuentan, nunca se leen aquí.`
           : `Se entregan el ${formatDateTime(d.week.send_at)} Hasta entonces solo se cuentan los momentos registrados.`}
@@ -780,10 +771,8 @@ export default async function Page({
         </nav>
       </StaffPageHead>
 
-      <div className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12">
-        <Lead d={d} />
-        <Tela f={f} />
-      </div>
+      <Lead d={d} />
+      <Tela f={f} />
 
       {attention.length > 0 ? (
         <FlagBlock title="Necesita atención esta semana">

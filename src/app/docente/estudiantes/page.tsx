@@ -1,7 +1,8 @@
 import { StaffPageHead } from "@/components/docente/parts";
 import { SectionFrame } from "@/components/docente/SectionFrame";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
-import { EmptyState, Eyebrow, Record, cn } from "@/components/ui";
+import { EmptyState, Eyebrow, cn } from "@/components/ui";
+import { ListRow } from "@/components/vivo/parts";
 import { Figure, Steps } from "@/components/viz";
 import { mySections } from "@/lib/academics/attendance";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
@@ -61,20 +62,14 @@ export default async function TutorStudentsPage() {
         {requests.length === 0 ? (
           <p className="m-0">Nadie ha pedido hablar.</p>
         ) : (
-          <ul className="m-0 flex list-none flex-col p-0">
+          <ul className="fp-v-rows">
             {requests.map((r) => (
-              <li
+              <ListRow
                 key={r.id}
-                className="grid grid-cols-1 gap-3 border-t border-line py-4 md:grid-cols-[1fr_auto] md:items-center lg:grid-cols-1"
-              >
-                <div className="flex flex-col gap-1">
-                  <span className="font-medium">
-                    {r.name} <span className="font-normal text-muted">· {r.section}</span>
-                  </span>
-                  <Record>Lo pidió el {formatDateTime(r.created_at)}</Record>
-                </div>
-                <MarkSeen requestId={r.id} name={r.name} />
-              </li>
+                name={r.name}
+                meta={`${r.section} · Lo pidió el ${formatDateTime(r.created_at)}`}
+                action={<MarkSeen requestId={r.id} name={r.name} />}
+              />
             ))}
           </ul>
         )}
@@ -97,22 +92,16 @@ export default async function TutorStudentsPage() {
             su cuenta.
           </EmptyState>
         ) : (
-          <ul className="m-0 grid list-none border-b border-line p-0 md:grid-cols-2 md:gap-x-8">
+          <ul className="fp-v-rows" data-cols="2">
             {students.map((s) => (
-              <li key={s.id} className="flex flex-col gap-3 border-t border-line py-4">
-                <div className="flex flex-col gap-1">
-                  <span className="font-medium">
-                    {s.name}{" "}
-                    <span className="font-normal text-muted">· {formatSection(s.section)}</span>
-                  </span>
-                  <Record>
-                    {s.lastIssued
-                      ? `Último código: ${formatDateTime(s.lastIssued)}`
-                      : "Aún sin código"}
-                  </Record>
-                </div>
-                <CodeIssuer studentId={s.id} name={s.name} />
-              </li>
+              <ListRow
+                key={s.id}
+                name={s.name}
+                meta={`${formatSection(s.section)} · ${
+                  s.lastIssued ? `Último código: ${formatDateTime(s.lastIssued)}` : "Aún sin código"
+                }`}
+                action={<CodeIssuer studentId={s.id} name={s.name} />}
+              />
             ))}
           </ul>
         )}

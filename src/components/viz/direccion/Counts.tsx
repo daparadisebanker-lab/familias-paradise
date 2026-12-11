@@ -52,38 +52,6 @@ export function UnitMarks({
   );
 }
 
-/**
- * A count on a shared scale: the pale track is the whole (`of`), the night fill the count
- * (`n`), both measured against `scale` (the school's students), so two bars on one screen
- * compare as numbers of people. 8 px high.
- */
-export function CountBar({
-  n,
-  of,
-  scale,
-  className,
-}: {
-  n: number;
-  of: number;
-  /** What the full width stands for (the students of the stages shown). */
-  scale: number;
-  className?: string;
-}) {
-  if (of <= 0 || scale <= 0) return null;
-  const w = (v: number) => `${((Math.min(v, scale) / scale) * 100).toFixed(2)}%`;
-  return (
-    <span aria-hidden="true" className={cn("relative block h-2", className)}>
-      <span className="absolute inset-y-0 left-0 rounded-mark bg-line" style={{ width: w(of) }} />
-      {n > 0 ? (
-        <span
-          className="absolute inset-y-0 left-0 min-w-[2px] rounded-mark bg-night"
-          style={{ width: w(n) }}
-        />
-      ) : null}
-    </span>
-  );
-}
-
 /** «99 de 150» as one unit: the count strong, «de N» lighter. `—` when there is no whole. */
 export function CountOf({
   n,

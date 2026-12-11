@@ -270,24 +270,41 @@ export function ListRow({
   name,
   meta,
   pill,
+  action,
   open = false,
 }: {
-  href: string;
+  /** Where the row opens; without it the row holds its own action instead (`action`). */
+  href?: string;
   name: string;
   meta?: ReactNode;
   pill?: ReactNode;
+  /** A control that opens the row's detail in place (a form), instead of a link. */
+  action?: ReactNode;
   open?: boolean;
 }) {
   return (
-    <li className="fp-v-row" data-open={open ? "" : undefined} data-list-row>
+    <li
+      className="fp-v-row"
+      data-open={open ? "" : undefined}
+      data-action={action ? "" : undefined}
+      data-list-row
+    >
       <Initials name={name} />
       <span className="flex min-w-0 flex-col">
-        <Link href={href} prefetch={false} aria-current={open ? "page" : undefined}>
-          {name}
-        </Link>
+        {href ? (
+          <Link href={href} prefetch={false} aria-current={open ? "page" : undefined}>
+            {name}
+          </Link>
+        ) : (
+          <span className="fp-v-row-name">{name}</span>
+        )}
         {meta ? <span className="fp-v-row-meta">{meta}</span> : null}
       </span>
-      {pill ?? <ArrowCircle className="size-8" />}
+      {action ? (
+        <div className="fp-v-row-action">{action}</div>
+      ) : (
+        (pill ?? (href ? <ArrowCircle className="size-8" /> : null))
+      )}
     </li>
   );
 }

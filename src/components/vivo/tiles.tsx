@@ -42,6 +42,8 @@ export function StatTile({
   unit,
   note,
   figure,
+  measure,
+  pending,
 }: {
   title: string;
   aside?: ReactNode;
@@ -51,9 +53,13 @@ export function StatTile({
   unit?: string;
   note?: ReactNode;
   figure?: ReactNode;
+  /** The measure's plain name (`data-measure`); its «n de N» is then `data-measure-value`. */
+  measure?: string;
+  /** The count does not exist yet: say when it will, instead of a number. */
+  pending?: ReactNode;
 }) {
   return (
-    <li className="fp-v-tile" data-stat-tile>
+    <li className="fp-v-tile" data-stat-tile data-measure={measure}>
       <h3 className="fp-v-tile-head">
         <span>{title}</span>
         {aside ? (
@@ -62,25 +68,38 @@ export function StatTile({
           </span>
         ) : null}
       </h3>
-      {figure ? (
+      {figure && !pending ? (
         <div className="fp-v-tile-figure" aria-hidden="true">
           {figure}
         </div>
       ) : null}
-      <p className="fp-v-tile-count">
-        <b>{done}</b>
-        {of !== undefined ? `de ${of}` : null}
-        {unit ? ` ${unit}` : null}
-      </p>
-      {note ? <p className="fp-v-tile-note">{note}</p> : null}
+      {pending ? (
+        <p className="fp-v-tile-note" data-pending>
+          {pending}
+        </p>
+      ) : (
+        <p className="fp-v-tile-count">
+          <span className="fp-v-tile-n" data-measure-value={measure ? "" : undefined}>
+            <b>{done}</b>
+            {of !== undefined ? ` de ${of}` : null}
+          </span>
+          {unit ? <span>{unit}</span> : null}
+        </p>
+      )}
+      {note && !pending ? <p className="fp-v-tile-note">{note}</p> : null}
     </li>
   );
 }
 
-/** A half ring of ticks: one per unit up to 40 (then grouped), the first n filled. */
+/** Up to this many units, the gauge draws one tick per unit (thinner as they grow). */
+export const GAUGE_MAX_TICKS = 160;
+
+/** A half ring of ticks: one per unit up to GAUGE_MAX_TICKS (then grouped), n filled. */
 export function Gauge({ done, of }: { done: number; of: number }) {
   const total = Math.max(of, 1);
-  const ticks = Math.min(total, 40);
+  const ticks = Math.min(total, GAUGE_MAX_TICKS);
+  // The arc at the ticks' middle is about 250 units long: leave a gap between ticks.
+  const width = Math.min(3, +((250 / ticks) * 0.55).toFixed(2));
   const on = Math.round((Math.min(done, total) / total) * ticks);
   const lines = Array.from({ length: ticks }, (_, j) => {
     const a = Math.PI + (Math.PI * (j + 0.5)) / ticks;
@@ -89,7 +108,12 @@ export function Gauge({ done, of }: { done: number; of: number }) {
     return { j, x1: c * 70, y1: s * 70, x2: c * 92, y2: s * 92 };
   });
   return (
-    <svg className="fp-v-gauge" viewBox="-100 -100 200 104" focusable="false">
+    <svg
+      className="fp-v-gauge"
+      viewBox="-100 -100 200 104"
+      focusable="false"
+      style={{ "--tick": width } as CSSProperties}
+    >
       {lines.map((l) => (
         <line
           key={l.j}
