@@ -1,8 +1,10 @@
 // The live demo (v2 §6): two views, Docente and Familia, each in its own browser context
 // and signed in through its own signed view link from /dev/en-vivo. The five steps of the
 // script, three times in a row, each visible on the other side within 1.5 s and without a
-// reload; nothing reaches the family before approval and delivery; «Reiniciar» brings back
-// the start. Then: both views in ONE browser keep their own sessions; and, on a second
+// reload, on the screen where the family now looks: the child's door on Inicio (attendance,
+// the Momento's arrival), then the child's world and Bienestar; Aprendizajes; Calendario;
+// and on the teacher's side Respuestas and «La semana». Nothing reaches the family before
+// approval and delivery; «Reiniciar» brings back the start. Then: both views in ONE browser keep their own sessions; and, on a second
 // server without FAMILIAS_DEMO, every /dev/en-vivo route is a 404 and the demo bar and the
 // view cookies do nothing.
 //
@@ -144,6 +146,9 @@ async function visibleWithin(page, fn, arg, since, what) {
   return ms;
 }
 
+/** The child's door on the family's Inicio (StageDoor, marked for the live layer). */
+const door = (page) => page.locator(`[data-doors] article[data-live-student="${studentId}"]`);
+
 /** One PNG: Docente at 1440 beside Familia at 390. */
 async function sideBySide(name) {
   if (!SHOTS) return;
@@ -176,8 +181,13 @@ await step("each view opens signed in as the right person, on the step's screen"
     await fam.evaluate(async () => (await fetch("/api/cambios?vista=familia")).status),
     200,
   );
+  // Step 1 sends the family to Inicio, where each child has a door into their world.
   const famHref = await bar(fam).locator("a", { hasText: "Ir al paso" }).getAttribute("href");
-  studentId = famHref.split("/")[2];
+  assert.equal(famHref, "/");
+  const doorHref = await fam
+    .locator("[data-doors] a.fp-door-link", { hasText: "Valentina" })
+    .getAttribute("href");
+  studentId = doorHref.split("/")[2];
   assert.match(studentId, /^[0-9a-f-]{36}$/);
 });
 
@@ -191,11 +201,11 @@ async function runScript(n) {
   const shots = n === 1;
   const famCursor = await cursor(fam, "familia");
 
-  await step(`run ${n} · 1 asistencia: Bienestar updates on the family side`, async () => {
+  await step(`run ${n} · 1 asistencia: the child's door and Bienestar update`, async () => {
     await goToStep(doc);
     await goToStep(fam);
-    assert.match(fam.url(), new RegExp(`/aprendizajes/${studentId}$`));
-    assert.doesNotMatch(await fam.locator("main").innerText(), /Llegó tarde una vez/);
+    assert.equal(new URL(fam.url()).pathname, "/");
+    assert.doesNotMatch(await door(fam).innerText(), /Llegó tarde hoy/);
     if (shots) await sideBySide("1-antes");
     await mark(doc);
     await mark(fam);
@@ -207,17 +217,28 @@ async function runScript(n) {
     const saved = Date.now();
     await visibleWithin(
       fam,
-      () => document.querySelector("main")?.innerText.includes("Llegó tarde una vez."),
-      null,
+      ([id, text]) => {
+        const d = document.querySelector(`[data-doors] article[data-live-student="${id}"]`);
+        return d?.innerText.includes(text) ?? false;
+      },
+      [studentId, "Llegó tarde hoy."],
       saved,
       "asistencia",
     );
-    latencies.push([n, "1 asistencia → Bienestar", Date.now() - saved, Date.now() - clicked]);
+    latencies.push([
+      n,
+      "1 asistencia → puerta en Inicio",
+      Date.now() - saved,
+      Date.now() - clicked,
+    ]);
     await fam
       .locator("[data-live-status], [data-live-refresh]", { hasText: "Recién actualizado" })
       .first()
       .waitFor();
-    await fam.locator("[data-live-flash]").first().waitFor({ timeout: 2000 });
+    // The highlight lands on this child's door, not on the others.
+    await fam
+      .locator(`[data-doors] article[data-live-student="${studentId}"][data-live-flash]`)
+      .waitFor({ timeout: 2000 });
     await eventually(async () => (await stepOf(fam)) === 2 && (await stepOf(doc)) === 2, {
       timeout: 3000,
       every: 100,
@@ -225,6 +246,9 @@ async function runScript(n) {
     });
     assert.ok(!(await unmarked(doc)) && !(await unmarked(fam)), "no reload");
     if (shots) await sideBySide("1-asistencia");
+    // Bienestar keeps the record of the month (a page load, after the timed part).
+    await fam.goto(`${BASE}/bienestar/${studentId}`);
+    assert.match(await fam.locator("main").innerText(), /Llegó tarde una vez\./);
   });
 
   await step(
@@ -274,14 +298,17 @@ async function runScript(n) {
       await bar(doc).getByRole("button", { name: "Adelantar al viernes 4:00 p. m." }).click();
       await visibleWithin(
         fam,
-        () => /Doce\sMomentos/i.test(document.querySelector("main")?.innerText ?? ""),
-        null,
+        (id) =>
+          !!document.querySelector(
+            `[data-doors] article[data-live-student="${id}"] [data-door-momento="nuevo"]`,
+          ),
+        studentId,
         clicked,
         "the Momento delivered",
       );
       latencies.push([
         n,
-        "2 adelantar + envío → Inicio",
+        "2 adelantar + envío → puerta en Inicio",
         Date.now() - clicked,
         Date.now() - clicked,
       ]);
@@ -300,6 +327,12 @@ async function runScript(n) {
         .waitFor({ state: "attached" });
       await eventually(async () => (await stepOf(fam)) === 3, { timeout: 3000, every: 100 });
       if (shots) await sideBySide("2-momento");
+      // Through the door into the child's world: the Momento leads it, one action to open.
+      await door(fam).locator("a.fp-door-link").click();
+      await fam.waitForURL((u) => u.pathname === `/espacios/${studentId}`);
+      await fam.locator('[data-world-root] [data-world-momento="nuevo"]').waitFor();
+      assert.ok(await fam.locator("[data-open-momento]").isVisible(), "«Ver el Momento»");
+      if (shots) await sideBySide("2-mundo");
     },
   );
 
@@ -363,6 +396,10 @@ async function runScript(n) {
 
 async function replyStep(n, windowId) {
   await step(`run ${n} · 5 respuesta: the family's reply lands in the tutor's inbox`, async () => {
+    // «La semana» before the reply: its Respuestas panel counts what waits.
+    await doc.goto(`${BASE}/docente`);
+    const weekPanel = doc.locator('[data-week-work] [data-job="respuestas"]');
+    const weekBefore = await weekPanel.innerText();
     await goToStep(doc);
     assert.match(doc.url(), /\/docente\/respuestas/);
     await mark(doc);
@@ -387,6 +424,10 @@ async function replyStep(n, windowId) {
     assert.ok(!(await unmarked(doc)), "no reload on the tutor side");
     await eventually(async () => (await stepOf(doc)) === 6, { timeout: 3000, every: 100 });
     if (n === 1) await sideBySide("5-respuesta");
+    await doc.goto(`${BASE}/docente`);
+    const weekAfter = await weekPanel.innerText();
+    assert.notEqual(weekAfter, weekBefore, "«La semana» counts the new reply");
+    assert.match(weekAfter, /sin leer/);
   });
 }
 
@@ -411,7 +452,9 @@ async function resetFromBar(n) {
     await fam.goto(`${BASE}/calendario`);
     assert.ok(!(await fam.locator("main").innerText()).includes(NOTICE(n)), "the notice is gone");
     await fam.goto(`${BASE}/`);
-    assert.doesNotMatch(await fam.locator("main").innerText(), /Doce\sMomentos/i);
+    const back = await door(fam).innerText();
+    assert.doesNotMatch(back, /Llegó tarde hoy/);
+    assert.equal(await door(fam).locator('[data-door-momento="nuevo"]').count(), 0);
     await doc.goto(`${BASE}/docente/respuestas`);
     assert.ok(!(await doc.locator("main").innerText()).includes(REPLY(n)), "the reply is gone");
     await bar(doc)

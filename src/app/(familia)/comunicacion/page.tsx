@@ -77,6 +77,8 @@ export default async function ComunicacionRoute({
       <SpaceSection
         id="hilo"
         title="Los Momentos y sus respuestas"
+        liveKinds="respuesta conversacion ventana_entregada"
+        liveStudent={child.id}
         lede={
           <p className="m-0">
             Del más reciente al primero del año. Solo ustedes y el colegio ven sus respuestas.
@@ -108,6 +110,7 @@ export default async function ComunicacionRoute({
       <SpaceSection
         id="avisos"
         title="Avisos del colegio"
+        liveKinds="evento"
         lede={<p className="m-0">Los que llegan a la sección de {name}, con quién los registró.</p>}
       >
         {ahead.length + before.length === 0 ? (

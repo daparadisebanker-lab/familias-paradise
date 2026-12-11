@@ -204,7 +204,7 @@ One animation: the shutters open over the photo. Nothing else moves except state
 No photo, no stage colour, no automatic draft. Headline in serif 60 px ("Esta semana le costó."). What happened, what the school did, what the tutor proposes, the link to the child's own goal. Primary action is a conversation with a person ("Hablar con su tutora esta semana"). It is written by the tutor, word for word.
 
 ### Staff screens
-Teachers capture on the phone in the night theme (used in a classroom, one hand, glanceable). Review and leadership screens are desktop on ground. Staff screens use the same type and tokens; they earn density with rows, never with cards.
+Teachers capture on the phone in a night room (used in a classroom, one hand, glanceable; §14 «Capture: a room with a door»). Review and leadership screens are desktop on ground. Staff screens use the same type and tokens; they earn density with rows, never with cards.
 
 ---
 
@@ -332,7 +332,7 @@ The wireframes for all modules are on page 1 of the design canvas (F01–F10, A0
 1. Decide who is speaking in each block and set the typeface accordingly.
 2. Find the one thing the family should understand and make it the largest element, usually in serif.
 3. Find the one action. Demote everything else to a link or remove it.
-4. Inside a page, use rows, not cards; replace borders with spacing and surface contrast. The one exception is a family's espacios on Inicio: they are panels with real area (§6, «Espacios y paneles»), not hairline rows.
+4. Inside a page, use rows, not cards; replace borders with spacing and surface contrast. The one exception is a family's espacios in a child's world: they are panels with real area (§6, «Espacios y paneles»), not hairline rows.
 5. Put the source and date on every fact in mono.
 6. Give the screen one inverted night block if, and only if, there is a natural hand-off to the family or to a person.
 7. Use the child's stage colour once, as a field or a tag.
@@ -516,7 +516,7 @@ Motion plays once, on entering, with `transform` and `opacity` only, and not at 
 
 ### In the family area (what is built)
 
-- **Inicio is the doors.** A greeting and one line that says what is new («Llegaron 2 de 3 Momentos…»), then one `StageDoor` per child, eldest first (`[data-doors]`): one child gets one wide door; two children two doors side by side from 768 px; three children a row of two and one across; two children in one stage get two doors of the same world, each with its own name and line. Each door carries the child's live line (the newest evidence, Paradise Ascend record or attendance, read as the guardian through `withActor` in `src/lib/family/doors.ts`, with its date and source in mono), this week's Momento in words (and «Ver el Momento de [nombre]» when there is one), and the stage's lead figure. Under the doors stay host: pending links, «Para la cena» (the week's questions, night block), the next Momento's date with «Ver el calendario de la familia», the school's activities by stage, and the footer. Inicio has no child switch.
+- **Inicio is the doors.** A greeting and one line that says what is new («Llegaron 2 de 3 Momentos…»), then one `StageDoor` per child, eldest first (`[data-doors]`): one child gets one wide door; two children two doors side by side from 768 px; three children a row of two and one across; two children in one stage get two doors of the same world, each with its own name and line. Each door carries the child's live line (today's late arrival or absence first, the day it happens; else the newest evidence or Paradise Ascend record; else the newest attendance; read as the guardian through `withActor` in `src/lib/family/doors.ts`, with its date and source in mono), this week's Momento in words (and «Ver el Momento de [nombre]» when there is one), and the stage's lead figure. Under the doors stay host: pending links, «Para la cena» (the week's questions, night block), the next Momento's date with «Ver el calendario de la familia», the school's activities by stage, and the footer. Inicio has no child switch.
 - **Each child's world** is `/espacios/[id]`: the route's layout (`WorldLayout` → `ChildWorldShell`) guards the child, puts the host bar (wordmark to Inicio, year · section) outside the world, and opens one `StageScope variant="familia"` for everything below it. The world page shows the threshold (the door's other side: name, section, logo, «Volver a Inicio»), this week's Momento in the stage's own form (Early Years: a big jade panel with «En su voz» and «Para la casa»; Global Primary: a red module with «Su frase» and «Para la cena»; Global Secondary: a sheet with the student's own words in quotes, the tutor's line and the question under a yellow hairline), the eight spaces as that stage's panels, and the year (the hilo strip, the next Momento, the section's next dates).
 - **Every page of one child** (Bienestar, Aprendizajes, Mapa Personal, Futuro, Paradise Ascend, Resumen del bimestre, the hilo) has the same layout with its place, so its skeleton is inside the world and the band leads back to the world. A page of one child never brings its own stage frame or second spaces nav (a unit test reads the routes: `tests/family/worlds-routes.test.ts`).
 - **The student** (Global Secondary only) lives in the Global Secondary world: the host bar with «Estudiante», the night field with the five places as tiles with their icons (Esta semana, Mi hilo, Mi Mapa, Aprendizajes, Ascend), and each page on the reading sheet.
@@ -571,7 +571,7 @@ The teacher portal is where the school's work becomes what a family receives. It
 
 ### Capture: a room with a door
 
-Capture is night, phone first, one hand. It is a contained mode, never a page-wide skin: one night room (`data-capture-room`) under the host bar and the navigation, which never change colour. On a phone the room runs edge to edge between them; from 600 px it is a 640 px column on the host ground. Its threshold carries the section and the day, and «Salir de la captura» leads back to the week. The door in is the home's capture panel or the navigation.
+Capture is night, phone first, one hand. It is a contained mode, never a page-wide skin: one night room (`data-capture-room`) under the host bar and the navigation, which never change colour. The live demo's «Recién actualizado» line sits above the room on the host's ground, in the host's ink (AA), never inside the night. On a phone the room runs edge to edge between them; from 600 px it is a 640 px column on the host ground. Its threshold carries the section and the day, and «Salir de la captura» leads back to the week. The door in is the home's capture panel or the navigation.
 
 ### Navigation
 

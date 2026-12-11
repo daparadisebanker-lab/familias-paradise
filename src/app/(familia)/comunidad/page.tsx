@@ -60,6 +60,7 @@ export default async function ComunidadRoute({
       <SpaceSection
         id="fechas"
         title="Próximas fechas"
+        liveKinds="evento"
         lede={<p className="m-0">Avisos de la sección y del colegio, con quién los registró.</p>}
       >
         <Agenda

@@ -2,7 +2,19 @@ import { WorldSpacePanel, WorldSpacePanelSkeleton } from "@/components/espacios"
 import type { Actor } from "@/lib/db";
 import type { Stage } from "@/lib/domain/enums";
 import { loadSpacePanels } from "@/lib/family/spaces";
-import { SPACE_KEYS } from "@/lib/family/spaces/types";
+import { SPACE_KEYS, type SpaceKey } from "@/lib/family/spaces/types";
+
+/**
+ * The change kinds the live demo (v2 §6) marks on each space's panel: the records each
+ * panel's sentence is read from. Spaces with no live record carry none.
+ */
+const SPACE_LIVE: Partial<Record<SpaceKey, string>> = {
+  bienestar: "asistencia",
+  aprendizajes: "evidencia resultado",
+  futuro: "ascend",
+  comunicacion: "respuesta conversacion",
+  comunidad: "evento",
+};
 
 /**
  * The world's second surface, in its own rhythm: Early Years' full jade on the wide first
@@ -38,7 +50,7 @@ export async function WorldPanels({
   return (
     <ul className="fp-spaces-grid" aria-label={`Espacios de ${child.firstName}`}>
       {panels.map((p, i) => (
-        <li key={p.key}>
+        <li key={p.key} data-live-kinds={SPACE_LIVE[p.key]} data-live-student={child.id}>
           <WorldSpacePanel
             panel={p}
             stage={child.stage}

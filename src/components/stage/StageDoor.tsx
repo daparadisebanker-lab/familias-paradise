@@ -102,6 +102,10 @@ export function StageDoor(props: StageDoorProps) {
       stage={stage}
       variant="puerta"
       aria-labelledby={headingId}
+      // The live demo (v2 §6) marks the door when this child's attendance, evidence or
+      // Momento changes: the door says all three.
+      data-live-kinds="asistencia evidencia resultado ascend ventana_entregada ventana_retirada"
+      data-live-student={childId}
       className={cn("@container flex min-w-0 flex-col", className)}
     >
       {body}

@@ -119,14 +119,17 @@ const ATTENDANCE_WORD: Record<string, string> = {
 };
 
 /**
- * The door's live line: the newest thing the school recorded about the child's work (an
- * evidence, or in Global Secondary a Paradise Ascend record), else the newest attendance.
- * Never invented: no row, no line. Pure.
+ * The door's live line: today's attendance when it is not a plain «presente» (a late arrival
+ * or an absence is what a family needs to see first, the day it happens), else the newest
+ * thing the school recorded about the child's work (an evidence, or in Global Secondary a
+ * Paradise Ascend record), else the newest attendance. Never invented: no row, no line. Pure.
  */
 export function doorLine(facts: DoorFacts | undefined, today: string): DoorLine | null {
   if (!facts) return null;
   const ev = facts.evidence;
   const as = facts.ascend;
+  const a = facts.lastAttendance;
+  if (a && a.day === today && a.status !== "presente") return attendanceLine(a, today);
   if (as && (!ev || as.on >= ev.on)) {
     return {
       text: sentence(as.note),
@@ -143,16 +146,15 @@ export function doorLine(facts: DoorFacts | undefined, today: string): DoorLine 
       source: `Evidencia · ${ev.subject} · ${formatShortDate(ev.on)}`,
     };
   }
-  const a = facts.lastAttendance;
-  if (a) {
-    const when =
-      a.day === today ? "hoy" : `el ${formatShortDate(a.day).toLocaleLowerCase("es-PE")}`;
-    return {
-      text: `${ATTENDANCE_WORD[a.status] ?? "Registro de asistencia"} ${when}.`,
-      source: `Asistencia · ${formatShortDate(a.day)}`,
-    };
-  }
-  return null;
+  return a ? attendanceLine(a, today) : null;
+}
+
+function attendanceLine(a: { day: string; status: string }, today: string): DoorLine {
+  const when = a.day === today ? "hoy" : `el ${formatShortDate(a.day).toLocaleLowerCase("es-PE")}`;
+  return {
+    text: `${ATTENDANCE_WORD[a.status] ?? "Registro de asistencia"} ${when}.`,
+    source: `Asistencia · ${formatShortDate(a.day)}`,
+  };
 }
 
 /** «Lo presentó…» → «lo presentó…», a full stop at the end. */

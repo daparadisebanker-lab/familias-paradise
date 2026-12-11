@@ -14,6 +14,22 @@ import Link from "next/link";
 
 export const metadata = { title: "La semana" };
 
+/**
+ * The change kinds the live demo (v2 §6) marks on each job's panel: the records its live
+ * line is read from. Keys are week-plan.ts `WeekItem.key`.
+ */
+const JOB_LIVE: Record<string, string> = {
+  asistencia: "asistencia",
+  captura: "ventana_estado",
+  controles: "ventana_estado",
+  revision: "ventana_estado ventana_aprobada ventana_entregada",
+  respuestas: "respuesta conversacion",
+  aprendizajes: "evidencia resultado",
+  avisos: "evento",
+  telar: "ventana_entregada",
+  ascend: "ascend",
+};
+
 const MAIN = cn("flex flex-col gap-8 pt-8 pb-16 lg:pt-12", STAFF_GUTTER);
 
 /**
@@ -63,6 +79,7 @@ export default async function TeacherHome({
         />
         <Link
           href={replies.href}
+          data-live-kinds="respuesta conversacion"
           className="flex min-h-[160px] max-w-[560px] flex-col gap-3 rounded-sm bg-paper p-6 text-night no-underline transition-state hover:bg-line"
         >
           <span className="flex items-start justify-between gap-4">
@@ -128,6 +145,7 @@ export default async function TeacherHome({
               <JobPanel
                 key={it.key}
                 dataKey={it.key}
+                liveKinds={JOB_LIVE[it.key]}
                 stage={section.stage}
                 icon={it.icon}
                 title={it.title}

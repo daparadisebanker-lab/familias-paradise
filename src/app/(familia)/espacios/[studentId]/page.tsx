@@ -112,6 +112,9 @@ function OpenMomento({ view }: { view: ChildWorldView }) {
   );
 }
 
+/** What marks the Momento block in the live demo (v2 §6): it arrives, or it is answered. */
+const MOMENTO_LIVE = "ventana_entregada ventana_retirada respuesta";
+
 /**
  * This week's Momento, in the world's own way of telling it (the gallery's three shapes,
  * with real rows). Early Years: the moment large on full jade, the child's voice and the
@@ -132,6 +135,8 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
     return (
       <section
         aria-label="Momento de la semana"
+        data-live-kinds={MOMENTO_LIVE}
+        data-live-student={child.student.id}
         className="fp-panel fp-enter flex flex-col gap-4 p-(--world-pad)"
         style={enterIndex(1)}
       >
@@ -149,6 +154,8 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
     return (
       <section
         aria-label="Momento de la semana"
+        data-live-kinds={MOMENTO_LIVE}
+        data-live-student={child.student.id}
         className="grid grid-cols-1 gap-(--world-gap) tablet:grid-cols-[3fr_2fr]"
       >
         <div
@@ -196,6 +203,8 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
     return (
       <section
         aria-label="Momento de la semana"
+        data-live-kinds={MOMENTO_LIVE}
+        data-live-student={child.student.id}
         className="grid grid-cols-1 gap-(--world-gap) tablet:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]"
       >
         <div
@@ -238,6 +247,8 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
   return (
     <section
       aria-label="Momento de la semana"
+      data-live-kinds={MOMENTO_LIVE}
+      data-live-student={child.student.id}
       className="grid grid-cols-1 gap-(--world-gap) lg:grid-cols-[2fr_1fr]"
     >
       <div
@@ -302,6 +313,8 @@ function YearAndCalendar({ view, now }: { view: ChildWorldView; now: Date }) {
       className="fp-enter grid grid-cols-1 gap-8 rounded-sm p-6 tablet:grid-cols-2 lg:gap-12 lg:p-8"
       style={enterIndex(10)}
       data-world-year
+      data-live-kinds="evento ventana_entregada"
+      data-live-student={student.id}
     >
       <h2 id="ano" className="sr-only">
         El año y el calendario de {name}

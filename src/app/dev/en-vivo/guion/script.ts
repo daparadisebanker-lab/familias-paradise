@@ -25,7 +25,7 @@ export const MINUTES: Minute[] = [
     title: "Apertura",
     click: "Nada todavía. Las dos barras dicen «Paso 1 de 5».",
     docente: "Asistencia de hoy, 4.º B.",
-    familia: "Inicio de la familia de Valentina.",
+    familia: "Inicio de la familia de Valentina: una puerta por cada hijo.",
     direccion:
       "Van a ver una semana de una tutoría en siete minutos, con datos ficticios, en las dos pantallas a la vez.",
     docentes:
@@ -36,7 +36,8 @@ export const MINUTES: Minute[] = [
     title: "Paso 1 · Asistencia",
     click: "Docente: «Tarde» en Valentina, luego «Guardar asistencia de hoy».",
     docente: "Asistencia guardada.",
-    familia: "Aprendizajes, Bienestar: «Llegó tarde una vez.» y «Recién actualizado».",
+    familia:
+      "Inicio: la puerta de Valentina dice «Llegó tarde hoy.» y «Recién actualizado». En Bienestar: «Llegó tarde una vez.»",
     direccion: "Cada familia ve el mismo registro el mismo día, sin que nadie le escriba aparte.",
     docentes: "Es el registro de asistencia de siempre; la familia lo ve sin un mensaje más.",
   },
@@ -47,7 +48,7 @@ export const MINUTES: Minute[] = [
       "Docente: Captura, «Dictar por escrito · solo demo», «Usar este dictado», «Guardar el momento». Revisión: «Aprobar este Momento». Barra: «Adelantar al viernes 4:00 p. m.».",
     docente: "El borrador con sus controles, «Lista», luego «Aprobado».",
     familia:
-      "Nada cambia hasta la aprobación y el envío. Después del viernes 4:00 p. m., el Momento de la semana 13.",
+      "Nada cambia hasta la aprobación y el envío. Después del viernes 4:00 p. m., la puerta de Valentina dice que el Momento llegó; al entrar, su mundo lo muestra con «Ver el Momento».",
     direccion:
       "Nada llega a una familia sin que su tutora lo lea y lo apruebe; el envío sale a la misma hora para todas.",
     docentes:
@@ -59,7 +60,8 @@ export const MINUTES: Minute[] = [
     click:
       "Docente: Aprendizajes, Matemática, «Abrir», una evidencia y su desempeño, «Registrar evidencia».",
     docente: "«Evidencia registrada. La familia ya la ve.»",
-    familia: "Aprendizajes muestra la evidencia, con la fecha y quién la observó.",
+    familia:
+      "Aprendizajes, en el mundo de Valentina, muestra la evidencia con la fecha y quién la observó.",
     direccion:
       "La familia ve qué se trabaja y quién lo observó, sin promedios ni comparaciones con otros estudiantes.",
     docentes: "Una línea cuando lo observa; no hay un informe aparte que escribir.",
@@ -77,8 +79,9 @@ export const MINUTES: Minute[] = [
     time: "5:15–6:15",
     title: "Paso 5 · Respuesta",
     click:
-      "Familia: en el Momento, «Prefiero escribir», la respuesta, «Revisar antes de enviar», «Enviar a…».",
-    docente: "Respuestas: la respuesta, «Por leer», con el plazo para leerla.",
+      "Familia: en la puerta de Valentina, «Ver el Momento»; luego «Prefiero escribir», la respuesta, «Revisar antes de enviar», «Enviar a…».",
+    docente:
+      "Respuestas: la respuesta, «Por leer», con el plazo para leerla. En «La semana», el panel de Respuestas la cuenta.",
     familia: "«Recibido.»",
     direccion: "La conversación vuelve a la tutoría, con un plazo, y no a un chat personal.",
     docentes: "Las respuestas llegan a una bandeja con un plazo claro, no a su teléfono personal.",

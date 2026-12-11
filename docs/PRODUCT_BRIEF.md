@@ -17,7 +17,7 @@ One shared core, eight views.
 **Views about the child:** Bienestar · Aprendizajes · Mapa Personal · Futuro (Paradise Ascend).
 **Views for the family:** Comunicación · Resumen del bimestre · Ruta de familias · Comunidad.
 
-Families call the eight views **espacios**, never «herramientas». On Inicio they are eight panels for the child chosen (one live sentence each, from the school's records, with its date and source), and each opens its own page; the design rules are in `docs/DESIGN_GUIDE.md`, «Espacios y paneles».
+Families call the eight views **espacios**, never «herramientas». Inicio opens one door per child; inside each child's world (`/espacios/[id]`) they are eight panels (one live sentence each, from the school's records, with its date and source), and each opens its own page; the design rules are in `docs/DESIGN_GUIDE.md`, «Espacios y paneles».
 
 **What feeds it:** teachers (30 seconds of voice per student per week), the official record (SIEWEB), students (their goals and their words), families (their replies).
 

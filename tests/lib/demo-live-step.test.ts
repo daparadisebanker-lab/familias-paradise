@@ -34,7 +34,8 @@ describe("the live demo's students", () => {
 describe("liveStep", () => {
   it("walks the five steps in order, then says the script is complete", () => {
     expect(liveStep(base, valentina)).toMatchObject({ n: 1, title: "Asistencia" });
-    expect(liveStep(base, valentina).familia).toBe(`/aprendizajes/${valentina.id}`);
+    // Attendance shows first on the child's door on Inicio (and in Bienestar).
+    expect(liveStep(base, valentina).familia).toBe("/");
     const s2 = { ...base, asistencia: true };
     expect(liveStep(s2, valentina)).toMatchObject({ n: 2, title: "Momento" });
     expect(liveStep(s2, valentina).docente).toMatch(/^\/docente\/captura\?seccion=.*&estudiante=/);
@@ -45,7 +46,10 @@ describe("liveStep", () => {
       /Adelantar al viernes 4:00 p\. m\./,
     );
     const s3 = { ...s2, windowStatus: "entregado" };
-    expect(liveStep(s3, valentina).n).toBe(3);
+    expect(liveStep(s3, valentina)).toMatchObject({
+      n: 3,
+      familia: `/aprendizajes/${valentina.id}`,
+    });
     expect(liveStep({ ...s3, aprendizaje: true }, valentina)).toMatchObject({
       n: 4,
       familia: "/calendario",

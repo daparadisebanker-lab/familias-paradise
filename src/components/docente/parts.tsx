@@ -153,6 +153,7 @@ export function JobPanel({
   index = 0,
   headingLevel = 3,
   dataKey,
+  liveKinds,
 }: {
   stage: Stage;
   icon: StageIconName;
@@ -165,6 +166,8 @@ export function JobPanel({
   index?: number;
   headingLevel?: 2 | 3;
   dataKey?: string;
+  /** The change kinds the live demo marks on this panel (`data-live-kinds`, v2 §6). */
+  liveKinds?: string;
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   const size = stage === "early_years" ? (lead ? 48 : 32) : stage === "global_primary" ? 24 : 24;
@@ -173,6 +176,7 @@ export function JobPanel({
       className="fp-job"
       data-lead={lead ? "" : undefined}
       data-job={dataKey}
+      data-live-kinds={liveKinds}
       style={{ "--i": index } as CSSProperties}
     >
       <div className="flex items-start justify-between gap-4">

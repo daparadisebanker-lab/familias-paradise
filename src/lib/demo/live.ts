@@ -143,9 +143,9 @@ export function liveStep(state: LiveState, student: LiveStudent): LiveStep {
     return {
       n: 1,
       title: "Asistencia",
-      prompt: `Docente: marque la asistencia de hoy. Familia: Bienestar muestra el día de ${name}.`,
+      prompt: `Docente: marque la asistencia de hoy. Familia: la puerta de ${name} en Inicio dice cómo llegó hoy, y Bienestar lo guarda.`,
       docente: `/docente/asistencia?seccion=${student.sectionId}`,
-      familia: learning,
+      familia: "/",
     };
   }
   const status = state.windowStatus ?? "sin_momento";
@@ -172,7 +172,7 @@ export function liveStep(state: LiveState, student: LiveStudent): LiveStep {
       return {
         n: 2,
         title: "Momento",
-        prompt: "Aprobado. Pulse «Adelantar al viernes 4:00 p. m.»: el envío real lo entrega.",
+        prompt: `Aprobado. Pulse «Adelantar al viernes 4:00 p. m.»: el envío real lo entrega y la puerta de ${name} dice que llegó.`,
         docente: "/docente/revision",
         familia: "/",
       };
@@ -180,7 +180,7 @@ export function liveStep(state: LiveState, student: LiveStudent): LiveStep {
     return {
       n: 2,
       title: "Momento",
-      prompt: `Docente: capture un momento de ${name} (Dictar por escrito · solo demo).`,
+      prompt: `Docente: capture un momento de ${name} (Dictar por escrito · solo demo). Familia: la puerta de ${name} dice cuándo llega.`,
       docente: `/docente/captura?seccion=${student.sectionId}&estudiante=${student.id}`,
       familia: "/",
     };
@@ -189,7 +189,7 @@ export function liveStep(state: LiveState, student: LiveStudent): LiveStep {
     return {
       n: 3,
       title: "Aprendizajes",
-      prompt: `Docente: registre una evidencia de ${name} en un curso. Familia: Aprendizajes.`,
+      prompt: `Docente: registre una evidencia de ${name} en un curso. Familia: Aprendizajes, en el mundo de ${name}.`,
       docente: `/docente/aprendizajes?seccion=${student.sectionId}&estudiante=${student.id}`,
       familia: learning,
     };
@@ -207,7 +207,7 @@ export function liveStep(state: LiveState, student: LiveStudent): LiveStep {
     return {
       n: 5,
       title: "Respuesta",
-      prompt: `Familia: responda al Momento de ${name}. Llega a Respuestas de su tutoría.`,
+      prompt: `Familia: «Ver el Momento» en la puerta de ${name}, y responda. Llega a Respuestas de su tutoría y a «La semana».`,
       docente: "/docente/respuestas",
       familia: "/",
     };
@@ -268,7 +268,7 @@ export async function viewLinkFor(
 ): Promise<string> {
   const token = await signViewLink(
     view === "docente"
-      ? { view, kind: "staff", sub: student.tutor.id, next: next ?? "/docente/panel" }
+      ? { view, kind: "staff", sub: student.tutor.id, next: next ?? "/docente" }
       : { view, kind: "guardian", sub: student.guardian.id, next: next ?? "/" },
   );
   return `/dev/en-vivo/abrir?t=${token}`;

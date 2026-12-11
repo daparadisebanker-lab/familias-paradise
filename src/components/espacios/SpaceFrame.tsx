@@ -165,12 +165,18 @@ export function SpaceSection({
   title,
   lede,
   icon,
+  liveKinds,
+  liveStudent,
   children,
   className,
 }: {
   id: string;
   title: string;
   lede?: ReactNode;
+  /** The change kinds the live demo marks on this section (`data-live-kinds`, v2 §6). */
+  liveKinds?: string;
+  /** With `liveKinds`: only this child's changes mark it. */
+  liveStudent?: string;
   /**
    * Inside a child's world: the stage icon of what the section holds, in the child's
    * inflection; the heading takes the world's voice and the rule the world's line.
@@ -182,6 +188,8 @@ export function SpaceSection({
   return (
     <section
       aria-labelledby={id}
+      data-live-kinds={liveKinds}
+      data-live-student={liveKinds ? liveStudent : undefined}
       className={
         "grid grid-cols-1 gap-6 border-t pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:pt-12" +
         (icon ? " border-(--world-rule)" : " border-line") +

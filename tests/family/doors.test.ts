@@ -75,6 +75,31 @@ describe("door lines (pure)", () => {
     });
   });
 
+  it("today's late arrival or absence comes before the work; a plain «presente» does not", () => {
+    const work = {
+      ...EMPTY,
+      evidence: { what: "Midió el patio", subject: "Ciencia", on: "2027-05-20", statement: null },
+    };
+    expect(
+      doorLine(
+        { ...work, lastAttendance: { day: "2027-05-27", status: "tardanza" } },
+        "2027-05-27",
+      ),
+    ).toEqual({
+      text: "Llegó tarde hoy.",
+      source: `Asistencia · ${formatShortDate("2027-05-27")}`,
+    });
+    expect(
+      doorLine({ ...work, lastAttendance: { day: "2027-05-27", status: "presente" } }, "2027-05-27")
+        ?.text,
+    ).toBe("Nueva evidencia en Ciencia: midió el patio.");
+    // Yesterday's lateness is not news on the door: the work leads again.
+    expect(
+      doorLine({ ...work, lastAttendance: { day: "2027-05-26", status: "falta" } }, "2027-05-27")
+        ?.text,
+    ).toBe("Nueva evidencia en Ciencia: midió el patio.");
+  });
+
   it("falls back to attendance, and says nothing when there is no row", () => {
     expect(
       doorLine(

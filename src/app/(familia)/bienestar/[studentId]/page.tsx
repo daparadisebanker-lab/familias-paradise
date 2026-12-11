@@ -72,6 +72,8 @@ export default async function BienestarRoute({
       <SpaceSection
         id="asistencia"
         icon={{ name: "asistencia", stage: child.stage }}
+        liveKinds="asistencia"
+        liveStudent={child.id}
         title="Asistencia"
         lede={
           <p className="m-0">
