@@ -13,6 +13,7 @@ import {
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { STAGE_ATTR } from "@/lib/domain/enums";
 import { capitalise, tutorRoleLine } from "@/lib/family/addressing";
+import { loadFamilyYear } from "@/lib/family/figures";
 import { loadWindow, loadWindowNote } from "@/lib/family/queries";
 import { formatArrival } from "@/lib/family/week";
 import { formatWeekLabel } from "@/lib/format";
@@ -46,9 +47,13 @@ export default async function WindowPage({
     const opened =
       !view.isLatest ||
       wasOpenedThisSession((await cookies()).get(OPENED_WINDOWS_COOKIE)?.value, view.id);
+    // Where this week sits in the year (not on a hard week: that page keeps to the week).
+    const year =
+      view.variant === "dificil" ? null : await loadFamilyYear(actor, view.student.id, now);
     return (
       <WindowScreen
         view={view}
+        year={year}
         now={now}
         initiallyOpen={opened}
         requestFailed={(await searchParams).pedido === "error"}
