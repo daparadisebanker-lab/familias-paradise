@@ -1,12 +1,12 @@
 /**
  * Pure arithmetic for the leadership insights (spec §14). No targets, no judgement and no
- * rates: the school asked to read whole numbers ("88 de 153 familias"), so a measure is a
+ * rates: the school asked to read whole numbers ("99 de 150 familias"), so a measure is a
  * count and the whole it is counted out of, and these functions say when there is no whole.
  */
 export interface Share {
-  /** How many were counted ("88"). */
+  /** How many were counted ("99"). */
   n: number;
-  /** Out of how many ("135"): zero when there was nothing to count. */
+  /** Out of how many ("150"): zero when there was nothing to count. */
   of: number;
 }
 
@@ -14,7 +14,7 @@ export function share(n: number, of: number): Share {
   return { n, of };
 }
 
-/** "88 de 135", or "—" when there is no whole to count out of (no data, not zero). */
+/** "99 de 150", or "—" when there is no whole to count out of (no data, not zero). */
 export function formatShare(s: Share): string {
   return s.of > 0 ? `${s.n} de ${s.of}` : "—";
 }

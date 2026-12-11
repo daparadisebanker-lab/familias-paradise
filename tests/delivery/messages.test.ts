@@ -114,10 +114,11 @@ const SAMPLE: Record<string, string> = {
   minutes: "10",
   section: "4.º B",
   week: "Sem 12 · 17–21 may",
-  coverage: "18 de 20",
-  opened: "14 de 18",
-  replied: "6 de 18",
-  equity: "2",
+  // The Monday e-mail for week 12 of the seed (revision 3), as tests/insights sends it.
+  coverage: "150 de 168",
+  opened: "99 de 150",
+  replied: "6 de 150",
+  equity: "1",
 };
 const only = (t: TemplateName) =>
   Object.fromEntries(TEMPLATES[t].map((k) => [k, SAMPLE[k]!])) as Record<string, string>;

@@ -5,7 +5,7 @@ import { cn } from "@/components/ui/cn";
 /**
  * Whole numbers for leadership (the owner's request, 11 Dec 2026: «números reales para que
  * entendamos qué queremos decir»). A measure is always a count and the whole it is counted
- * out of, read as one unit («88 de 135»), with a small mark that draws the same two numbers.
+ * out of, read as one unit («99 de 150»), with a small mark that draws the same two numbers.
  * Never a percentage, never a rank. The marks are decoration for sighted readers: the text
  * beside them is their equivalent. Server components, tokens only.
  */
@@ -84,7 +84,7 @@ export function CountBar({
   );
 }
 
-/** «88 de 135» as one unit: the count strong, «de N» lighter. `—` when there is no whole. */
+/** «99 de 150» as one unit: the count strong, «de N» lighter. `—` when there is no whole. */
 export function CountOf({
   n,
   of,

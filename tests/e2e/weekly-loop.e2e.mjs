@@ -557,7 +557,7 @@ await step("leadership counts move after delivery and replies, and show no conte
   const coverage = await figure(p, "Estudiantes que recibieron su ventana");
   assert.match(coverage ?? "", /^\d+ de \d+$/);
   assert.ok(Number(coverage.split(" ")[0]) > 0);
-  // Whole numbers with their whole («6 de 135»), never a percentage.
+  // Whole numbers with their whole («6 de 150»), never a percentage.
   const replied = await figure(p, "Ventanas con respuesta de la familia");
   assert.match(replied ?? "", /^\d+ de \d+$/);
   assert.ok(Number(replied.split(" ")[0]) >= 1);

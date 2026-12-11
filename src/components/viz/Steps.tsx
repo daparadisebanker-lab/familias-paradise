@@ -17,8 +17,8 @@ export interface Step {
   /** Count mode: how many records reached this step. */
   n?: number;
   /**
-   * Count mode: the whole this step is counted out of, written beside the count as «88 de
-   * 135» (the bar keeps the figure's own scale, `of` of the path). Never a percentage.
+   * Count mode: the whole this step is counted out of, written beside the count as «99 de
+   * 150» (the bar keeps the figure's own scale, `of` of the path). Never a percentage.
    */
   of?: number;
   /** State mode: done, where the person is now, or still to come. */

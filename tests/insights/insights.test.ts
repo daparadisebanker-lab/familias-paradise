@@ -231,3 +231,41 @@ describe("E12-04 · weekly report by e-mail", () => {
     expect(count.n).toBe(2);
   });
 });
+
+describe("E12-04 · the Monday e-mail reads the same numbers as /direccion", () => {
+  // Seed revision 3 (168 students in 10 sections, 4.º A included). On Monday 24 May the last
+  // Friday that passed is week 12's, so the e-mail covers week 12 as the dashboard does.
+  const monday = new Date("2027-05-24T07:00:00-05:00");
+
+  it("week 12, whole numbers with their whole, per recipient's stages", async () => {
+    db.clock.set(monday);
+    await sendLeadershipReport({ clock: db.clock, messenger: getMessenger() });
+    const rows = await db.system((tx) =>
+      tx.query<{ to_address: string; payload: Record<string, string> }>(
+        `select to_address, payload from public.outbox
+          where template = 'informe_direccion' and payload->>'url' like '%semana=12'
+          order by to_address`,
+      ),
+    );
+    const [rosa, teresa] = rows.map((r) => r.payload);
+    expect(teresa).toMatchObject({
+      coverage: "150 de 168",
+      opened: "99 de 150",
+      replied: "6 de 150",
+      equity: "1",
+    });
+    expect(rosa).toMatchObject({
+      coverage: "109 de 120",
+      opened: "73 de 109",
+      replied: "3 de 109",
+      equity: "1",
+    });
+    // The same figures the dashboard shows for that week, at the same moment.
+    const d = (await loadDashboard(leader("teresa"), monday, 12))!;
+    expect([d.coverage, d.openedBeforeMonday, d.replied].map(formatShare)).toEqual([
+      teresa!.coverage,
+      teresa!.opened,
+      teresa!.replied,
+    ]);
+  });
+});

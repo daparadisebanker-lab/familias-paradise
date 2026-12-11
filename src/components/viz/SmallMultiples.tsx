@@ -21,7 +21,7 @@ export interface Series {
   values: WeekCount[];
   /**
    * Optional whole per week (enrolled, or the windows delivered): drawn as a pale column
-   * behind each bar, and written beside the shown week's count («88 de 135»).
+   * behind each bar, and written beside the shown week's count («99 de 150»).
    */
   of?: WeekCount[];
 }

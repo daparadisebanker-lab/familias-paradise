@@ -110,7 +110,7 @@ function mondayAfter(week: { starts_on: string }): string {
   return formatLongDate(limaInstant(addDays(week.starts_on, 7), 12));
 }
 
-/** One measure of the opening: «88 de 135», its bar on the school's scale, what it counts. */
+/** One measure of the opening: «99 de 150», its bar on the school's scale, what it counts. */
 function LeadMeasure({
   measure,
   n,

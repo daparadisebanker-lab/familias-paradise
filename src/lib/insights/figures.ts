@@ -190,7 +190,7 @@ export function trendSeries(
 
 /**
  * El recorrido de la semana: from the moment captured to the family's reply, as counts of
- * the week shown, each written with the whole it comes from («88 de 135»): moments out of
+ * the week shown, each written with the whole it comes from («99 de 150»): moments out of
  * the students, drafts and approvals out of the moments, deliveries out of the students,
  * openings and replies out of the windows delivered. Before the Friday send the last three
  * steps are still to come and say so.
