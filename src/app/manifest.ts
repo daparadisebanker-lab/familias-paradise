@@ -11,8 +11,10 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#F1ECE0",
     theme_color: "#F1ECE0",
-    // A closed window in night with the cream cross: neutral, never a stage colour (a family
-    // with children in two stages sees one icon). PNGs rendered from the SVGs.
+    // The «Familias Paradise» wordmark, stacked, cream on night: neutral, never a stage colour
+    // (a family with children in two stages sees one icon). The SVGs come from
+    // scripts/brand/wordmark.py, the PNGs from scripts/brand/icons.mjs; the maskable icon
+    // keeps the whole wordmark inside the central safe circle (radius 40 %).
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

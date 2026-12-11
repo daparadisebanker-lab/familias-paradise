@@ -88,6 +88,18 @@ In Next.js use `next/font/google` with `display: 'swap'` and expose the three fa
 - Touch targets at least 44 px high. Primary action 56 px. Secondary 48 px.
 - Lines: 1 px `--line`, only as dividers above a row. Never a full box.
 
+### Wordmark
+
+«Familias Paradise» is the product's name set as a logo. It replaces the typed «Paradise» in every top bar. The doors (`/entrar`, `/e/[token]`, the 404) keep the school's imagotype (DESIGN_DECISIONS 15).
+
+- **Typeface: Montserrat, as in the logotype.** The logotype inside the official imagotype is Montserrat: Bold for «Paradise», Regular for «International College». We checked this by laying Montserrat's outlines over the imagotype's paths: they match letter for letter, and the x-height is 0.769 of the cap height, as in Montserrat Bold (Uncut Sans is 0.714). The wordmark uses the same faces with the same spacing. «Familias» is Regular, untracked, like «International». «Paradise» is Bold, tracked +7/1000 em, the value fitted to the imagotype's own letters. The font files and their licence are in `scripts/brand/fonts/` (SIL OFL 1.1, no Reserved Font Name, from github.com/JulietaUla/Montserrat). The OFL allows a font in a logo, and outlines in an SVG are artwork, not the font. Only the generator reads these files. Montserrat is never loaded as a web font, and the interface stays Uncut Sans.
+- **Files** (`public/brand/familias/`, text in outlines, tight `viewBox`, `<title>`): `familias-apilado-*` (stacked, the top bar's form), `familias-horizontal-*` (one line), `familias-con-imagotipo-*` (the official imagotype, a hairline, then the stacked wordmark) and `familias-icono-*` (app icon). Each comes as `-crema` (night `#28282B` ink for ground and paper) and `-noche` (`--on-night` `#F1ECE0` ink for night). The exception is `familias-con-imagotipo-noche`: it is white `#FFFFFF`, see below. All of them come from `scripts/brand/wordmark.py`; the PNG icons come from `scripts/brand/icons.mjs`. Never edit a file by hand.
+- **In code.** `<Wordmark />` (stacked, `src/components/ui/Wordmark.tsx`) and `<WordmarkLine />` (one line, its own module so pages that draw only the bar ship one form) draw the outlines inline in `currentColor`, so they are night on ground and paper and cream on night with no second file. Its accessible name is «Familias Paradise». The top bar shows it stacked at 28 px and links it home as «Familias Paradise · Inicio». A staff bar adds the area after a middle dot on the same baseline («· Docentes»).
+- **Clear space.** Leave one cap height of the «P» in «Paradise» free on every side (12 px at the bar's 28 px). Next to the imagotype, the same space falls on each side of the hairline.
+- **Minimum size.** Stacked 22 px high (6 mm in print). Horizontal 11 px high (3 mm). With the imagotype, 48 px high (13 mm). App icon text reads from 32 px; below that the icon is a dark square only. We rendered the wordmark at 1× on ground and on night. Stacked, it is muddy at 14 px («ili» closes up), readable at 16–18 px with a thin, grey «Familias», and clean at 20 px. Horizontal, it is muddy at 7 px, thin at 8 px, readable at 9 px and clean at 10 px. Each minimum is one step above clean. Montserrat Regular is lighter than the Uncut Medium tried first, so these are one step above that set's 20 and 10 px. The millimetres are the pixel minimums at 96 px per inch, rounded up.
+- **With the imagotype.** Use `familias-con-imagotipo-*` as it is. The imagotype is the official file, unchanged in both paths and colour: night `paradise-imagotipo.svg` on cream, white `paradise-imagotipo-blanco.svg` on night. On night the wordmark and hairline beside it are white too, because cream next to the mark's white reads as a second colour. «Familias» starts at the cap height of the imagotype's «Paradise», and the wordmark's «Paradise» sits on the baseline of «International».
+- **Don't.** Retype it in live text or another face. Stretch it, outline it, or change the weights or tracking. Give it a shadow, a gradient or a box. Colour it in anything but night or `--on-night` (never a stage colour), except white inside the night lockup. Recolour the imagotype. Put it on a photo or on the red stage accent. Set it closer than the clear space to other text, except the staff area's name in the bar. Make a new lockup with the imagotype, or crop the emblem out of it.
+
 ---
 
 ## 3. Components
@@ -169,7 +181,7 @@ One animation: the window opens. Nothing else moves except state changes.
 ## 5. Screen anatomy
 
 ### A weekly window (family, phone-first)
-1. Top bar: "Paradise" left, week in mono right ("Sem 12 · 17–21 may").
+1. Top bar: the «Familias Paradise» wordmark left (§2, Wordmark), week in mono right ("Sem 12 · 17–21 may").
 2. The window (photo) or a type-led hero.
 3. Name block.
 4. El momento, signed and dated.

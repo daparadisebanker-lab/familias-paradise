@@ -71,3 +71,9 @@ Measured, each setting built and run through the whole browser suite:
 - **Only the newest window opens.** `loadWindow` returns `isLatest`; older windows in the thread render open. Tested in `tests/family/data.test.ts` and the weekly loop.
 - **The shutters wait for the photo.** The window arrives with `data-wait`, which pauses the shutters and the name block; `WindowHero` releases it when the photo has decoded, or after 600 ms. Never with reduced motion or on a return visit.
 - **Not taken: the photo settle.** A 103 % → 100 % scale behind the shutters adds decoration and an animated layer on slow phones; the guide keeps one animation.
+
+## Wordmark (11 Dec 2026)
+
+- **«Familias Paradise» replaces the typed «Paradise» in every top bar.** It is drawn inline from outlines (`<Wordmark />`, stacked, 28 px), so it needs no request, causes no layout shift and follows `currentColor` onto night. The doors keep the imagotype (15). Window page before the photo: 283 → 289 KB. The outlines travel in the HTML, in the RSC payload and in the root error boundary's chunk. The one-line form lives in its own module, so it is not shipped with the bar.
+- **Typeface: Montserrat.** The imagotype's logotype is Montserrat (DESIGN_GUIDE §2, Wordmark, records the evidence), so the wordmark is set in it. «Familias» is Regular, untracked; «Paradise» is Bold, +7/1000 em, both fitted to the imagotype. A first pass in Uncut Sans (Medium / Bold) was replaced. The font files live in `scripts/brand/fonts/` and are never served. The minimum sizes went up one step (stacked 22 px, horizontal 11 px), because Montserrat Regular is lighter.
+- **Night lockup in white.** `familias-con-imagotipo-noche` uses the official white imagotype unchanged, with white words and hairline. Token cream beside the mark's white read as a second colour.
