@@ -102,7 +102,7 @@ await step("leadership sees this week's moments counted, before the captures", a
 });
 
 // ── Thursday: captures ─────────────────────────────────────────────────────────────────
-const andres = await persona(browser, "Prof. Andrés T.", { at: THU });
+const andres = await persona(browser, "Prof. Andrés T.", { at: THU, area: "Captura" });
 watchErrors(andres.page, errors);
 await step(
   "a teacher captures by dictation; the moment is saved and drafted on its own",
@@ -125,7 +125,7 @@ await step(
 );
 if (SHOTS) await andres.page.screenshot({ path: `${SHOTS}/loop-capture.png`, fullPage: true });
 
-const carla = await persona(browser, "Miss Carla V.", { at: THU });
+const carla = await persona(browser, "Miss Carla V.", { at: THU, area: "Captura" });
 watchErrors(carla.page, errors);
 await step("a sensitive capture is saved and gets no automatic draft", async () => {
   await carla.page.waitForSelector("[data-capture-screen]");

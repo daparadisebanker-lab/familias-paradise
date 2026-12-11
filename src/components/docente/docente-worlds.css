@@ -1,0 +1,258 @@
+/*
+ * The teacher's work inside a section's world (DESIGN_GUIDE «Portal docente»). Imported by
+ * the docente components only. Every rule is rooted at a staff scope,
+ * [data-stage-world][data-world-variant="personal"], the element StaffFrame renders: nothing
+ * here can reach the host (top bar, navigation, page). tests/stage/docente-worlds.test.ts
+ * parses this file and fails on any rule that escapes that root.
+ *
+ * The three worlds keep their nature at the staff distance (law 4: the world may be more
+ * expressive than the host): Early Years few and large, Global Primary modules on an 8 px
+ * gutter with the icon on a red tile, Global Secondary a notebook of four columns under yellow
+ * hairlines, with the record (mono) for titles. The work keeps the host's ground; the
+ * stage colour is a surface or a mark, never text.
+ */
+
+@layer components {
+  [data-stage-world][data-world-variant="personal"] {
+    --work-gap: var(--s-8);
+    --work-pad: var(--s-16);
+    --work-min: 160px;
+  }
+  [data-stage-world="early-years"][data-world-variant="personal"] {
+    --work-gap: var(--s-12);
+    --work-pad: var(--s-24);
+    --work-min: 176px;
+  }
+
+  /* ── The grid of jobs ─────────────────────────────────────────────────────────────── */
+  [data-stage-world][data-world-variant="personal"] .fp-work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--work-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    [data-stage-world][data-world-variant="personal"] .fp-work {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-stage-world][data-world-variant="personal"] .fp-work > [data-lead] {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1024px) {
+    [data-stage-world="global-primary"][data-world-variant="personal"] .fp-work {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    [data-stage-world="global-primary"][data-world-variant="personal"] .fp-work > [data-lead] {
+      grid-column: span 2;
+    }
+    [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-work {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-work > [data-lead] {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+  }
+
+  /* ── One job: a panel with real area, one link from edge to edge ──────────────────── */
+  [data-stage-world][data-world-variant="personal"] .fp-job {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-12);
+    min-height: var(--work-min);
+    padding: var(--work-pad);
+    color: var(--night);
+    background: var(--paper);
+    border-radius: var(--radius);
+    transition: background-color 150ms var(--ease);
+  }
+  [data-stage-world][data-world-variant="personal"] .fp-job[data-lead] {
+    min-height: 200px;
+  }
+  [data-stage-world][data-world-variant="personal"] .fp-job-muted {
+    color: var(--muted);
+  }
+  /* Early Years: the first job on full jade; small text stays night there. */
+  [data-stage-world="early-years"][data-world-variant="personal"] .fp-job[data-lead] {
+    background: var(--ey);
+  }
+  /* Global Primary: the first job is a red-tint module; muted ink fails on a tint. */
+  [data-stage-world="global-primary"][data-world-variant="personal"] .fp-job[data-lead] {
+    background: var(--gp-tint);
+  }
+  [data-stage-world="early-years"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-muted,
+  [data-stage-world="global-primary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-job-muted {
+    color: var(--night);
+  }
+  /* Global Secondary: every job opens under a yellow hairline with a short heavy lead; the
+     first job is night, the stage's own ground. */
+  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job {
+    border-top: 1px solid var(--gs);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: var(--s-24);
+    height: 3px;
+    background: var(--gs);
+  }
+  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job[data-lead] {
+    color: var(--on-night);
+    background: var(--night);
+  }
+  [data-stage-world="global-secondary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-job-muted {
+    color: var(--on-night-muted);
+  }
+  [data-stage-world="global-secondary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    :focus-visible {
+    outline-color: var(--on-night);
+  }
+
+  /* The icon: plain in Early Years (large) and Global Secondary (small); on a module in
+     Global Primary (red tint; red on the first job). */
+  [data-stage-world][data-world-variant="personal"] .fp-job-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  [data-stage-world="global-primary"][data-world-variant="personal"] .fp-job-icon {
+    width: var(--s-48);
+    height: var(--s-48);
+    background: var(--gp-tint);
+    border-radius: var(--radius);
+  }
+  [data-stage-world="global-primary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-job-icon {
+    background: var(--gp);
+  }
+
+  /* Titles: the interface, a step larger in Early Years; the record in Global Secondary. */
+  [data-stage-world][data-world-variant="personal"] .fp-job-title {
+    margin: 0;
+    font: 600 var(--t-16) / 1.3 var(--font-ui);
+  }
+  [data-stage-world="early-years"][data-world-variant="personal"] .fp-job-title {
+    font-size: var(--t-20);
+    line-height: 1.25;
+  }
+  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job-title {
+    font: 500 var(--t-12) / 1.4 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  /* The live line: the interface; on the first job, the summary voice, large. */
+  [data-stage-world][data-world-variant="personal"] .fp-job-line {
+    margin: 0;
+    font: 400 var(--t-16) / 1.45 var(--font-ui);
+  }
+  [data-stage-world][data-world-variant="personal"] .fp-job[data-lead] .fp-job-line {
+    font: 600 var(--t-24) / 1.2 var(--font-voice);
+    letter-spacing: -0.005em;
+  }
+  @media (min-width: 1024px) {
+    [data-stage-world][data-world-variant="personal"] .fp-job[data-lead] .fp-job-line {
+      font-size: var(--t-30);
+      line-height: 1.15;
+    }
+    [data-stage-world="early-years"][data-world-variant="personal"]
+      .fp-job[data-lead]
+      .fp-job-line {
+      font-size: var(--t-38);
+      line-height: 1.08;
+    }
+  }
+
+  /* Where the family meets it: the last line, under a rule of the panel's own ink. */
+  [data-stage-world][data-world-variant="personal"] .fp-job-meet {
+    margin-top: auto;
+    padding-top: var(--s-12);
+    border-top: 1px solid var(--line);
+  }
+  [data-stage-world="early-years"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-meet,
+  [data-stage-world="global-primary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-job-meet {
+    border-top-color: var(--night);
+  }
+  [data-stage-world="global-secondary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-job-meet {
+    border-top-color: var(--night-soft);
+  }
+
+  /* The whole panel is the link's target; hover underlines the title; focus rings the panel. */
+  [data-stage-world][data-world-variant="personal"] .fp-job-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  [data-stage-world][data-world-variant="personal"] .fp-job-link:focus-visible {
+    outline: none;
+  }
+  [data-stage-world][data-world-variant="personal"] .fp-job:has(.fp-job-link:focus-visible) {
+    outline: 2px solid var(--night);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    [data-stage-world][data-world-variant="personal"] .fp-job:hover .fp-job-title {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+  }
+
+  /* The frame closes with a 2 px band of the stage under the work. */
+  [data-stage-world][data-world-variant="personal"] .fp-frame-foot {
+    display: block;
+    height: 2px;
+    background: var(--stage);
+  }
+
+  /* Entering a section's world: the work settles in once, in the stage's way. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-stage-world="early-years"][data-world-variant="personal"] .fp-job {
+      animation: fp-job-settle 420ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
+    [data-stage-world="global-primary"][data-world-variant="personal"] .fp-job {
+      animation: fp-job-stack 300ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 40ms);
+    }
+    [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job {
+      animation: fp-job-appear 240ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 30ms);
+    }
+  }
+}
+
+@keyframes fp-job-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes fp-job-stack {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fp-job-appear {
+  from {
+    opacity: 0;
+  }
+}

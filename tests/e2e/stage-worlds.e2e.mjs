@@ -14,6 +14,9 @@
 //    walks equals the one before, pixel for pixel, on a phone and on a desktop.
 // 5. Print inside a world (Resumen del bimestre): the world's ground and the stage field go
 //    white, the ink is night, and the band, the step and the spaces nav do not print.
+// 6. The teacher portal: the staff shell's bar and navigation are host chrome. Before, during
+//    and after a section's frame (a StageScope variant="personal"), they compute the same,
+//    and after the visit they are the same pixel for pixel, on a phone and on a desktop.
 //
 // Run by `pnpm test:e2e` (tests/e2e/run.mjs). Fictional seed only.
 import { writeFileSync } from "node:fs";
@@ -490,6 +493,91 @@ await step("Resumen prints from inside a world: white ground, night ink, no chro
   }
   await ctx.close();
 });
+
+/** The staff shell's host chrome: the shell, its bar and its navigation, as computed. */
+async function chromeSnapshot(page) {
+  return page.evaluate(() => {
+    const props = ["color", "background-color", "font-family", "font-size", "border-top-color"];
+    // The chrome's own boxes too; the page's length is the page's, not the chrome's.
+    const read = (el, box = false) => {
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const styles = props.map((p) => `${p}:${cs.getPropertyValue(p)}`);
+      return box ? [...styles, `box:${r.width}x${r.height}`] : styles;
+    };
+    const shell = document.querySelector("[data-staff-shell]");
+    return {
+      shell: read(shell),
+      bar: read(shell?.querySelector(":scope > div"), true),
+      nav: read(document.querySelector("[data-staff-nav]"), true),
+      list: read(document.querySelector("[data-staff-nav] ul"), true),
+      html: read(document.documentElement),
+      body: read(document.body),
+    };
+  });
+}
+
+for (const viewport of [PHONE, DESKTOP]) {
+  await step(
+    `the staff shell's bar and navigation are untouched by a section's frame (${viewport.width} px)`,
+    async () => {
+      const { ctx, page } = await persona(browser, "Prof. Lucía M.", {
+        viewport,
+        area: "Respuestas",
+        reducedMotion: "reduce",
+      });
+      const errors = [];
+      watchErrors(page, errors);
+      const host = "/docente/estudiantes";
+      const shoot = async () => {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        const bar = await page
+          .locator("[data-staff-shell] > div")
+          .first()
+          .screenshot({ animations: "disabled" });
+        // On a phone the navigation is the fixed bottom bar; from 600 px, the row.
+        const nav = await page
+          .locator(viewport.width < 600 ? "[data-staff-bar]" : "[data-staff-nav]")
+          .screenshot({ animations: "disabled" });
+        return Buffer.concat([bar, nav]);
+      };
+      await page.goto(`${BASE}${host}`);
+      await settled(page);
+      assert.equal(await page.locator("[data-stage-world]").count(), 0, "a host page");
+      const before = await shoot();
+      const snapBefore = await chromeSnapshot(page);
+      const docBefore = await hostSnapshot(page);
+
+      // Into the section's world by client navigation: the frame is on the page, the stage
+      // stylesheet is in the document, and the chrome still computes the same.
+      await page.evaluate(() => window.next.router.push("/docente/panel"));
+      await page.waitForURL((u) => u.pathname === "/docente/panel");
+      await page.locator('[data-stage-world][data-world-variant="personal"]').first().waitFor();
+      await settled(page);
+      const during = await chromeSnapshot(page);
+      sameHost(
+        { ...during, list: null },
+        { ...snapBefore, list: null },
+        "the staff chrome changed inside a section's world",
+      );
+
+      await page.evaluate((h) => window.next.router.push(h), host);
+      await page.waitForURL((u) => u.pathname === host);
+      await page.locator("main").first().waitFor();
+      await settled(page);
+      assert.equal(await page.locator("[data-stage-world]").count(), 0);
+      sameHost(await chromeSnapshot(page), snapBefore, "the staff chrome changed after the world");
+      sameHost(await hostSnapshot(page), docBefore, "the document changed after the world");
+      assert.ok(
+        (await shoot()).equals(before),
+        "the staff chrome's pixels changed after the world",
+      );
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    },
+  );
+}
 
 await browser.close();
 finish();

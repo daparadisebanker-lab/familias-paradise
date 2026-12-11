@@ -40,6 +40,7 @@ export default async function YearPage({ searchParams }: { searchParams: SearchP
 
   return (
     <AdminPage
+      icon="resumen"
       eyebrow="Año escolar"
       title="Cambio de año y conservación de datos."
       lead={`Años con calendario: ${years.length ? years.join(", ") : "ninguno"}.`}

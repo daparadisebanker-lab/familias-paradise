@@ -45,6 +45,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Searc
 
   return (
     <AdminPage
+      icon="estudiante"
       eyebrow={`Nómina ${year}`}
       title="Estudiantes y sus apoderados."
       lead="Los cambios de nómina llegan por la importación. Aquí puede buscar a un estudiante y registrar un retiro."

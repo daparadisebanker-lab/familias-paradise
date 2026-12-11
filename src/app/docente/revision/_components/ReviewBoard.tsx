@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { SectionFrame } from "@/components/docente/SectionFrame";
+import type { StageIconName } from "@/components/stage/icons/StageIcon";
 import { Button, cn } from "@/components/ui";
 import { CHECK_LABEL, CHECK_SHORT, LIST_CHECKS } from "@/lib/review/checks";
 import { bulkEligible } from "@/lib/review/rows";
@@ -43,7 +45,23 @@ function momentLine(r: ReviewRow): { text: string; quiet: boolean } {
  * window as the family will see it on the right, one primary action (approve the ones that
  * pass). Phone: the list, then one window per screen with approve and next in the thumb zone.
  */
-export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactNode }) {
+export function ReviewBoard({
+  data,
+  header,
+  intro,
+  frame,
+}: {
+  data: ReviewData;
+  /** The page's head, on the host. On a phone's detail screen it steps aside. */
+  header: ReactNode;
+  /** The week's figure, first inside the section's frame (hidden on a phone's detail). */
+  intro?: ReactNode;
+  /** The section's world around the work (SectionFrame), as plain data. */
+  frame?: {
+    detail?: string;
+    counts?: { icon: StageIconName; text: string }[];
+  };
+}) {
   const rows = data.rows;
   const [selected, setSelected] = useState<string | null>(null);
   const [phoneDetail, setPhoneDetail] = useState(false);
@@ -186,10 +204,10 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
       </p>
     ) : null;
 
-  return (
-    <div ref={root} className="flex flex-col gap-12">
-      {/* On a phone the detail screen stands alone: the page header steps aside. */}
-      <div className={cn(phoneDetail && "hidden md:block")}>{header}</div>
+  const section = data.section!;
+  const work = (
+    <>
+      {intro ? <div className={cn(phoneDetail && "hidden md:block")}>{intro}</div> : null}
       <div aria-live="polite" role="status" className="empty:hidden">
         {message ? (
           <p
@@ -373,6 +391,27 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
           ) : null}
         </div>
       </div>
+    </>
+  );
+
+  return (
+    <div ref={root} className="flex flex-col gap-8">
+      {/* On a phone the detail screen stands alone: the page header steps aside. */}
+      <div className={cn(phoneDetail && "hidden md:block")}>{header}</div>
+      {frame ? (
+        <SectionFrame
+          stage={section.stage}
+          section={section.name}
+          role={section.capacity}
+          detail={frame.detail}
+          counts={frame.counts}
+          bodyClassName="gap-8"
+        >
+          {work}
+        </SectionFrame>
+      ) : (
+        <div className="flex flex-col gap-12">{work}</div>
+      )}
     </div>
   );
 }

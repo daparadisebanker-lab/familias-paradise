@@ -11,6 +11,10 @@ import {
 import { Eyebrow, Record, TextLink, TopBar } from "@/components/ui";
 import { STAGES } from "@/lib/domain/enums";
 
+import { JobPanel } from "@/components/docente/parts";
+import { SectionFrame } from "@/components/docente/SectionFrame";
+import { SectionSwitch } from "@/components/docente/SectionSwitch";
+
 import { requireDemo } from "../../guard";
 import { FAMILIES, SLUG_STAGE, WORLDS, type GallerySlug } from "./fixtures";
 import { IconSheet } from "./IconSheet";
@@ -162,6 +166,81 @@ export default function StageGallery() {
                       state={row.state}
                     />
                   </StaffFrame>
+                );
+              })}
+            </div>
+          </section>
+
+          <section aria-labelledby="semana-docente" className="flex flex-col gap-6">
+            <Eyebrow as="h2">
+              <span id="semana-docente">Portal docente · la semana en paneles</span>
+            </Eyebrow>
+            <p className="m-0 max-w-[60ch] text-muted">
+              La casa de la docente: el trabajo de la semana en el orden en que pasa, lo más urgente
+              primero. Cada panel tiene su área, el ícono de su etapa, una línea viva y un estado;
+              debajo, dónde lo ve la familia, con el ícono de la familia. Un docente con secciones
+              en dos etapas cambia de marco con el selector de secciones.
+            </p>
+            <SectionSwitch
+              sections={[
+                { id: "gp", name: "4.º B", stage: "global_primary", role: "teacher" },
+                { id: "gs", name: "3.º A", stage: "global_secondary", role: "teacher" },
+              ]}
+              current="gp"
+              base="/dev/galeria/etapas"
+            />
+            <div className="flex flex-col gap-8">
+              {(Object.keys(WORLDS) as GallerySlug[]).map((slug) => {
+                const w = WORLDS[slug];
+                const stage = SLUG_STAGE[slug];
+                return (
+                  <SectionFrame
+                    key={slug}
+                    stage={stage}
+                    section={w.staff.section}
+                    role="tutor"
+                    detail="Semana 12"
+                    counts={w.staff.counts}
+                  >
+                    <ul className="fp-work">
+                      <JobPanel
+                        lead
+                        stage={stage}
+                        icon="asistencia"
+                        title="Asistencia de hoy"
+                        line="Sin registrar todavía. Todos empiezan como presentes."
+                        state={{ kind: "pendiente", words: "Sin registrar" }}
+                        href="#semana-docente"
+                        meet={{ icon: "bienestar", words: "La familia lo ve en Bienestar" }}
+                      />
+                      <JobPanel
+                        stage={stage}
+                        index={1}
+                        icon="captura"
+                        title="Capturar un momento"
+                        line="Faltan dos. La captura cierra el viernes, 3:00 p. m."
+                        state={{ kind: "pendiente", words: "Faltan dos" }}
+                        href="#semana-docente"
+                        meet={{
+                          icon: "momento",
+                          words: "Se vuelve el Momento del viernes, solo con su aprobación",
+                        }}
+                      />
+                      <JobPanel
+                        stage={stage}
+                        index={2}
+                        icon="aviso"
+                        title="Avisos y fechas"
+                        line="Lo próximo, el lunes: una salida de campo."
+                        state={{ kind: "en_curso", words: "Una fecha por venir" }}
+                        href="#semana-docente"
+                        meet={{
+                          icon: "calendario",
+                          words: "Llega al Calendario de las familias de la sección",
+                        }}
+                      />
+                    </ul>
+                  </SectionFrame>
                 );
               })}
             </div>

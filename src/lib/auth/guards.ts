@@ -34,7 +34,8 @@ export function homeFor(actor: Actor): string {
     case "staff":
       if (actor.role === "admin") return "/admin";
       if (actor.role === "leadership" || actor.role === "coordinator") return "/direccion";
-      return "/docente/captura";
+      // The teacher's home: the week's work, most urgent first (src/app/docente/page.tsx).
+      return "/docente";
     default:
       return "/entrar";
   }

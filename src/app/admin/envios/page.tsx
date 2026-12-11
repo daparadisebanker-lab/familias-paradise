@@ -24,6 +24,7 @@ export default async function DeliveryIssuesPage() {
 
   return (
     <AdminPage
+      icon="envio"
       eyebrow="Envíos"
       title="Envíos con problemas."
       lead="Momentos aprobados que no llegaron a un apoderado esta semana o la anterior. La oficina corrige el teléfono, el correo o el vínculo con la familia."

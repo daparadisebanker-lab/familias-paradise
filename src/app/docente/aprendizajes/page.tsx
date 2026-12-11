@@ -1,5 +1,8 @@
-import { SectionPicker } from "@/components/academico/SectionPicker";
+import { StaffPageHead } from "@/components/docente/parts";
+import { SectionFrame } from "@/components/docente/SectionFrame";
+import { SectionSwitch, switchSections } from "@/components/docente/SectionSwitch";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
+import { StageIcon } from "@/components/stage/icons/StageIcon";
 import { Button, EmptyState, Eyebrow, Record, cn } from "@/components/ui";
 import { mySections } from "@/lib/academics/attendance";
 import { bimesterName } from "@/lib/academics/bimesters";
@@ -50,31 +53,40 @@ export default async function TeacherLearningPage({
     : null;
 
   return (
-    <main className={cn("flex flex-col gap-12 pt-12 pb-16", STAFF_GUTTER)}>
-      <header className="flex max-w-[880px] flex-col gap-4">
-        <Eyebrow>
-          Aprendizajes · {ctx ? bimesterName(ctx.now.bimester) : formatShortDate(today)}
-        </Eyebrow>
-        <h1 className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48">
-          Registrar lo que observó
-        </h1>
-        <p className="m-0 max-w-[60ch] text-muted">
-          Una evidencia es algo que alguien pudo ver: qué hizo, cuándo. La familia la lee en
-          Aprendizajes con su fecha y su nombre.
-        </p>
-        <SectionPicker
-          sections={sections}
+    <main className={cn("flex flex-col gap-8 pt-8 pb-16 lg:pt-12", STAFF_GUTTER)}>
+      <StaffPageHead
+        icon="evidencia"
+        eyebrow={`Aprendizajes · ${ctx ? bimesterName(ctx.now.bimester) : formatShortDate(today)}`}
+        title="Registrar lo que observó"
+        lead="Una evidencia es algo que alguien pudo ver: qué hizo, cuándo. El resultado del bimestre usa la escala del colegio."
+        meet={{
+          icon: "aprendizajes",
+          words: "La familia lo lee en Aprendizajes, con la fecha y su nombre",
+          stage: section?.stage ?? "host",
+        }}
+      >
+        <SectionSwitch
+          sections={switchSections(sections)}
           current={section?.id ?? null}
           base="/docente/aprendizajes"
         />
-      </header>
+      </StaffPageHead>
 
       {!section || !ctx ? (
         <EmptyState title="No tiene secciones asignadas.">
           Cuando coordinación le asigne una sección, podrá registrar aprendizajes aquí.
         </EmptyState>
       ) : (
-        <>
+        <SectionFrame
+          stage={section.stage}
+          section={section.name}
+          role={section.tutor ? "tutor" : "teacher"}
+          detail={bimesterName(ctx.now.bimester)}
+          counts={[
+            { icon: "estudiante", text: `${ctx.students.length} estudiantes` },
+            { icon: "resultado", text: `${ctx.subjects.length} cursos` },
+          ]}
+        >
           <form
             method="get"
             action="/docente/aprendizajes"
@@ -137,8 +149,9 @@ export default async function TeacherLearningPage({
               <section aria-labelledby="evidencia" className="flex min-w-0 flex-col gap-6">
                 <h2
                   id="evidencia"
-                  className="m-0 font-voice text-30 leading-[1.1] font-semibold tracking-[-0.01em]"
+                  className="m-0 flex items-center gap-3 font-voice text-30 leading-[1.1] font-semibold tracking-[-0.01em]"
                 >
+                  <StageIcon name="evidencia" stage={section.stage} size={24} />
                   {student.firstName} · {subject.name}
                 </h2>
                 <EvidenceForm
@@ -154,7 +167,8 @@ export default async function TeacherLearningPage({
               </section>
               <div className="flex min-w-0 flex-col gap-12">
                 <section aria-labelledby="resultado" className="flex flex-col gap-6">
-                  <h2 id="resultado" className="m-0 text-20 font-semibold">
+                  <h2 id="resultado" className="m-0 flex items-center gap-3 text-20 font-semibold">
+                    <StageIcon name="resultado" stage={section.stage} size={24} />
                     Resultado del bimestre
                   </h2>
                   <ResultForm
@@ -205,7 +219,7 @@ export default async function TeacherLearningPage({
               </div>
             </div>
           )}
-        </>
+        </SectionFrame>
       )}
     </main>
   );

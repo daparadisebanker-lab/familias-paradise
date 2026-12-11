@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { StageIcon, type StageIconName } from "@/components/stage";
 import { cn, Eyebrow, Record as RecordText } from "@/components/ui";
 import { formatDayMonth, formatTime, limaParts, type DateInput } from "@/lib/format";
 
@@ -58,14 +59,20 @@ export function Flash({ ok, error, detail }: { ok?: string; error?: string; deta
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
-/** Console page: mono eyebrow, then the page headline in serif like every other staff page. */
+/**
+ * Console page: the staff header system (DESIGN_GUIDE «Portal docente»): the area's host icon
+ * beside the mono eyebrow, then the page headline in serif like every other staff page.
+ */
 export function AdminPage({
+  icon,
   eyebrow,
   title,
   lead,
   aside,
   children,
 }: {
+  /** The page's icon in the host inflection: the same one its navigation item carries. */
+  icon?: StageIconName;
   eyebrow: string;
   title: string;
   lead?: ReactNode;
@@ -73,10 +80,16 @@ export function AdminPage({
   children: ReactNode;
 }) {
   return (
-    <main className="flex flex-col gap-8 px-6 pt-12 pb-16 lg:px-12">
-      <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <main className="flex flex-col gap-8 px-6 pt-8 pb-16 lg:px-12 lg:pt-12">
+      <header
+        data-staff-head
+        className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
+      >
         <div className="flex max-w-[720px] flex-col gap-2">
-          <Eyebrow as="p">{eyebrow}</Eyebrow>
+          <div className="flex items-center gap-3">
+            {icon ? <StageIcon name={icon} stage="host" size={24} /> : null}
+            <Eyebrow as="p">{eyebrow}</Eyebrow>
+          </div>
           <h1 className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48">
             {title}
           </h1>

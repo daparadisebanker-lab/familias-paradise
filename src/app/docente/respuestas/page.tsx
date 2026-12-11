@@ -1,9 +1,16 @@
+import type { ReactNode } from "react";
+
+import { StaffPageHead } from "@/components/docente/parts";
+import { SectionFrame } from "@/components/docente/SectionFrame";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
 import { AudioPlayButton, Button, EmptyState, Eyebrow, Record, cn } from "@/components/ui";
 import { Figure, Steps } from "@/components/viz";
+import { mySections } from "@/lib/academics/attendance";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { formatDateTime, numberWord } from "@/lib/format";
 import { loadInbox, type InboxConversation, type InboxReply } from "@/lib/replies/inbox";
+import type { StageIconName } from "@/components/stage";
+import type { Stage } from "@/lib/domain/enums";
 import { requestClock } from "@/lib/request-clock";
 import { loadReplyWeek, type ReplyWeek } from "@/lib/review/figures";
 
@@ -14,11 +21,19 @@ export const metadata = { title: "Respuestas" };
 /**
  * Family replies waiting for the tutor (E7-03), with the 24-hour promise (E7-04), and the
  * families who asked for a conversation or accepted a hard week's proposal (first).
+ * A tutor of one section reads them inside that section's frame; anyone else (several
+ * sections, psychology) reads them on the host's ground.
  */
 export default async function Page() {
   const actor = await requireStaff(AREA_ROLES.docente);
   const now = (await requestClock()).now();
-  const [inbox, week] = await Promise.all([loadInbox(actor, now), loadReplyWeek(actor, now)]);
+  const [inbox, week, sections] = await Promise.all([
+    loadInbox(actor, now),
+    loadReplyWeek(actor, now),
+    mySections(actor),
+  ]);
+  const tutorOf = sections.filter((s) => s.tutor);
+  const own = tutorOf.length === 1 ? tutorOf[0]! : null;
   const n = inbox.waiting.length;
   const talks = inbox.conversations;
   const empty = n === 0 && inbox.acknowledged.length === 0 && talks.waiting.length === 0;
@@ -26,116 +41,151 @@ export default async function Page() {
   const split = n > 0 && aside;
 
   return (
-    <main className={cn("flex flex-col gap-12 pt-12 pb-16", STAFF_GUTTER)}>
-      <header className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
-          <Eyebrow>Respuestas de las familias · {formatDateTime(now)}</Eyebrow>
-          <h1 className="m-0 max-w-[18ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48">
-            {n === 0
-              ? "Todas las respuestas están leídas."
-              : n === 1
-                ? "Una respuesta espera su lectura."
-                : `${numberWord(n, true)} respuestas esperan su lectura.`}
-          </h1>
-          <p className="m-0 max-w-[60ch] text-muted">
-            Cada familia sabe que usted la lee en menos de 24 horas. Marcarla como leída se lo
-            confirma.
-          </p>
-        </div>
+    <main className={cn("flex flex-col gap-8 pt-8 pb-16 lg:pt-12", STAFF_GUTTER)}>
+      <StaffPageHead
+        icon="respuestas"
+        eyebrow={<>Respuestas de las familias · {formatDateTime(now)}</>}
+        title={
+          n === 0
+            ? "Todas las respuestas están leídas."
+            : n === 1
+              ? "Una respuesta espera su lectura."
+              : `${numberWord(n, true)} respuestas esperan su lectura.`
+        }
+        titleClassName="max-w-[18ch]"
+        lead="Cada familia sabe que usted la lee en menos de 24 horas. Marcarla como leída se lo confirma."
+        meet={{
+          icon: "comunicacion",
+          words: "La familia ve en Comunicación que usted la leyó",
+          stage: own?.stage,
+        }}
+      />
+
+      <Body
+        own={own}
+        counts={[
+          { icon: "respuestas", text: n === 0 ? "Respuestas al día" : `${n} por leer` },
+          ...(talks.waiting.length > 0
+            ? [
+                {
+                  icon: "comunicacion" as const,
+                  text: `${talks.waiting.length} ${talks.waiting.length === 1 ? "pide" : "piden"} conversar`,
+                },
+              ]
+            : []),
+        ]}
+      >
         {week && week.delivered > 0 ? <WeekAtHome week={week} /> : null}
-      </header>
+        {empty && talks.acknowledged.length === 0 ? (
+          <EmptyState title="Todavía no hay respuestas.">
+            Cuando una familia responda a la pregunta de la semana, la verá aquí.
+          </EmptyState>
+        ) : (
+          <div
+            className={cn(
+              "grid gap-12",
+              split &&
+                "lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start xl:gap-x-16",
+            )}
+          >
+            {talks.waiting.length > 0 ? (
+              <section
+                aria-labelledby="talks"
+                className={cn("flex min-w-0 flex-col", split && "lg:col-start-2 lg:row-start-1")}
+              >
+                <Eyebrow as="h2" className="pb-3">
+                  <span id="talks">Piden conversar con usted</span>
+                </Eyebrow>
+                <ul
+                  className={cn(
+                    "m-0 grid list-none border-b border-line p-0 md:grid-cols-2 md:gap-x-8",
+                    split && "lg:grid-cols-1",
+                  )}
+                >
+                  {talks.waiting.map((c) => (
+                    <ConversationRow key={c.id} request={c} />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
-      {empty && talks.acknowledged.length === 0 ? (
-        <EmptyState title="Todavía no hay respuestas.">
-          Cuando una familia responda a la pregunta de la semana, la verá aquí.
-        </EmptyState>
-      ) : (
-        <div
-          className={cn(
-            "grid gap-12",
-            split &&
-              "lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start xl:gap-x-16",
-          )}
-        >
-          {talks.waiting.length > 0 ? (
-            <section
-              aria-labelledby="talks"
-              className={cn("flex min-w-0 flex-col", split && "lg:col-start-2 lg:row-start-1")}
-            >
-              <Eyebrow as="h2" className="pb-3">
-                <span id="talks">Piden conversar con usted</span>
-              </Eyebrow>
-              <ul
+            {n > 0 ? (
+              <section
+                aria-labelledby="waiting"
                 className={cn(
-                  "m-0 grid list-none border-b border-line p-0 md:grid-cols-2 md:gap-x-8",
-                  split && "lg:grid-cols-1",
+                  "flex max-w-[880px] min-w-0 flex-col",
+                  split && "lg:col-start-1 lg:row-span-4 lg:row-start-1",
                 )}
               >
-                {talks.waiting.map((c) => (
-                  <ConversationRow key={c.id} request={c} />
-                ))}
-              </ul>
-            </section>
-          ) : null}
+                <Eyebrow as="h2" className="pb-3">
+                  <span id="waiting">Por leer</span>
+                </Eyebrow>
+                <ul className="m-0 list-none border-b border-line p-0">
+                  {inbox.waiting.map((r) => (
+                    <ReplyRow key={r.id} reply={r} />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
-          {n > 0 ? (
-            <section
-              aria-labelledby="waiting"
-              className={cn(
-                "flex max-w-[880px] min-w-0 flex-col",
-                split && "lg:col-start-1 lg:row-span-4 lg:row-start-1",
-              )}
-            >
-              <Eyebrow as="h2" className="pb-3">
-                <span id="waiting">Por leer</span>
-              </Eyebrow>
-              <ul className="m-0 list-none border-b border-line p-0">
-                {inbox.waiting.map((r) => (
-                  <ReplyRow key={r.id} reply={r} />
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {inbox.acknowledged.length > 0 ? (
-            <section
-              aria-labelledby="read"
-              className={cn("flex max-w-[880px] min-w-0 flex-col", split && "lg:col-start-2")}
-            >
-              <Eyebrow as="h2" className="pb-3">
-                <span id="read">Ya leídas</span>
-              </Eyebrow>
-              <ul className="m-0 list-none border-b border-line p-0">
-                {inbox.acknowledged.map((r) => (
-                  <ReplyRow key={r.id} reply={r} compact={split} />
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {talks.acknowledged.length > 0 ? (
-            <section
-              aria-labelledby="talks-done"
-              className={cn("flex min-w-0 flex-col", split && "lg:col-start-2")}
-            >
-              <Eyebrow as="h2" className="pb-3">
-                <span id="talks-done">Conversaciones atendidas</span>
-              </Eyebrow>
-              <ul
-                className={cn(
-                  "m-0 grid list-none border-b border-line p-0 md:grid-cols-2 md:gap-x-8",
-                  split && "lg:grid-cols-1",
-                )}
+            {inbox.acknowledged.length > 0 ? (
+              <section
+                aria-labelledby="read"
+                className={cn("flex max-w-[880px] min-w-0 flex-col", split && "lg:col-start-2")}
               >
-                {talks.acknowledged.map((c) => (
-                  <ConversationRow key={c.id} request={c} />
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </div>
-      )}
+                <Eyebrow as="h2" className="pb-3">
+                  <span id="read">Ya leídas</span>
+                </Eyebrow>
+                <ul className="m-0 list-none border-b border-line p-0">
+                  {inbox.acknowledged.map((r) => (
+                    <ReplyRow key={r.id} reply={r} compact={split} />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {talks.acknowledged.length > 0 ? (
+              <section
+                aria-labelledby="talks-done"
+                className={cn("flex min-w-0 flex-col", split && "lg:col-start-2")}
+              >
+                <Eyebrow as="h2" className="pb-3">
+                  <span id="talks-done">Conversaciones atendidas</span>
+                </Eyebrow>
+                <ul
+                  className={cn(
+                    "m-0 grid list-none border-b border-line p-0 md:grid-cols-2 md:gap-x-8",
+                    split && "lg:grid-cols-1",
+                  )}
+                >
+                  {talks.acknowledged.map((c) => (
+                    <ConversationRow key={c.id} request={c} />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
+        )}
+      </Body>
     </main>
+  );
+}
+
+/** A tutor's one section frames the replies; otherwise they sit on the host's ground. */
+function Body({
+  own,
+  counts,
+  children,
+}: {
+  own: { name: string; stage: Stage } | null;
+  counts: { icon: StageIconName; text: string }[];
+  children: ReactNode;
+}) {
+  if (!own) return <div className="flex flex-col gap-12">{children}</div>;
+  return (
+    <SectionFrame stage={own.stage} section={own.name} role="tutor" counts={counts}>
+      {children}
+    </SectionFrame>
   );
 }
 
@@ -144,6 +194,7 @@ function WeekAtHome({ week }: { week: ReplyWeek }) {
   const unread = week.replied - week.read;
   return (
     <Figure
+      className="max-w-[720px]"
       eyebrow={`La semana ${week.weekNumber} en casa`}
       caption={`De los ${numberWord(week.delivered)} Momentos que llegaron a casa: en cuántos respondió la familia y en cuántos usted ya leyó la respuesta. Solo cuentas.`}
       source={`Momentos entregados · ${week.weekLabel}`}

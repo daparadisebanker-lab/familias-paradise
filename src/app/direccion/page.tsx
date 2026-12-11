@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { StaffPageHead } from "@/components/docente/parts";
 import { cn, EmptyState, Eyebrow, FlagBlock, Record } from "@/components/ui";
 import { Figure, Loom, SmallMultiples, Steps, TELA_LEGEND } from "@/components/viz";
 import { CountBar, CountOf, UnitMarks } from "@/components/viz/direccion/Counts";
@@ -738,42 +739,46 @@ export default async function Page({
     "inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 transition-state hover:text-gp-deep";
 
   return (
-    <main className="flex flex-col gap-12 px-6 py-12 tablet:px-8 lg:gap-16 lg:px-12">
-      <header className="flex flex-col gap-4">
-        <Eyebrow as="h1">
-          Dirección · {formatWeekLabel(d.week)}
-          {delivered ? null : " · en curso"}
-        </Eyebrow>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-          <div className="flex flex-col gap-4">
-            <p className="m-0 max-w-[24ch] font-voice text-38 leading-[1.05] font-semibold tracking-[-0.02em] tablet:text-48">
-              La cercanía de la escuela, contada cada semana.
-            </p>
-            <p className="m-0 max-w-[60ch] text-muted">
-              {stagesLabel(d.stages)}. Solo números enteros: cada cifra dice qué cuenta y de
-              cuántos, sin porcentajes. Aquí no se lee ningún Momento ni ninguna respuesta de las
-              familias.
-            </p>
-          </div>
-          <nav aria-label="Semanas" className="flex flex-wrap gap-x-6 text-[15px] lg:shrink-0">
-            {d.previous ? (
-              <Link href={weekHref(d.previous)} className={navLink}>
-                Semana {d.previous}
-              </Link>
-            ) : null}
-            {d.next ? (
-              <Link href={weekHref(d.next)} className={navLink}>
-                Semana {d.next}
-              </Link>
-            ) : null}
-            {d.inProgress && d.inProgress.number !== d.next ? (
-              <Link href={weekHref(d.inProgress.number)} className={navLink}>
-                La semana en curso
-              </Link>
-            ) : null}
-          </nav>
-        </div>
-      </header>
+    <main className="flex flex-col gap-12 px-6 pt-8 pb-12 tablet:px-8 lg:gap-16 lg:px-12 lg:pt-12">
+      <StaffPageHead
+        icon="tela"
+        eyebrow={
+          <>
+            Dirección · {formatWeekLabel(d.week)}
+            {delivered ? null : " · en curso"}
+          </>
+        }
+        title="La cercanía de la escuela, contada cada semana."
+        titleClassName="max-w-[24ch] leading-[1.05] tracking-[-0.02em]"
+        lead={
+          <>
+            {stagesLabel(d.stages)}. Solo números enteros: cada cifra dice qué cuenta y de cuántos,
+            sin porcentajes. Aquí no se lee ningún Momento ni ninguna respuesta de las familias.
+          </>
+        }
+        meet={{
+          icon: "momento",
+          words: `Las familias reciben su Momento el viernes a las ${formatTime(d.week.send_at)}; aquí solo se cuenta`,
+        }}
+      >
+        <nav aria-label="Semanas" className="flex flex-wrap gap-x-6 text-[15px]">
+          {d.previous ? (
+            <Link href={weekHref(d.previous)} className={navLink}>
+              Semana {d.previous}
+            </Link>
+          ) : null}
+          {d.next ? (
+            <Link href={weekHref(d.next)} className={navLink}>
+              Semana {d.next}
+            </Link>
+          ) : null}
+          {d.inProgress && d.inProgress.number !== d.next ? (
+            <Link href={weekHref(d.inProgress.number)} className={navLink}>
+              La semana en curso
+            </Link>
+          ) : null}
+        </nav>
+      </StaffPageHead>
 
       <div className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12">
         <Lead d={d} />

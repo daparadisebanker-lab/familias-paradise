@@ -403,12 +403,12 @@ export function CaptureScreen(props: CaptureScreenProps) {
   }, [rowStage, selectedId]);
 
   return (
-    <div className="flex min-h-[calc(100dvh-112px)] flex-col text-on-night">
+    <div className="flex flex-1 flex-col text-on-night">
       <p aria-live="polite" role="status" className="sr-only">
         {liveMessage}
       </p>
 
-      {/* The section and date sit in the shell's bar (page.tsx); other sections, if any, here. */}
+      {/* The section and date sit on the room's threshold (page.tsx); other sections, if any, here. */}
       {props.sections.length > 1 ? (
         <div className="flex flex-wrap items-center gap-x-4 px-6 pt-4">
           <nav aria-label="Secciones" className="flex gap-4">

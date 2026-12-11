@@ -50,6 +50,7 @@ export default async function SectionsPage({ searchParams }: { searchParams: Sea
 
   return (
     <AdminPage
+      icon="seccion"
       eyebrow={`Secciones ${year}`}
       title="Secciones, tutorías y asignaciones."
       lead="La tutora aprueba los Momentos de su sección. Los docentes asignados escriben en ella. Un cambio rige desde la próxima solicitud de esa persona."

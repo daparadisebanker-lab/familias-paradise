@@ -6,10 +6,11 @@ import { makeKit, type InflectionKey } from "./kit";
 
 export type { StageIconName } from "./drawings";
 
-const INFLECTION: Record<Stage, InflectionKey> = {
+const INFLECTION: Record<Stage | "host", InflectionKey> = {
   early_years: "ey",
   global_primary: "gp",
   global_secondary: "gs",
+  host: "host",
 };
 
 /** Spanish names, as families and staff read them (the gallery and titles use these). */
@@ -41,6 +42,7 @@ export const STAGE_ICON_LABEL: Record<StageIconName, string> = {
   ascend: "Paradise Ascend",
   tela: "Dirección · la tela",
   envio: "Envío del viernes",
+  semana: "La semana",
 };
 
 /** The icon groups, in gallery order. */
@@ -77,6 +79,7 @@ export const STAGE_ICON_GROUPS: { title: string; names: StageIconName[] }[] = [
       "ascend",
       "tela",
       "envio",
+      "semana",
     ],
   },
 ];
@@ -98,7 +101,8 @@ export function StageIcon({
   className,
 }: {
   name: StageIconName;
-  stage: Stage;
+  /** The stage whose inflection draws it, or `host` (neutral, for host chrome). */
+  stage: Stage | "host";
   /** Side in px (default 24). Strokes keep their weight per stage at any size. */
   size?: number;
   /** Accessible name; without it the icon is decorative. */

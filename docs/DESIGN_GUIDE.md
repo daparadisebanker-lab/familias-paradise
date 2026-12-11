@@ -547,3 +547,68 @@ The child's name on the door is the link and the whole door is its target. The d
 - Don't use a stage colour as text, as a status, or on the official logo.
 - Don't make three colourways of one layout: if a new screen looks the same in the three worlds except for colour, it is not finished.
 - Don't redraw a stage logo, draw a new icon outside the grid and kit, or add an icon from a library.
+
+## 14. Portal docente
+
+The teacher portal is where the school's work becomes what a family receives. It uses the same worlds as the family side (§13), in the `personal` variant: the section's stage frames the work, the host stays the host. Code: `src/app/docente/*`, `src/components/docente/*`, `src/lib/review/week-home.ts` and `week-plan.ts`, `src/components/shell/StaffNav.tsx`.
+
+### The home: «La semana» (`/docente`)
+
+- One page, one question: what is the next job this week? The headline says it («Lo primero ahora: la asistencia de hoy.» or «Su semana está al día.»).
+- The jobs, in the order the week happens: attendance, capture, drafts and the three checks, Friday's review and approval, replies, evidence and results, dates and notices, the telar; for a Global Secondary tutor also Paradise Ascend and the students who write. A teacher who is not the tutor gets no drafts or review; psychology gets the replies only.
+- Each job is a panel (`JobPanel`) with real area: its stage icon, its title, **one live line from real rows** («Faltan dos: Renata C., Fabián C. La captura cierra el viernes 28 de mayo, 3:00 p. m.»), a state in shape and words (the family panels' vocabulary: pendiente, en curso, al día, sin registros, por venir), and the meeting line. The whole panel is the link.
+- The most urgent job comes first, by day and hour (`planWeek`, pure; it reads the demo clock). A school morning starts with attendance; the afternoon before the close, the missing moments; once capture closes on Friday, the review; an overdue reply jumps ahead of everything but the morning's attendance. Ties keep the week's order. The first panel is the lead: full jade (Early Years), red tint with a red icon tile (Global Primary), night (Global Secondary).
+- Grid: one column on a phone; two from 768 px with the lead across; Global Primary three columns from 1024 px (lead spans two), Global Secondary four (lead spans 2×2). Early Years stays two: larger, calmer.
+- No shadows, gradients or boxed borders; radius 2 px; tokens only. Entry motion per stage (settle, stack, appear) only under `prefers-reduced-motion: no-preference`.
+
+### The frame: the section's stage
+
+- Every screen that works on one section puts that work inside `SectionFrame` (a `StaffFrame`, one `StageScope variant="personal"`): the 8 px band, the header field with the section, the small stage logo on its plate, the role («Su tutoría», «Por delegación esta semana», «Usted enseña aquí»), the week's counts with the stage's icons, the stepped corner, and a 2 px foot band. The work inside stays on the host's ground.
+- The page's own head (`StaffPageHead`) stays host: a 24 px icon in the **host inflection**, the mono eyebrow, the serif h1, a muted lead, the meeting line, then the section switch.
+- **Section switch** (`SectionSwitch`, `nav "Secciones"`): one entry per section, each with its stage mark, name and the stage and role in mono. The current one is night. A teacher with sections in two stages (Prof. Andrés T.: 4.º B Global Primary and 3.º A Global Secondary) changes frame by section; the page around it does not change.
+- Screens: La semana, Asistencia, Captura (a room, below), Revisión del viernes, Respuestas (framed for a tutor of one section), Aprendizajes, Avisos, Mi sección (the telar), the year of one student, Paradise Ascend and Estudiantes que escriben (Global Secondary). Dirección and the office keep the host and the same head system with their own host icons («la tela» for Dirección); their «n de N» figures do not change.
+- The review's preview («Así lo recibe la familia») is the family's own world: `StageScope variant="familia"` around the article, the top bar a `HostIsland`, the Momento on the world's light sheet so the library components keep their AA ink. A hard week stays neutral, as the family receives it.
+
+### Capture: a room with a door
+
+Capture is night, phone first, one hand. It is a contained mode, never a page-wide skin: one night room (`data-capture-room`) under the host bar and the navigation, which never change colour. On a phone the room runs edge to edge between them; from 600 px it is a 640 px column on the host ground. Its threshold carries the section and the day, and «Salir de la captura» leads back to the week. The door in is the home's capture panel or the navigation.
+
+### Navigation
+
+- **Phone (under 600 px)**: a one-handed bottom bar, fixed, five cells of at least 60 px: La semana, Asistencia, Captura, Revisión, then «Más». «Más» opens the rest and «Cuenta» in a sheet above the bar (a native popover: no script to open it, Escape closes it, it closes on navigation). The current job has a 2 px rule and `aria-current`; «Más» carries it when the page is one of its own. The page keeps room for the bar at its foot.
+- **From 600 px**: a row under the bar with an icon and the full label, wrapping onto a second line rather than scrolling sideways; «Cuenta» at the end. Areas with fewer than four items (leadership) get the row on a phone too.
+- Icons are the kit's **host inflection** (`stage="host"`): the Global Secondary construction with square caps, 1.75 px at 24, in currentColor. The stage inflections are for inside a frame only.
+
+### Meeting points
+
+Every teacher screen says, in one quiet line with the family's own icon, what the family sees as a result (`MeetLine`, `data-meet`). Only what the teacher may already read (RLS); never a family's private content.
+
+| Teacher job | Family space | Line |
+| --- | --- | --- |
+| Attendance | Bienestar | «La familia lo ve en Bienestar» |
+| Capture | Momento | «Se vuelve el Momento del viernes, solo con su aprobación» |
+| Drafts and checks | Momento | «La familia no ve nada hasta que usted aprueba» |
+| Approval | Momento | «La familia recibe el Momento el viernes a las 4:00 p. m.» |
+| Replies | Comunicación | «La familia ve en Comunicación que usted la leyó» |
+| Evidence and results | Aprendizajes | «La familia lo lee en Aprendizajes, con fecha y su nombre» |
+| Notices and dates | Calendario | «Llega al Calendario de las familias de la sección» |
+| Telar | Hilo | «Cada nudo es un Momento en el hilo de una familia» |
+| Paradise Ascend | Futuro | «La familia lo ve en Futuro» |
+
+### States
+
+Loading: a neutral skeleton in the shape every docente screen now has (head, band, field, panels); it never guesses a stage. Error: inside the shell, so the navigation stays, with «Intentar de nuevo» and «Volver a la semana». Empty: each screen keeps its own empty state (no section, no week, a day without classes, a holiday week), on night inside the capture room.
+
+### Do
+
+- Start every teacher screen with the host head, then the section's frame, then the work.
+- Write each panel's line from rows («Faltan 11 de 11 por aprobar»), in words when the number is small.
+- Say where the family meets the job, with the family's icon.
+- Keep every route one tap (bar) or two («Más») away on a phone.
+
+### Don't
+
+- Don't wrap the shell, the top bar or the navigation in a world, or colour them from a page (`html:has(...)` skins are gone; the bleed test in `tests/e2e/stage-worlds.e2e.mjs` compares the staff chrome pixel for pixel after a section's world).
+- Don't use stage-inflected icons in host chrome, or host icons inside a frame.
+- Don't rank sections, teachers or students, or score a week. Counts only, whole numbers.
+- Don't show a family's words on the home; the replies screen is where the teacher reads them.

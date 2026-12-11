@@ -1,5 +1,8 @@
-import { SectionPicker } from "@/components/academico/SectionPicker";
+import { StaffPageHead } from "@/components/docente/parts";
+import { SectionFrame } from "@/components/docente/SectionFrame";
+import { SectionSwitch, switchSections } from "@/components/docente/SectionSwitch";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
+import { StageIcon } from "@/components/stage/icons/StageIcon";
 import { EmptyState, Eyebrow, Record, cn } from "@/components/ui";
 import { mySections } from "@/lib/academics/attendance";
 import { loadEvents } from "@/lib/academics/events";
@@ -33,46 +36,70 @@ export default async function NoticesPage({
     : [];
 
   return (
-    <main className={cn("flex flex-col gap-12 pt-12 pb-16", STAFF_GUTTER)}>
-      <header className="flex max-w-[880px] flex-col gap-4">
-        <Eyebrow>Avisos y fechas · {formatShortDate(today)}</Eyebrow>
-        <h1 className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48">
-          {section ? `Para las familias de ${formatSection(section.name)}` : "Avisos y fechas"}
-        </h1>
-        <p className="m-0 max-w-[60ch] text-muted">
-          Lo que publique aquí llega solo a las familias de esta sección, con su nombre y la fecha
-          en que lo registró.
-        </p>
-        <SectionPicker sections={sections} current={section?.id ?? null} base="/docente/avisos" />
-      </header>
+    <main className={cn("flex flex-col gap-8 pt-8 pb-16 lg:pt-12", STAFF_GUTTER)}>
+      <StaffPageHead
+        icon="aviso"
+        eyebrow={`Avisos y fechas · ${formatShortDate(today)}`}
+        title={section ? `Para las familias de ${formatSection(section.name)}` : "Avisos y fechas"}
+        lead="Lo que publique aquí llega solo a las familias de esta sección, con su nombre y la fecha en que lo registró."
+        meet={{
+          icon: "calendario",
+          words: "Llega al Calendario de las familias de la sección",
+          stage: section?.stage ?? "host",
+        }}
+      >
+        <SectionSwitch
+          sections={switchSections(sections)}
+          current={section?.id ?? null}
+          base="/docente/avisos"
+        />
+      </StaffPageHead>
 
       {!section ? (
         <EmptyState title="No tiene secciones asignadas.">
           Cuando coordinación le asigne una sección, podrá publicar avisos aquí.
         </EmptyState>
       ) : (
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-          <section aria-labelledby="nuevo" className="flex min-w-0 flex-col gap-6">
-            <h2 id="nuevo" className="m-0 text-20 font-semibold">
-              Nuevo aviso o fecha
-            </h2>
-            <NoticeForm key={section.id} sectionId={section.id} today={today} />
-          </section>
-          <section aria-labelledby="proximas" className="flex min-w-0 flex-col gap-3">
-            <Eyebrow as="h2">
-              <span id="proximas">Lo que viene para la sección</span>
-            </Eyebrow>
-            {events.length === 0 ? (
-              <p className="m-0 text-muted">Todavía no hay fechas ni avisos desde hoy.</p>
-            ) : (
-              <ul className="m-0 list-none border-b border-line p-0" data-section-events>
-                {events.map((e) => (
-                  <EventRow key={e.id} event={e} />
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+        <SectionFrame
+          stage={section.stage}
+          section={section.name}
+          role={section.tutor ? "tutor" : "teacher"}
+          counts={[
+            {
+              icon: "calendario",
+              text:
+                events.length === 0
+                  ? "Sin fechas desde hoy"
+                  : events.length === 1
+                    ? "Una fecha por venir"
+                    : `${events.length} fechas por venir`,
+            },
+          ]}
+        >
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+            <section aria-labelledby="nuevo" className="flex min-w-0 flex-col gap-6">
+              <h2 id="nuevo" className="m-0 flex items-center gap-3 text-20 font-semibold">
+                <StageIcon name="aviso" stage={section.stage} size={24} />
+                Nuevo aviso o fecha
+              </h2>
+              <NoticeForm key={section.id} sectionId={section.id} today={today} />
+            </section>
+            <section aria-labelledby="proximas" className="flex min-w-0 flex-col gap-3">
+              <Eyebrow as="h2">
+                <span id="proximas">Lo que viene para la sección</span>
+              </Eyebrow>
+              {events.length === 0 ? (
+                <p className="m-0 text-muted">Todavía no hay fechas ni avisos desde hoy.</p>
+              ) : (
+                <ul className="m-0 list-none border-b border-line p-0" data-section-events>
+                  {events.map((e) => (
+                    <EventRow key={e.id} event={e} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        </SectionFrame>
       )}
     </main>
   );

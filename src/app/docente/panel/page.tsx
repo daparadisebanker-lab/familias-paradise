@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Fragment } from "react";
 
+import { StaffPageHead } from "@/components/docente/parts";
+import { SectionFrame } from "@/components/docente/SectionFrame";
+import { SectionSwitch } from "@/components/docente/SectionSwitch";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
 import { Button, ButtonLink, EmptyState, Eyebrow, Record, TextLink, cn } from "@/components/ui";
 import { Figure } from "@/components/viz";
@@ -8,7 +11,7 @@ import { Telar, telarLegend } from "@/components/viz/docente/Telar";
 import { WeekStates } from "@/components/viz/docente/WeekStates";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { DELIVERY_ISSUE_COPY } from "@/lib/delivery/issues";
-import { STAGE_ATTR } from "@/lib/domain/enums";
+import { StageIcon } from "@/components/stage/icons/StageIcon";
 import {
   formatDateTime,
   formatLongDate,
@@ -36,7 +39,7 @@ import { delegateAction, reviewPatternAction, revokeDelegationAction } from "./a
 
 export const metadata = { title: "Mi sección" };
 
-const MAIN = cn("flex flex-col gap-12 pt-12 pb-16", STAFF_GUTTER);
+const MAIN = cn("flex flex-col gap-8 pt-8 pb-16 lg:pt-12", STAFF_GUTTER);
 
 /**
  * «El telar» (E12-01, D03, VISUAL_VISION §6): the tutor's section as a figure, students
@@ -81,26 +84,14 @@ export default async function Page({
   return <Panel data={data} telar={telar} patterns={patterns} />;
 }
 
-/** Section links when the person has more than one: tutor first, then delegate, then teacher. */
+/** Section links when the person has more than one: each section is its own world. */
 function SectionNav({ telar }: { telar: TelarData }) {
-  if (telar.sections.length < 2) return null;
   return (
-    <nav aria-label="Secciones" className="flex flex-wrap gap-x-6 text-[15px]">
-      {telar.sections.map((s) => (
-        <Link
-          key={s.id}
-          href={`/docente/panel?seccion=${s.id}`}
-          aria-current={s.id === telar.section?.id ? "page" : undefined}
-          className={cn(
-            "flex min-h-[44px] items-center underline-offset-4 transition-state hover:underline",
-            s.id === telar.section?.id ? "font-semibold underline" : "text-muted",
-          )}
-        >
-          {formatSection(s.name)}
-          {s.role === "delegate" ? " (delegada)" : ""}
-        </Link>
-      ))}
-    </nav>
+    <SectionSwitch
+      sections={telar.sections}
+      current={telar.section?.id ?? null}
+      base="/docente/panel"
+    />
   );
 }
 
@@ -131,7 +122,6 @@ function TelarFigure({
       caption={`Un nudo por cada Momento que llegó a una familia, una casa cuando la familia respondió y, en la columna «Hoy», cómo va el de esta semana. Muestra dónde ha mirado ${who}, no cómo le va a cada estudiante.${withNotes ? " Bajo el nombre, quien lleva dos semanas o más sin Momento." : ""}`}
       legend={telarLegend(rows)}
       source={`Momentos entregados · ${formatSection(section.name)} · ${formatDateTime(new Date(telar.now))}`}
-      stage={STAGE_ATTR[section.stage]}
     >
       <Telar rows={rows} weeks={weeks} today={today} sectionName={formatSection(section.name)} />
     </Figure>
@@ -253,77 +243,101 @@ function Panel({
   );
   const rows = telarRows(telar, notes);
 
+  const counts = stateCounts(telar.students);
   return (
     <main className={MAIN}>
-      <header className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
-          <Eyebrow>
-            {formatSection(section.name)} · semana{NBSP}
-            {data.week.number} · {formatDateTime(now)}
-          </Eyebrow>
-          <h1 className="m-0 max-w-[22ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] xl:text-48">
-            {data.week.isHoliday
-              ? "Esta semana no hay Momentos."
-              : `${numberWord(withMoment, true, "m")} de ${numberWord(enrolled)} estudiantes ${withMoment === 1 ? "tiene" : "tienen"} un momento registrado.`}
-          </h1>
-          {!data.week.isHoliday ? (
-            <p className="m-0 max-w-[60ch] text-muted">
+      <StaffPageHead
+        icon="telar"
+        eyebrow={`Mi sección · semana${NBSP}${data.week.number} · ${formatDateTime(now)}`}
+        title={
+          data.week.isHoliday
+            ? "Esta semana no hay Momentos."
+            : `${numberWord(withMoment, true, "m")} de ${numberWord(enrolled)} estudiantes ${withMoment === 1 ? "tiene" : "tienen"} un momento registrado.`
+        }
+        titleClassName="max-w-[22ch]"
+        lead={
+          !data.week.isHoliday ? (
+            <>
               {data.week.captureOpen
-                ? `La captura cierra ${sameDay ? "hoy" : `el ${formatLongDate(closes)}`} a las ${formatTime(closes)} `
+                ? `La captura cierra ${sameDay ? "hoy" : `el ${formatLongDate(closes)}`} a las ${formatTime(closes)}. `
                 : "La captura ya cerró. "}
               {data.week.pastSend
                 ? "El envío de esta semana ya salió."
-                : `Los Momentos se envían el ${formatLongDate(sendAt)} a las ${formatTime(sendAt)}`}
-            </p>
-          ) : null}
-          <SectionNav telar={telar} />
-          {section.stage === "global_secondary" ? (
-            <TextLink
-              href={`/docente/ascend?seccion=${section.id}`}
-              prefetch={false}
-              className="inline-flex min-h-[44px] items-center self-start text-[15px]"
-            >
-              Paradise Ascend en la sección
-            </TextLink>
-          ) : null}
-          {!data.week.isHoliday ? (
-            <div className="pt-2 tablet:max-w-[360px]">
-              {data.week.captureOpen && missing.length > 0 ? (
-                <ButtonLink href={`/docente/captura?seccion=${section.id}`}>
-                  {missing.length === 1
-                    ? "Grabar la que falta"
-                    : `Grabar las ${missing.length} que faltan`}
-                </ButtonLink>
-              ) : (
-                <ButtonLink href={`/docente/revision?seccion=${section.id}`}>
-                  Revisar y aprobar
-                </ButtonLink>
-              )}
-            </div>
-          ) : null}
-        </div>
+                : `Los Momentos se envían el ${formatLongDate(sendAt)} a las ${formatTime(sendAt)}.`}
+            </>
+          ) : undefined
+        }
+        meet={{
+          icon: "hilo",
+          words: "Cada nudo del telar es un Momento en el hilo de una familia",
+          stage: section.stage,
+        }}
+      >
+        <SectionNav telar={telar} />
+        {!data.week.isHoliday ? (
+          <div className="flex flex-col gap-2 pt-2 tablet:max-w-[360px]">
+            {data.week.captureOpen && missing.length > 0 ? (
+              <ButtonLink href={`/docente/captura?seccion=${section.id}`}>
+                {missing.length === 1
+                  ? "Grabar la que falta"
+                  : `Grabar las ${missing.length} que faltan`}
+              </ButtonLink>
+            ) : (
+              <ButtonLink href={`/docente/revision?seccion=${section.id}`}>
+                Revisar y aprobar
+              </ButtonLink>
+            )}
+          </div>
+        ) : null}
+      </StaffPageHead>
+
+      <SectionFrame
+        stage={section.stage}
+        section={section.name}
+        role={telar.section?.role}
+        detail={`Semana ${data.week.number}`}
+        counts={[
+          { icon: "borrador", text: `${counts.borrador + counts.por_revisar} borradores` },
+          { icon: "revision", text: `${counts.aprobado} aprobados` },
+          {
+            icon: "respuestas",
+            text:
+              data.replies.waiting === 0 ? "Respuestas al día" : `${data.replies.waiting} por leer`,
+          },
+        ]}
+      >
         {!data.week.isHoliday ? <ThisWeek telar={telar} /> : null}
-      </header>
+        {section.stage === "global_secondary" ? (
+          <TextLink
+            href={`/docente/ascend?seccion=${section.id}`}
+            prefetch={false}
+            className="inline-flex min-h-[44px] items-center gap-2 self-start text-[15px]"
+          >
+            <StageIcon name="ascend" stage={section.stage} size={20} />
+            Paradise Ascend en la sección
+          </TextLink>
+        ) : null}
 
-      <TelarFigure telar={telar} rows={rows} withNotes={notes.size > 0} />
+        <TelarFigure telar={telar} rows={rows} withNotes={notes.size > 0} />
 
-      <div className="grid gap-12 tablet:grid-cols-2 tablet:gap-8 lg:gap-12">
-        <NotYet telar={telar} />
-        <div className="flex min-w-0 flex-col gap-12">
-          <Replies data={data} />
-          <Gaps data={data} />
-          <Deliveries data={data} />
-        </div>
-      </div>
-
-      <Patterns patterns={patterns} />
-
-      {/* Two right edges only: the full width (above) and the left column (here). */}
-      {data.canDelegate && !data.week.isHoliday ? (
         <div className="grid gap-12 tablet:grid-cols-2 tablet:gap-8 lg:gap-12">
-          <Delegation data={data} />
+          <NotYet telar={telar} />
+          <div className="flex min-w-0 flex-col gap-12">
+            <Replies data={data} />
+            <Gaps data={data} />
+            <Deliveries data={data} />
+          </div>
         </div>
-      ) : null}
+
+        <Patterns patterns={patterns} />
+
+        {/* Two right edges only: the full width (above) and the left column (here). */}
+        {data.canDelegate && !data.week.isHoliday ? (
+          <div className="grid gap-12 tablet:grid-cols-2 tablet:gap-8 lg:gap-12">
+            <Delegation data={data} />
+          </div>
+        ) : null}
+      </SectionFrame>
     </main>
   );
 }
@@ -336,34 +350,39 @@ function TeacherPanel({ telar }: { telar: TelarData }) {
   const open = telar.week.captureOpen && !telar.week.isHoliday && !telar.sectionOff;
   return (
     <main className={MAIN}>
-      <header className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
-          <Eyebrow>
-            {formatSection(section.name)} · semana{NBSP}
-            {telar.week.number} · {formatDateTime(now)}
-          </Eyebrow>
-          <h1 className="m-0 max-w-[22ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] xl:text-48">
-            {`Los Momentos de ${formatSection(section.name)}, semana a semana.`}
-          </h1>
-          <p className="m-0 max-w-[60ch] text-muted">
-            Usted enseña en esta sección. Aquí ve lo que llegó a cada familia y cómo va esta semana.
-            La revisión y la aprobación son de su tutoría.
-          </p>
-          <SectionNav telar={telar} />
-          {open ? (
-            <div className="pt-2 tablet:max-w-[360px]">
-              <ButtonLink href={`/docente/captura?seccion=${section.id}`}>
-                Grabar un momento
-              </ButtonLink>
-            </div>
-          ) : null}
-        </div>
+      <StaffPageHead
+        icon="telar"
+        eyebrow={`Mi sección · semana${NBSP}${telar.week.number} · ${formatDateTime(now)}`}
+        title={`Los Momentos de ${formatSection(section.name)}, semana a semana.`}
+        titleClassName="max-w-[22ch]"
+        lead="Usted enseña en esta sección. Aquí ve lo que llegó a cada familia y cómo va esta semana. La revisión y la aprobación son de su tutoría."
+        meet={{
+          icon: "hilo",
+          words: "Cada nudo del telar es un Momento en el hilo de una familia",
+          stage: section.stage,
+        }}
+      >
+        <SectionNav telar={telar} />
+        {open ? (
+          <div className="pt-2 tablet:max-w-[360px]">
+            <ButtonLink href={`/docente/captura?seccion=${section.id}`}>
+              Grabar un momento
+            </ButtonLink>
+          </div>
+        ) : null}
+      </StaffPageHead>
+      <SectionFrame
+        stage={section.stage}
+        section={section.name}
+        role={section.role}
+        detail={`Semana ${telar.week.number}`}
+      >
         {!telar.week.isHoliday ? <ThisWeek telar={telar} /> : null}
-      </header>
-      <TelarFigure telar={telar} rows={rows} />
-      <div className="grid gap-12 tablet:grid-cols-2 tablet:gap-8 lg:gap-12">
-        <NotYet telar={telar} />
-      </div>
+        <TelarFigure telar={telar} rows={rows} />
+        <div className="grid gap-12 tablet:grid-cols-2 tablet:gap-8 lg:gap-12">
+          <NotYet telar={telar} />
+        </div>
+      </SectionFrame>
     </main>
   );
 }
