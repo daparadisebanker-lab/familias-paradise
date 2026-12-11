@@ -160,6 +160,7 @@ await step("teacher pages pass, with a skip link first", () =>
   checkAreas(
     "Prof. Lucía M.",
     [
+      "/docente",
       "/docente/captura",
       "/docente/revision",
       "/docente/respuestas",
@@ -173,10 +174,61 @@ await step("teacher pages pass, with a skip link first", () =>
   ),
 );
 
-await step("empty staff states have their h1 and readable text on night", () =>
-  checkAreas("Ps. Mariela G.", ["/docente/captura", "/docente/revision", "/docente/panel"], {
+/** The first student of the section's telar: the year of one student, opened. */
+const firstStudent = async (page) => {
+  await page.goto(`${BASE}/docente/panel`);
+  const href = await page
+    .locator('main a[href^="/docente/estudiante/"]')
+    .first()
+    .getAttribute("href");
+  assert.ok(href, "a student link on the telar");
+  return href.split("#")[0];
+};
+
+// The portal in each stage's frame (DESIGN_GUIDE «Portal docente»): the week, the review
+// with the family's own world as its preview (Friday at noon), and the stage's own pages.
+await step("the portal passes in the Global Secondary frame (Diego, Friday at noon)", () =>
+  checkAreas(
+    "Prof. Diego R.",
+    [
+      "/docente",
+      "/docente/revision",
+      "/docente/ascend",
+      "/docente/estudiantes",
+      "/docente/respuestas",
+      firstStudent,
+    ],
+    { skipLink: true, at: "Viernes 12:00" },
+  ),
+);
+
+await step("the portal passes in the Early Years frame (Carla, Friday at noon)", () =>
+  checkAreas("Miss Carla V.", ["/docente", "/docente/revision", "/docente/asistencia"], {
+    skipLink: true,
+    at: "Viernes 12:00",
+  }),
+);
+
+await step("a teacher with sections in two stages passes (Andrés, not a tutor)", () =>
+  checkAreas(
+    "Prof. Andrés T.",
+    ["/docente", "/docente/asistencia", "/docente/captura", "/docente/aprendizajes"],
+    { skipLink: true },
+  ),
+);
+
+await step("coordination passes in both areas", () =>
+  checkAreas("Prof. Rosa C.", ["/direccion", "/docente", "/docente/revision"], {
     skipLink: true,
   }),
+);
+
+await step("empty staff states have their h1 and readable text on night", () =>
+  checkAreas(
+    "Ps. Mariela G.",
+    ["/docente", "/docente/captura", "/docente/revision", "/docente/panel"],
+    { skipLink: true },
+  ),
 );
 
 await step("leadership and office pages pass", async () => {

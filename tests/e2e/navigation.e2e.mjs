@@ -90,6 +90,7 @@ await step(
       );
     const hrefs = links.map((l) => l.href);
     for (const href of [
+      "/docente",
       "/docente/captura",
       "/docente/revision",
       "/docente/respuestas",
@@ -105,6 +106,98 @@ await step(
     await ctx.close();
   },
 );
+
+await step(
+  "on a phone the staff nav is a one-handed bottom bar: four jobs and «Más» with the rest",
+  async () => {
+    const { ctx, page } = await persona(browser, "Prof. Lucía M.", { viewport: PHONE });
+    watchErrors(page, errors);
+    assert.equal(new URL(page.url()).pathname, "/docente");
+    const bar = page.locator("[data-staff-bar]");
+    const inBar = await bar.getByRole("link").evaluateAll((as) =>
+      as
+        .filter((a) => a.getBoundingClientRect().height > 0)
+        .map((a) => {
+          const r = a.getBoundingClientRect();
+          return { href: a.getAttribute("href"), h: r.height, bottom: r.bottom };
+        }),
+    );
+    assert.deepEqual(
+      inBar.map((l) => l.href),
+      ["/docente", "/docente/asistencia", "/docente/captura", "/docente/revision"],
+    );
+    for (const l of inBar) {
+      assert.ok(l.h >= 44, `${l.href} is ${l.h} px tall`);
+      assert.ok(l.bottom > PHONE.height - 80, `${l.href} sits at the foot of the screen`);
+    }
+    const sideways = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    assert.equal(sideways, 0, "the bar never scrolls sideways");
+
+    const more = bar.getByRole("button", { name: "Más" });
+    assert.ok((await more.boundingBox()).height >= 44, "«Más» is at least 44 px");
+    await more.click();
+    const sheet = page.locator("[data-staff-more]");
+    await sheet.waitFor();
+    const rest = await sheet
+      .getByRole("link")
+      .evaluateAll((as) =>
+        as.map((a) => ({ href: a.getAttribute("href"), h: a.getBoundingClientRect().height })),
+      );
+    for (const href of [
+      "/docente/respuestas",
+      "/docente/aprendizajes",
+      "/docente/avisos",
+      "/docente/panel",
+      "/docente/estudiantes",
+      "/cuenta",
+    ])
+      assert.ok(
+        rest.some((l) => l.href === href),
+        `${href} under «Más»`,
+      );
+    for (const l of rest) assert.ok(l.h >= 44, `${l.href} is ${l.h} px tall`);
+    await sheet.getByRole("link", { name: "Mi sección" }).click();
+    await page.waitForURL((u) => u.pathname === "/docente/panel");
+    await page.waitForFunction(() => !document.querySelector("[data-staff-more]:popover-open"));
+    // The same item may sit in the wide row (hidden on a phone) and under «Más»: every
+    // current mark points to the page that is open, and none of the four in the bar has it.
+    const current = await page
+      .locator('[data-staff-nav] a[aria-current="page"]')
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    assert.ok(current.length >= 1, "a current item");
+    assert.deepEqual([...new Set(current)], ["/docente/panel"]);
+    // «Más» says that the page open is one of its own.
+    assert.equal(await more.getAttribute("aria-current"), "page");
+    await ctx.close();
+  },
+);
+
+await step("no teacher screen scrolls sideways, from 320 to 1440 px", async () => {
+  const { ctx, page } = await persona(browser, "Prof. Andrés T.", { viewport: PHONE });
+  watchErrors(page, errors);
+  const wide = [];
+  for (const width of [320, 390, 600, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of [
+      "/docente",
+      "/docente/asistencia",
+      "/docente/captura",
+      "/docente/aprendizajes",
+      "/docente/avisos",
+      "/docente/panel",
+    ]) {
+      await page.goto(`${BASE}${path}`);
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      if (over > 0) wide.push(`${path} at ${width} px: ${over} px sideways`);
+    }
+  }
+  assert.deepEqual(wide, []);
+  await ctx.close();
+});
 
 await step("a coordinator's nav joins the review area and the leadership area", async () => {
   const { ctx, page } = await persona(browser, "Prof. Rosa C.", { viewport: DESKTOP });

@@ -138,7 +138,9 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
         key: "captura",
         icon: "captura",
         title: "Capturar un momento",
-        line: week.isHoliday ? "Esta semana no hay Momentos." : "Esta semana la sección no tiene clases.",
+        line: week.isHoliday
+          ? "Esta semana no hay Momentos."
+          : "Esta semana la sección no tiene clases.",
         state: { kind: "sin_registros", words: "Sin captura esta semana" },
         href: `/docente/captura${q}`,
         meet,
@@ -191,7 +193,10 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
   if (section && tutor && week && d.states && !week.isHoliday && !d.sectionOff) {
     const s = d.states;
     const drafts = s.borrador + s.por_revisar;
-    const meet = { icon: "momento" as const, words: "La familia no ve nada hasta que usted aprueba" };
+    const meet = {
+      icon: "momento" as const,
+      words: "La familia no ve nada hasta que usted aprueba",
+    };
     items.push({
       key: "controles",
       icon: "controles",
@@ -204,7 +209,13 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
             : `${drafts === 1 ? "Un borrador pasa" : `${numberWord(drafts, true)} borradores pasan`} los tres controles${s.capturado ? `; ${s.capturado === 1 ? "uno se prepara" : `${numberWord(s.capturado)} se preparan`}` : ""}.`,
       state:
         s.por_revisar > 0
-          ? { kind: "pendiente", words: s.por_revisar === 1 ? "Uno por revisar" : `${numberWord(s.por_revisar, true)} por revisar` }
+          ? {
+              kind: "pendiente",
+              words:
+                s.por_revisar === 1
+                  ? "Uno por revisar"
+                  : `${numberWord(s.por_revisar, true)} por revisar`,
+            }
           : drafts > 0
             ? { kind: "en_curso", words: "Pasan los controles" }
             : { kind: "sin_registros", words: "Sin borradores" },
@@ -223,7 +234,13 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
       icon: "momento" as const,
       words: `La familia recibe el Momento el viernes a las ${sendAt ? formatTime(sendAt) : "4:00 p. m."}`,
     };
-    const base = { key: "revision" as const, icon: "revision" as const, title: "Revisión del viernes", href: `/docente/revision${q}`, meet };
+    const base = {
+      key: "revision" as const,
+      icon: "revision" as const,
+      title: "Revisión del viernes",
+      href: `/docente/revision${q}`,
+      meet,
+    };
     if (withMoment === 0) {
       items.push({
         ...base,
@@ -265,13 +282,19 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
         waiting === 0
           ? "Ninguna respuesta espera su lectura."
           : [
-              r.waiting > 0 ? `${r.waiting === 1 ? "Una respuesta" : `${numberWord(r.waiting, true)} respuestas`} sin leer` : null,
-              r.talks > 0 ? `${r.talks === 1 ? "una familia pide" : `${numberWord(r.talks)} familias piden`} conversar` : null,
+              r.waiting > 0
+                ? `${r.waiting === 1 ? "Una respuesta" : `${numberWord(r.waiting, true)} respuestas`} sin leer`
+                : null,
+              r.talks > 0
+                ? `${r.talks === 1 ? "una familia pide" : `${numberWord(r.talks)} familias piden`} conversar`
+                : null,
             ]
               .filter(Boolean)
               .join("; ")
               .replace(/^./, (c) => c.toUpperCase()) +
-            (r.overdue > 0 ? `. ${r.overdue === 1 ? "Una pasó" : `${numberWord(r.overdue, true)} pasaron`} las 24 horas.` : "."),
+            (r.overdue > 0
+              ? `. ${r.overdue === 1 ? "Una pasó" : `${numberWord(r.overdue, true)} pasaron`} las 24 horas.`
+              : "."),
       state:
         waiting === 0
           ? { kind: "al_dia", words: "Al día" }
@@ -305,17 +328,23 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
         : l.evidence === 0
           ? `Todavía sin evidencias en el ${bimesterName(l.bimester)}.`
           : `${l.evidence === 1 ? "Una evidencia" : `${numberWord(l.evidence, true)} evidencias`} en el ${bimesterName(l.bimester)}${l.lastEvidenceOn ? `, la última del ${formatLongDate(l.lastEvidenceOn)}` : ""}. ${l.withResult === 0 ? "Todavía sin resultados del bimestre." : `Con resultado del bimestre: ${l.withResult} de ${d.enrolled}.`}`,
-      state: !l || l.evidence === 0
-        ? { kind: "sin_registros", words: "Sin evidencias" }
-        : { kind: "en_curso", words: l ? bimesterName(l.bimester) : "" },
+      state:
+        !l || l.evidence === 0
+          ? { kind: "sin_registros", words: "Sin evidencias" }
+          : { kind: "en_curso", words: l ? bimesterName(l.bimester) : "" },
       href: `/docente/aprendizajes${q}`,
-      meet: { icon: "aprendizajes", words: "La familia lo lee en Aprendizajes, con fecha y su nombre" },
+      meet: {
+        icon: "aprendizajes",
+        words: "La familia lo lee en Aprendizajes, con fecha y su nombre",
+      },
       priority: 66,
     });
 
     // ── Dates and notices ─────────────────────────────────────────────────────────────
     const next = d.next;
-    const soon = next ? (new Date(`${next.date}T12:00:00-05:00`).getTime() - now.getTime()) / 86_400_000 <= 2 : false;
+    const soon = next
+      ? (new Date(`${next.date}T12:00:00-05:00`).getTime() - now.getTime()) / 86_400_000 <= 2
+      : false;
     items.push({
       key: "avisos",
       icon: "aviso",
@@ -324,7 +353,12 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
         ? `Lo próximo, el ${formatLongDate(next.date)}: ${next.title}${/[.!?]$/.test(next.title) ? "" : "."}`
         : "Todavía no hay fechas ni avisos desde hoy.",
       state: next
-        ? { kind: soon ? "pendiente" : "en_curso", words: soon ? "En dos días o menos" : `${d.upcoming === 1 ? "Una fecha" : `${numberWord(d.upcoming, true)} fechas`} por venir` }
+        ? {
+            kind: soon ? "pendiente" : "en_curso",
+            words: soon
+              ? "En dos días o menos"
+              : `${d.upcoming === 1 ? "Una fecha" : `${numberWord(d.upcoming, true)} fechas`} por venir`,
+          }
         : { kind: "sin_registros", words: "Sin fechas" },
       href: `/docente/avisos${q}`,
       meet: { icon: "calendario", words: "Llega al Calendario de las familias de la sección" },
@@ -342,7 +376,11 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
           ? "Todavía no llegó ningún Momento este año."
           : `${d.delivered === 1 ? "Un Momento llegó" : `${numberWord(d.delivered, true)} Momentos llegaron`} a casa este año${gap ? `. ${gap.name} lleva ${gap.weeksWithout === 1 ? "una semana" : `${numberWord(gap.weeksWithout)} semanas`} sin Momento` : ""}.`,
       state: gap
-        ? { kind: "en_curso", words: d.gaps.length === 1 ? "Uno a mirar" : `${numberWord(d.gaps.length, true)} a mirar` }
+        ? {
+            kind: "en_curso",
+            words:
+              d.gaps.length === 1 ? "Uno a mirar" : `${numberWord(d.gaps.length, true)} a mirar`,
+          }
         : { kind: "al_dia", words: "Todos con Momentos" },
       href: `/docente/panel${q}`,
       meet: { icon: "hilo", words: "Cada nudo es un Momento en el hilo de una familia" },
@@ -360,18 +398,19 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
         meet: { icon: "futuro", words: "La familia lo ve en Futuro" },
         priority: 88,
       });
-      if (section.role === "tutor") {
-        items.push({
-          key: "estudiantes",
-          icon: "estudiante",
-          title: "Estudiantes que escriben",
-          line: "En la tutoría del jueves escriben su Momento con un código que usted les da.",
-          state: { kind: "en_curso", words: "Lo escriben ellos" },
-          href: "/docente/estudiantes",
-          meet: { icon: "momento", words: "Lo que escriben llega a casa como su Momento, con su acuerdo" },
-          priority: 89,
-        });
-      }
+      items.push({
+        key: "estudiantes",
+        icon: "estudiante",
+        title: "Estudiantes que escriben",
+        line: "En la tutoría del jueves escriben su Momento con un código que usted les da.",
+        state: { kind: "en_curso", words: "Lo escriben ellos" },
+        href: "/docente/estudiantes",
+        meet: {
+          icon: "momento",
+          words: "Lo que escriben llega a casa como su Momento, solo con su aprobación",
+        },
+        priority: 89,
+      });
     }
   }
 
