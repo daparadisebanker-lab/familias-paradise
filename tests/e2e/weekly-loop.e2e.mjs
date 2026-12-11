@@ -55,12 +55,12 @@ const browser = await chromium.launch();
 const errors = [];
 await resetDemo(browser);
 
-/** The number shown above a BigFigure label on /direccion. */
+/** The number shown for a measure of the opening of /direccion, by the start of its label. */
 async function figure(page, label) {
   return page.evaluate((l) => {
-    for (const value of document.querySelectorAll("main .text-60")) {
-      const caption = value.nextElementSibling?.textContent?.trim() ?? "";
-      if (caption.startsWith(l)) return value.textContent?.trim() ?? null;
+    for (const m of document.querySelectorAll("main [data-measure]")) {
+      if ((m.getAttribute("data-measure") ?? "").startsWith(l))
+        return m.querySelector("[data-measure-value]")?.textContent?.trim() ?? null;
     }
     return null;
   }, label);
