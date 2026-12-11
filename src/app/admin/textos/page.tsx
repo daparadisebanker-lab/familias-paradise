@@ -34,6 +34,7 @@ export default async function TextsPage({ searchParams }: { searchParams: Search
 
   return (
     <AdminPage
+      icon="revision"
       eyebrow="Autorizaciones"
       title="Textos de autorización."
       lead="Cada texto tiene versiones. Las versiones publicadas no se editan: se publica una nueva, y desde su fecha de vigencia se pide a cada familia que la lea y responda otra vez."

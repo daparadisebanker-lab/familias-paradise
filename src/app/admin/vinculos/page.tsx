@@ -30,6 +30,7 @@ export default async function LinksPage({ searchParams }: { searchParams: Search
 
   return (
     <AdminPage
+      icon="respuesta"
       eyebrow="Vínculos"
       title="Vínculos por verificar."
       lead="Compare con el expediente de matrícula antes de verificar. Al verificar, el apoderado ve los Momentos entregados de ese estudiante. Si no corresponde, retírelo con un motivo."

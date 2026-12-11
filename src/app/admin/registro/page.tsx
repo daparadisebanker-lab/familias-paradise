@@ -63,6 +63,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
 
   return (
     <AdminPage
+      icon="hilo"
       eyebrow="Registro"
       title="Registro de actividad."
       lead="Quién hizo qué y cuándo. Se ven los nombres de los campos que cambiaron, nunca su contenido. El registro no se puede editar ni borrar."

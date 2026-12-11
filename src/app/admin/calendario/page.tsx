@@ -37,6 +37,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
 
   return (
     <AdminPage
+      icon="calendario"
       eyebrow={year ? `Calendario ${year}` : "Calendario"}
       title="Semanas, cierres y envíos."
       lead="Todas las horas son de Lima. La captura se cierra a la hora indicada y los Momentos aprobados salen a la hora de envío. En una semana de feriado no se pide Momento."

@@ -60,6 +60,7 @@ export default async function ImportReportPage({
 
   return (
     <AdminPage
+      icon="evidencia"
       eyebrow={`Importación ${imp.school_year} · ${stamp(imp.created_at)}`}
       title={
         imp.status === "aplicado"

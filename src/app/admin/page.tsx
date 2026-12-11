@@ -68,6 +68,7 @@ export default async function AdminHome() {
 
   return (
     <AdminPage
+      icon="controles"
       eyebrow="Pendientes"
       title="Lo que espera a la oficina."
       lead="La oficina gestiona la nómina, los vínculos y las autorizaciones. No lee los Momentos ni las respuestas de las familias."

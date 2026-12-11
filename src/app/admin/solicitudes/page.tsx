@@ -42,6 +42,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Sea
 
   return (
     <AdminPage
+      icon="comunicacion"
       eyebrow="Solicitudes"
       title={all ? "Todas las solicitudes." : "Solicitudes abiertas."}
       lead="Un pedido de borrado no borra nada por sí solo. Revise qué datos deben conservarse, haga el borrado con el equipo técnico y luego márquelo como atendido. Si no procede, explique por qué."

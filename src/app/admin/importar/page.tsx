@@ -41,6 +41,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Searc
 
   return (
     <AdminPage
+      icon="evidencia"
       eyebrow="Importar"
       title="Importar la nómina desde archivos CSV."
       lead="Primero se simula: verá qué se crea, qué cambia y qué choca con lo registrado. Nada se escribe hasta que usted aplique. Volver a importar los mismos archivos no cambia nada."
