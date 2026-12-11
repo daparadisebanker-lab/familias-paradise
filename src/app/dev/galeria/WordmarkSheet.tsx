@@ -3,7 +3,7 @@ import { Record, TopBar, Wordmark } from "@/components/ui";
 import { WordmarkLine } from "@/components/ui/WordmarkLine";
 
 /** Cap height of «Paradise» in the stacked wordmark at 56 px: the clear space (24 px). */
-const CLEAR = Math.round((56 * 700) / 1656);
+const CLEAR = Math.round((56 * 700) / 1680);
 
 /**
  * The «Familias Paradise» wordmark (DESIGN_GUIDE §2, Wordmark): both forms on both
@@ -35,11 +35,11 @@ export function WordmarkSheet() {
         </figure>
         <figure className="m-0 flex flex-col gap-2">
           <div className="flex items-end gap-6">
-            <Wordmark height={20} />
-            <WordmarkLine height={10} />
+            <Wordmark height={22} />
+            <WordmarkLine height={11} />
           </div>
           <figcaption>
-            <Record>Mínimo · apilada 20 px (6 mm) · horizontal 10 px (3 mm)</Record>
+            <Record>Mínimo · apilada 22 px (6 mm) · horizontal 11 px (3 mm)</Record>
           </figcaption>
         </figure>
       </div>
@@ -59,7 +59,7 @@ export function WordmarkSheet() {
             <img
               src="/brand/familias/familias-con-imagotipo-crema.svg"
               alt="Familias Paradise, con el imagotipo de Paradise International College"
-              width={269}
+              width={277}
               height={64}
               className="block h-[64px] w-auto"
             />
@@ -68,7 +68,7 @@ export function WordmarkSheet() {
             <img
               src="/brand/familias/familias-con-imagotipo-noche.svg"
               alt="Familias Paradise, con el imagotipo de Paradise International College"
-              width={269}
+              width={277}
               height={64}
               className="block h-[64px] w-auto"
             />

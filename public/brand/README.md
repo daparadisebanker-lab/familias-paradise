@@ -23,15 +23,17 @@ These files are made in this repository and are not copied from the school's art
 
 | File | Alt text | Notes |
 |---|---|---|
-| `familias/familias-apilado-crema.svg`, `-noche.svg` | Familias Paradise | Stacked: «Familias» (Uncut Sans Medium) over «Paradise» (Uncut Sans Bold). The top bar's form. Minimum 20 px / 6 mm high. |
-| `familias/familias-horizontal-crema.svg`, `-noche.svg` | Familias Paradise | One line. Minimum 10 px / 3 mm high. |
-| `familias/familias-con-imagotipo-crema.svg`, `-noche.svg` | Familias Paradise · Paradise International College | The official imagotype (paths copied unchanged), a hairline, then the stacked wordmark. Minimum 44 px / 12 mm high. |
+| `familias/familias-apilado-crema.svg`, `-noche.svg` | Familias Paradise | Stacked: «Familias» (Montserrat Regular) over «Paradise» (Montserrat Bold, +7/1000 em), the logotype's faces and spacing. The top bar's form. Minimum 22 px / 6 mm high. |
+| `familias/familias-horizontal-crema.svg`, `-noche.svg` | Familias Paradise | One line. Minimum 11 px / 3 mm high. |
+| `familias/familias-con-imagotipo-crema.svg`, `-noche.svg` | Familias Paradise · Paradise International College | The official imagotype, unchanged in paths and colour (the night file uses `paradise-imagotipo-blanco.svg`, white, with white words), a hairline, then the stacked wordmark. Minimum 48 px / 13 mm high. |
 | `familias/familias-icono-crema.svg`, `-noche.svg` | Familias Paradise | App icon. `public/icon.svg`, `icon-maskable.svg` and the PNG icons are the night version (`scripts/brand/icons.mjs`). |
 
-`-crema` files have night ink (`#28282B`) for ground and paper. `-noche` files have `--on-night` ink (`#F1ECE0`) for night. Backgrounds are transparent, except on the icons. In the app, use `<Wordmark />` or `<WordmarkLine />` (inline, `currentColor`), not these files.
+`-crema` files have night ink (`#28282B`) for ground and paper. `-noche` files have `--on-night` ink (`#F1ECE0`) for night, except the night lockup, which is white. Backgrounds are transparent, except on the icons. In the app, use `<Wordmark />` or `<WordmarkLine />` (inline, `currentColor`), not these files.
 
 Not copied on purpose:
 - `primary-logo.svg` and `primary-sello.svg`: old artwork that still reads «Paradise Primary».
 - The BEST English Centre and Cambridge English Authorised Exam Centre logos: they appear only together, on the public site's English page, never in this app.
+
+Wordmark font: Montserrat Regular and Bold, the typeface of the imagotype's logotype, in `scripts/brand/fonts/` with their licence (SIL OFL 1.1, no Reserved Font Name). Only `scripts/brand/wordmark.py` reads them; they are never served.
 
 Fonts: Uncut Sans, the brand typeface, is in `src/app/fonts/` (SIL OFL 1.1; see `src/app/fonts/OFL.txt`). Whether the interface uses it is one setting in `src/app/typeface.ts`; see DESIGN_GUIDE §2.

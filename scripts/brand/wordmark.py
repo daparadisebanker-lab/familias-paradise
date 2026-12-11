@@ -3,26 +3,28 @@
 The text is converted to outlines here, once, so no artwork depends on a font being
 installed. Writes:
 
-- public/brand/familias/familias-{horizontal,apilado,icono}-{crema,noche}.svg
+- public/brand/familias/familias-{horizontal,apilado,con-imagotipo,icono}-{crema,noche}.svg
 - public/icon.svg and public/icon-maskable.svg (the app icon, night)
 - src/components/ui/wordmark-{stacked,horizontal}.ts (the outlines <Wordmark> and
   <WordmarkLine> draw inline)
 
 The PNG icons are rendered from the two icon SVGs by scripts/brand/icons.mjs.
 
-Typeface. The Paradise logotype in the official imagotype is Montserrat (Bold for
-«Paradise», Regular for «International College»; see DESIGN_GUIDE §2, Wordmark). The
-repository does not hold Montserrat, so the wordmark is set in the closest face it does
-hold, Uncut Sans, the school's brand typeface: «Familias» Medium, «Paradise» Bold, the
-same weight contrast as the logotype. `--font-dir` and `--faces` take another pair of
-files (for example Montserrat Medium and Bold) without touching the layout below.
+Typeface. The Paradise logotype in the official imagotype is Montserrat: Bold for
+«Paradise», Regular for «International College» (DESIGN_GUIDE §2, Wordmark). The wordmark
+uses the same faces with the same spacing: «Paradise» Bold tracked +7/1000 em, «Familias»
+Regular untracked, the values fitted to the imagotype's own letters. The font files are in
+scripts/brand/fonts (used only here; the interface typeface stays Uncut Sans and
+Montserrat is never loaded as a web font). `--font-dir`, `--faces` and `--tracking` take
+another pair without touching the layout below.
 
-Licence. Uncut Sans (Kasper Nordkvist) is SIL OFL 1.1 with no Reserved Font Name. The OFL
-lets a font be used for artwork such as a logo; outlines in an SVG are a document made
-with the font, not a copy of the Font Software.
+Licence. Montserrat (The Montserrat Project Authors, github.com/JulietaUla/Montserrat) is
+SIL OFL 1.1 with no Reserved Font Name (scripts/brand/fonts/OFL.txt). The OFL lets a font
+be used for artwork such as a logo; outlines in an SVG are a document made with the font,
+not a copy of the Font Software.
 
 Run with fontTools and uharfbuzz (not project dependencies), from the repository root:
-  python scripts/brand/wordmark.py [--font-dir ../paradise-tacna/public/fonts]
+  python scripts/brand/wordmark.py
 """
 
 from __future__ import annotations
@@ -56,6 +58,9 @@ TITLE = "Familias Paradise"
 # its own units: the cap height of «Paradise», the baselines of «International» and
 # «College», and the stem of «International»'s «I» (the hairline's weight).
 IMAGOTYPE_FILE = ROOT / "public/brand/paradise-imagotipo.svg"
+IMAGOTYPE_WHITE_FILE = ROOT / "public/brand/paradise-imagotipo-blanco.svg"
+WHITE = "#FFFFFF"  # the official white imagotype's fill
+LOCKUP_NIGHT_WORDS = WHITE
 IMAGOTYPE = {
     "paradise_cap_top": 2973,
     "international_baseline": 5252,
@@ -66,7 +71,8 @@ IMAGOTYPE = {
 # Layout, in font units of a 1000-unit em (the faces' cap height is 700).
 CAP = 700
 LEADING = 930  # stacked: baseline to baseline, 1.33 × cap, as the school's stage logos
-TRACKING = 0  # the faces' own spacing is drawn for these sizes
+# Tracking per word, 1/1000 em, fitted to the imagotype: «International» 0, «Paradise» +7.
+TRACKING = (0, 7)
 # Icon: the stacked wordmark's width as a share of the square. The maskable icon keeps
 # the whole wordmark inside the central circle of radius 0.4 (the W3C safe zone).
 ICON_WIDTH = 0.74
@@ -93,7 +99,7 @@ def load(path: Path) -> tuple[TTFont, bytes]:
     return font, buf.getvalue()
 
 
-def set_line(font_file: Path, text: str) -> Line:
+def set_line(font_file: Path, text: str, tracking: float = 0) -> Line:
     """Shape `text` with HarfBuzz (kerning on) and return its outline, y down."""
     font, data = load(font_file)
     upm = font["head"].unitsPerEm
@@ -109,7 +115,7 @@ def set_line(font_file: Path, text: str) -> Line:
     x = 0.0
     for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
         placed.append((order[info.codepoint], x + pos.x_offset, pos.y_offset))
-        x += pos.x_advance + TRACKING
+        x += pos.x_advance + tracking * upm / 1000
     bounds = BoundsPen(glyphs)
     for name, gx, gy in placed:
         glyphs[name].draw(TransformPen(bounds, (scale, 0, 0, scale, gx * scale, gy * scale)))
@@ -204,7 +210,7 @@ def icon_file(art: Art, ground: str, ink: str, *, maskable: bool, size: int = 51
 
 
 def imagotype_paths(path: Path) -> list[str]:
-    """The official imagotype's path data, verbatim (only the fill is set by the lockup)."""
+    """The official imagotype's path data, verbatim."""
     return re.findall(r' d="([^"]+)"', path.read_text())
 
 
@@ -215,10 +221,11 @@ def ink_bounds(paths: list[str]) -> tuple[float, float, float, float]:
     return pen.bounds
 
 
-def with_imagotype(st: Art, imagotype: list[str], ink: str) -> str:
+def with_imagotype(st: Art, imagotype: list[str], mark_ink: str, word_ink: str) -> str:
     """The official imagotype, a hairline, then the stacked wordmark («beside»).
 
-    The imagotype is not redrawn: its path data is copied as it is. The wordmark is scaled
+    The imagotype is not redrawn or recoloured: its path data and fill are copied from the
+    official file for the surface (night on cream, white on night). The wordmark is scaled
     so «Familias» starts at the cap height of the imagotype's «Paradise» and «Paradise»
     sits on the baseline of «International»; the gap on each side of the hairline is the
     wordmark's cap height (its clear space), the hairline the weight of «International».
@@ -240,7 +247,7 @@ def with_imagotype(st: Art, imagotype: list[str], ink: str) -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{math.floor(x0)} {math.floor(y0)} '
         f'{math.ceil(right) - math.floor(x0)} {math.ceil(y1) - math.floor(y0)}" '
         f'role="img" aria-labelledby="t"><title id="t">{TITLE} · Paradise International College</title>'
-        f'<g fill="{ink}">{official}{rule}{words}</g></svg>\n'
+        f'<g fill="{mark_ink}">{official}</g><g fill="{word_ink}">{rule}{words}</g></svg>\n'
     )
 
 
@@ -257,13 +264,14 @@ def ts_module(name: str, art: Art, what: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--font-dir", type=Path, default=ROOT.parent / "paradise-tacna/public/fonts")
-    parser.add_argument("--faces", nargs=2, default=["UncutSans-Medium.woff", "UncutSans-Bold.woff"])
+    parser.add_argument("--font-dir", type=Path, default=ROOT / "scripts/brand/fonts")
+    parser.add_argument("--faces", nargs=2, default=["Montserrat-Regular.otf", "Montserrat-Bold.otf"])
+    parser.add_argument("--tracking", nargs=2, type=float, default=TRACKING)
     args = parser.parse_args()
     first_file, second_file = (args.font_dir / f for f in args.faces)
 
-    first = set_line(first_file, "Familias")
-    second = set_line(second_file, "Paradise")
+    first = set_line(first_file, "Familias", args.tracking[0])
+    second = set_line(second_file, "Paradise", args.tracking[1])
     # Word space of the lighter face, measured between the inks: the side bearings of «s»
     # and «P» plus the space glyph.
     font, _ = load(first_file)
@@ -284,9 +292,14 @@ def main() -> None:
         (BRAND / f"familias-icono-{surface}.svg").write_text(icon_file(st, ground, ink, maskable=False))
     (PUBLIC / "icon.svg").write_text(icon_file(st, NIGHT, CREAM, maskable=False))
     (PUBLIC / "icon-maskable.svg").write_text(icon_file(st, NIGHT, CREAM, maskable=True))
-    official = imagotype_paths(IMAGOTYPE_FILE)
-    for surface, ink in (("crema", NIGHT), ("noche", CREAM)):
-        (BRAND / f"familias-con-imagotipo-{surface}.svg").write_text(with_imagotype(st, official, ink))
+    # On night the official white imagotype, unchanged; the wordmark and hairline beside it
+    # are white too (cream next to the mark's white reads as a second, warmer colour).
+    for surface, source, mark_ink, word_ink in (
+        ("crema", IMAGOTYPE_FILE, NIGHT, NIGHT),
+        ("noche", IMAGOTYPE_WHITE_FILE, WHITE, LOCKUP_NIGHT_WORDS),
+    ):
+        lockup = with_imagotype(st, imagotype_paths(source), mark_ink, word_ink)
+        (BRAND / f"familias-con-imagotipo-{surface}.svg").write_text(lockup)
     (TS_DIR / "wordmark-stacked.ts").write_text(
         ts_module("WORDMARK_STACKED", st, "«Familias» over «Paradise»")
     )

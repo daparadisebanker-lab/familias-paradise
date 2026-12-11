@@ -18,6 +18,7 @@ const read = (f: string) => readFileSync(join(dir, f), "utf8");
 
 const NIGHT = "#28282B";
 const ON_NIGHT = "#F1ECE0";
+const WHITE = "#FFFFFF";
 
 describe("wordmark files", () => {
   it("has every form on both surfaces", () => {
@@ -32,18 +33,27 @@ describe("wordmark files", () => {
     expect(svg).toMatch(/<title id="t">Familias Paradise/);
     expect(svg).not.toMatch(/<text|<image|font-family|filter|Gradient|opacity|stroke/i);
     // Ink for the surface: night on cream, cream on night (an icon also paints its ground).
-    expect(svg).toContain(`<g fill="${f.includes("-crema") ? NIGHT : ON_NIGHT}">`);
+    // The night lockup keeps the official white imagotype, and its words are white with it.
+    const ink = f.includes("-crema") ? NIGHT : f.includes("con-imagotipo") ? WHITE : ON_NIGHT;
+    expect(svg).toContain(`<g fill="${ink}">`);
     const colours = new Set(svg.match(/#[0-9A-Fa-f]{6}/g));
-    expect([...colours].every((c) => c === NIGHT || c === ON_NIGHT)).toBe(true);
+    expect([...colours].every((c) => [NIGHT, ON_NIGHT, WHITE].includes(c))).toBe(true);
+    if (!f.includes("con-imagotipo-noche")) expect(colours.has(WHITE)).toBe(false);
   });
 
-  it("copies the official imagotype's paths unchanged into the lockup", () => {
-    const official = readFileSync(pub("brand", "paradise-imagotipo.svg"), "utf8");
-    const paths = [...official.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]!);
-    expect(paths).toHaveLength(3);
-    for (const surface of ["crema", "noche"]) {
+  it("copies the official imagotype unchanged into the lockup: paths and fill", () => {
+    for (const [surface, file] of [
+      ["crema", "paradise-imagotipo.svg"],
+      ["noche", "paradise-imagotipo-blanco.svg"],
+    ] as const) {
+      const official = readFileSync(pub("brand", file), "utf8");
+      const paths = [...official.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]!);
+      const fills = new Set([...official.matchAll(/fill="(#[0-9A-F]{6})"/gi)].map((m) => m[1]!));
+      expect(paths).toHaveLength(3);
+      expect(fills.size).toBe(1);
       const lockup = read(`familias-con-imagotipo-${surface}.svg`);
-      for (const d of paths) expect(lockup).toContain(`<path d="${d}"/>`);
+      const mark = `<g fill="${[...fills][0]}">${paths.map((d) => `<path d="${d}"/>`).join("")}</g>`;
+      expect(lockup).toContain(mark);
     }
   });
 

@@ -4,7 +4,7 @@ import { WORDMARK_STACKED } from "./wordmark-stacked";
 type Art = { readonly width: number; readonly height: number; readonly paths: readonly string[] };
 
 export interface WordmarkProps {
-  /** The artwork's height in px. Never below the guide's minimum (stacked 20, line 10). */
+  /** The artwork's height in px. Never below the guide's minimum (stacked 22, line 11). */
   height?: number;
   /** Inside a link or heading that already carries the name: hidden from assistive tech. */
   decorative?: boolean;
