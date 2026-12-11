@@ -346,7 +346,7 @@ function SectionTable({ d }: { d: Dashboard }) {
             g.rows.map((r: SectionRow) => {
               const note = absenceNote(r);
               return (
-                <tr key={r.section_id} className="border-t border-line">
+                <tr key={r.section_id} className="border-t border-line align-top">
                   <th scope="row" className="py-4 pr-4 font-medium">
                     <SectionHead r={r} />
                     {note ? (

@@ -22,7 +22,7 @@ export default async function ClassCodePage() {
       right="Estudiantes"
       note="La sesión dura tres horas. En una computadora compartida, cierre la sesión al terminar."
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-4">
         <Eyebrow as="h1">Global Secondary · Tutoría</Eyebrow>
         <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-60">
           Escriba el código que le dio su tutoría.

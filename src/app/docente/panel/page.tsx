@@ -214,7 +214,7 @@ function NotYet({ telar }: { telar: TelarData }) {
                     <Link
                       href={telarHref.student(s.id)}
                       prefetch={false}
-                      className="underline-offset-4 transition-state hover:underline"
+                      className="inline-flex min-h-[44px] items-center underline-offset-4 transition-state hover:underline"
                     >
                       {s.name}
                     </Link>

@@ -8,7 +8,8 @@ const ORDER: TelarState[] = ["sin_momento", "capturado", "borrador", "por_revisa
 /**
  * This week across a section as five counts, one per state mark, in the order the work
  * goes (sin momento → capturado → borrador → por revisar → aprobada). The same marks as the
- * telar's «Hoy» column, so the two read together. Counts only. Server component.
+ * telar's «Hoy» column, so the two read together. Counts only. On a phone three and two (never
+ * four and an orphan); from 600 px as many as fit. Server component.
  */
 export function WeekStates({
   counts,
@@ -21,7 +22,7 @@ export function WeekStates({
   return (
     <ul
       aria-label={label}
-      className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(72px,1fr))] gap-x-4 gap-y-6 p-0"
+      className="m-0 grid list-none grid-cols-3 gap-x-4 gap-y-6 p-0 tablet:grid-cols-[repeat(auto-fit,minmax(72px,1fr))]"
     >
       {ORDER.map((s) => {
         const n = counts[s];

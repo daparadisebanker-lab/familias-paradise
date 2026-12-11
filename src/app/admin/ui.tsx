@@ -114,9 +114,11 @@ export function Block({
 
 /** Where a list stops stacking and becomes a grid of columns: 768 px (default) or 1024 px. */
 export type RowsFrom = "md" | "lg";
+// Cells hang from the top of the row: a tall cell (a form, two guardians) never leaves the
+// short ones floating mid-row.
 const ROW_GRID: Record<RowsFrom, string> = {
-  md: "md:items-center md:gap-4",
-  lg: "tablet:gap-x-6 lg:items-center lg:gap-4",
+  md: "md:items-start md:gap-4",
+  lg: "tablet:gap-x-6 lg:items-start lg:gap-4",
 };
 const HEADS: Record<RowsFrom, string> = { md: "hidden md:grid", lg: "hidden lg:grid" };
 const LABEL: Record<RowsFrom, string> = { md: "md:sr-only", lg: "lg:sr-only" };
