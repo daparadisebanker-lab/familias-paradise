@@ -48,6 +48,10 @@ export interface WorkItem {
   meet: { icon: StageIconName; words: string };
   /** Lower is more urgent. */
   priority: number;
+  /** The week's whole count for this job, drawn as a meter («15 de 18 con momento»). */
+  progress?: { done: number; of: number; label: string };
+  /** Short names the line speaks of (who is still missing), drawn as initials. */
+  people?: string[];
 }
 
 /** The order the week happens: ties in urgency keep it. */
@@ -106,6 +110,7 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
         href: `/docente/asistencia${q}`,
         meet,
         priority: p.hour < 12 ? 3 : 22,
+        progress: { done: 0, of: a.total, label: "registrados" },
       });
     } else {
       const notes = [
@@ -121,6 +126,7 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
         href: `/docente/asistencia${q}`,
         meet,
         priority: 80,
+        progress: { done: Math.min(a.recorded, a.total), of: a.total, label: "registrados" },
       });
     }
   }
@@ -174,6 +180,12 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
         href: `/docente/captura${q}`,
         meet,
         priority: hoursToClose <= 30 ? 14 : 40,
+        progress: {
+          done: Math.max(d.enrolled - d.absent - missing, 0),
+          of: Math.max(d.enrolled - d.absent, 0),
+          label: "con momento",
+        },
+        people: d.missing.map((s) => s.name),
       });
     } else {
       items.push({
@@ -185,6 +197,11 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
         href: `/docente/captura${q}`,
         meet,
         priority: 82,
+        progress: {
+          done: Math.max(d.enrolled - d.absent, 0),
+          of: Math.max(d.enrolled - d.absent, 0),
+          label: "con momento",
+        },
       });
     }
   }
@@ -259,6 +276,7 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
             ? { kind: "pendiente", words: "Para hoy" }
             : { kind: "por_venir", words: "El viernes" },
         priority: week.pastSend ? 28 : closed ? 4 : friday ? 16 : 52,
+        progress: { done: s.aprobado, of: withMoment, label: "aprobados" },
       });
     } else {
       items.push({
@@ -266,6 +284,7 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
         line: `Los ${withMoment} Momentos con texto están aprobados. ${week.pastSend ? "Ya salieron." : `Salen ${sendWords}`}`,
         state: { kind: "al_dia", words: "Todo aprobado" },
         priority: 84,
+        progress: { done: withMoment, of: withMoment, label: "aprobados" },
       });
     }
   }

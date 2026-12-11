@@ -164,3 +164,26 @@ describe("planWeek: where the family meets each job", () => {
     expect(text).not.toMatch(/ventana|herramienta/i);
   });
 });
+
+describe("planWeek: the work cards' counts («vivo» meter and initials)", () => {
+  it("counts the week's work in whole numbers, never more done than there is", () => {
+    const items = planWeek(home());
+    const by = (k: WorkKey) => items.find((i) => i.key === k)!;
+    expect(by("captura").progress).toEqual({ done: 16, of: 18, label: "con momento" });
+    expect(by("captura").people).toEqual(["Renata C.", "Fabián C."]);
+    expect(by("asistencia").progress).toEqual({ done: 0, of: 18, label: "registrados" });
+    expect(by("revision").progress).toEqual({ done: 0, of: 16, label: "aprobados" });
+    for (const it of items) {
+      if (!it.progress) continue;
+      expect(Number.isInteger(it.progress.done) && Number.isInteger(it.progress.of)).toBe(true);
+      expect(it.progress.done).toBeLessThanOrEqual(it.progress.of);
+      expect(it.progress.label).not.toMatch(/%/);
+    }
+  });
+
+  it("names only students the line already names, and only for capture", () => {
+    const items = planWeek(home());
+    const withPeople = items.filter((i) => i.people?.length).map((i) => i.key);
+    expect(withPeople).toEqual(["captura"]);
+  });
+});

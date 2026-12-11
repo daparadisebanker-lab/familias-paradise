@@ -67,7 +67,7 @@
     padding: var(--work-pad);
     color: var(--night);
     background: var(--paper);
-    border-radius: var(--radius);
+    border-radius: var(--shape-panel);
     transition: background-color 150ms var(--ease);
   }
   [data-stage-world][data-world-variant="personal"] .fp-job[data-lead] {
@@ -94,13 +94,12 @@
      first job is night, the stage's own ground. */
   [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job {
     border-top: 1px solid var(--gs);
-    border-radius: 0 0 var(--radius) var(--radius);
   }
   [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job::before {
     content: "";
     position: absolute;
     top: -2px;
-    left: 0;
+    left: var(--shape-panel);
     width: var(--s-24);
     height: 3px;
     background: var(--gs);
@@ -132,12 +131,47 @@
     width: var(--s-48);
     height: var(--s-48);
     background: var(--gp-tint);
-    border-radius: var(--radius);
+    border-radius: var(--shape-block);
   }
   [data-stage-world="global-primary"][data-world-variant="personal"]
     .fp-job[data-lead]
     .fp-job-icon {
     background: var(--gp);
+  }
+
+  /* The state as a pill (the panel's ground lifted: ground on paper, paper on a field). */
+  [data-stage-world][data-world-variant="personal"] .fp-job-state {
+    min-height: var(--s-32);
+    padding: var(--s-4) var(--s-12);
+    border-radius: var(--shape-pill);
+    background: var(--ground);
+  }
+  [data-stage-world][data-world-variant="personal"] .fp-job[data-lead] .fp-job-state {
+    background: var(--paper);
+    color: var(--night);
+  }
+  /* Initials sit on the card's own surface. */
+  [data-stage-world][data-world-variant="personal"] .fp-job {
+    --fp-v-cluster-ground: var(--paper);
+  }
+  [data-stage-world="early-years"][data-world-variant="personal"] .fp-job[data-lead] {
+    --fp-v-cluster-ground: var(--ey);
+  }
+  [data-stage-world="global-primary"][data-world-variant="personal"] .fp-job[data-lead] {
+    --fp-v-cluster-ground: var(--gp-tint);
+  }
+  [data-stage-world="global-primary"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-v-initials {
+    background: var(--paper);
+  }
+  [data-stage-world="early-years"][data-world-variant="personal"]
+    .fp-job[data-lead]
+    .fp-v-initials {
+    background: var(--ey-tint);
+  }
+  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job[data-lead] {
+    --fp-v-cluster-ground: var(--night);
   }
 
   /* Titles: the interface, a step larger in Early Years; the record in Global Secondary. */

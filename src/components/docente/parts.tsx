@@ -5,6 +5,7 @@ import { StageIcon, type StageIconName } from "@/components/stage/icons/StageIco
 import { Eyebrow, cn } from "@/components/ui";
 import type { Stage } from "@/lib/domain/enums";
 import type { WorkStateKind } from "@/lib/review/week-plan";
+import { ArrowCircle, InitialsCluster, Meter } from "@/components/vivo/parts";
 
 import "./docente-worlds.css";
 
@@ -27,7 +28,7 @@ export function WorkState({
   children: ReactNode;
   className?: string;
 }) {
-  const square = "relative block size-3 shrink-0 overflow-hidden rounded-sm";
+  const square = "relative block size-3 shrink-0 overflow-hidden rounded-mark";
   const mark =
     kind === "pendiente" ? (
       <span aria-hidden="true" className={cn(square, "border-2 border-current")} />
@@ -140,7 +141,12 @@ export function StaffPageHead({
   );
 }
 
-/** A job of the week as a panel inside a section's world (`StaffFrame`). */
+/**
+ * A job of the week as a work card inside a section's world (`StaffFrame`; DESIGN_GUIDE §15,
+ * component 11): the stage icon and the arrow of a card that opens, the title, one live line,
+ * the week's count as a meter when there is one («15 de 18 con momento»), the state as a
+ * pill with the initials of who is still missing, and where the family meets it.
+ */
 export function JobPanel({
   stage,
   icon,
@@ -154,6 +160,8 @@ export function JobPanel({
   headingLevel = 3,
   dataKey,
   liveKinds,
+  progress,
+  people,
 }: {
   stage: Stage;
   icon: StageIconName;
@@ -168,6 +176,10 @@ export function JobPanel({
   dataKey?: string;
   /** The change kinds the live demo marks on this panel (`data-live-kinds`, v2 §6). */
   liveKinds?: string;
+  /** The week's whole count for this job (work done, never a child's level). */
+  progress?: { done: number; of: number; label: string } | null;
+  /** Short names the line already says (who is missing): drawn as initials. */
+  people?: readonly string[];
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   const size = stage === "early_years" ? (lead ? 48 : 32) : stage === "global_primary" ? 24 : 24;
@@ -183,9 +195,7 @@ export function JobPanel({
         <span className="fp-job-icon">
           <StageIcon name={icon} stage={stage} size={size} />
         </span>
-        <WorkState kind={state.kind} className="pt-1 text-right">
-          {state.words}
-        </WorkState>
+        <ArrowCircle />
       </div>
       <H className="fp-job-title">
         <Link href={href} prefetch={false} className="fp-job-link no-underline">
@@ -193,6 +203,15 @@ export function JobPanel({
         </Link>
       </H>
       <p className="fp-job-line">{line}</p>
+      {progress && progress.of > 0 ? (
+        <Meter done={progress.done} of={progress.of} label={progress.label} />
+      ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <WorkState kind={state.kind} className="fp-job-state">
+          {state.words}
+        </WorkState>
+        {people?.length ? <InitialsCluster names={people} /> : null}
+      </div>
       {meet ? (
         <MeetLine icon={meet.icon} stage={stage} className="fp-job-meet fp-job-muted">
           {meet.words}
