@@ -1,8 +1,11 @@
 import Link from "next/link";
 
-import { BigFigure, EmptyState, Eyebrow, Record, cn } from "@/components/ui";
+import { STAFF_GUTTER } from "@/components/shell/StaffShell";
+import { EmptyState, Eyebrow, Record, cn } from "@/components/ui";
+import { Figure, Steps } from "@/components/viz";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { formatDateTime, formatSection, formatTime, NBSP, numberWord } from "@/lib/format";
+import { reviewProgress } from "@/lib/review/figures";
 import { loadReview } from "@/lib/review/load";
 import type { ReviewData } from "@/lib/review/types";
 import { requestClock } from "@/lib/request-clock";
@@ -24,7 +27,7 @@ export default async function Page({
 
   if (!data) {
     return (
-      <main className="px-6 lg:px-12">
+      <main className={STAFF_GUTTER}>
         <EmptyState page title="Todavía no hay una semana abierta.">
           Cuando empiece la primera semana del año, sus ventanas aparecerán aquí para revisarlas.
         </EmptyState>
@@ -33,7 +36,7 @@ export default async function Page({
   }
 
   return (
-    <main className="flex flex-col gap-12 px-6 pt-12 pb-16 lg:px-12">
+    <main className={cn("flex flex-col gap-12 pt-12 pb-16", STAFF_GUTTER)}>
       {data.late && data.late.length > 0 ? <LateSections data={data} /> : null}
       {!data.section ? (
         <EmptyState page title="No tiene secciones para revisar esta semana.">
@@ -67,57 +70,61 @@ function Header({ data }: { data: ReviewData }) {
     ? "Lo que apruebe ahora sale en el próximo envío"
     : `Se envían a las ${formatTime(data.week.sendAt)}`;
   return (
-    <header className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Eyebrow>
-            {formatSection(section.name)} · semana{NBSP}
-            {data.week.number}
-            {data.tutorName ? ` · ${data.tutorName}` : ""}
-            {section.capacity === "delegate" ? " · por delegación" : ""}
-          </Eyebrow>
-          <Record>
-            {formatDateTime(new Date(data.now))} · {sendLine}
-          </Record>
+    <header className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+      <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Eyebrow>
+              {formatSection(section.name)} · semana{NBSP}
+              {data.week.number}
+              {data.tutorName ? ` · ${data.tutorName}` : ""}
+              {section.capacity === "delegate" ? " · por delegación" : ""}
+            </Eyebrow>
+            <Record>
+              {formatDateTime(new Date(data.now))} · {sendLine}
+            </Record>
+          </div>
+          <h1 className="m-0 max-w-[16ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] xl:text-60">
+            {toReview === 1
+              ? "Una ventana, una revisión."
+              : `${numberWord(toReview, true)} ventanas, una revisión.`}
+          </h1>
+          <p className="m-0 max-w-[60ch] text-16 text-muted lg:text-20">
+            Usted ya vio los momentos durante la semana. Hoy solo confirma que cada ventana dice
+            algo verdadero.
+          </p>
         </div>
-        <h1 className="m-0 max-w-[16ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-60">
-          {toReview === 1
-            ? "Una ventana, una revisión."
-            : `${numberWord(toReview, true)} ventanas, una revisión.`}
-        </h1>
-        <p className="m-0 max-w-[60ch] text-16 text-muted lg:text-20">
-          Usted ya vio los momentos durante la semana. Hoy solo confirma que cada ventana dice algo
-          verdadero.
-        </p>
-      </div>
-      {data.sections.length > 1 ? (
-        <nav aria-label="Secciones" className="flex flex-wrap gap-4 text-[15px]">
-          {data.sections.map((s) => (
-            <Link
-              key={s.id}
-              href={`/docente/revision?seccion=${s.id}`}
-              aria-current={s.id === section.id ? "page" : undefined}
-              className={cn(
-                "flex min-h-[44px] items-center underline-offset-4 hover:underline",
-                s.id === section.id ? "font-semibold underline" : "text-muted",
-              )}
-            >
-              {formatSection(s.name)}
-              {s.capacity === "delegate" ? " (delegada)" : ""}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
-      <div className="flex flex-wrap gap-x-8 gap-y-6 lg:gap-x-12">
-        <BigFigure value={data.counts.ready} label="Pasan los tres controles" />
-        <div className={data.counts.flagged > 0 ? "text-gp-deep" : undefined}>
-          <BigFigure value={data.counts.flagged} label="Por revisar" />
-        </div>
-        <BigFigure value={data.counts.hard} label="La escribe usted" />
-        {data.counts.approved > 0 ? (
-          <BigFigure value={data.counts.approved} label="Aprobadas" />
+        {data.sections.length > 1 ? (
+          <nav aria-label="Secciones" className="flex flex-wrap gap-4 text-[15px]">
+            {data.sections.map((s) => (
+              <Link
+                key={s.id}
+                href={`/docente/revision?seccion=${s.id}`}
+                aria-current={s.id === section.id ? "page" : undefined}
+                className={cn(
+                  "flex min-h-[44px] items-center underline-offset-4 hover:underline",
+                  s.id === section.id ? "font-semibold underline" : "text-muted",
+                )}
+              >
+                {formatSection(s.name)}
+                {s.capacity === "delegate" ? " (delegada)" : ""}
+              </Link>
+            ))}
+          </nav>
         ) : null}
       </div>
+      <Figure
+        eyebrow={`La semana de ${formatSection(section.name)}`}
+        caption={`Hasta dónde llegó cada una de las ${numberWord(data.enrolled)} ventanas de esta semana. Solo cuentas.`}
+        source={`Ventanas de la semana ${data.week.number} · sin las de semanas anteriores`}
+      >
+        <Steps
+          steps={reviewProgress(data.rows, data.week.id)}
+          of={Math.max(1, data.enrolled)}
+          unit={{ one: "ventana", other: "ventanas" }}
+          label="La semana de la sección, paso a paso"
+        />
+      </Figure>
     </header>
   );
 }

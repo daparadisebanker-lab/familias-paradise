@@ -1,8 +1,11 @@
+import { STAFF_GUTTER } from "@/components/shell/StaffShell";
 import { AudioPlayButton, Button, EmptyState, Eyebrow, Record, cn } from "@/components/ui";
+import { Figure, Steps } from "@/components/viz";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { formatDateTime, numberWord } from "@/lib/format";
 import { loadInbox, type InboxConversation, type InboxReply } from "@/lib/replies/inbox";
 import { requestClock } from "@/lib/request-clock";
+import { loadReplyWeek, type ReplyWeek } from "@/lib/review/figures";
 
 import { acknowledgeAction, acknowledgeConversationAction } from "./actions";
 
@@ -15,85 +18,153 @@ export const metadata = { title: "Respuestas" };
 export default async function Page() {
   const actor = await requireStaff(AREA_ROLES.docente);
   const now = (await requestClock()).now();
-  const inbox = await loadInbox(actor, now);
+  const [inbox, week] = await Promise.all([loadInbox(actor, now), loadReplyWeek(actor, now)]);
   const n = inbox.waiting.length;
   const talks = inbox.conversations;
+  const empty = n === 0 && inbox.acknowledged.length === 0 && talks.waiting.length === 0;
+  const aside = talks.waiting.length > 0 || inbox.acknowledged.length > 0;
+  const split = n > 0 && aside;
 
   return (
-    <main className="flex max-w-[880px] flex-col gap-12 px-6 pt-12 pb-16 lg:px-12">
-      <header className="flex flex-col gap-4">
-        <Eyebrow>Respuestas de las familias · {formatDateTime(now)}</Eyebrow>
-        <h1 className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48">
-          {n === 0
-            ? "Todas las respuestas están leídas."
-            : n === 1
-              ? "Una respuesta espera su lectura."
-              : `${numberWord(n, true)} respuestas esperan su lectura.`}
-        </h1>
-        <p className="m-0 max-w-[60ch] text-muted">
-          Cada familia sabe que usted la lee en menos de 24 horas. Marcarla como leída se lo
-          confirma.
-        </p>
+    <main className={cn("flex flex-col gap-12 pt-12 pb-16", STAFF_GUTTER)}>
+      <header className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Eyebrow>Respuestas de las familias · {formatDateTime(now)}</Eyebrow>
+          <h1 className="m-0 max-w-[18ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48">
+            {n === 0
+              ? "Todas las respuestas están leídas."
+              : n === 1
+                ? "Una respuesta espera su lectura."
+                : `${numberWord(n, true)} respuestas esperan su lectura.`}
+          </h1>
+          <p className="m-0 max-w-[60ch] text-muted">
+            Cada familia sabe que usted la lee en menos de 24 horas. Marcarla como leída se lo
+            confirma.
+          </p>
+        </div>
+        {week && week.delivered > 0 ? <WeekAtHome week={week} /> : null}
       </header>
 
-      {talks.waiting.length > 0 ? (
-        <section aria-labelledby="talks" className="flex flex-col">
-          <Eyebrow as="h2" className="pb-3">
-            <span id="talks">Piden conversar con usted</span>
-          </Eyebrow>
-          <ul className="m-0 list-none border-b border-line p-0">
-            {talks.waiting.map((c) => (
-              <ConversationRow key={c.id} request={c} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {n === 0 && inbox.acknowledged.length === 0 && talks.waiting.length === 0 ? (
+      {empty && talks.acknowledged.length === 0 ? (
         <EmptyState title="Todavía no hay respuestas.">
           Cuando una familia responda a la pregunta de la semana, la verá aquí.
         </EmptyState>
-      ) : null}
+      ) : (
+        <div
+          className={cn(
+            "grid gap-12",
+            split &&
+              "lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start xl:gap-x-16",
+          )}
+        >
+          {talks.waiting.length > 0 ? (
+            <section
+              aria-labelledby="talks"
+              className={cn("flex min-w-0 flex-col", split && "lg:col-start-2 lg:row-start-1")}
+            >
+              <Eyebrow as="h2" className="pb-3">
+                <span id="talks">Piden conversar con usted</span>
+              </Eyebrow>
+              <ul
+                className={cn(
+                  "m-0 grid list-none border-b border-line p-0 md:grid-cols-2 md:gap-x-8",
+                  split && "lg:grid-cols-1",
+                )}
+              >
+                {talks.waiting.map((c) => (
+                  <ConversationRow key={c.id} request={c} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-      {n > 0 ? (
-        <section aria-labelledby="waiting" className="flex flex-col">
-          <Eyebrow as="h2" className="pb-3">
-            <span id="waiting">Por leer</span>
-          </Eyebrow>
-          <ul className="m-0 list-none border-b border-line p-0">
-            {inbox.waiting.map((r) => (
-              <ReplyRow key={r.id} reply={r} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
+          {n > 0 ? (
+            <section
+              aria-labelledby="waiting"
+              className={cn(
+                "flex max-w-[880px] min-w-0 flex-col",
+                split && "lg:col-start-1 lg:row-span-4 lg:row-start-1",
+              )}
+            >
+              <Eyebrow as="h2" className="pb-3">
+                <span id="waiting">Por leer</span>
+              </Eyebrow>
+              <ul className="m-0 list-none border-b border-line p-0">
+                {inbox.waiting.map((r) => (
+                  <ReplyRow key={r.id} reply={r} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-      {inbox.acknowledged.length > 0 ? (
-        <section aria-labelledby="read" className="flex flex-col">
-          <Eyebrow as="h2" className="pb-3">
-            <span id="read">Ya leídas</span>
-          </Eyebrow>
-          <ul className="m-0 list-none border-b border-line p-0">
-            {inbox.acknowledged.map((r) => (
-              <ReplyRow key={r.id} reply={r} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
+          {inbox.acknowledged.length > 0 ? (
+            <section
+              aria-labelledby="read"
+              className={cn("flex max-w-[880px] min-w-0 flex-col", split && "lg:col-start-2")}
+            >
+              <Eyebrow as="h2" className="pb-3">
+                <span id="read">Ya leídas</span>
+              </Eyebrow>
+              <ul className="m-0 list-none border-b border-line p-0">
+                {inbox.acknowledged.map((r) => (
+                  <ReplyRow key={r.id} reply={r} compact={split} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-      {talks.acknowledged.length > 0 ? (
-        <section aria-labelledby="talks-done" className="flex flex-col">
-          <Eyebrow as="h2" className="pb-3">
-            <span id="talks-done">Conversaciones atendidas</span>
-          </Eyebrow>
-          <ul className="m-0 list-none border-b border-line p-0">
-            {talks.acknowledged.map((c) => (
-              <ConversationRow key={c.id} request={c} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
+          {talks.acknowledged.length > 0 ? (
+            <section
+              aria-labelledby="talks-done"
+              className={cn("flex min-w-0 flex-col", split && "lg:col-start-2")}
+            >
+              <Eyebrow as="h2" className="pb-3">
+                <span id="talks-done">Conversaciones atendidas</span>
+              </Eyebrow>
+              <ul
+                className={cn(
+                  "m-0 grid list-none border-b border-line p-0 md:grid-cols-2 md:gap-x-8",
+                  split && "lg:grid-cols-1",
+                )}
+              >
+                {talks.acknowledged.map((c) => (
+                  <ConversationRow key={c.id} request={c} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </div>
+      )}
     </main>
+  );
+}
+
+/** The latest delivered week, at home: delivered, answered, every answer read. Counts only. */
+function WeekAtHome({ week }: { week: ReplyWeek }) {
+  const unread = week.replied - week.read;
+  return (
+    <Figure
+      eyebrow={`La semana ${week.weekNumber} en casa`}
+      caption={`De las ${numberWord(week.delivered)} ventanas que llegaron a casa: en cuántas respondió la familia y en cuántas usted ya leyó la respuesta. Solo cuentas.`}
+      source={`Ventanas entregadas · ${week.weekLabel}`}
+    >
+      <Steps
+        steps={[
+          { key: "llegaron", label: "Llegaron a casa", n: week.delivered },
+          { key: "respondieron", label: "Con respuesta", n: week.replied },
+          {
+            key: "leidas",
+            label: "Leídas por usted",
+            n: week.read,
+            note: unread > 0 ? `${unread} por leer` : undefined,
+            href: unread > 0 ? "#waiting" : undefined,
+          },
+        ]}
+        of={Math.max(1, week.delivered)}
+        unit={{ one: "ventana", other: "ventanas" }}
+        label="La semana en casa, paso a paso"
+      />
+    </Figure>
   );
 }
 
@@ -164,7 +235,7 @@ function PromiseLine({ reply }: { reply: InboxReply }) {
   );
 }
 
-function ReplyRow({ reply }: { reply: InboxReply }) {
+function ReplyRow({ reply, compact = false }: { reply: InboxReply; compact?: boolean }) {
   const waiting = !reply.acknowledgedAt;
   const who = `${reply.guardianName}${reply.relationship ? `, ${reply.relationship}` : ""}`;
   return (
@@ -182,7 +253,11 @@ function ReplyRow({ reply }: { reply: InboxReply }) {
         <p className="m-0 text-14 text-muted">Sobre la pregunta «{reply.windowQuestion}»</p>
       ) : null}
       {reply.text ? (
-        <blockquote className="m-0 font-voice text-24 leading-[1.25]">«{reply.text}»</blockquote>
+        <blockquote
+          className={cn("m-0 font-voice leading-[1.25]", compact ? "text-20" : "text-24")}
+        >
+          «{reply.text}»
+        </blockquote>
       ) : null}
       {reply.audio ? (
         <div className="flex flex-col gap-2">

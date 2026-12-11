@@ -119,12 +119,12 @@ export function WindowDetail({
     );
 
   return (
-    <section aria-labelledby={`${ids}-title`} className="flex flex-col gap-6 lg:pb-8">
+    <section aria-labelledby={`${ids}-title`} className="flex flex-col gap-6 md:pb-8">
       <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={onBack}
-          className="flex min-h-[44px] items-center gap-2 self-start text-[15px] font-medium underline underline-offset-4 lg:hidden"
+          className="flex min-h-[44px] items-center gap-2 self-start text-[15px] font-medium underline underline-offset-4 md:hidden"
         >
           <svg
             aria-hidden="true"
@@ -392,7 +392,7 @@ export function WindowDetail({
       {row.windowId &&
       !["descartada", "entregada", "sin_momento", "ausente"].includes(row.state) ? (
         <div className="flex flex-col gap-3">
-          <div className="hidden flex-wrap gap-3 lg:flex">
+          <div className="hidden flex-wrap gap-3 md:flex">
             {approvable ? (
               <Button variant="secondary" disabled={pending} onClick={approve}>
                 Aprobar esta ventana
@@ -407,7 +407,7 @@ export function WindowDetail({
           {editable && !editing ? (
             <Button
               variant="secondary"
-              className="lg:hidden"
+              className="md:hidden"
               disabled={pending}
               onClick={() => setEditing(true)}
             >
@@ -521,7 +521,7 @@ export function WindowDetail({
 
       {/* Phone: the approval is this screen's one primary action, in the thumb zone (D02).
           Sticky at the end of the detail, as ReviewBoard's bar: nothing hides under it. */}
-      <div className="sticky bottom-0 z-10 -mx-6 flex flex-col gap-2 bg-ground px-6 pt-3 pb-6 empty:hidden lg:hidden">
+      <div className="sticky bottom-0 z-10 -mx-6 flex flex-col gap-2 bg-ground px-6 pt-3 pb-6 empty:hidden md:hidden">
         {approvable ? (
           <Button disabled={pending} onClick={approve}>
             {approveLabel}
