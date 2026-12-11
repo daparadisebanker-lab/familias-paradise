@@ -20,7 +20,8 @@ import {
 
 export const metadata = { title: "Solicitudes de datos" };
 
-const COLS = "md:grid-cols-[1fr_2fr_2fr_280px]";
+const COLS =
+  "tablet:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)_280px]";
 const KIND = { exportacion: "Descarga de datos", eliminacion: "Borrado de datos" } as const;
 const STATUS = {
   pendiente: "Pendiente",
@@ -55,14 +56,14 @@ export default async function RequestsPage({ searchParams }: { searchParams: Sea
     >
       <Flash ok={one(params.ok)} error={one(params.error)} />
       <section aria-label="Solicitudes" className="flex flex-col">
-        <Heads labels={["Tipo", "Quién y qué", "Estado", ""]} cols={COLS} />
+        <Heads labels={["Tipo", "Quién y qué", "Estado", ""]} cols={COLS} from="lg" />
         {requests.length === 0 ? (
           <Empty>{all ? "Aún no hay solicitudes." : "No hay solicitudes abiertas."}</Empty>
         ) : null}
         {requests.map((r) => {
           const open = r.status === "pendiente" || r.status === "en_proceso";
           return (
-            <Line key={r.id} cols={COLS} className="md:items-start">
+            <Line key={r.id} cols={COLS} from="lg" className="lg:items-start">
               <div className="flex flex-col gap-1">
                 <span className="font-semibold">{KIND[r.kind]}</span>
                 <Mono>{stamp(r.requestedAt)}</Mono>
@@ -87,7 +88,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Sea
                 {r.resolutionNote ? <span className="text-14">{r.resolutionNote}</span> : null}
               </div>
               {open ? (
-                <form action={resolveRequestAction} className="flex flex-col gap-2 md:w-[280px]">
+                <form action={resolveRequestAction} className="flex flex-col gap-2 lg:w-[280px]">
                   <input type="hidden" name="solicitud" value={r.id} />
                   <label className="flex flex-col gap-1 text-14">
                     Nuevo estado

@@ -112,23 +112,36 @@ export function Block({
   );
 }
 
+/** Where a list stops stacking and becomes a grid of columns: 768 px (default) or 1024 px. */
+export type RowsFrom = "md" | "lg";
+const ROW_GRID: Record<RowsFrom, string> = {
+  md: "md:items-center md:gap-4",
+  lg: "tablet:gap-x-6 lg:items-center lg:gap-4",
+};
+const HEADS: Record<RowsFrom, string> = { md: "hidden md:grid", lg: "hidden lg:grid" };
+const LABEL: Record<RowsFrom, string> = { md: "md:sr-only", lg: "lg:sr-only" };
+
 /**
  * One row of a list: a top divider, a grid on desktop, stacked on the phone. Rows, never
- * cards (DESIGN_GUIDE §6).
+ * cards (DESIGN_GUIDE §6). `cols` carries its own breakpoint prefix (`md:` or, with
+ * `from="lg"`, `tablet:` for a two-column tablet layout and `lg:` for the full grid).
  */
 export function Line({
   children,
   cols = "md:grid-cols-[2fr_2fr_1fr_auto]",
+  from = "md",
   className,
 }: {
   children: ReactNode;
   cols?: string;
+  from?: RowsFrom;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "grid grid-cols-1 gap-2 border-t border-line py-4 md:items-center md:gap-4",
+        "grid grid-cols-1 gap-2 border-t border-line py-4",
+        ROW_GRID[from],
         cols,
         className,
       )}
@@ -138,14 +151,39 @@ export function Line({
   );
 }
 
-/** Column headings for a list of Lines; hidden on the phone where rows stack. */
-export function Heads({ labels, cols }: { labels: string[]; cols: string }) {
+/** Column headings for a list of Lines; hidden where the rows stack. */
+export function Heads({
+  labels,
+  cols,
+  from = "md",
+}: {
+  labels: string[];
+  cols: string;
+  from?: RowsFrom;
+}) {
   return (
-    <div aria-hidden="true" className={cn("hidden gap-4 pb-2 md:grid", cols)}>
+    <div aria-hidden="true" className={cn("gap-4 pb-2", HEADS[from], cols)}>
       {labels.map((l, i) => (
         <RecordText key={i}>{l}</RecordText>
       ))}
     </div>
+  );
+}
+
+/**
+ * The column's name inside a stacked row (a labelled block on the phone), read by screen
+ * readers only once the column headings are shown.
+ */
+export function CellLabel({ children, from = "md" }: { children: ReactNode; from?: RowsFrom }) {
+  return (
+    <span
+      className={cn(
+        "block font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase",
+        LABEL[from],
+      )}
+    >
+      {children}
+    </span>
   );
 }
 

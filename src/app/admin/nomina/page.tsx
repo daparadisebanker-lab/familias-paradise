@@ -7,6 +7,7 @@ import { requestClock } from "@/lib/request-clock";
 import { setPronounAction, withdrawStudentAction } from "../actions";
 import {
   AdminPage,
+  CellLabel,
   day,
   Empty,
   Flash,
@@ -20,7 +21,8 @@ import {
 
 export const metadata = { title: "Nómina" };
 
-const COLS = "md:grid-cols-[2fr_1fr_3fr_260px]";
+const COLS =
+  "tablet:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)_minmax(0,2fr)_260px]";
 const LINK_WORD = { verificado: "verificado", pendiente: "por verificar", retirado: "retirado" };
 
 /** E1-09 roster and E1-10 withdrawal. */
@@ -50,7 +52,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Searc
       <Flash ok={one(params.ok)} error={one(params.error)} />
       <form
         role="search"
-        className="flex flex-col gap-3 md:flex-row md:items-end"
+        className="grid grid-cols-1 gap-3 tablet:grid-cols-2 md:flex md:flex-row md:items-end"
         action="/admin/nomina"
       >
         <label className="flex flex-col gap-1 text-14 md:w-[240px]">
@@ -84,11 +86,11 @@ export default async function RosterPage({ searchParams }: { searchParams: Searc
       </form>
 
       <section aria-label="Estudiantes" className="flex flex-col">
-        <Heads labels={["Estudiante", "Sección", "Apoderados", ""]} cols={COLS} />
+        <Heads labels={["Estudiante", "Sección", "Apoderados", ""]} cols={COLS} from="lg" />
         {students.length === 0 ? <Empty>No hay estudiantes con ese filtro.</Empty> : null}
         {students.map((s) => (
-          <Line key={s.id} cols={COLS}>
-            <div className="flex flex-col gap-1">
+          <Line key={s.id} cols={COLS} from="lg">
+            <div className="flex flex-col gap-1 tablet:row-span-3 lg:row-span-1">
               <span className="font-semibold">
                 {s.lastName}, {s.firstName}
               </span>
@@ -96,7 +98,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Searc
               <form action={setPronounAction} className="flex flex-wrap items-end gap-2 pt-1">
                 <input type="hidden" name="estudiante" value={s.id} />
                 <input type="hidden" name="volver" value={back} />
-                <label className="flex flex-col gap-1 text-14">
+                <label className="flex min-w-[10rem] flex-1 flex-col gap-1 text-14">
                   <span>En los textos a la familia</span>
                   <select name="pronombre" defaultValue={s.pronoun ?? ""} className={input}>
                     <option value="">Sin dato: texto neutro</option>
@@ -109,21 +111,29 @@ export default async function RosterPage({ searchParams }: { searchParams: Searc
                 </button>
               </form>
             </div>
-            <span>{formatSection(s.sectionName)}</span>
-            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-14">
-              {s.guardians.length === 0 ? <li className="text-muted">Sin apoderados</li> : null}
-              {s.guardians.map((g, i) => (
-                <li key={i}>
-                  {g.name} ({g.relationship}) ·{" "}
-                  <span
-                    className={g.status === "pendiente" ? "font-medium text-danger" : "text-muted"}
-                  >
-                    {LINK_WORD[g.status]}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="md:w-[260px] md:text-right">
+            <span>
+              <CellLabel from="lg">Sección</CellLabel>
+              {formatSection(s.sectionName)}
+            </span>
+            <div className="flex flex-col gap-1">
+              <CellLabel from="lg">Apoderados</CellLabel>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-14">
+                {s.guardians.length === 0 ? <li className="text-muted">Sin apoderados</li> : null}
+                {s.guardians.map((g, i) => (
+                  <li key={i}>
+                    {g.name} ({g.relationship}) ·{" "}
+                    <span
+                      className={
+                        g.status === "pendiente" ? "font-medium text-danger" : "text-muted"
+                      }
+                    >
+                      {LINK_WORD[g.status]}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="lg:w-[260px] lg:text-right">
               {s.withdrawnAt ? (
                 <RecordText>Retirado el {day(s.withdrawnAt)}</RecordText>
               ) : (

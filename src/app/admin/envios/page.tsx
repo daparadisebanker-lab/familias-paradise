@@ -6,7 +6,7 @@ import { DELIVERY_ISSUE_COPY, recentDeliveryIssues } from "@/lib/delivery/issues
 import { requestClock } from "@/lib/request-clock";
 import { NBSP, formatSection } from "@/lib/format";
 
-import { AdminPage, Empty, Heads, Line, stamp } from "../ui";
+import { AdminPage, CellLabel, Empty, Heads, Line, stamp } from "../ui";
 
 export const metadata = { title: "Envíos con problemas" };
 
@@ -40,7 +40,10 @@ export default async function DeliveryIssuesPage() {
                 {i.weekNumber}
               </RecordText>
             </span>
-            <span>{i.guardianName}</span>
+            <span>
+              <CellLabel>Apoderado</CellLabel>
+              {i.guardianName}
+            </span>
             <span className="flex flex-col gap-1">
               <span>{DELIVERY_ISSUE_COPY[i.issue]}</span>
               {i.since ? <RecordText>Desde {stamp(i.since)}</RecordText> : null}

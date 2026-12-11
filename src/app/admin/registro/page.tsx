@@ -5,6 +5,7 @@ import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 
 import {
   AdminPage,
+  CellLabel,
   Empty,
   Flash,
   Heads,
@@ -70,7 +71,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
       <form
         role="search"
         action="/admin/registro"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] md:items-end"
+        className="grid grid-cols-1 gap-3 tablet:grid-cols-3 tablet:items-end lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_auto]"
       >
         <label className="flex flex-col gap-1 text-14">
           Acción (empieza por)
@@ -116,13 +117,18 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
           <Line key={r.id} cols={COLS} className="py-3 md:items-start">
             <Mono className="md:whitespace-nowrap">{stamp(r.at)}</Mono>
             <span className="text-14">
+              <CellLabel>Quién</CellLabel>
               {r.actorName ?? WHO[r.actorKind] ?? r.actorKind}
               {r.actorName ? (
                 <span className="text-muted"> · {WHO[r.actorKind] ?? r.actorKind}</span>
               ) : null}
             </span>
-            <span className="font-mono text-12 break-all">{r.action}</span>
+            <span className="font-mono text-12 break-all">
+              <CellLabel>Acción</CellLabel>
+              {r.action}
+            </span>
             <span className="text-14 break-all text-muted">
+              <CellLabel>Detalle</CellLabel>
               {[
                 r.entity ? `${r.entity}${r.entityId ? ` ${r.entityId.slice(0, 8)}` : ""}` : null,
                 ...Object.entries(r.detail).map(([k, v]) => `${DETAIL[k] ?? k}: ${v}`),

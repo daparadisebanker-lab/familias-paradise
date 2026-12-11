@@ -15,6 +15,7 @@ import {
 import {
   AdminPage,
   Block,
+  CellLabel,
   Empty,
   Flash,
   Heads,
@@ -35,7 +36,8 @@ const ROLE: Record<StaffRole, string> = {
   leadership: "Dirección",
   admin: "Oficina (administración)",
 };
-const SEC_COLS = "md:grid-cols-[1fr_2fr_3fr]";
+const SEC_COLS =
+  "tablet:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)] lg:items-start";
 const STAFF_COLS = "md:grid-cols-[2fr_2fr_120px]";
 
 /** E1-09: who tutors and who teaches each section; staff roles. */
@@ -54,46 +56,56 @@ export default async function SectionsPage({ searchParams }: { searchParams: Sea
     >
       <Flash ok={one(params.ok)} error={one(params.error)} />
       <Block title="Secciones" count={sections.length}>
-        <Heads labels={["Sección", "Tutoría", "Docentes"]} cols={SEC_COLS} />
+        <Heads labels={["Sección", "Tutoría", "Docentes"]} cols={SEC_COLS} from="lg" />
         {sections.length === 0 ? (
           <Empty>Este año aún no tiene secciones. Créelas con la importación.</Empty>
         ) : null}
         {sections.map((s) => (
-          <Line key={s.id} cols={SEC_COLS} className="md:items-start">
-            <div className="flex flex-col gap-1">
+          <Line key={s.id} cols={SEC_COLS} from="lg">
+            <div className="flex flex-col gap-1 tablet:col-span-2 lg:col-span-1">
               <span className="font-semibold">{formatSection(s.name)}</span>
               <RecordText>
                 {STAGE_LABEL[s.stage]} · {s.students} estudiantes
               </RecordText>
             </div>
-            <form action={setTutorAction} className="flex flex-col gap-2 sm:flex-row">
-              <input type="hidden" name="seccion" value={s.id} />
-              <label className="flex flex-1 flex-col gap-1 text-14">
-                <span className="sr-only">Tutoría de {s.name}</span>
-                <select name="tutor" defaultValue={s.tutorId ?? ""} className={input}>
-                  <option value="">Sin tutoría</option>
-                  {active.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.displayName}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-1 flex-col gap-1 text-14">
-                <span className="sr-only">Cómo la nombran las familias</span>
-                <select name="titulo" defaultValue={s.tutorTitle ?? ""} className={input}>
-                  <option value="">Para las familias: «su tutoría»</option>
-                  <option value="tutora">«su tutora»</option>
-                  <option value="tutor">«su tutor»</option>
-                  <option value="maestra">«su maestra»</option>
-                  <option value="maestro">«su maestro»</option>
-                </select>
-              </label>
-              <button type="submit" className={smallButton}>
-                Guardar
-              </button>
-            </form>
-            <div className="flex flex-col gap-2">
+            <div className="@container min-w-0">
+              <CellLabel from="lg">Tutoría</CellLabel>
+              <form
+                action={setTutorAction}
+                className="flex flex-col gap-2 pt-1 lg:pt-0 @min-[400px]:flex-row"
+              >
+                <input type="hidden" name="seccion" value={s.id} />
+                <label className="flex flex-1 flex-col gap-1 text-14">
+                  <span className="sr-only">Tutoría de {s.name}</span>
+                  <select name="tutor" defaultValue={s.tutorId ?? ""} className={input}>
+                    <option value="">Sin tutoría</option>
+                    {active.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.displayName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-1 flex-col gap-1 text-14">
+                  <span className="sr-only">Cómo la nombran las familias</span>
+                  <select name="titulo" defaultValue={s.tutorTitle ?? ""} className={input}>
+                    <option value="">Para las familias: «su tutoría»</option>
+                    <option value="tutora">«su tutora»</option>
+                    <option value="tutor">«su tutor»</option>
+                    <option value="maestra">«su maestra»</option>
+                    <option value="maestro">«su maestro»</option>
+                  </select>
+                </label>
+                <button
+                  type="submit"
+                  className={`${smallButton} self-start @min-[400px]:self-auto`}
+                >
+                  Guardar
+                </button>
+              </form>
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <CellLabel from="lg">Docentes</CellLabel>
               <ul className="m-0 flex list-none flex-col p-0">
                 {s.teachers.length === 0 ? (
                   <li className="text-14 text-muted">Sin docentes asignados</li>

@@ -33,7 +33,8 @@ const ENTITY = {
   vinculo: "Vínculos",
 } as const;
 const ACTION = { crear: "Crear", actualizar: "Actualizar", sin_cambios: "Sin cambios" } as const;
-const COUNT_COLS = "grid-cols-[2fr_1fr_1fr_1fr]";
+const COUNT_COLS =
+  "grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] tablet:grid-cols-[minmax(0,3fr)_repeat(3,minmax(0,1fr))]";
 const ISSUE_COLS = "md:grid-cols-[1fr_96px_1fr_3fr]";
 const CHANGE_COLS = "md:grid-cols-[1fr_1fr_2fr_2fr]";
 
@@ -82,15 +83,18 @@ export default async function ImportReportPage({
       <Flash ok={one(query.ok)} error={one(query.error)} />
 
       <Block title="Resumen">
-        <div aria-hidden="true" className={`grid gap-4 pb-2 ${COUNT_COLS}`}>
+        <div aria-hidden="true" className={`grid gap-2 pb-2 tablet:gap-4 ${COUNT_COLS}`}>
           <Mono>Registro</Mono>
           <Mono>Crear</Mono>
           <Mono>Actualizar</Mono>
           <Mono>Sin cambios</Mono>
         </div>
         {(Object.keys(ENTITY) as (keyof typeof ENTITY)[]).map((e) => (
-          <div key={e} className={`grid gap-4 border-t border-line py-3 ${COUNT_COLS}`}>
-            <span className="font-medium">{ENTITY[e]}</span>
+          <div
+            key={e}
+            className={`grid gap-2 border-t border-line py-3 tablet:gap-4 ${COUNT_COLS}`}
+          >
+            <span className="min-w-0 text-14 font-medium tablet:text-16">{ENTITY[e]}</span>
             {(["crear", "actualizar", "sin_cambios"] as const).map((a) => (
               <span key={a} className={counts[e][a] === 0 ? "text-muted" : "font-semibold"}>
                 <span className="sr-only">{ACTION[a]}: </span>
