@@ -71,7 +71,7 @@ describeTable("staff_private", () => {
   });
   it("admin reads all", async () => {
     expect((await db.as.staff("karen").query("select * from public.staff_private")).length).toBe(
-      14,
+      15,
     );
   });
 });

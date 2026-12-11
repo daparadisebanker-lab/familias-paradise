@@ -1,7 +1,8 @@
 /**
  * The rest of the fictional school (seed revision 2): six more sections so the leadership
  * view («la tela») has three sections per stage, their tutors, and the syllabus units their
- * windows link to. Every person and name here is invented. Tutors are named in the
+ * windows link to. Revision 3 adds 4.º A (Global Secondary), so Paradise Ascend can be shown
+ * in each of its years: 3.º Explora (3.º A), 4.º Compara (4.º A), 5.º Decide y postula (5.º B). Every person and name here is invented. Tutors are named in the
  * abbreviated style of the existing staff (first name and initial) and are not, and must
  * never become, real teachers or leadership of the school.
  */
@@ -50,6 +51,14 @@ export const MORE_STAFF: StaffSeed[] = [
     fullName: "Ricardo Postigo Lazo",
     role: "tutor",
     email: "ricardo.postigo@docentes.example.com",
+  },
+  // Revision 3: the tutor of 4.º A.
+  {
+    key: "julia",
+    displayName: "Prof. Julia A.",
+    fullName: "Julia Arenas Copaja",
+    role: "tutor",
+    email: "julia.arenas@docentes.example.com",
   },
 ];
 
@@ -235,6 +244,34 @@ export const MORE_SECTIONS: SectionSeed[] = [
       ["Orlando", "Ruiz Arocutipa", "2010-09-20", "el"],
       ["Priscila", "Choque Málaga", "2010-12-11", "ella"],
       ["Stephany", "Yucra Cáceres", "2010-06-29", "ella"],
+    ]),
+  },
+  // Revision 3 (appended last, so the guardians generated for the sections above keep their
+  // names): Global Secondary 4.º, the year of «Compara» in Paradise Ascend.
+  {
+    key: "4a",
+    name: "4.º A",
+    gradeLabel: "4.º de secundaria",
+    stage: "global_secondary",
+    tutor: "julia",
+    tutorRoleLine: "su tutora",
+    teachers: [],
+    students: students("4a", [
+      ["Abigail", "Mamani Copaja", "2011-05-16", "ella"],
+      ["Bryan", "Ticona Alanoca", "2011-09-02", "el"],
+      ["Carolina", "Laura Cohaila", "2011-04-21", "ella"],
+      ["Diego", "Arce Ninaja", "2011-12-07", "el"],
+      ["Estefany", "Condori Málaga", "2011-07-30", "ella"],
+      ["Franco", "Vela Choque", "2011-06-11", "el"],
+      ["Gabriela", "Pari Limache", "2011-10-25", "ella"],
+      ["Héctor", "Calizaya Ruiz", "2011-08-14", "el"],
+      ["Ingrid", "Copa Huarachi", "2011-05-03", "ella"],
+      ["Josué", "Ayca Quenta", "2011-11-19", "el"],
+      ["Karla", "Zegarra Apaza", "2011-04-09", "ella"],
+      ["Luis", "Ramos Ventura", "2011-09-28", "el"],
+      ["Noelia", "Chura Vilca", "2011-07-05", "ella"],
+      ["Patricio", "Gómez Arocutipa", "2011-12-22", "el"],
+      ["Rosario", "Huanca Salas", "2011-06-18", "ella"],
     ]),
   },
 ];
@@ -480,6 +517,36 @@ export const MORE_SYLLABUS: Record<
       outcomes: ["Defiende una postura y presenta en inglés."],
     },
   ],
+  "4a": [
+    {
+      area: "Desarrollo Personal · Paradise Ascend",
+      bimester: 1,
+      unit: 1,
+      title: "Compara: carreras, ciudades y costos",
+      outcomes: ["Define su perfil vocacional y compara opciones con los mismos criterios."],
+    },
+    {
+      area: "Matemática",
+      bimester: 1,
+      unit: 1,
+      title: "Estadística con datos de su comunidad",
+      outcomes: ["Diseña una investigación estadística y calcula medidas de tendencia central."],
+    },
+    {
+      area: "Ciencia y Tecnología",
+      bimester: 1,
+      unit: 2,
+      title: "La energía en casa",
+      outcomes: ["Mide el consumo de energía y propone un ahorro."],
+    },
+    {
+      area: "Business",
+      bimester: 1,
+      unit: 1,
+      title: "Costos y presupuesto de un proyecto",
+      outcomes: ["Calcula costos y presenta un presupuesto."],
+    },
+  ],
 };
 
 /**
@@ -564,6 +631,15 @@ export const SECTION_UNITS: Record<string, { grade: number; units: Record<string
       "gs.funciones": "Matemática",
       "gs.entrevista": "Comunicación",
       "gs.energia": "Ciencia y Tecnología",
+    },
+  },
+  "4a": {
+    grade: 4,
+    units: {
+      "gs.ascend": "Desarrollo Personal · Paradise Ascend",
+      "gs.estadistica": "Matemática",
+      "gs.energia": "Ciencia y Tecnología",
+      "gs.business": "Business",
     },
   },
   "5b": {

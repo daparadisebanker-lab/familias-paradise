@@ -52,4 +52,6 @@ export const RLS_TEST_FILES: Record<string, string> = {
   retention_settings: "tests/rls/account.test.ts",
   conversation_requests: "tests/rls/family.test.ts",
   thread_patterns: "tests/rls/family.test.ts",
+  ascend_steps: "tests/rls/ascend.test.ts",
+  ascend_records: "tests/rls/ascend.test.ts",
 };

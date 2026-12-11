@@ -31,6 +31,8 @@ import { formatSection, formatShortDate, numberWord, tieShortWords } from "@/lib
 import { requestClock } from "@/lib/request-clock";
 import { formatWeekRun, tallyByQuestion, weekAxis, type AxisWeek } from "@/lib/viz";
 
+import { AscendTeaser } from "./AscendTeaser";
+
 export const metadata = { title: "El hilo del año" };
 
 /**
@@ -166,6 +168,8 @@ export default async function ThreadPage({
             </div>
           </>
         )}
+
+        <AscendTeaser actor={actor} studentId={student.id} />
 
         {pattern ? (
           <div className="-mx-6 pt-4 tablet:mx-0 tablet:pt-8 lg:[&>section]:px-12">

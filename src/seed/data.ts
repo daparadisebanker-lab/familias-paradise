@@ -194,6 +194,9 @@ export const SECTIONS: SectionSeed[] = [
 export const STUDENT_ACCOUNTS: { student: string; email: string }[] = [
   { student: "mateo", email: "mateo.quispe@estudiantes.example.com" },
   { student: "daniela", email: "daniela.rojas@estudiantes.example.com" },
+  // Seed revision 3: the students of the Paradise Ascend scenarios (src/seed/ascend.ts).
+  { student: "5b_naomi", email: "naomi.apaza@estudiantes.example.com" },
+  { student: "4a_noelia", email: "noelia.chura@estudiantes.example.com" },
 ];
 
 // ── Families ─────────────────────────────────────────────────────────────────────────

@@ -216,6 +216,7 @@ describe("app.review_late_sections (coordinator view, E4-06)", () => {
       "1.º A",
       "2.º A",
       "3.º A",
+      "4.º A",
       "4.º B",
       "5.º B",
       "6.º A",

@@ -6,7 +6,8 @@ import { asSystem } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 import { STAFF, FAMILIES, SECTIONS, STUDENT_ACCOUNTS } from "@/seed/data";
-import { SEED } from "@/seed";
+import { allGuardians, SEED } from "@/seed";
+import { ASCEND_SCENARIOS } from "@/seed/ascend";
 import { MORE_STAFF } from "@/seed/school";
 
 import { JOBS } from "@/lib/jobs";
@@ -68,7 +69,25 @@ const STUDENT_AREAS: Area[] = [
   { href: "/estudiante", label: "Escribir" },
   { href: "/estudiante/ventanas", label: "Mi hilo" },
   { href: "/estudiante/mapa", label: "Mi Mapa" },
+  { href: "/estudiante/ascend", label: "Ascend" },
 ];
+
+/**
+ * «Tres recorridos de Ascend»: the three Paradise Ascend scenarios of the seed, each with its
+ * family, its student and its tutor one click away (src/seed/ascend.ts).
+ */
+function ascendScenarios() {
+  const guardians = allGuardians();
+  return ASCEND_SCENARIOS.map((sc) => {
+    const section = SECTIONS.find((s) => s.students.some((st) => st.key === sc.student))!;
+    const guardian = guardians.find((g) =>
+      g.children.some((c) => c.student === sc.student && c.verified),
+    )!;
+    const tutor = STAFF.find((s) => s.key === section.tutor)!;
+    const studentId = SEED.students[sc.student]!;
+    return { ...sc, section, guardian, tutor, studentId };
+  });
+}
 
 /** A student account's first name and section, from the fictional seed. */
 function studentInfo(key: string): { name: string; detail: string } {
@@ -235,6 +254,48 @@ export default async function DevHome({
                 );
               })}
             </div>
+          </section>
+
+          <section id="ascend" className="flex flex-col gap-4">
+            <Eyebrow as="h2">Tres recorridos de Ascend</Eyebrow>
+            <ul className="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-8 p-0 lg:grid-cols-3">
+              {ascendScenarios().map((sc) => (
+                <li key={sc.key} className="flex min-w-0 flex-col gap-2 border-t border-night pt-3">
+                  <h3 className="m-0 font-voice text-24 leading-[1.2] font-semibold">{sc.title}</h3>
+                  <p className="m-0 text-muted">{sc.line}</p>
+                  <Persona
+                    kind="guardian"
+                    id={SEED.guardians[sc.guardian.key]!}
+                    name={sc.guardian.fullName}
+                    detail={`Familia de ${sc.title.split(" · ")[0]}`}
+                    areas={[
+                      { href: `/ascend/${sc.studentId}`, label: "Ascend" },
+                      { href: `/hilo/${sc.studentId}`, label: "Hilo" },
+                    ]}
+                  />
+                  <Persona
+                    kind="student"
+                    id={sc.studentId}
+                    name={sc.title.split(" · ")[0]!}
+                    detail="Estudiante"
+                    areas={[{ href: "/estudiante/ascend", label: "Ascend" }]}
+                  />
+                  <Persona
+                    kind="staff"
+                    id={SEED.staff[sc.tutor.key]!}
+                    name={sc.tutor.displayName}
+                    detail={`Tutoría de ${sc.section.name}`}
+                    areas={[
+                      { href: `/docente/estudiante/${sc.studentId}`, label: "Su página" },
+                      {
+                        href: `/docente/ascend?seccion=${SEED.sections[sc.section.key] ?? ""}`,
+                        label: "Sección",
+                      },
+                    ]}
+                  />
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
 

@@ -279,6 +279,15 @@ function Panel({
             </p>
           ) : null}
           <SectionNav telar={telar} />
+          {section.stage === "global_secondary" ? (
+            <TextLink
+              href={`/docente/ascend?seccion=${section.id}`}
+              prefetch={false}
+              className="inline-flex min-h-[44px] items-center self-start text-[15px]"
+            >
+              Paradise Ascend en la sección
+            </TextLink>
+          ) : null}
           {!data.week.isHoliday ? (
             <div className="pt-2 tablet:max-w-[360px]">
               {data.week.captureOpen && missing.length > 0 ? (

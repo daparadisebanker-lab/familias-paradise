@@ -114,6 +114,7 @@ describe("insights functions · who may call them", () => {
       "1.º A",
       "2.º A",
       "3.º A",
+      "4.º A",
       "4.º B",
       "5.º B",
       "6.º A",
@@ -131,7 +132,7 @@ describe("insights functions · who may call them", () => {
       "global_primary",
       "global_secondary",
     ]);
-    expect(rosa).toHaveLength(6);
+    expect(rosa).toHaveLength(7);
     const eq = await db.as
       .staff("rosa")
       .query<{ stage: string }>("select stage::text as stage from app.insights_equity($1)", [W12]);

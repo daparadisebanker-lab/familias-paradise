@@ -34,6 +34,8 @@ import {
 import { requestClock } from "@/lib/request-clock";
 import { formatWeekRun } from "@/lib/viz";
 
+import { AscendSection } from "./AscendSection";
+
 export const metadata = { title: "Dirección" };
 
 /**
@@ -738,6 +740,8 @@ export default async function Page({
         </section>
         <Equity d={d} />
       </div>
+
+      <AscendSection actor={actor} now={now} />
 
       <Section eyebrow={`Por etapa y sección · ${formatWeekLabel(d.week)}`} id="secciones">
         <SectionList d={d} />

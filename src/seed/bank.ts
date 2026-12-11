@@ -1212,6 +1212,51 @@ export const MOMENTS: Record<Stage, MomentSeed[]> = {
       learn: "Decidir con su familia, con información.",
       goal: "gs.decidir",
     },
+    // Paradise Ascend, 4.º Compara (4.º A, seed revision 3)
+    {
+      id: "gs.perfil-vocacional",
+      unit: "gs.ascend",
+      grades: [4],
+      pdp: "ser",
+      moment:
+        "Crucé en una hoja lo que me apasiona, lo que me sale bien y lo que valoro. Me quedaron tres carreras para investigar.",
+      tutorLine: "Lo trabajó en tutoría y se llevó la hoja a casa.",
+      question: "¿Cuál de las tres te dio más curiosidad?",
+      learn: "Definir su perfil vocacional.",
+    },
+    {
+      id: "gs.calculadora",
+      unit: "gs.ascend",
+      grades: [4],
+      pdp: "oficio",
+      moment:
+        "Usé el Global Calculator para ver cuánto cuesta vivir un mes en dos ciudades. Anoté vivienda, comida y transporte.",
+      tutorLine: "Comparó las dos ciudades con los mismos criterios.",
+      question: "¿Qué gasto te sorprendió?",
+      learn: "Comparar ciudades y costos con los mismos criterios.",
+    },
+    {
+      id: "gs.requisitos",
+      unit: "gs.ascend",
+      grades: [4],
+      pdp: "oficio",
+      moment:
+        "Busqué qué pide cada universidad para entrar: examen de admisión, certificado de inglés o entrevista. Son muy distintas entre sí.",
+      tutorLine: "Hizo una tabla con lo que encontró y la explicó a su grupo.",
+      question: "¿Qué requisito no conocías?",
+      learn: "Comparar requisitos de ingreso.",
+    },
+    {
+      id: "gs.guia-ciudad",
+      unit: "gs.ascend",
+      grades: [4],
+      pdp: "ser",
+      moment:
+        "Leí la guía de una ciudad y anoté las tres preguntas que trae para conversar en familia.",
+      tutorLine: "Eligió la pregunta que quiere hacer primero en casa.",
+      question: "¿Qué pregunta quieres hacernos primero?",
+      learn: "Preparar una conversación en familia sobre dónde estudiar.",
+    },
     // Funciones lineales (3.º A)
     {
       id: "gs.dos-formas",
