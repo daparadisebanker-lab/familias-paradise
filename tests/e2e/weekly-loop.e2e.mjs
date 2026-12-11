@@ -382,7 +382,7 @@ await step("the window shows the approved text; replying in text reaches the tut
 await step("the student's own text reaches the family (V05)", async () => {
   await rosa.goto(`${BASE}/`);
   await rosa
-    .getByRole("link", { name: /ventana de Mateo/ })
+    .getByRole("link", { name: /Momento de Mateo/ })
     .first()
     .click();
   await rosa.waitForURL(/\/ventana\//);
@@ -499,7 +499,7 @@ await step(
     const p = carmen.page;
     await p.goto(`${BASE}/`);
     await p
-      .getByRole("link", { name: /ventana de Bruno/ })
+      .getByRole("link", { name: /Momento de Bruno/ })
       .first()
       .click();
     await p.getByRole("heading", { name: "Esta semana le costó." }).waitFor();
