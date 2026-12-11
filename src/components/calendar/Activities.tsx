@@ -65,7 +65,7 @@ export function ActivityList({
       </div>
       <div
         className={cn(
-          "gap-y-12 grid grid-cols-1 gap-x-8",
+          "grid grid-cols-1 gap-x-8 gap-y-12",
           groups.length >= 2 && "@min-[720px]:grid-cols-2",
           groups.length >= 3 && "@min-[1040px]:grid-cols-3",
         )}

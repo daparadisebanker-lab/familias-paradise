@@ -220,7 +220,7 @@ await step("leadership reads Ascend in whole numbers, by step and by route", asy
   // Every count carries its whole, as on the rest of /direccion: the 66 students of Global
   // Secondary in seed revision 3.
   assert.match(t, /\b\d+ de 66\s+todavía sin una\s+decisión/);
-  assert.match(t, /\b\d+ de 66\b[^\n]*con algo registrado sobre esta ruta/);
+  assert.match(t, /\b\d+ de 66\b[\s\S]{0,40}?con algo registrado sobre esta ruta/);
   await ctx.close();
 });
 
