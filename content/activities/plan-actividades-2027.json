@@ -1,0 +1,109 @@
+{
+  "_source": "Plan Internacional de Actividades y Proyectos Institucionales · Paradise International College · Planificación Académica 2027 (imagen enviada por Muaaz el 11 dic 2026), sección 1 «Actividades institucionales y académicas».",
+  "_notes": [
+    "El documento no trae fechas: solo frecuencia y niveles. No inventar fechas.",
+    "Niveles del documento → nombres de etapa: Inicial = Early Years, Primaria = Global Primary, Secundaria = Global Secondary.",
+    "«Global Perspectives» es el nombre del área en el documento; en la interfaz seguir las reglas de nombres del colegio.",
+    "N.º 3: al mencionarlo, usar la redacción exacta sobre BEST English Centre (PE030). Paradise no es centro examinador."
+  ],
+  "activities": [
+    {
+      "n": 1,
+      "area": "Comunicación / Tecnología",
+      "name": "Radio Online Escolar",
+      "frequency": "1 día a la semana",
+      "stages": ["early-years", "global-primary", "global-secondary"]
+    },
+    {
+      "n": 2,
+      "area": "Global Perspectives",
+      "name": "Día de las Embajadas",
+      "frequency": "Cada 2 años",
+      "stages": ["early-years", "global-primary", "global-secondary"]
+    },
+    {
+      "n": 3,
+      "area": "Inglés",
+      "name": "Exámenes Internacionales Cambridge English",
+      "frequency": "Anual",
+      "stages": ["global-primary", "global-secondary"]
+    },
+    {
+      "n": 4,
+      "area": "Inglés",
+      "name": "Spelling Bee Competition",
+      "frequency": "Anual",
+      "stages": ["early-years", "global-primary", "global-secondary"]
+    },
+    {
+      "n": 5,
+      "area": "Global Perspectives",
+      "name": "Global Issues Debates",
+      "frequency": "Anual",
+      "stages": ["global-primary", "global-secondary"]
+    },
+    {
+      "n": 6,
+      "area": "Ciencia",
+      "name": "Science Festival",
+      "frequency": "Anual",
+      "stages": ["early-years", "global-primary"]
+    },
+    {
+      "n": 7,
+      "area": "Ciencia",
+      "name": "Revista Científica Escolar",
+      "frequency": "Anual",
+      "stages": ["global-secondary"]
+    },
+    {
+      "n": 8,
+      "area": "Ciencia",
+      "name": "Feria EUREKA",
+      "frequency": "Anual",
+      "stages": ["early-years", "global-primary", "global-secondary"]
+    },
+    {
+      "n": 9,
+      "area": "Ciencia",
+      "name": "Intercambio Académico Virtual",
+      "frequency": "Anual",
+      "stages": ["global-secondary"]
+    },
+    {
+      "n": 10,
+      "area": "Matemática",
+      "name": "Concurso Matemático",
+      "frequency": "Anual",
+      "stages": ["global-primary", "global-secondary"]
+    },
+    {
+      "n": 11,
+      "area": "Matemática",
+      "name": "Concurso Internacional de Matemática",
+      "frequency": "Anual",
+      "stages": ["global-primary"]
+    },
+    {
+      "n": 12,
+      "area": "Global Perspectives",
+      "name": "Model United Nations (MUN)",
+      "frequency": "Anual",
+      "stages": ["global-primary", "global-secondary"]
+    },
+    {
+      "n": 13,
+      "area": "Dirección Académica",
+      "name": "Salidas Vivenciales",
+      "frequency": "Anual",
+      "stages": ["early-years", "global-primary", "global-secondary"]
+    },
+    {
+      "n": 14,
+      "area": "Nivel Inicial",
+      "name": "Exposición de Talentos",
+      "frequency": "Anual",
+      "stages": ["early-years"]
+    }
+  ]
+}
