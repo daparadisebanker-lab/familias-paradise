@@ -57,10 +57,10 @@ describe("E12-02 · the dashboard", () => {
     const d = (await loadDashboard(leader("teresa"), now))!;
     expect(d.week.number).toBe(12);
     expect(d.stages.sort()).toEqual(["early_years", "global_primary", "global_secondary"]);
-    expect(d.coverage).toEqual({ n: 135, of: 153 });
-    expect(d.openedBeforeMonday.of).toBe(135);
-    expect(d.replied.of).toBe(135);
-    expect(d.openedBeforeMonday.n).toBe(88);
+    expect(d.coverage).toEqual({ n: 150, of: 168 });
+    expect(d.openedBeforeMonday.of).toBe(150);
+    expect(d.replied.of).toBe(150);
+    expect(d.openedBeforeMonday.n).toBe(99);
     expect(d.equityTotal).toBe(1);
     expect(d.equityNames).toBeNull();
     expect(d.notApprovedByFour).toEqual([]);
@@ -82,6 +82,7 @@ describe("E12-02 · the dashboard", () => {
       "1.º A",
       "2.º A",
       "3.º A",
+      "4.º A",
       "4.º B",
       "5.º B",
       "6.º A",
@@ -101,6 +102,7 @@ describe("E12-02 · the dashboard", () => {
       "1.º A",
       "2.º A",
       "3.º A",
+      "4.º A",
       "4.º B",
       "5.º B",
       "6.º A",
@@ -115,6 +117,7 @@ describe("E12-02 · the dashboard", () => {
       "1.º A",
       "2.º A",
       "3.º A",
+      "4.º A",
       "4.º B",
       "5.º B",
       "6.º A",
@@ -129,6 +132,7 @@ describe("E12-02 · the dashboard", () => {
       "1.º A",
       "2.º A",
       "3.º A",
+      "4.º A",
       "4.º B",
       "5.º B",
       "6.º A",

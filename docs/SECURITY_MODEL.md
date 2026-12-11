@@ -61,6 +61,8 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | reply_reminders | — | — | R: reminders about replies of the section | same, section | — | — | — |
 | conversation_requests | R: own; I: on kids' delivered windows, in own name (`acepta_propuesta` only on a hard week with a proposal) | — | R: section; U: acknowledge in own name | same, section | — | — | — |
 | thread_patterns | R: kids', **approved only** | R: own, approved only | R I U: section (review in own name) | same, section | — | — | — |
+| ascend_steps | R | R | R | R | R | R | R |
+| ascend_records | R: kids' (Global Secondary only) | R: own; I: own `decision` / `pregunta` (`by_student`) | Tutor only: R; I `conversacion` / `exploracion` / `evidencia` in own name: sections they tutor (assigned teachers: —) | — (counts only, `app.ascend_counts`, own stages) | — | — (counts only, `app.ascend_counts`) | — |
 | psychology_referrals | — | — | R: section; I as approver of the window | R all; I | R all; U: acknowledge in own name | — | — |
 | student_submissions | — | R I U: own (draft, sent, withdrawn) | R U: section | R U: section | — | — | — |
 | student_class_codes | — | — | Tutor: R (no `code_hash`) I U (`revoked_at`): GS students with an account in sections they tutor | same, sections they tutor | — | — | — |
@@ -124,6 +126,7 @@ Referrals are accepted only for hard-week windows (trigger, §4). `app.week_cove
 | Data requests: identity fields never change, a closed request is final, a rejection needs a note, one open deletion request per guardian, never deleted | `data_requests_guard`, CHECKs, unique index (0100) | `data_request_immutable`, `data_request_closed`, `append_only`, constraint violation |
 | A withdrawn student is inactive; retention deletes capture audio only in `activo` mode, which needs a legal confirmation | CHECKs on `students`, `retention_settings` (0100) | constraint violation |
 | Every admin insert or update on roster, sections, staff, links, contacts, consent texts, weeks, requests, imports, retention and preferences is audited with the changed field names, never values | `app.audit_admin_write` (0100) | — |
+| Paradise Ascend (0010): records only for Global Secondary students; a route only on a step that compares routes (`ascend_steps.routes`); a decision or an open question is the student's own (`by_student`, no `staff_id`), a conversation, exploration or evidence the tutor's, in their own name; records are never changed or deleted; the path (`ascend_steps`) changes only through a migration. `app.ascend_counts` returns whole numbers of students (no names, notes or percentages), coordinators for their stages, leadership for the school | `ascend_records_guard`, CHECKs, RLS, `app.forbid_mutation`, `app.ascend_counts` (0010) | `ascend_global_secondary_only`, `ascend_route_not_on_step`, `append_only`, `forbidden` |
 | Office (admin) never reads windows, window_behind, captures or replies | RLS (no admin policy on those tables), tested in `tests/rls/account.test.ts` | — |
 
 ## 5. Sign-in and links

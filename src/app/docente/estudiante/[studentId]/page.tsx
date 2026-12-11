@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
 import { ButtonLink, Eyebrow, Record, TextLink, cn } from "@/components/ui";
@@ -25,6 +25,8 @@ import {
 import { requestClock } from "@/lib/request-clock";
 import { tallyByQuestion, threadKnots, weekAxis } from "@/lib/viz";
 
+import { TutorAscend } from "./TutorAscend";
+
 export const metadata = { title: "El año de un estudiante" };
 
 /**
@@ -39,7 +41,12 @@ export default async function Page({ params }: { params: Promise<{ studentId: st
   const now = (await requestClock()).now();
   const year = await loadStudentYear(actor, studentId, now);
   if (!year) notFound();
-  return <StudentYearView year={year} />;
+  return (
+    <StudentYearView
+      year={year}
+      ascend={<TutorAscend actor={actor} studentId={studentId} now={now} />}
+    />
+  );
 }
 
 function ThisWeek({ year }: { year: StudentYear }) {
@@ -130,7 +137,7 @@ function WindowItem({ w }: { w: YearWindow }) {
   );
 }
 
-function StudentYearView({ year }: { year: StudentYear }) {
+function StudentYearView({ year, ascend }: { year: StudentYear; ascend?: ReactNode }) {
   const { student, section, windows } = year;
   const today = year.week.number;
   const weeks = weekAxis(year.weeks, today);
@@ -260,6 +267,8 @@ function StudentYearView({ year }: { year: StudentYear }) {
           )}
         </section>
       </div>
+
+      {ascend}
     </main>
   );
 }

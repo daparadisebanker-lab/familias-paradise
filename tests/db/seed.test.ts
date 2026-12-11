@@ -93,7 +93,7 @@ describe("seed revision 2 · a full term", () => {
   });
   afterAll(() => db.close());
 
-  it("has three sections per stage", async () => {
+  it("has three sections per stage, and 4.º A in Global Secondary (revision 3)", async () => {
     const rows = await db.system((tx) =>
       tx.query<{ stage: string; n: number }>(
         "select stage::text, count(*)::int as n from public.sections group by 1 order by 1",
@@ -102,7 +102,7 @@ describe("seed revision 2 · a full term", () => {
     expect(rows).toEqual([
       { stage: "early_years", n: 3 },
       { stage: "global_primary", n: 3 },
-      { stage: "global_secondary", n: 3 },
+      { stage: "global_secondary", n: 4 },
     ]);
   });
 

@@ -5,6 +5,7 @@ import type { PdpQuestion, Stage } from "@/lib/domain/enums";
 import { addDays } from "@/lib/format";
 import type { MediaStore } from "@/lib/ports/media";
 
+import { planAscend } from "./ascend";
 import { insertRows, withRows } from "./batch";
 import { at, sendAt, weekFriday, weekStart } from "./calendar";
 import {
@@ -114,6 +115,7 @@ export function seedFingerprint(): string {
     patterns: THREAD_PATTERNS,
     withdrawn: WITHDRAWN,
     submission: MATEO_SUBMISSION,
+    ascend: planAscend(SECTIONS),
     plan: new Seeder({ query: refuse, one: refuse, maybeOne: refuse }).plan(),
   };
   return createHash("sha256").update(JSON.stringify(content)).digest("hex");
@@ -121,7 +123,7 @@ export function seedFingerprint(): string {
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────
 
-function allGuardians(): GuardianSeed[] {
+export function allGuardians(): GuardianSeed[] {
   const named = new Set(FAMILIES.flatMap((f) => f.children.map((c) => c.student)));
   const generated: GuardianSeed[] = [];
   let i = 0;
@@ -278,6 +280,7 @@ class Seeder {
     await this.windows(plan.windows);
     await this.studentAndInsights();
     await this.familyWindow();
+    await this.ascend();
     await this.q(
       `insert into public.demo_seed (id, version, seeded_at) values (true, $1, now())
        on conflict (id) do update set version = excluded.version, seeded_at = excluded.seeded_at`,
@@ -496,6 +499,7 @@ class Seeder {
         ["household", "smallint"],
         ["verified_by_staff_id", "uuid"],
         ["verified_at", "timestamptz"],
+        ["created_at", "timestamptz"],
       ],
       gs.flatMap((g) =>
         g.children.map((c) => ({
@@ -505,6 +509,8 @@ class Seeder {
           household: c.household,
           verified_by_staff_id: c.verified ? SEED.staff.karen : null,
           verified_at: c.verified ? at("2027-02-20", 10) : null,
+          // The demo clock, not the real one: the admin «vínculos» screen shows this date.
+          created_at: c.verified ? at("2027-02-18", 9) : at("2027-05-25", 18),
         })),
       ),
     );
@@ -1311,6 +1317,48 @@ class Seeder {
         addDays(weekStart(CURRENT_WEEK), 3),
         at(addDays(weekStart(CURRENT_WEEK), 3), 9, 20),
       ],
+    );
+  }
+
+  // ── Paradise Ascend (migration 0010): every Global Secondary student's path ─────────
+  // Tutor kinds are recorded in the name of the section's tutor; decisions and questions
+  // are the student's own. One statement for every row (batch.ts); the guard still runs.
+  private async ascend() {
+    const rows = planAscend(SECTIONS);
+    const byStudent = new Map<string, number>();
+    await insertRows(
+      this.tx,
+      "ascend_records",
+      [
+        ["id", "uuid"],
+        ["student_id", "uuid"],
+        ["step_key", "text"],
+        ["kind", "public.ascend_kind"],
+        ["route", "public.ascend_route"],
+        ["note", "text"],
+        ["occurred_on", "date"],
+        ["staff_id", "uuid"],
+        ["by_student", "boolean"],
+        ["created_at", "timestamptz"],
+      ],
+      rows.map((row) => {
+        const n = byStudent.get(row.student) ?? 0;
+        byStudent.set(row.student, n + 1);
+        const student = this.students.get(row.student)!;
+        const own = row.kind === "decision" || row.kind === "pregunta";
+        return {
+          id: seedId(`ascend:${row.student}:${n}`),
+          student_id: student.id,
+          step_key: row.step,
+          kind: row.kind,
+          route: row.route ?? null,
+          note: row.note,
+          occurred_on: row.on,
+          staff_id: own ? null : SEED.staff[student.section.tutor],
+          by_student: own,
+          created_at: at(row.on, 12),
+        };
+      }),
     );
   }
 

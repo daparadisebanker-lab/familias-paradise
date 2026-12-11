@@ -16,7 +16,7 @@ const DOCENTE: NavItem[] = [
   { href: "/docente/captura", label: "Captura" },
   { href: "/docente/revision", label: "Revisión del viernes" },
   { href: "/docente/respuestas", label: "Respuestas" },
-  { href: "/docente/panel", label: "Mi sección", also: ["/docente/estudiante"] },
+  { href: "/docente/panel", label: "Mi sección", also: ["/docente/estudiante", "/docente/ascend"] },
   { href: "/docente/estudiantes", label: "Estudiantes que escriben" },
 ];
 const DIRECCION: NavItem[] = [{ href: "/direccion", label: "Dirección" }];

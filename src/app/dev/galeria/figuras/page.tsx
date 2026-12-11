@@ -19,7 +19,11 @@ import {
 import { PDP_LABEL, PDP_QUESTIONS } from "@/lib/domain/enums";
 import { tallyByQuestion, type StageAttr } from "@/lib/viz";
 
+import { AscendLegend, AscendPath } from "@/components/viz/ascend/AscendPath";
+import { ascendCaption } from "@/lib/ascend/copy";
+
 import { requireDemo } from "../../guard";
+import { ASCEND_GALLERY } from "./ascend-fixtures";
 import {
   ASCEND,
   BEHIND_AREAS,
@@ -318,6 +322,35 @@ export default function FigureGallery() {
             >
               <Steps steps={ASCEND} label="Paradise Ascend" />
             </Figure>
+          </div>
+        </Specimen>
+
+        <Specimen
+          id="ascend"
+          name="AscendPath · el camino de Paradise Ascend"
+          use="Un hilo por los once pasos de 1.º a 5.º, con un nudo donde hay algo registrado. Desde «Compara», tres rutas iguales lado a lado: una decisión es un rombo en su ruta, una pregunta abierta un anillo. Vertical bajo 600 px de su contenedor, horizontal desde 600 px, con las mismas palabras debajo."
+          stage="global-secondary"
+        >
+          <div className="flex flex-col gap-16">
+            {ASCEND_GALLERY.map((g) => (
+              <Figure
+                key={g.key}
+                eyebrow={`${g.name} · ${g.title}`}
+                headingLevel={3}
+                caption={ascendCaption(g.path, "familia", g.name)}
+              >
+                <div className="flex flex-col gap-8">
+                  <AscendLegend path={g.path} />
+                  <AscendPath
+                    path={g.path}
+                    name={g.name}
+                    audience="familia"
+                    anchor={`galeria-${g.key}`}
+                    label={`El camino de ${g.name}, paso a paso`}
+                  />
+                </div>
+              </Figure>
+            ))}
           </div>
         </Specimen>
 

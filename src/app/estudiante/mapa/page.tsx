@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { EmptyState, Eyebrow, Record } from "@/components/ui";
 import { GoalLegend, GoalPath, GoalWeeks } from "@/components/viz/estudiante/GoalPath";
 import { Figure } from "@/components/viz";
@@ -153,6 +155,18 @@ export default async function MapaPage() {
           </div>
         </Figure>
       )}
+
+      <p className="m-0 flex flex-col gap-1 border-t border-line pt-4">
+        <Link
+          href="/estudiante/ascend"
+          className="flex min-h-[48px] items-center self-start text-[15px] font-medium underline underline-offset-4"
+        >
+          Mi camino en Paradise Ascend
+        </Link>
+        <span className="text-14 text-muted">
+          Lo que viene después del colegio: qué estudiar, dónde y cómo postular.
+        </span>
+      </p>
     </main>
   );
 }

@@ -184,6 +184,13 @@ export default async function StudentHomePage({
           ? "Ya pidió hablar. Le buscarán pronto."
           : "De cualquier tema, también de algo que no quiere escribir aquí."}
       </p>
+      <Link
+        href="/estudiante/ascend"
+        className="mt-3 flex min-h-[48px] items-center self-start text-[15px] font-medium underline underline-offset-4"
+      >
+        Mi camino en Paradise Ascend
+      </Link>
+      <p className="m-0 text-14 text-muted">Qué estudiar, dónde y cómo postular, a su ritmo.</p>
     </div>
   );
 

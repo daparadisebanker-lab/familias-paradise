@@ -22,14 +22,17 @@ await step("/dev deep-links every persona to each of its areas", async () => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto(`${BASE}/dev`);
-  const forms = await page.locator('form:has(input[name="kind"])').evaluateAll((fs) =>
-    fs.map((f) => ({
-      kind: f.querySelector('input[name="kind"]').value,
-      id: f.querySelector('input[name="id"]').value,
-      name: f.querySelector("span")?.textContent ?? "",
-      areas: [...f.querySelectorAll('button[name="next"]')].map((b) => b.value),
-    })),
-  );
+  // The «Tres recorridos de Ascend» cards repeat personas; tests/e2e/ascend.e2e.mjs covers them.
+  const forms = await page
+    .locator('section:not(#ascend) > div > form:has(input[name="kind"])')
+    .evaluateAll((fs) =>
+      fs.map((f) => ({
+        kind: f.querySelector('input[name="kind"]').value,
+        id: f.querySelector('input[name="id"]').value,
+        name: f.querySelector("span")?.textContent ?? "",
+        areas: [...f.querySelectorAll('button[name="next"]')].map((b) => b.value),
+      })),
+    );
   await ctx.close();
   assert.ok(forms.length >= 16, `${forms.length} personas`);
   const roles = new Set();
@@ -40,7 +43,9 @@ await step("/dev deep-links every persona to each of its areas", async () => {
       const c = await browser.newContext();
       const p = await c.newPage();
       await p.goto(`${BASE}/dev`);
-      const form = p.locator(`form:has(input[name="id"][value="${f.id}"])`);
+      const form = p
+        .locator(`section:not(#ascend) > div > form:has(input[name="id"][value="${f.id}"])`)
+        .first();
       const nav = p.waitForURL(
         (u) => !u.pathname.startsWith("/dev") || u.searchParams.has("no_entra"),
       );

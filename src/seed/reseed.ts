@@ -19,6 +19,7 @@ import { SEED_VERSION } from "./version";
 export const DEMO_TABLES = [
   "access_links",
   "approval_delegations",
+  "ascend_records",
   "approvals",
   "auth_codes",
   "captures",
@@ -66,8 +67,11 @@ export const DEMO_TABLES = [
   "windows",
 ] as const;
 
-/** Tables of `public` that a reseed keeps. */
-export const KEPT_TABLES = ["audit_log"] as const;
+/**
+ * Tables of `public` that a reseed keeps: the audit log, and reference data written by a
+ * migration rather than by the seed (the Paradise Ascend path, 0010).
+ */
+export const KEPT_TABLES = ["audit_log", "ascend_steps"] as const;
 
 export interface ReseedEnv {
   readonly [name: string]: string | undefined;
@@ -107,7 +111,7 @@ export function reseedDecision(env: ReseedEnv, state: SeedState): ReseedDecision
   }
   return {
     action: "reseed",
-    message: `stored seed ${stored} differs from ${SEED_VERSION}: clearing the demo data (${DEMO_TABLES.length} tables in schema public; audit_log kept) and loading seed ${SEED_VERSION}.`,
+    message: `stored seed ${stored} differs from ${SEED_VERSION}: clearing the demo data (${DEMO_TABLES.length} tables in schema public; audit_log and the Ascend path kept) and loading seed ${SEED_VERSION}.`,
   };
 }
 
