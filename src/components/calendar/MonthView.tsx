@@ -22,6 +22,7 @@ import {
   EVENT_KIND_LABEL,
   EVENT_KIND_SHORT,
   type CalendarEvent,
+  type SourceAudience,
 } from "@/lib/calendar/types";
 
 import { Eyebrow, Record } from "../ui/Eyebrow";
@@ -48,6 +49,8 @@ import { KindLegend, KindMark } from "./KindMark";
  */
 export interface MonthViewProps {
   events: readonly CalendarEvent[];
+  /** Who reads it: families never see the names of the school's internal documents. */
+  audience: SourceAudience;
   /** Today, a Lima day ("YYYY-MM-DD") from the request clock; null when the view has no "now". */
   today: string | null;
   /** The month to open on ("YYYY-MM"); default today's month. */
@@ -74,6 +77,7 @@ export interface MonthViewProps {
 
 export function MonthView({
   events,
+  audience,
   today,
   initialMonth,
   initialDay,
@@ -242,10 +246,11 @@ export function MonthView({
         </div>
 
         <div className="flex min-w-0 flex-col gap-8">
-          <SelectedDay cell={selected} />
+          <SelectedDay cell={selected} audience={audience} />
           <MonthList
             month={month}
             events={layout.events}
+            audience={audience}
             note={note}
             headingLevel={headingLevel === 2 ? 3 : 4}
           />
@@ -398,7 +403,15 @@ function Hatch() {
 }
 
 /** One date as a row: mark and kind, the title, the time, the source line. */
-function EventRow({ event, withDate }: { event: CalendarEvent; withDate: boolean }) {
+function EventRow({
+  event,
+  withDate,
+  audience,
+}: {
+  event: CalendarEvent;
+  withDate: boolean;
+  audience: SourceAudience;
+}) {
   const time = eventTime(event);
   return (
     <li data-kind={event.kind} className="flex min-w-0 items-start gap-4 border-t border-line pt-4">
@@ -419,14 +432,14 @@ function EventRow({ event, withDate }: { event: CalendarEvent; withDate: boolean
           {time ? ` · ${time}` : null}
         </div>
         <p className="m-0 font-medium">{event.title}</p>
-        <Record>{sourceLine(event.source)}</Record>
+        <Record>{sourceLine(event.source, audience)}</Record>
       </div>
     </li>
   );
 }
 
 /** The chosen day: its date block and its dates. */
-function SelectedDay({ cell }: { cell: DayCell | null }) {
+function SelectedDay({ cell, audience }: { cell: DayCell | null; audience: SourceAudience }) {
   if (!cell) return null;
   return (
     <div className="flex min-w-0 items-start gap-4" data-selected-day={cell.date}>
@@ -443,7 +456,7 @@ function SelectedDay({ cell }: { cell: DayCell | null }) {
         ) : (
           <ul className="m-0 flex list-none flex-col gap-4 p-0 [&>li:first-child]:border-t-0 [&>li:first-child]:pt-0">
             {cell.events.map((e) => (
-              <EventRow key={e.id} event={e} withDate={false} />
+              <EventRow key={e.id} event={e} withDate={false} audience={audience} />
             ))}
           </ul>
         )}
@@ -456,11 +469,13 @@ function SelectedDay({ cell }: { cell: DayCell | null }) {
 function MonthList({
   month,
   events,
+  audience,
   note,
   headingLevel,
 }: {
   month: string;
   events: readonly CalendarEvent[];
+  audience: SourceAudience;
   note?: string;
   headingLevel: 3 | 4;
 }) {
@@ -477,7 +492,7 @@ function MonthList({
       ) : (
         <ol className="m-0 flex list-none flex-col gap-4 p-0">
           {events.map((e) => (
-            <EventRow key={e.id} event={e} withDate />
+            <EventRow key={e.id} event={e} withDate audience={audience} />
           ))}
         </ol>
       )}

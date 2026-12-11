@@ -3,11 +3,13 @@ import { formatShortDate, formatTime, limaDateKey, limaInstant } from "@/lib/for
 import { compareEvents, lastDay } from "./month";
 import {
   EVENT_KINDS,
+  FAMILY_DOCUMENT_SOURCE,
   SOURCE_DOCUMENTS,
   type Audience,
   type CalendarEvent,
   type CalendarViewer,
   type EventSource,
+  type SourceAudience,
 } from "./types";
 
 /**
@@ -104,14 +106,18 @@ export function upcoming(
 }
 
 /**
- * The source line under a date:
- * «Fuente: Plan Anual de Trabajo 2026, p. 12» · «Fuente: Decreto Legislativo N.° 713, art. 6» ·
- * «Fuente: calendario semanal de Familias Paradise» · «Registrado por la tutoría el vie 21 may» ·
- * «Fecha de ejemplo».
+ * The source line under a date, for who is reading (`SourceAudience`, required so that every
+ * screen decides). A school document: families read «Fuente: calendario del colegio 2026»,
+ * staff «Fuente: Plan Anual de Trabajo 2026, p. 12» (owner's decision 2: families never read
+ * the names of the internal documents; the document and page stay in the data). The rest is
+ * the same for both: «Fuente: Decreto Legislativo N.° 713, art. 6» · «Fuente: calendario
+ * semanal de Familias Paradise» · «Registrado por la tutoría el vie 21 may» · «Fecha de
+ * ejemplo».
  */
-export function sourceLine(source: EventSource): string {
+export function sourceLine(source: EventSource, audience: SourceAudience): string {
   switch (source.kind) {
     case "document":
+      if (audience === "familia") return FAMILY_DOCUMENT_SOURCE;
       return `Fuente: ${SOURCE_DOCUMENTS[source.document].title}, p. ${source.page}`;
     case "norma":
       return `Fuente: ${source.norm}${source.article ? `, ${source.article}` : ""}`;

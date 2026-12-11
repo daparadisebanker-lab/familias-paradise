@@ -11,10 +11,11 @@ import {
   TopBar,
 } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
-import { NextMomento } from "@/components/calendar";
+import { ActivityStrip, NextMomento } from "@/components/calendar";
+import { activitiesFor } from "@/lib/calendar/activities";
 import { YearStrip } from "@/components/viz/familia/YearStrip";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
-import { STAGE_ATTR, STAGE_LABEL } from "@/lib/domain/enums";
+import { STAGE_ATTR, STAGE_LABEL, STAGES } from "@/lib/domain/enums";
 import { capitalise, tutorRoleLine } from "@/lib/family/addressing";
 import { loadFamilyYears, yearKnots, type FamilyYear } from "@/lib/family/figures";
 import { loadHome, type HomeChild, type ThisWeek } from "@/lib/family/queries";
@@ -43,7 +44,8 @@ export const metadata = { title: "Inicio" };
  * side by side, their actions aligned. The dinner questions of the week sit together in one
  * night block. One primary action: open the first window of this week that has not been
  * opened yet (or, failing that, the first one this week). When the next Momento arrives is
- * said once, at the end, as its date block (NextMomento).
+ * said once, at the end, as its date block (NextMomento); under it, small, the school's
+ * activities of the year for each child's stage (no dates: ActivityStrip).
  */
 export default async function FamilyHome() {
   const actor = await requireConsentedGuardian();
@@ -60,6 +62,14 @@ export default async function FamilyHome() {
   const thisWeek = children.filter((c) => c.thisWeek.kind === "entregada" && c.window);
   const primary = thisWeek.find((c) => !c.window!.opened) ?? thisWeek[0] ?? null;
   const several = children.length > 1;
+  // The school's activities of the year (no dates), once per stage the children are in.
+  const activityGroups = STAGES.filter((st) => children.some((c) => c.student.stage === st)).map(
+    (stage) => ({
+      stage,
+      names: children.filter((c) => c.student.stage === stage).map((c) => c.student.firstName),
+      activities: activitiesFor(stage),
+    }),
+  );
 
   return (
     <Page width={children.length === 0 ? "column" : "page"}>
@@ -163,6 +173,8 @@ export default async function FamilyHome() {
               className={cn("pt-12", thisWeek.length === 0 && "border-t border-line pt-8")}
             />
           ) : null}
+
+          <ActivityStrip groups={activityGroups} className="pt-12" />
         </main>
       )}
       <div className="-mx-6">

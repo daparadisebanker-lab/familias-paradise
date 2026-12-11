@@ -149,5 +149,41 @@ await step(
   },
 );
 
+await step(
+  "Inicio lists the school's activities for each child's stage, undated, with a generic source",
+  async () => {
+    const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    const strip = page.locator("[data-activities]");
+    // Under the next Momento, never on a day.
+    const order = await page.evaluate(() => {
+      const a = document.querySelector("[data-next-momento]");
+      const b = document.querySelector("[data-activities]");
+      return a && b ? a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING : 0;
+    });
+    assert.ok(order, "the activities sit under «Próximo Momento»");
+    const stages = await strip
+      .locator("[data-activities-stage]")
+      .evaluateAll((els) => els.map((el) => el.dataset.activitiesStage));
+    // Valentina (Global Primary), Mateo (Global Secondary), Thiago (Early Years).
+    assert.deepEqual(stages.sort(), ["early_years", "global_primary", "global_secondary"]);
+    const text = (await strip.innerText()).replace(/ /g, " ");
+    assert.match(text, /Radio Online Escolar \(un día a la semana\)/);
+    assert.match(
+      text,
+      /a través de BEST English Centre \(PE030\), nuestro Centro Examinador Autorizado de Cambridge English/,
+    );
+    assert.match(text, /Fuente: plan de actividades del colegio 2027/i);
+    assert.doesNotMatch(text, /\b\d{1,2} (de )?(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/i);
+    // Owner's decision 2: no family page names the school's internal documents.
+    const all = await page.locator("body").innerText();
+    assert.doesNotMatch(
+      all,
+      /Plan Anual|Plan Internacional|\bPEI\b|Proyecto Educativo|Reglamento/i,
+    );
+    await ctx.close();
+  },
+);
+
 await browser.close();
 finish();

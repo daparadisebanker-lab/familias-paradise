@@ -6,9 +6,11 @@ import {
   gradeOfSection,
   isFor,
   mergeSources,
+  SOURCE_DOCUMENT_IDS,
   sourceLine,
   upcoming,
   type CalendarEvent,
+  type EventSource,
 } from "@/lib/calendar";
 
 const ev = (over: Partial<CalendarEvent> & Pick<CalendarEvent, "id" | "date">): CalendarEvent => ({
@@ -121,30 +123,59 @@ describe("upcoming", () => {
 });
 
 describe("sourceLine", () => {
-  it("says where each date comes from", () => {
-    expect(sourceLine({ kind: "document", document: "plan-anual-2026", page: 12 })).toBe(
-      "Fuente: Plan Anual de Trabajo 2026, p. 12",
-    );
-    expect(sourceLine({ kind: "document", document: "reglamento-interno", page: 3 })).toBe(
-      "Fuente: Reglamento Interno, p. 3",
-    );
+  it("staff read where each date comes from, the document and its page included", () => {
     expect(
-      sourceLine({ kind: "norma", norm: "Decreto Legislativo N.° 713", article: "art. 6" }),
+      sourceLine({ kind: "document", document: "plan-anual-2026", page: 12 }, "personal"),
+    ).toBe("Fuente: Plan Anual de Trabajo 2026, p. 12");
+    expect(
+      sourceLine({ kind: "document", document: "reglamento-interno", page: 3 }, "personal"),
+    ).toBe("Fuente: Reglamento Interno, p. 3");
+    expect(
+      sourceLine(
+        { kind: "norma", norm: "Decreto Legislativo N.° 713", article: "art. 6" },
+        "personal",
+      ),
     ).toBe("Fuente: Decreto Legislativo N.° 713, art. 6");
-    expect(sourceLine({ kind: "app", origin: "semanas" })).toBe(
+    expect(sourceLine({ kind: "app", origin: "semanas" }, "personal")).toBe(
       "Fuente: calendario semanal de Familias Paradise",
     );
-    expect(sourceLine({ kind: "app" })).toBe("Fuente: calendario semanal de Familias Paradise");
+    expect(sourceLine({ kind: "app" }, "personal")).toBe(
+      "Fuente: calendario semanal de Familias Paradise",
+    );
     expect(
-      sourceLine({
-        kind: "app",
-        origin: "registro",
-        recordedBy: "la tutoría",
-        recordedAt: "2027-05-21T15:10:00-05:00",
-      }),
+      sourceLine(
+        {
+          kind: "app",
+          origin: "registro",
+          recordedBy: "la tutoría",
+          recordedAt: "2027-05-21T15:10:00-05:00",
+        },
+        "personal",
+      ),
     ).toBe("Registrado por la tutoría el Vie 21 may");
-    expect(sourceLine({ kind: "app", origin: "registro" })).toBe("Registrado por el colegio");
-    expect(sourceLine({ kind: "demo" })).toBe("Fecha de ejemplo");
+    expect(sourceLine({ kind: "app", origin: "registro" }, "personal")).toBe(
+      "Registrado por el colegio",
+    );
+    expect(sourceLine({ kind: "demo" }, "personal")).toBe("Fecha de ejemplo");
+  });
+
+  it("families never read the name of an internal document: one generic line (decision 2)", () => {
+    for (const document of SOURCE_DOCUMENT_IDS) {
+      const line = sourceLine({ kind: "document", document, page: 7 }, "familia");
+      expect(line).toBe("Fuente: calendario del colegio 2026");
+      expect(line).not.toMatch(/Plan Anual|PEI|Proyecto Educativo|Reglamento|p\.\s?7/);
+    }
+  });
+
+  it("families read every other source as staff do (none names an internal document)", () => {
+    const others: EventSource[] = [
+      { kind: "norma", norm: "Decreto Legislativo N.° 713", article: "art. 6" },
+      { kind: "app", origin: "semanas" },
+      { kind: "app", origin: "registro", recordedBy: "la tutoría" },
+      { kind: "demo" },
+    ];
+    for (const source of others)
+      expect(sourceLine(source, "familia")).toBe(sourceLine(source, "personal"));
   });
 
   it("formats a date's time in es-PE", () => {

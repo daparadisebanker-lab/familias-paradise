@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { eventTime, sourceLine, upcoming } from "@/lib/calendar/events";
-import { EVENT_KIND_LABEL, type CalendarEvent } from "@/lib/calendar/types";
+import { EVENT_KIND_LABEL, type CalendarEvent, type SourceAudience } from "@/lib/calendar/types";
 
 import { Eyebrow, Record } from "../ui/Eyebrow";
 import { cn } from "../ui/cn";
@@ -17,6 +17,7 @@ import { KindMark } from "./KindMark";
  */
 export function Agenda({
   events,
+  audience,
   now,
   limit = 4,
   heading = "Lo que viene",
@@ -25,6 +26,8 @@ export function Agenda({
   className,
 }: {
   events: readonly CalendarEvent[];
+  /** Who reads it: families never see the names of the school's internal documents. */
+  audience: SourceAudience;
   /** The request clock's now (demo time travel included). */
   now: Date;
   limit?: number;
@@ -56,7 +59,7 @@ export function Agenda({
           )}
         >
           {next.map((e) => (
-            <AgendaItem key={e.id} event={e} />
+            <AgendaItem key={e.id} event={e} audience={audience} />
           ))}
         </ol>
       )}
@@ -64,7 +67,7 @@ export function Agenda({
   );
 }
 
-function AgendaItem({ event }: { event: CalendarEvent }) {
+function AgendaItem({ event, audience }: { event: CalendarEvent; audience: SourceAudience }) {
   const time = eventTime(event);
   return (
     <li
@@ -86,7 +89,7 @@ function AgendaItem({ event }: { event: CalendarEvent }) {
           {EVENT_KIND_LABEL[event.kind]}
         </div>
         <p className="m-0 font-medium">{event.title}</p>
-        <Record>{sourceLine(event.source)}</Record>
+        <Record>{sourceLine(event.source, audience)}</Record>
       </div>
     </li>
   );

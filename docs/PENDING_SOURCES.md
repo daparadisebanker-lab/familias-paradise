@@ -33,7 +33,7 @@ documents are usually organised. Record the real page of each date when it is re
 | Student-led conferences (`conferencia`) | Plan Anual de Trabajo; PEI | Cronograma; propuesta pedagógica |
 | Assessments (`evaluacion`) | Plan Anual de Trabajo; Reglamento Interno | Cronograma; régimen de evaluación |
 | School days without classes (`feriado`, school's own) | Plan Anual de Trabajo | Calendarización |
-| School activities (`actividad`) | Plan Anual de Trabajo | Cronograma de actividades |
+| The day of each school activity (`actividad`; the list itself is known, see below) | Plan Anual de Trabajo | Cronograma de actividades |
 | National public holidays 2027 (`feriado`) | The legal norm (Decreto Legislativo N.° 713 and later laws) | The article that lists them |
 
 Not pending: when the Momento of the week arrives. The app owns that date (each week's
@@ -51,17 +51,29 @@ was not decided. To load them: check the list against gob.pe or El Peruano, fill
 entry. Holidays whose official name is religious are written «Feriado nacional»
 (`docs/SCHOOL_CONTENT_RULES.md`).
 
-### Questions for Muaaz
+### Decided by the owner (11 Dec 2026)
 
-1. The documents are the 2026 editions; the app's year is 2027. Are 2027 editions coming, or
-   should 2026 dates be used only where the school confirms they repeat?
-2. `docs/SCHOOL_CONTENT_RULES.md` (from the public site) says never to publish the PEI, PAT or
-   Reglamento Interno, nor the academic calendar. The brief asks to cite them under each date
-   in this private family app. Confirm that naming the document and page in a source line
-   («Fuente: Plan Anual de Trabajo 2026, p. 12») is allowed here, and whether families should
-   read «Proyecto Educativo Institucional 2026» or «PEI 2026».
-3. Which grades hold student-led conferences, and are they per section or per stage? The
-   model takes either (`audience`).
+1. **The 2026 documents' dates are used as they are.** When the Plan Anual de Trabajo 2026, the
+   PEI 2026 and the Reglamento Interno arrive, their dates are loaded as written and shown as
+   2026 dates; nothing is moved to 2027 and no 2027 date is guessed from them.
+2. **Families never read the names of the internal documents.** Under a date from one of them a
+   family reads «Fuente: calendario del colegio 2026»; the document and its page stay in the
+   data, and staff screens may show them («Fuente: Plan Anual de Trabajo 2026, p. 12»).
+   `sourceLine(source, audience)` takes `"familia"` or `"personal"`, so every screen decides
+   (`tests/calendar/events.test.ts`). This answers the old questions 1 and 2.
+3. **The 2027 activities are known, without dates.** `content/activities/plan-actividades-2027.json`
+   (the school's «Plan Internacional de Actividades y Proyectos Institucionales», 2027): fourteen
+   activities with area, frequency and stages, and no dates. They are listed by stage as
+   «Actividades del colegio» (`src/lib/calendar/activities.ts`; the calendar gallery and, small,
+   the family Inicio), never placed on a day. Families read «Fuente: plan de actividades del
+   colegio 2027». The day of each activity is still pending: it enters the calendar as an
+   `actividad` event when the school gives it.
+
+### Still open
+
+- Which grades hold student-led conferences, and are they per section or per stage? The model
+  takes either (`audience`).
+- The day of each 2027 activity (see 3 above).
 
 ### How a source drops in
 
@@ -70,4 +82,5 @@ entry. Holidays whose official name is religious are written «Feriado nacional�
    or `section`), `page`, optional `quote` (the exact words, short).
 2. Set the header's `status` to `"confirmado"` and add `readOn`.
 3. `pnpm test tests/calendar` validates the file. Every screen that shows the calendar picks
-   it up through `schoolCalendar()`; each date shows «Fuente: <document>, p. N».
+   it up through `schoolCalendar()`; under each date staff read «Fuente: <document>, p. N» and
+   families «Fuente: calendario del colegio 2026».

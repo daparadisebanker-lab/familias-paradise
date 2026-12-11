@@ -40,7 +40,7 @@ export function NextMomento({
           <span id="proximo-momento">Próximo Momento</span>
         </Eyebrow>
         <p className="m-0">{tieShortWords(sentence(`Llega ${formatArrival(at, now)}`))}</p>
-        <Record>{sourceLine(APP_WEEKS)}</Record>
+        <Record>{sourceLine(APP_WEEKS, "familia")}</Record>
       </div>
     </section>
   );

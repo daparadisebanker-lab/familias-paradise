@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 
-import { Agenda, DateBlock, KindLegend, MonthView, NextMomento } from "@/components/calendar";
+import {
+  ActivityList,
+  ActivityStrip,
+  Agenda,
+  DateBlock,
+  KindLegend,
+  MonthView,
+  NextMomento,
+} from "@/components/calendar";
 import { Eyebrow, Page, Record, TextLink } from "@/components/ui";
 import {
   EVENT_KINDS,
@@ -10,7 +18,9 @@ import {
   sourceLine,
   type EventSource,
 } from "@/lib/calendar";
+import { activitiesFor, activitySourceLine } from "@/lib/calendar/activities";
 import { pendingSources, schoolCalendar } from "@/lib/calendar/sources";
+import { STAGES } from "@/lib/domain/enums";
 
 import { requireDemo } from "../../guard";
 import {
@@ -71,7 +81,7 @@ function WideFrame({ children }: { children: ReactNode }) {
 }
 
 const PENDING_NOTE =
-  "Las fechas del colegio (bimestres, informes, conferencias, evaluaciones, feriados y actividades) aparecerán aquí, cada una con su fuente, cuando el colegio las cargue.";
+  "Las fechas del colegio (bimestres, informes, conferencias, evaluaciones, feriados y el día de cada actividad) aparecerán aquí, cada una con su fuente, cuando el colegio las cargue.";
 
 /** Source lines in every form (examples of the form, not dates). */
 const SOURCE_SPECIMENS: { source: EventSource; note: string }[] = [
@@ -183,7 +193,7 @@ export default function CalendarGallery() {
         <Specimen
           id="proximo"
           name="NextMomento · Inicio de la familia"
-          use="Cuándo llega el próximo Momento: el bloque de fecha, una frase y su fuente. Es la única integración en las pantallas de la familia."
+          use="Cuándo llega el próximo Momento: el bloque de fecha, una frase y su fuente. En el Inicio de la familia, y debajo, pequeñas, las actividades del colegio de la etapa de cada hijo."
         >
           <div className="flex flex-col gap-8 tablet:flex-row tablet:gap-16">
             <NextMomento at={next} now={NOW} headingLevel={3} />
@@ -197,10 +207,10 @@ export default function CalendarGallery() {
         >
           <div data-stage="global-primary" className="flex flex-col gap-12">
             <PhoneFrame>
-              <Agenda events={withExamples} now={NOW} headingLevel={3} />
+              <Agenda audience="familia" events={withExamples} now={NOW} headingLevel={3} />
             </PhoneFrame>
             <WideFrame>
-              <Agenda events={withExamples} now={NOW} headingLevel={3} />
+              <Agenda audience="familia" events={withExamples} now={NOW} headingLevel={3} />
             </WideFrame>
           </div>
         </Specimen>
@@ -212,10 +222,16 @@ export default function CalendarGallery() {
         >
           <div data-stage="global-primary" className="flex flex-col gap-12 tablet:flex-row">
             <PhoneFrame>
-              <Agenda events={real} now={NOW} limit={1} headingLevel={3} />
+              <Agenda audience="familia" events={real} now={NOW} limit={1} headingLevel={3} />
             </PhoneFrame>
             <PhoneFrame>
-              <Agenda events={[]} now={NOW} headingLevel={3} empty={PENDING_NOTE} />
+              <Agenda
+                audience="familia"
+                events={[]}
+                now={NOW}
+                headingLevel={3}
+                empty={PENDING_NOTE}
+              />
             </PhoneFrame>
           </div>
         </Specimen>
@@ -228,6 +244,7 @@ export default function CalendarGallery() {
           <div data-stage="global-primary">
             <PhoneFrame>
               <MonthView
+                audience="familia"
                 events={withExamples}
                 today={TODAY}
                 min={YEAR_FIRST}
@@ -247,6 +264,7 @@ export default function CalendarGallery() {
           <div data-stage="global-primary">
             <WideFrame>
               <MonthView
+                audience="familia"
                 events={withExamples}
                 today={TODAY}
                 min={YEAR_FIRST}
@@ -265,6 +283,7 @@ export default function CalendarGallery() {
         >
           <div data-stage="global-primary" className="rounded-sm bg-paper p-6">
             <MonthView
+              audience="familia"
               events={real}
               today={TODAY}
               initialMonth="2027-03"
@@ -286,6 +305,7 @@ export default function CalendarGallery() {
           <div data-stage="global-primary">
             <PhoneFrame>
               <MonthView
+                audience="familia"
                 events={[]}
                 today={TODAY}
                 initialMonth="2027-02"
@@ -297,17 +317,59 @@ export default function CalendarGallery() {
         </Specimen>
 
         <Specimen
+          id="actividades"
+          name="ActivityList · actividades del colegio, sin fecha"
+          use="El plan de actividades 2027 del colegio: catorce actividades con su área, cada cuánto y sus etapas, y ninguna fecha. Nunca se ponen en un día del calendario: se listan por etapa. Los exámenes de Cambridge English siempre con la frase de BEST English Centre."
+        >
+          <div className="flex flex-col gap-12">
+            <ActivityList
+              audience="familia"
+              headingLevel={3}
+              groups={STAGES.map((stage) => ({ stage, activities: activitiesFor(stage) }))}
+            />
+            <PhoneFrame>
+              <Record>En el Inicio de la familia Quispe Torres (tres etapas)</Record>
+              <ActivityStrip
+                groups={[
+                  {
+                    stage: "early_years",
+                    names: ["Thiago"],
+                    activities: activitiesFor("early_years"),
+                  },
+                  {
+                    stage: "global_primary",
+                    names: ["Valentina"],
+                    activities: activitiesFor("global_primary"),
+                  },
+                  {
+                    stage: "global_secondary",
+                    names: ["Mateo"],
+                    activities: activitiesFor("global_secondary"),
+                  },
+                ]}
+              />
+            </PhoneFrame>
+          </div>
+        </Specimen>
+
+        <Specimen
           id="fuentes"
           name="Línea de fuente · todas las formas"
-          use="Toda fecha mostrada lleva una de estas líneas debajo."
+          use="Toda fecha mostrada lleva una de estas líneas debajo. Las familias nunca leen el nombre de un documento interno del colegio: ven una línea general. El personal puede ver el documento y la página."
         >
           <ul className="m-0 flex list-none flex-col gap-4 p-0">
             {SOURCE_SPECIMENS.map((s) => (
               <li key={s.note} className="flex flex-col gap-1 border-t border-line pt-4">
-                <Record>{sourceLine(s.source)}</Record>
+                <Record>Familia · {sourceLine(s.source, "familia")}</Record>
+                <Record>Personal · {sourceLine(s.source, "personal")}</Record>
                 <p className="m-0 text-14 text-muted">{s.note}</p>
               </li>
             ))}
+            <li className="flex flex-col gap-1 border-t border-line pt-4">
+              <Record>Familia · {activitySourceLine("familia")}</Record>
+              <Record>Personal · {activitySourceLine("personal")}</Record>
+              <p className="m-0 text-14 text-muted">Actividades del colegio (sin fecha)</p>
+            </li>
           </ul>
         </Specimen>
       </main>

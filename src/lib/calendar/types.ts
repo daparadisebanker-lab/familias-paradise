@@ -70,6 +70,16 @@ export const SOURCE_DOCUMENTS = {
 export type SourceDocumentId = keyof typeof SOURCE_DOCUMENTS;
 export const SOURCE_DOCUMENT_IDS = Object.keys(SOURCE_DOCUMENTS) as SourceDocumentId[];
 
+/**
+ * Who reads a source line (owner's decision 2, 11 Dec 2026). `familia`: a generic line, never
+ * the name of an internal document («Fuente: calendario del colegio 2026»). `personal`: staff,
+ * who may see the document and its page. The document and page stay in the data either way.
+ */
+export type SourceAudience = "familia" | "personal";
+
+/** What a family reads under a date taken from a school document. */
+export const FAMILY_DOCUMENT_SOURCE = "Fuente: calendario del colegio 2026";
+
 /** Where a date comes from. Rendered under every date by `sourceLine`. */
 export type EventSource =
   /** A page of a school document: «Fuente: Plan Anual de Trabajo 2026, p. 12». */
