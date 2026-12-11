@@ -180,7 +180,7 @@ export default async function DevHome({
             <div className="flex flex-col gap-3">
               <Eyebrow as="h1">Modo demo · datos ficticios</Eyebrow>
               <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-76 lg:leading-[0.95] lg:tracking-[-0.03em]">
-                Herramientas de demostración.
+                Demostración.
               </p>
             </div>
             <div className="flex max-w-[40rem] flex-col gap-2 border-t border-line pt-3">
@@ -218,7 +218,7 @@ export default async function DevHome({
                   id={SEED.guardians[g.key]!}
                   name={g.fullName}
                   areas={GUARDIAN_AREAS}
-                  detail={`${g.children.map((c) => c.student).join(", ")}${g.children.some((c) => !c.verified) ? " · sin verificar" : ""}${g.withhold?.length ? ` · sin consentimiento: ${g.withhold.join(", ")}` : ""}`}
+                  detail={`${g.children.map((c) => c.student).join(", ")}${g.children.some((c) => !c.verified) ? " · sin enlace verificado" : ""}${g.withhold?.length ? ` · sin consentimiento: ${g.withhold.join(", ")}` : ""}`}
                 />
               ))}
             </div>
