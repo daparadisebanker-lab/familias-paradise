@@ -94,7 +94,7 @@ export function AccountScreen({
 }) {
   return (
     <Page>
-      <TopBar home="/" right={right} className="px-0!" />
+      <TopBar home="/" right={right} className="px-0" />
       {children}
       {footer ? (
         <div className="[&>footer]:px-0">

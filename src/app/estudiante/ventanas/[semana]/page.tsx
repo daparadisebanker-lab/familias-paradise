@@ -71,6 +71,7 @@ export default async function MyWindowPage({ params }: { params: Promise<{ seman
               today={thread.today}
               href="/estudiante/ventanas"
               label="Ver mi hilo completo"
+              casa={false}
             />
           </Figure>
           {prev || next ? (

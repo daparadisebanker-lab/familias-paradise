@@ -97,6 +97,7 @@ export default async function MyThreadPage() {
               knots={knots}
               today={today}
               order="newest-first"
+              casa={false}
               label={`Sus ventanas: ${countNoun(counts.total, "ventana", "ventanas")}`}
             />
           </Figure>

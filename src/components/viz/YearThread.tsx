@@ -46,6 +46,12 @@ export interface YearThreadProps {
   order?: "oldest-first" | "newest-first";
   /** Draw the thread once on load (default true). Reduced motion always shows it drawn. */
   animate?: boolean;
+  /**
+   * Show the «Casa» lane: its label and the family-reply marks (default true). Pass false where
+   * the viewer cannot read replies (the student's own screens), so the figure does not name a
+   * lane that is always empty for them.
+   */
+  casa?: boolean;
   /** Mini only: the strip links here ("/hilo/…"), named by `label`. */
   href?: string;
   /**
@@ -59,7 +65,12 @@ export interface YearThreadProps {
 // Geometry in px. Lanes are 24 px apart in the full thread, 6 px in the mini.
 const FULL = { top: 24, gap: 24, lanes: 96, casa: 28, ticks: 24, knot: 12, casaMark: 8 };
 const MINI = { top: 16, gap: 6, lanes: 24, casa: 16, ticks: 0, knot: 6, casaMark: 5 };
-type Geo = typeof FULL;
+type Geo = { [K in keyof typeof FULL]: number };
+/** Without the casa lane the band under the lanes goes; the rest of the geometry stays. */
+const geometry = (mini: boolean, casa: boolean): Geo => {
+  const g = mini ? MINI : FULL;
+  return casa ? g : { ...g, casa: 0 };
+};
 const laneY = (g: Geo, lane: number) => g.top + g.gap / 2 + lane * g.gap;
 const casaY = (g: Geo) => g.top + g.lanes + g.casa / 2;
 const height = (g: Geo) => g.top + g.lanes + g.casa + g.ticks;
@@ -129,6 +140,7 @@ function Horizontal({
   today,
   highlight,
   mini,
+  casa,
   label,
 }: {
   weeks: AxisWeek[];
@@ -136,9 +148,10 @@ function Horizontal({
   today: number | null;
   highlight: PdpQuestion | null;
   mini: boolean;
+  casa: boolean;
   label: string;
 }) {
-  const g = mini ? MINI : FULL;
+  const g = geometry(mini, casa);
   const t = layoutThread(weeks, knotsIn, today);
   const cols = Math.max(1, t.columns);
   const anyLink = !mini && t.knots.some((k) => k.href);
@@ -216,9 +229,9 @@ function Horizontal({
           } as CSSProperties;
           const inner: ReactNode = (
             <>
-              {k.reply ? <span aria-hidden="true" className="fp-th-tie" /> : null}
+              {casa && k.reply ? <span aria-hidden="true" className="fp-th-tie" /> : null}
               <Knot variant={k.variant} dim={dim} />
-              {k.reply ? <CasaMark /> : null}
+              {casa && k.reply ? <CasaMark /> : null}
             </>
           );
           return (
@@ -277,9 +290,11 @@ function Horizontal({
                     {PDP_LABEL[q]}
                   </span>
                 ))}
-                <span className="fp-th-lane" style={{ "--y": `${casaY(g)}px` } as CSSProperties}>
-                  Casa
-                </span>
+                {casa ? (
+                  <span className="fp-th-lane" style={{ "--y": `${casaY(g)}px` } as CSSProperties}>
+                    Casa
+                  </span>
+                ) : null}
               </div>
             </div>
           ) : null}
@@ -351,8 +366,17 @@ function VLine({
   );
 }
 
-function VerticalRow({ item, hl }: { item: Extract<VerticalItem, { kind: "knot" }>; hl: number }) {
+function VerticalRow({
+  item,
+  hl,
+  casa,
+}: {
+  item: Extract<VerticalItem, { kind: "knot" }>;
+  hl: number;
+  casa: boolean;
+}) {
   const k = item.knot;
+  const reply = casa && k.reply;
   const half = Math.round(item.durationMs / 2);
   const lane = laneName(k);
   const dim = hl >= 0 && k.y !== hl;
@@ -373,7 +397,7 @@ function VerticalRow({ item, hl }: { item: Extract<VerticalItem, { kind: "knot" 
             t={half}
           />
         ) : null}
-        {k.reply ? (
+        {reply ? (
           <line
             x1={laneX(k.y) + FULL.knot / 2 + 2}
             x2={V.casa - 6}
@@ -389,7 +413,7 @@ function VerticalRow({ item, hl }: { item: Extract<VerticalItem, { kind: "knot" 
         <span className="font-mono text-11 leading-[16px] tracking-[0.06em] text-muted uppercase">
           {k.axis.label}
           {lane ? ` · ${lane}` : null}
-          {k.reply ? <span className="sr-only"> · Su familia respondió</span> : null}
+          {reply ? <span className="sr-only"> · Su familia respondió</span> : null}
         </span>
         <span className="font-voice text-20 leading-[1.2] font-semibold">{k.label}</span>
       </span>
@@ -411,7 +435,7 @@ function VerticalRow({ item, hl }: { item: Extract<VerticalItem, { kind: "knot" 
       >
         <Knot variant={k.variant} dim={dim} />
       </span>
-      {k.reply ? (
+      {reply ? (
         <span
           aria-hidden="true"
           className="fp-tv-mark fp-appear"
@@ -451,6 +475,7 @@ function Vertical({
   today,
   highlight,
   order,
+  casa,
   label,
 }: {
   weeks: AxisWeek[];
@@ -458,6 +483,7 @@ function Vertical({
   today: number | null;
   highlight: PdpQuestion | null;
   order: "oldest-first" | "newest-first";
+  casa: boolean;
   label: string;
 }) {
   const items = verticalThread(weeks, knots, today, order);
@@ -479,12 +505,13 @@ function Vertical({
               {PDP_LABEL[q]}
             </span>
           ))}
-          <span style={{ "--x": `${V.casa}px` } as CSSProperties}>Casa</span>
+          {casa ? <span style={{ "--x": `${V.casa}px` } as CSSProperties}>Casa</span> : null}
         </div>
       </div>
       <ol className="fp-tv-list" aria-label={label}>
         {items.map((it, i) => {
-          if (it.kind === "knot") return <VerticalRow key={`k${it.knot.week}`} item={it} hl={hl} />;
+          if (it.kind === "knot")
+            return <VerticalRow key={`k${it.knot.week}`} item={it} hl={hl} casa={casa} />;
           if (it.kind === "link") {
             const breaks = it.holidays.length > 0;
             const xAt = (f: number) => it.from + (it.to - it.from) * f;
@@ -569,10 +596,10 @@ function Vertical({
 }
 
 /** "Once ventanas hasta la semana 13 de 40. Su familia respondió a tres." */
-function summary(weeks: AxisWeek[], knots: ThreadKnot[], today: number | null) {
+function summary(weeks: AxisWeek[], knots: ThreadKnot[], today: number | null, casa: boolean) {
   const placed = layoutThread(weeks, knots, today).knots;
   const n = placed.length;
-  const replies = placed.filter((k) => k.reply).length;
+  const replies = casa ? placed.filter((k) => k.reply).length : 0;
   const last = weeks.at(-1)?.number ?? 0;
   const count = `${numberWord(n, true)} ${n === 1 ? "ventana" : "ventanas"}`;
   const until = today !== null ? ` hasta la semana ${today} de ${last}` : " en el año";
@@ -600,15 +627,20 @@ export function YearThread({
   highlight = null,
   order = "oldest-first",
   animate = true,
+  casa = true,
   href,
   label,
   className,
 }: YearThreadProps) {
   const mini = size === "mini";
   const o = mini ? "horizontal" : orientation;
+  // The mini's knots size themselves from the strip's width per week (globals.css, «Mini»):
+  // that rule reads --cols on this root, which is also the query container it measures.
+  const style = mini ? ({ "--cols": Math.max(1, weeks.length) } as CSSProperties) : undefined;
   const root = (
     <div
       className={cn("fp-thread", className)}
+      style={style}
       data-size={size}
       data-orientation={o}
       data-draw={animate || undefined}
@@ -620,6 +652,7 @@ export function YearThread({
           today={today}
           highlight={highlight}
           mini={mini}
+          casa={casa}
           label={label}
         />
       ) : null}
@@ -630,13 +663,14 @@ export function YearThread({
           today={today}
           highlight={highlight}
           order={order}
+          casa={casa}
           label={label}
         />
       ) : null}
       {mini ? (
         <span className="sr-only">
           {href ? `${label}. ` : null}
-          {summary(weeks, knots, today)}
+          {summary(weeks, knots, today, casa)}
         </span>
       ) : null}
     </div>
