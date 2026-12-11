@@ -454,3 +454,83 @@ sticky figure from 1024 px) and `Stack` (gaps on the scale). The tablet breakpoi
 - No horizontal page scroll: only the hilo's and the loom's own frames scroll, and only when
   the weeks do not fit (16 px a week for the hilo, 20 px for the loom).
 - No figure text under 11 px: labels are HTML, not scaled SVG text.
+
+---
+
+## 13. Etapas: tres mundos
+
+**Decision (11 Dec 2026, owner's brief).** Early Years, Global Primary and Global Secondary are distinct programmes with distinct natures. Each is a **world** a person enters on purpose: a parent through a child's door, a teacher through a section. The app itself is the **host**: cream and night, calm, the same for everyone. A world never changes the host. The gallery at `/dev/galeria/etapas` (demo mode) shows the doors, the three worlds with family and staff samples, every icon in every stage, and the containment proof (`/dev/galeria/etapas/prueba`).
+
+Code: `src/components/stage/` (`StageScope`, `StageDoor`/`StageDoors`, `WorldThreshold`, `StagePanel`, `StaffFrame`/`StaffRow`, `StageLogo`, `StageIcon`); the written identities in `identity.ts`; all world CSS in `stage-worlds.css`, imported once by `StageScope`.
+
+### The three identities
+
+Each world follows from what the stage is. They differ in surface, shape, rhythm, type and motion, not only in colour; they stay one family because they share the tokens, the three voices, the 2 px radius, the stepped corner of the stage mark and one icon grid.
+
+| | Early Years · «Jugar y descubrir» (3–5) | Global Primary · «Hacer y leer» (6–11) | Global Secondary · «Escribir y decidir» (12–16) |
+|---|---|---|---|
+| What it is | Play, the senses, routines, Little Researchers. The child's voice is carried by the teacher (recorded, drawn). | Making, reading, projects. The tutor writes; the child adds their own sentence. | Authorship and decisions, Paradise Ascend. The student writes; the tutor adds one line. |
+| Surface | A jade-tint field; full jade and paper masses. | Paper with red-tint modules; red only in blocks and marks. | Night, with light sheets where the student writes; yellow only as hairlines and marks. |
+| Shape | The mark's step, large and filled (40 % × 48 px). | Modules that fit an 8 px gutter; the step is a missing module (33 % × 24 px). | The step traced with a 1 px yellow line, never cut (50 % × 16 px). |
+| Rhythm | Few things, large, with air. Wide first panel; 24 px gaps; 192 px panels. | Pieces in rows of two and three, like a work board; 8 px gaps. | Columns and record, denser, like a notebook; four columns on desktop. |
+| Type | The voice (serif) large: name 60 → 76 px, panel titles in serif 30. | Interface firm: panel titles in sans 20; the child's sentence in italic. | The record (mono) more present: panel titles in mono; the student's words in the serif. |
+| Motion | Settles: fades in from 98 % scale, 420 ms, 60 ms apart. | Stacks: rises 8 px, 300 ms, 40 ms apart. | Traces: a hairline draws under the threshold (360 ms), then the text appears (240 ms). |
+| Lead figure on its door | The week as five pebbles (attendance). | The year's Momentos as red-tile modules. | Paradise Ascend's three steps as a fine line (from 3.º, only when the data holds it). |
+
+Motion plays once, on entering, with `transform` and `opacity` only, and not at all with `prefers-reduced-motion: reduce`. It is the third motion the product allows (after the shutters and the thread); nothing in a world loops or moves again.
+
+### Colour and contrast
+
+- Stage colours are **surfaces and marks, never text on white**. Text on a world is night, or cream on the Global Secondary night.
+- On full jade, small text is night (jade-deep is 4.5:1 exactly there; no margin). On Global Primary red, text is 24 px and up only (night on red is 3.8:1); body text goes on the tint.
+- The tests (`tests/stage/worlds.test.ts`) compute every text pair a world uses against AA.
+- The official stage logos (`public/brand/etapas/*-logo.svg`) are shown as the school's files: never redrawn, recoloured or cropped, always on a plate where they read (paper for Early Years and Global Primary, night-soft for Global Secondary), never on their own stage colour. The stage's name is always written beside them, so they are decorative to a screen reader.
+- Names exactly: Early Years · Global Primary · Global Secondary. Never plain «Primary».
+
+### Icons: one hand, three inflections
+
+`<StageIcon name stage size title?>` (`src/components/stage/icons/`). Twenty-seven icons, drawn in code on one 24-unit grid (live area 3–21) from the product's own marks: the knot (one Momento), the thread, the window cross, the casa (a family reply), the stepped corner. Each drawing is written once; the kit (`kit.tsx`) gives each stage its inflection:
+
+| | Early Years | Global Primary | Global Secondary |
+|---|---|---|---|
+| Line | Heaviest (2.25 px at 20, 3.5 at 48), round caps and joins | 2 → 3 px, square caps, mitred joins | Finest (1.5 → 2 px), butt caps, mitred joins |
+| Masses | Filled, soft corners; the knot is a pebble | Modules; the knot is the stage mark itself | Open; the knot is a small exact square |
+
+- **Family set**: the eight spaces (Bienestar · spirit level at rest; Aprendizajes · steps; Mapa Personal · four goals, this bimester's filled; Futuro · a fork with both ways open; Comunicación · two voices overlapping; Resumen del bimestre · a milestone over four bimesters; Ruta de familias · from the casa, a path still to walk; Comunidad · families in a round), then Momento (the window cross), Hilo, Calendario (the date block), Asistencia (five days), Evidencia (a piece of work hung from its pin), Aviso, Respuesta (casa joined to its knot).
+- **Teacher set**: Captura (viewfinder and the record circle), Borrador (the window half filled, as in the telar), Controles (three checks, two pass), Revisión y aprobación (the window approved), Respuestas de familias (casas side by side), El telar (the loom: beams, warps and wefts woven over and under), Mi sección (the room and its places), Estudiante, Resultado del bimestre (four bimesters with body), Paradise Ascend (three stations on one rising path), Dirección · la tela (share squares), Envío del viernes (the Momento leaves for home).
+- Never the usual school-portal set: no mortarboard, book and apple, bell or speech bubble.
+- Paint is `currentColor` only, never a stage colour. Knock-outs are even-odd geometry, never SVG masks or ids (a server-rendered icon can be sent twice with one id).
+- Decorative by default (`aria-hidden`); pass `title` only when the icon stands alone, and it becomes `role="img"` with that name. Drawn for 20 px and 48 px; do not go below 20.
+- Size per world: 48 in an Early Years panel, 32 on a red tile in Global Primary, 24 in Global Secondary, 20 in rows, eyebrows and staff headers.
+
+### Scope rules (containment)
+
+- **`StageScope` sets a world on one DOM subtree, nothing else.** It renders one element with `data-stage` (the stage tokens), `data-stage-world` and `data-world-variant`, and the world's custom properties come from `stage-worlds.css` rules rooted at that attribute. No class or attribute on `<html>` or `<body>`, no variable written at runtime, no `:root` rule, no scroll lock, no layer, no portal. Unmount it and nothing is left.
+- Every rule in `stage-worlds.css` starts with `[data-stage-world`; the only exceptions are the `::view-transition-*` pseudo-elements of the door, which exist only while a transition runs. A unit test parses the file and fails on any other selector.
+- **Host chrome inside a world stays host-styled**: wrap it in `HostIsland` (`data-host`), which takes back the host's ground, ink and focus ring. The top bar and its wordmark, the demo bar and the account link are host chrome. Put the top bar outside the scope when you can; use an island when you cannot.
+- Proof: `tests/stage/scope-mount.test.ts` mounts and unmounts every stage and variant beside a host in a real browser engine and requires the host's computed styles, tokens, attributes and scroll to be identical before, during and after; `tests/e2e/stage-worlds.e2e.mjs` walks gallery host → each door → the child's world → back and compares host screenshots pixel for pixel, and does the same with Rosa's real Inicio after a world was opened.
+
+### Variants
+
+- **`familia`** (immersive): a child's world, the whole content area below the host bar. Opens with `WorldThreshold` (the world's field, the child's name in the world's voice, the logo on its plate, the world's line and an always-visible «Volver a Inicio»). Panels are `StagePanel`.
+- **`puerta`**: the door itself (`StageDoor`), a panel on the host that previews the world. `StageDoors` lays out one, two or three children: full-width blocks of at least 160 px on a phone, a 2-column grid from 768 px, an odd last door across the whole row. Two children in one stage get two doors of the same world, each with its own name and line.
+- **`personal`** (staff): denser and work-first. The stage is a calm frame around the section a teacher works in (`StaffFrame`: an 8 px band of the stage colour, a header plate in the world's field with the section, the logo and the week's counts, the stepped corner), and the work stays on the host's ground in rows (`StaffRow`). Panel titles return to the interface face; gaps 8 px; the name 30 px. A teacher with sections in two stages changes world by section: one scope per section, never one per page.
+
+### The door (law 3: a door, not a switch)
+
+The child's name on the door is the link and the whole door is its target. The door and the world's threshold share a view-transition name, so on entering the door morphs into the threshold (420 ms) while the world slides in 32 px from the side the step faces; leaving reverses it, faster (300 ms). Links carry the transition types `etapa-entrar` / `etapa-salir` (`ENTER_WORLD` / `LEAVE_WORLD`). It uses React's `<ViewTransition>` as Next 16 ships it, with no configuration: without browser support the page simply changes, with reduced motion nothing moves, and browser Back does not animate. Only one door per child may carry the morph name on a page.
+
+### Do
+
+- Enter a world only from a door or a section: a deliberate act with an obvious way back.
+- Keep one world per child and one per section. A page that shows two children shows two doors, not two worlds.
+- Let the world be more expressive than the host (law 4): denser in Global Secondary, larger in Early Years.
+- Keep every fact in a world dated and sourced, as everywhere else.
+
+### Don't
+
+- Don't put `data-stage-world` on `<html>`, `<body>`, a layout root or a shell. Don't toggle a class on the document. Don't write a world's variable from JavaScript.
+- Don't style host chrome from a world, and don't select `header`, `nav`, `body` or `:root` in `stage-worlds.css`.
+- Don't use a stage colour as text, as a status, or on the official logo.
+- Don't make three colourways of one layout: if a new screen looks the same in the three worlds except for colour, it is not finished.
+- Don't redraw a stage logo, draw a new icon outside the grid and kit, or add an icon from a library.
