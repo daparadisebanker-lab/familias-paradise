@@ -11,6 +11,7 @@ import {
   TopBar,
 } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
+import { NextMomento } from "@/components/calendar";
 import { YearStrip } from "@/components/viz/familia/YearStrip";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { STAGE_ATTR, STAGE_LABEL } from "@/lib/domain/enums";
@@ -41,8 +42,8 @@ export const metadata = { title: "Inicio" };
  * tablet a child's year and week sit side by side; from 1024 px two or three children stand
  * side by side, their actions aligned. The dinner questions of the week sit together in one
  * night block. One primary action: open the first window of this week that has not been
- * opened yet (or, failing that, the first one this week). When the next one arrives is said
- * once, in the footer.
+ * opened yet (or, failing that, the first one this week). When the next Momento arrives is
+ * said once, at the end, as its date block (NextMomento).
  */
 export default async function FamilyHome() {
   const actor = await requireConsentedGuardian();
@@ -154,13 +155,23 @@ export default async function FamilyHome() {
               </div>
             </section>
           ) : null}
+
+          {home.nextArrival ? (
+            <NextMomento
+              at={home.nextArrival}
+              now={now}
+              className={cn("pt-12", thisWeek.length === 0 && "border-t border-line pt-8")}
+            />
+          ) : null}
         </main>
       )}
       <div className="-mx-6">
         <PageFooter
           record={
             home.nextArrival
-              ? `La próxima ventana llega ${formatArrival(home.nextArrival, now)}`
+              ? children.length > 0
+                ? undefined
+                : `La próxima ventana llega ${formatArrival(home.nextArrival, now)}`
               : "No hay más ventanas programadas este año"
           }
           note={
@@ -302,7 +313,7 @@ function ChildBlock({
 
 /**
  * Why there is no window this week, when that needs saying. A window on its way is not
- * repeated per child: the footer says once when the next one arrives.
+ * repeated per child: the «Próximo Momento» block says once when the next one arrives.
  */
 function WeekLine({ thisWeek, child }: { thisWeek: ThisWeek; child: HomeChild }) {
   const name = child.student.firstName;

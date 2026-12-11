@@ -397,6 +397,12 @@ export default async function DevHome({
             >
               Figuras: el hilo, el telar, la tela
             </Link>
+            <Link
+              className="flex min-h-[44px] items-center underline underline-offset-4"
+              href="/dev/galeria/calendario"
+            >
+              Calendario: fechas y fuentes
+            </Link>
           </div>
           <form action={resetDemo}>
             <Button type="submit" variant="secondary">
