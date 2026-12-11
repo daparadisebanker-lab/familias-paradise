@@ -260,6 +260,16 @@ describe("world contrast (WCAG 2.1 AA)", () => {
     ["on-night", "night-soft"],
     ["on-night-muted", "night-soft"],
     ["night", "gs-tint"],
+    // A child's world in the family area (§13): the reading sheet is the host's ground; the
+    // current tile and the main action invert the world (its ground on its ink), and on the
+    // sheet or in Global Primary they are paper on night.
+    ["night", "ground"],
+    ["muted", "ground"],
+    ["ey-tint", "night"],
+    ["night", "on-night"],
+    ["paper", "night"],
+    // Icon plates in the field: Early Years paper, Global Primary red (24 px marks below).
+    ["night", "paper"],
   ];
   it.each(TEXT)("%s on %s ≥ 4.5", (fg, bg) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
@@ -270,6 +280,16 @@ describe("world contrast (WCAG 2.1 AA)", () => {
     expect(ratio("night", "ey")).toBeGreaterThanOrEqual(6);
     expect(read("src/components/stage/stage-worlds.css")).toMatch(
       /\[data-stage-world="early-years"\] \.fp-panel\[data-tone="alt"\] \.fp-muted \{\s*color: var\(--night\)/,
+    );
+  });
+
+  it("the world's action and current tile invert the world, as the CSS says", () => {
+    const css = read("src/components/stage/stage-worlds.css");
+    expect(css).toMatch(
+      /\[data-stage-world\] \.fp-action \{\s*color: var\(--world-ground\);\s*background: var\(--world-ink\)/,
+    );
+    expect(css).toMatch(
+      /\[data-stage-world\] \.fp-navtile\[aria-current\] \{\s*color: var\(--world-ground\);\s*background: var\(--world-ink\)/,
     );
   });
 
@@ -285,6 +305,12 @@ describe("world contrast (WCAG 2.1 AA)", () => {
     ["night", "gp"],
     ["night", "gp-tint"],
     ["on-night", "night"],
+    // Section and intro icons: jade-tint and red-tint plates, yellow on night.
+    ["night", "ey-tint"],
+    ["gs", "night"],
+    // Focus rings: night on the light worlds and sheets, light on night.
+    ["night", "ground"],
+    ["night", "paper"],
   ];
   it.each(MARKS)("mark %s on %s ≥ 3", (fg, bg) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(3);

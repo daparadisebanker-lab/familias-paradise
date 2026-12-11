@@ -115,25 +115,31 @@ await step("a coordinator's nav joins the review area and the leadership area", 
   await ctx.close();
 });
 
-await step("a family reaches Inicio, the year thread and its account from any page", async () => {
-  const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
-  watchErrors(page, errors);
-  await page.goto(`${BASE}/`);
-  await page.getByRole("link", { name: "Su cuenta y privacidad" }).click();
-  await page.waitForURL(/\/cuenta$/);
-  await page.getByRole("link", { name: "Paradise · Inicio" }).click();
-  await page.waitForURL((u) => u.pathname === "/");
-  await page
-    .getByRole("link", { name: /^Ver los \d+ Momentos de este año$/ })
-    .first()
-    .click();
-  await page.waitForURL(/\/hilo\//);
-  await page.locator('main a[href^="/ventana/"]').first().click();
-  await page.waitForURL(/\/ventana\//);
-  await page.getByRole("link", { name: "Paradise · Inicio" }).click();
-  await page.waitForURL((u) => u.pathname === "/");
-  await ctx.close();
-});
+await step(
+  "a family reaches Inicio, a child's world, the year thread and its account",
+  async () => {
+    const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
+    watchErrors(page, errors);
+    await page.goto(`${BASE}/`);
+    await page.getByRole("link", { name: "Su cuenta y privacidad" }).click();
+    await page.waitForURL(/\/cuenta$/);
+    await page.getByRole("link", { name: "Paradise · Inicio" }).click();
+    await page.waitForURL((u) => u.pathname === "/");
+    // Through a stage door into the child's world, where the year leads to the hilo.
+    await page.locator("[data-doors] a.fp-door-link").first().click();
+    await page.waitForURL(/\/espacios\//);
+    await page
+      .getByRole("link", { name: /^Ver los \d+ Momentos de este año$/ })
+      .first()
+      .click();
+    await page.waitForURL(/\/hilo\//);
+    await page.locator('main a[href^="/ventana/"]').first().click();
+    await page.waitForURL(/\/ventana\//);
+    await page.getByRole("link", { name: "Paradise · Inicio" }).click();
+    await page.waitForURL((u) => u.pathname === "/");
+    await ctx.close();
+  },
+);
 
 await step("/entrar points Global Secondary students to /clase", async () => {
   const ctx = await browser.newContext({ viewport: PHONE });
@@ -169,6 +175,11 @@ await step(
       if (r.url().includes("photos%2Fweb")) requested.push(r.url());
     });
     await fam.page.goto(`${BASE}/`);
+    const world = await fam.page
+      .locator("[data-doors] a.fp-door-link")
+      .first()
+      .getAttribute("href");
+    await fam.page.goto(`${BASE}${world}`);
     const hilo = await fam.page.locator('a[href^="/hilo/"]').first().getAttribute("href");
     await fam.page.goto(`${BASE}${hilo}`, { waitUntil: "networkidle" });
     assert.equal(await fam.page.locator("figure[data-school-photo]").isVisible(), false);
@@ -192,6 +203,8 @@ await step("an unknown family URL is a real 404", async () => {
   for (const path of [
     "/ventana/00000000-0000-4000-8000-000000000000",
     "/hilo/00000000-0000-4000-8000-000000000000",
+    "/espacios/00000000-0000-4000-8000-000000000000",
+    "/espacios/no-es-un-id",
     "/ventana/no-es-un-id",
   ]) {
     const r = await page.request.get(`${BASE}${path}`, { maxRedirects: 0 });

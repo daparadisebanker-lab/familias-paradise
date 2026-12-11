@@ -111,11 +111,28 @@ async function checkAreas(who, paths, { skipLink = false, at } = {}) {
   assert.deepEqual(problems, []);
 }
 
+/** The href of the n-th stage door on Inicio (a child's world, /espacios/[id]). */
+const door = (n) => async (page) => {
+  await page.goto(`${BASE}/`);
+  const href = await page.locator("[data-doors] a.fp-door-link").nth(n).getAttribute("href");
+  assert.ok(href, `door ${n} on Inicio`);
+  return href;
+};
+
+/** The first link to `prefix` on Inicio, or else inside the first child's world that has one. */
 const firstLink = (prefix) => async (page) => {
   await page.goto(`${BASE}/`);
-  const href = await page.locator(`main a[href^="${prefix}"]`).first().getAttribute("href");
-  assert.ok(href, `a link to ${prefix} on Inicio`);
-  return href;
+  const home = page.locator(`main a[href^="${prefix}"]`).first();
+  if (await home.count()) return home.getAttribute("href");
+  const worlds = await page
+    .locator("[data-doors] a.fp-door-link")
+    .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  for (const world of worlds) {
+    await page.goto(`${BASE}${world}`);
+    const link = page.locator(`main a[href^="${prefix}"]`).first();
+    if (await link.count()) return link.getAttribute("href");
+  }
+  throw new Error(`no link to ${prefix} on Inicio or in a child's world`);
 };
 
 await step("family pages pass (Inicio, a window, the reply, the thread, the account)", () =>
@@ -130,6 +147,25 @@ await step("family pages pass (Inicio, a window, the reply, the thread, the acco
   ]),
 );
 
+await step("each child's world passes (Global Secondary, Global Primary, Early Years)", () =>
+  checkAreas("Rosa Torres", [door(0), door(1), door(2)]),
+);
+
+/** Every page of the n-th child's world: its spaces of one child, the hilo, Ascend or Futuro. */
+const worldPages = (n) =>
+  ["bienestar", "aprendizajes", "mapa", "resumen", "hilo", "futuro"].map(
+    (space) => async (page) => {
+      const world = await door(n)(page);
+      if (space !== "futuro") return world.replace("/espacios/", `/${space}/`);
+      await page.goto(`${BASE}${world}`);
+      return page.locator('[data-space="futuro"] a.fp-panel-link').getAttribute("href");
+    },
+  );
+
+await step("every space of one child passes inside each world (AA on night, red, jade)", () =>
+  checkAreas("Rosa Torres", [...worldPages(0), ...worldPages(1), ...worldPages(2)]),
+);
+
 await step("the family's espacios pass (each space page, and Futuro before Global Secondary)", () =>
   checkAreas("Rosa Torres", [
     firstLink("/bienestar/"),
@@ -141,12 +177,14 @@ await step("the family's espacios pass (each space page, and Futuro before Globa
     async (page) => {
       // The Futuro of a child before Global Secondary (Valentina or Thiago).
       await page.goto(`${BASE}/`);
-      const ids = await page
-        .locator("[data-child-switch] a[data-child]")
-        .evaluateAll((as) => as.map((a) => a.dataset.child));
-      for (const id of ids) {
-        await page.goto(`${BASE}/?hijo=${id}`);
-        const href = await page.locator('[data-space="futuro"]').getAttribute("href");
+      const worlds = await page
+        .locator("[data-doors] a.fp-door-link")
+        .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+      for (const world of worlds) {
+        await page.goto(`${BASE}${world}`);
+        const href = await page
+          .locator('[data-space="futuro"] a.fp-panel-link')
+          .getAttribute("href");
         if (href?.startsWith("/futuro/")) return href;
       }
       throw new Error("no child before Global Secondary");
@@ -154,7 +192,9 @@ await step("the family's espacios pass (each space page, and Futuro before Globa
   ]),
 );
 
-await step("a hard week passes", () => checkAreas("Carmen Paredes", ["/", firstLink("/ventana/")]));
+await step("a hard week passes (one door, one world)", () =>
+  checkAreas("Carmen Paredes", ["/", firstLink("/ventana/"), door(0)]),
+);
 
 await step("teacher pages pass, with a skip link first", () =>
   checkAreas(
@@ -187,7 +227,13 @@ await step("leadership and office pages pass", async () => {
 await step("student pages pass, with a skip link first", () =>
   checkAreas(
     "student:mateo",
-    ["/estudiante", "/estudiante/ventanas", "/estudiante/mapa", "/estudiante/aprendizajes"],
+    [
+      "/estudiante",
+      "/estudiante/ventanas",
+      "/estudiante/mapa",
+      "/estudiante/aprendizajes",
+      "/estudiante/ascend",
+    ],
     { skipLink: true },
   ),
 );
@@ -214,6 +260,23 @@ await step("the window opens without motion when the family asks for reduced mot
     ),
   );
   for (const ms of durations) assert.ok(ms < 1, `animation of ${ms} ms`);
+  await ctx.close();
+});
+
+await step("entering a child's world has no motion with reduced motion", async () => {
+  const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE, ...MOTION });
+  for (const n of [0, 1, 2]) {
+    await page.goto(`${BASE}${await door(n)(page)}`, { waitUntil: "networkidle" });
+    const moving = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-world-root] *")]
+        .map((e) => {
+          const s = getComputedStyle(e);
+          return s.animationName !== "none" ? parseFloat(s.animationDuration) * 1000 : 0;
+        })
+        .filter((ms) => ms >= 1),
+    );
+    assert.deepEqual(moving, [], `door ${n}: animations with reduced motion`);
+  }
   await ctx.close();
 });
 

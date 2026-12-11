@@ -51,6 +51,7 @@ export default async function BienestarRoute({
 
   return (
     <SpaceFrame
+      world
       space="bienestar"
       child={child}
       siblings={siblings}
@@ -70,6 +71,7 @@ export default async function BienestarRoute({
     >
       <SpaceSection
         id="asistencia"
+        icon={{ name: "asistencia", stage: child.stage }}
         title="Asistencia"
         lede={
           <p className="m-0">
@@ -86,6 +88,7 @@ export default async function BienestarRoute({
 
       <SpaceSection
         id="ser-caracter"
+        icon={{ name: "momento", stage: child.stage }}
         title="Ser y Carácter en los Momentos"
         lede={
           <p className="m-0">

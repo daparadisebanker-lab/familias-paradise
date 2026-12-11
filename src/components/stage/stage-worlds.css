@@ -373,6 +373,210 @@
     transition: scale 150ms var(--ease);
   }
 
+  /* ── A child's world in the family area (src/components/espacios/World.tsx) ────────── */
+  /* The reading sheet of a space: the host's ground and ink, laid on the world's ground. */
+  [data-stage-world] [data-sheet="page"] {
+    --world-focus: var(--night);
+    --world-muted: var(--muted);
+    color: var(--night);
+    background: var(--ground);
+  }
+  /* A space's title, in the world's voice: the serif large in Early Years, the interface
+     firm in Global Primary, the serif on night in Global Secondary. */
+  [data-stage-world] .fp-space-title {
+    margin: 0;
+    font: 600 var(--t-48) / 1 var(--font-voice);
+    letter-spacing: -0.02em;
+  }
+  [data-stage-world="global-primary"] .fp-space-title {
+    font: 700 var(--t-38) / 1.05 var(--font-ui);
+    letter-spacing: -0.025em;
+  }
+  @media (min-width: 1024px) {
+    [data-stage-world] .fp-space-title {
+      font-size: var(--t-60);
+    }
+    [data-stage-world="early-years"] .fp-space-title {
+      font-size: var(--t-76);
+      line-height: 0.95;
+    }
+    [data-stage-world="global-primary"] .fp-space-title {
+      font-size: var(--t-48);
+    }
+  }
+  /* The space's icon in the intro: a paper pebble (Early Years), a red module (Global
+     Primary), a traced square (Global Secondary). */
+  [data-stage-world] .fp-intro-icon {
+    width: var(--s-64);
+    height: var(--s-64);
+    border-radius: var(--radius);
+  }
+  [data-stage-world="early-years"] .fp-intro-icon {
+    background: var(--paper);
+    color: var(--night);
+    border-radius: var(--s-16);
+  }
+  [data-stage-world="global-primary"] .fp-intro-icon {
+    width: var(--s-48);
+    height: var(--s-48);
+    background: var(--gp);
+    color: var(--night);
+  }
+  [data-stage-world="global-secondary"] .fp-intro-icon {
+    width: var(--s-48);
+    height: var(--s-48);
+    border: 1px solid var(--gs);
+    color: var(--on-night);
+  }
+  /* A section heading on the sheet: the icon and the world's voice. */
+  [data-stage-world] .fp-section-title {
+    margin: 0;
+    font: 600 var(--t-30) / 1.1 var(--font-voice);
+    letter-spacing: -0.01em;
+  }
+  [data-stage-world="early-years"] .fp-section-title {
+    font-size: var(--t-38);
+    line-height: 1.05;
+  }
+  [data-stage-world="global-primary"] .fp-section-title {
+    font: 700 var(--t-24) / 1.15 var(--font-ui);
+    letter-spacing: -0.015em;
+  }
+  [data-stage-world] .fp-section-icon {
+    width: var(--s-48);
+    height: var(--s-48);
+    border-radius: var(--radius);
+  }
+  [data-stage-world="early-years"] .fp-section-icon {
+    background: var(--ey-tint);
+    border-radius: var(--s-12);
+  }
+  [data-stage-world="global-primary"] .fp-section-icon {
+    width: var(--s-32);
+    height: var(--s-32);
+    background: var(--gp-tint);
+  }
+  [data-stage-world="global-secondary"] .fp-section-icon {
+    width: var(--s-32);
+    height: var(--s-32);
+    background: var(--night);
+    color: var(--gs);
+  }
+  /* The spaces as the world's tiles, at the foot of every page of the world. */
+  [data-stage-world] .fp-spaces-nav {
+    --world-nav-gap: var(--s-4);
+    border-top: 1px solid var(--world-rule);
+  }
+  [data-stage-world="early-years"] .fp-spaces-nav {
+    --world-nav-gap: var(--s-8);
+  }
+  [data-stage-world] .fp-navtile {
+    color: var(--world-surface-ink);
+    background: var(--world-surface);
+  }
+  [data-stage-world="global-primary"] .fp-navtile {
+    background: var(--gp-tint);
+  }
+  [data-stage-world="early-years"] .fp-navtile {
+    min-height: var(--s-48);
+    padding-inline: var(--s-16);
+  }
+  [data-stage-world="global-secondary"] .fp-navtile {
+    border-top: 1px solid var(--gs);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  [data-stage-world] .fp-navtile[aria-current] {
+    color: var(--world-ground);
+    background: var(--world-ink);
+  }
+  [data-stage-world="global-primary"] .fp-navtile[aria-current] {
+    color: var(--paper);
+    background: var(--night);
+  }
+  @media (hover: hover) {
+    [data-stage-world] .fp-navtile:not([aria-current]):hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+  }
+
+  /* The world's one action (open the Momento): the world's ink as its ground. */
+  [data-stage-world] .fp-action {
+    color: var(--world-ground);
+    background: var(--world-ink);
+    transition: opacity 150ms var(--ease);
+  }
+  [data-stage-world="global-primary"] .fp-action,
+  [data-stage-world] [data-sheet] .fp-action,
+  [data-stage-world] .fp-panel[data-tone="alt"] .fp-action {
+    color: var(--paper);
+    background: var(--night);
+  }
+  [data-stage-world] .fp-action:active {
+    opacity: 0.85;
+  }
+
+  /* The eight spaces as the world's own board: few and large with air (Early Years, two
+     columns, the first and last across), a work board of modules (Global Primary, three
+     columns, the last one wide), a notebook of four columns (Global Secondary). */
+  [data-stage-world] .fp-spaces-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--world-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  [data-stage-world] .fp-spaces-grid > * {
+    display: flex;
+    min-width: 0;
+  }
+  [data-stage-world] .fp-spaces-grid > * > * {
+    flex: 1;
+  }
+  @media (min-width: 600px) {
+    [data-stage-world] .fp-spaces-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-stage-world="early-years"] .fp-spaces-grid > :first-child,
+    [data-stage-world="early-years"] .fp-spaces-grid > :last-child {
+      grid-column: span 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    [data-stage-world="global-primary"] .fp-spaces-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    [data-stage-world="global-primary"] .fp-spaces-grid > :last-child {
+      grid-column: span 2;
+    }
+    [data-stage-world="global-secondary"] .fp-spaces-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Print (the Resumen del bimestre on paper): the record only, night on white. */
+  @media print {
+    [data-stage-world],
+    [data-stage-world] .fp-threshold,
+    [data-stage-world] [data-sheet] {
+      color: var(--night) !important;
+      background: none !important;
+    }
+    [data-stage-world] .fp-threshold::after,
+    [data-stage-world] .fp-step {
+      display: none !important;
+    }
+    [data-stage-world] [data-print-sheet],
+    [data-stage-world] [data-sheet],
+    [data-stage-world] [data-space-intro] > div {
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: none !important;
+    }
+  }
+
   /* ── Staff frame: a band of the stage over a work surface ────────────────────────── */
   [data-stage-world][data-world-variant="personal"] .fp-band {
     height: var(--s-8);

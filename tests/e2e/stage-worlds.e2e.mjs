@@ -8,8 +8,16 @@
 //    is a structurally different place (ground, name size) and keeps the way back visible.
 // 3. Rosa Torres' Inicio: a screenshot, then a stage world (its stylesheet is now in the
 //    document), then back to Inicio by client navigation: the screenshot is the same.
+// 4. The real routes: Inicio → each child's door → the child's world → a space → back to
+//    the world → Inicio by the wordmark (client navigation all the way). Nothing is ever set
+//    on <html> or <body> or :root while a world is open; Inicio's screenshot after the three
+//    walks equals the one before, pixel for pixel, on a phone and on a desktop.
+// 5. Print inside a world (Resumen del bimestre): the world's ground and the stage field go
+//    white, the ink is night, and the band, the step and the spaces nav do not print.
 //
 // Run by `pnpm test:e2e` (tests/e2e/run.mjs). Fictional seed only.
+import { writeFileSync } from "node:fs";
+
 import {
   assert,
   BASE,
@@ -113,6 +121,15 @@ async function hostSnapshot(page) {
   });
 }
 
+/** Two screenshots that should be equal; when they are not, both are kept under SHOTS. */
+function samePixels(after, before, name, what) {
+  if (!after.equals(before) && SHOTS) {
+    writeFileSync(`${SHOTS}/${name}-antes.png`, before);
+    writeFileSync(`${SHOTS}/${name}-despues.png`, after);
+  }
+  assert.ok(after.equals(before), what);
+}
+
 /** The paths where two snapshots differ, with both values: a readable failure message. */
 function differences(a, b, path = "") {
   if (JSON.stringify(a) === JSON.stringify(b)) return [];
@@ -142,6 +159,20 @@ async function settled(page) {
   // it off the page so no hover state is mistaken for residue.
   await page.mouse.move(0, 0);
   await page.waitForLoadState("networkidle");
+  // A door's view transition is the browser's, for its own duration: React marks <html>
+  // with `view-transition-name: none` while it runs and clears it when it ends. Wait for
+  // the end (5 s at most); a mark that stays is residue and fails the snapshot below.
+  await page
+    .waitForFunction(
+      () =>
+        !document.documentElement.style.viewTransitionName &&
+        !document
+          .getAnimations()
+          .some((a) => a.effect?.pseudoElement?.startsWith("::view-transition")),
+      null,
+      { timeout: 5000 },
+    )
+    .catch(() => {});
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
@@ -254,7 +285,12 @@ for (const viewport of [PHONE, DESKTOP]) {
 
       const shotAfter = await page.screenshot({ animations: "disabled" });
       sameHost(await hostSnapshot(page), snapBefore, "the host's computed styles changed");
-      assert.ok(shotAfter.equals(shotBefore), "the host screenshot changed after the walk");
+      samePixels(
+        shotAfter,
+        shotBefore,
+        `galeria-${viewport.width}`,
+        "the host screenshot changed after the walk",
+      );
       assert.deepEqual(errors, []);
       await ctx.close();
     },
@@ -294,14 +330,166 @@ await step(
     await page.locator("main").first().waitFor();
     await settled(page);
     await page.evaluate(() => window.scrollTo(0, 0));
-    assert.equal(await page.locator("[data-stage-world]").count(), 0);
+    // Only Inicio's own doors: one scope per child, nothing left of the gallery's world.
+    assert.equal(await page.locator("[data-stage-world]").count(), 3);
+    assert.equal(await page.locator("[data-world-root]").count(), 0);
     const after = await page.screenshot({ animations: "disabled", fullPage: true });
     sameHost(await hostSnapshot(page), snapBefore, "Inicio's computed styles changed");
-    assert.ok(after.equals(before), "Inicio's screenshot changed after visiting a stage world");
+    samePixels(
+      after,
+      before,
+      "inicio-galeria",
+      "Inicio's screenshot changed after visiting a stage world",
+    );
     assert.deepEqual(errors, []);
     await ctx.close();
   },
 );
+
+/** What a world may never touch: the document element, the body and the root tokens. */
+function documentLevel(snap) {
+  const { html, body, htmlInline, bodyInline, rootTokens, htmlStyle, bodyStyle } = snap;
+  return { html, body, htmlInline, bodyInline, rootTokens, htmlStyle, bodyStyle };
+}
+
+const WALK = [
+  { slug: "global-secondary", child: "Mateo", space: "bienestar" },
+  { slug: "global-primary", child: "Valentina", space: "aprendizajes" },
+  { slug: "early-years", child: "Thiago", space: "mapa" },
+];
+
+for (const viewport of [PHONE, DESKTOP]) {
+  await step(
+    `Inicio → each door → world → a space → back: Inicio identical (${viewport.width})`,
+    async () => {
+      const { ctx, page } = await persona(browser, "Rosa Torres", {
+        viewport,
+        reducedMotion: "reduce",
+      });
+      const errors = [];
+      watchErrors(page, errors);
+      assert.equal(new URL(page.url()).pathname, "/");
+      await settled(page);
+      const shotBefore = await page.screenshot({ animations: "disabled", fullPage: true });
+      const snapBefore = await hostSnapshot(page);
+
+      const grounds = [];
+      for (const [i, { slug, child, space }] of WALK.entries()) {
+        const door = page.locator("[data-doors] a.fp-door-link").nth(i);
+        assert.match(await door.innerText(), new RegExp(child));
+        await door.click();
+        await page.waitForURL((u) => u.pathname.startsWith("/espacios/"));
+        const world = page.locator("[data-world-root]");
+        await world.waitFor();
+        assert.equal(await world.getAttribute("data-stage-world"), slug);
+        assert.equal(await world.getAttribute("data-world-place"), "mundo");
+        await settled(page);
+        sameHost(
+          documentLevel(await hostSnapshot(page)),
+          documentLevel(snapBefore),
+          `${child}'s world touched the document`,
+        );
+        grounds.push(
+          await page
+            .locator("[data-world-root] .fp-threshold")
+            .first()
+            .evaluate((el) => getComputedStyle(el).backgroundColor),
+        );
+        // The host bar keeps the host's ink; the way back is visible on arrival.
+        const bar = await page
+          .locator("[data-host-bar] > *")
+          .first()
+          .evaluate((el) => getComputedStyle(el).color);
+        assert.equal(bar, "rgb(40, 40, 43)", "the host bar keeps its night ink");
+        if (SHOTS) await page.screenshot({ path: `${SHOTS}/mundo-${slug}-${viewport.width}.png` });
+
+        // A space: inside the same world, with the band back to the world.
+        await page.locator(`#espacios [data-space="${space}"] a.fp-panel-link`).click();
+        await page.waitForURL((u) => u.pathname.startsWith(`/${space}/`));
+        await page.locator(`[data-world-root][data-world-place="${space}"]`).waitFor();
+        assert.equal(await world.getAttribute("data-stage-world"), slug);
+        await settled(page);
+        sameHost(
+          documentLevel(await hostSnapshot(page)),
+          documentLevel(snapBefore),
+          `${child}'s ${space} touched the document`,
+        );
+        const back = page.locator("[data-world-band] a", { hasText: `Los espacios de ${child}` });
+        assert.ok(await back.isVisible(), "the way back to the world is visible");
+        await back.click();
+        await page.waitForURL((u) => u.pathname.startsWith("/espacios/"));
+        await page.locator('[data-world-root][data-world-place="mundo"]').waitFor();
+
+        // Home by the wordmark, a client navigation: the world's stylesheet stays loaded.
+        await page.getByRole("link", { name: "Paradise · Inicio" }).click();
+        await page.waitForURL((u) => u.pathname === "/");
+        await page.locator("[data-doors]").waitFor();
+        await settled(page);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        assert.equal(await page.locator("[data-world-root]").count(), 0);
+      }
+      assert.equal(new Set(grounds).size, 3, "three worlds, three grounds");
+
+      const shotAfter = await page.screenshot({ animations: "disabled", fullPage: true });
+      sameHost(await hostSnapshot(page), snapBefore, "Inicio's computed styles changed");
+      samePixels(
+        shotAfter,
+        shotBefore,
+        `inicio-mundos-${viewport.width}`,
+        "Inicio's screenshot changed after the walks",
+      );
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    },
+  );
+}
+
+await step("Resumen prints from inside a world: white ground, night ink, no chrome", async () => {
+  const { ctx, page } = await persona(browser, "Rosa Torres", {
+    viewport: DESKTOP,
+    reducedMotion: "reduce",
+  });
+  for (const [i, { slug }] of WALK.entries()) {
+    await page.goto(`${BASE}/`);
+    const href = await page.locator("[data-doors] a.fp-door-link").nth(i).getAttribute("href");
+    await page.goto(`${BASE}${href.replace("/espacios/", "/resumen/")}`, {
+      waitUntil: "networkidle",
+    });
+    await page.emulateMedia({ media: "print" });
+    const printed = await page.evaluate(() => {
+      const visible = (el) => !!el && getComputedStyle(el).display !== "none";
+      const world = document.querySelector("[data-world-root]");
+      const intro = document.querySelector("[data-space-intro]");
+      const sheet = document.querySelector('[data-sheet="page"]');
+      const bg = (el) => getComputedStyle(el).backgroundColor;
+      const white = (c) => c === "rgb(255, 255, 255)" || c === "rgba(0, 0, 0, 0)";
+      return {
+        world: white(bg(world)),
+        intro: white(bg(intro)),
+        sheet: white(bg(sheet)),
+        h1: getComputedStyle(document.querySelector("h1")).color,
+        band: visible(document.querySelector("[data-world-band]")),
+        nav: visible(document.querySelector("[data-spaces-nav]")?.closest('[data-print="hide"]')),
+        bar: visible(document.querySelector("[data-host-bar]")),
+      };
+    });
+    assert.deepEqual(
+      printed,
+      {
+        world: true,
+        intro: true,
+        sheet: true,
+        h1: "rgb(40, 40, 43)",
+        band: false,
+        nav: false,
+        bar: false,
+      },
+      `print in ${slug}`,
+    );
+    await page.emulateMedia({ media: "screen" });
+  }
+  await ctx.close();
+});
 
 await browser.close();
 finish();

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
-import { BackArrow, Eyebrow, NightBlock, Page, Panes, Record, Stack } from "@/components/ui";
+import { WorldIntro, WorldSheet } from "@/components/espacios";
+import { Eyebrow, NightBlock, Panes, Record, Stack } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { SchoolPhoto } from "@/components/ui/SchoolPhoto";
 import {
@@ -16,7 +17,7 @@ import {
 import { Conversation } from "@/components/viz/familia/Conversation";
 import { stagePhoto } from "@/content/photos";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
-import { PDP_LABEL, PDP_QUESTIONS, STAGE_ATTR, type PdpQuestion } from "@/lib/domain/enums";
+import { PDP_LABEL, PDP_QUESTIONS, type PdpQuestion } from "@/lib/domain/enums";
 import { tutorRoleLine } from "@/lib/family/addressing";
 import {
   behindByArea,
@@ -29,7 +30,7 @@ import {
 } from "@/lib/family/figures";
 import { loadThread, parsePdpFilter, type ThreadView } from "@/lib/family/queries";
 import { formatArrival } from "@/lib/family/week";
-import { formatSection, formatShortDate, numberWord, tieShortWords } from "@/lib/format";
+import { formatShortDate, numberWord, tieShortWords } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 import { formatWeekRun, tallyByQuestion, weekAxis, type AxisWeek } from "@/lib/viz";
 
@@ -71,53 +72,40 @@ export default async function ThreadPage({
   const overview = yearKnots(year);
   const shown = filter ? thread.items.filter((i) => i.pdp === filter).length : total;
 
+  const eyebrow =
+    total === 0
+      ? "Todavía ningún viernes"
+      : total === 1
+        ? "Un viernes"
+        : `${numberWord(total, true)} viernes`;
+
   return (
-    <Page stage={STAGE_ATTR[student.stage]} width="page">
-      <header className="flex h-[56px] items-center justify-between gap-4">
-        <Link
-          href={latest ? `/ventana/${latest.id}` : "/"}
-          prefetch={false}
-          data-print="hide"
-          className="flex min-h-[44px] items-center gap-2 text-[15px] font-medium no-underline transition-state hover:text-stage-deep active:text-stage-deep"
-        >
-          <BackArrow />
-          {latest ? "Esta semana" : "Inicio"}
-        </Link>
-        <div className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
-          {student.schoolYear} · {formatSection(student.sectionName)}
-        </div>
-      </header>
-      <main className="flex flex-1 flex-col">
-        {/* From 600 px a school photo of the stage stands beside the title: context, a group
-            at school, captioned as the school's, and a line under it says the child's own photos arrive
-            with their Momento. Never a photo of this child. From 1024 px it
-            spans the title and the question filter, so the year figure does not move down. */}
+    <main className="flex flex-1 flex-col" data-space-page="hilo">
+      <WorldIntro
+        stage={student.stage}
+        icon="hilo"
+        eyebrow={eyebrow}
+        title={`El hilo de ${name}`}
+        lede="Cada Momento es un punto. Juntos muestran en quién se está convirtiendo."
+      >
+        {latest ? (
+          <Link
+            href={`/ventana/${latest.id}`}
+            prefetch={false}
+            data-print="hide"
+            className="inline-flex min-h-[44px] items-center self-start text-[15px] font-medium underline decoration-1 underline-offset-4"
+          >
+            Ver el último Momento de {name}
+          </Link>
+        ) : null}
+      </WorldIntro>
+      <WorldSheet>
+        {/* From 600 px a school photo of the stage stands beside the question filter: context,
+            a group at school, captioned as the school's, and a line under it says the child's
+            own photos arrive with their Momento. Never a photo of this child. */}
         <div className="grid grid-cols-1 tablet:grid-cols-[minmax(0,1fr)_minmax(0,280px)] tablet:gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,384px)] lg:gap-x-12">
-          <div className="flex min-w-0 flex-col gap-3 pt-6 lg:pt-12">
-            <Eyebrow>
-              {total === 0
-                ? "Todavía ningún viernes"
-                : total === 1
-                  ? "Un viernes"
-                  : `${numberWord(total, true)} viernes`}
-            </Eyebrow>
-            <h1 className="m-0 font-voice text-60 leading-[0.95] font-semibold tracking-[-0.03em] break-words lg:text-76">
-              El hilo de {name}
-            </h1>
-            <p className="m-0 max-w-[48ch] text-muted lg:text-20 lg:leading-[1.4]">
-              Cada Momento es un punto. Juntos muestran en quién se está convirtiendo.
-            </p>
-          </div>
-          <div className="hidden min-w-0 pt-6 tablet:block lg:row-span-2 lg:pt-12">
-            <SchoolPhoto
-              photo={stagePhoto(student.stage)}
-              ratio="3/2"
-              remark={`Una imagen de la etapa, para acompañar el hilo. Las fotos de ${name} le llegan en su Momento de la semana.`}
-              sizes="(min-width: 1024px) 384px, 280px"
-            />
-          </div>
           {total > 0 ? (
-            <div className="flex min-w-0 flex-col gap-4 pt-8 tablet:col-span-2 lg:col-span-1 lg:pt-12">
+            <div className="flex min-w-0 flex-col gap-4">
               <nav aria-label="Filtrar por pregunta" className="flex flex-wrap gap-2">
                 <FilterChip href={base} selected={!filter}>
                   Todas
@@ -139,7 +127,17 @@ export default async function ThreadPage({
                 ) : null}
               </div>
             </div>
-          ) : null}
+          ) : (
+            <div />
+          )}
+          <div className="hidden min-w-0 tablet:block">
+            <SchoolPhoto
+              photo={stagePhoto(student.stage)}
+              ratio="3/2"
+              remark={`Una imagen de la etapa, para acompañar el hilo. Las fotos de ${name} le llegan en su Momento de la semana.`}
+              sizes="(min-width: 1024px) 384px, 280px"
+            />
+          </div>
         </div>
 
         {total === 0 ? (
@@ -189,7 +187,7 @@ export default async function ThreadPage({
         <AscendTeaser actor={actor} studentId={student.id} />
 
         {pattern ? (
-          <div className="-mx-6 pt-4 tablet:mx-0 tablet:pt-8 lg:[&>section]:px-12">
+          <div className="-mx-4 pt-4 tablet:mx-0 tablet:pt-8 lg:[&>section]:px-12">
             <NightBlock
               eyebrow="Lo que se repite"
               question={pattern.statement}
@@ -200,13 +198,13 @@ export default async function ThreadPage({
           </div>
         ) : null}
 
-        <footer className="mt-auto pt-12 pb-8">
+        <footer className="mt-auto pt-12">
           <Record className="border-t border-line pt-4">
             Al cierre del año, el hilo se convierte en «Mi año en Paradise»
           </Record>
         </footer>
-      </main>
-    </Page>
+      </WorldSheet>
+    </main>
   );
 }
 

@@ -63,6 +63,7 @@ export default async function ResumenRoute({
 
   return (
     <SpaceFrame
+      world
       space="resumen"
       child={child}
       siblings={siblings}
@@ -115,6 +116,7 @@ export default async function ResumenRoute({
 
       <SpaceSection
         id="momentos"
+        icon={{ name: "momento", stage: child.stage }}
         title="Momentos"
         lede={<p className="m-0">Los que llegaron a casa, y de qué pregunta hablaron.</p>}
       >
@@ -152,6 +154,7 @@ export default async function ResumenRoute({
 
       <SpaceSection
         id="asistencia"
+        icon={{ name: "asistencia", stage: child.stage }}
         title="Asistencia"
         lede={
           <p className="m-0">
@@ -183,6 +186,7 @@ export default async function ResumenRoute({
 
       <SpaceSection
         id="cursos"
+        icon={{ name: "evidencia", stage: child.stage }}
         title="Por curso"
         lede={
           <p className="m-0">
@@ -245,6 +249,7 @@ export default async function ResumenRoute({
 
       <SpaceSection
         id="fechas"
+        icon={{ name: "calendario", stage: child.stage }}
         title="Próximas fechas"
         lede={<p className="m-0">Del calendario de la familia, para la sección de {name}.</p>}
       >

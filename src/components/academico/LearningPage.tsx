@@ -27,6 +27,7 @@ export function LearningPage({
   monthHref,
   offsetMs,
   bienestarHref,
+  headless = false,
 }: {
   view: LearningView;
   month: AttendanceMonth | null;
@@ -40,52 +41,67 @@ export function LearningPage({
    * month's figure stays here.
    */
   bienestarHref?: string;
+  /**
+   * The family page inside the child's stage world: the world's intro holds the title and
+   * the records (`learningRecords`), so the body starts with the live refresh.
+   */
+  headless?: boolean;
 }) {
   const { student, now } = view;
+  const refresh = (
+    <LiveRefresh
+      kinds={["asistencia", "evidencia", "resultado"]}
+      studentId={student.id}
+      offsetMs={offsetMs}
+      className="min-h-[20px]"
+    />
+  );
   return (
     <div className="flex flex-col">
-      <div className="flex flex-col gap-4 pt-6 lg:pt-12">
-        <Eyebrow>
-          Aprendizajes · {formatSection(student.sectionName)} · {bimesterName(now.bimester)}
-        </Eyebrow>
-        <h1 className="m-0 max-w-[16ch] font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance break-words lg:text-60">
-          {title}
-        </h1>
-        <p className="m-0 max-w-[56ch] text-muted lg:text-20 lg:leading-[1.4]">
-          Por curso: en qué se trabaja ahora, lo que ya puede hacer y quién lo observó. No hay
-          promedios ni comparaciones con otros estudiantes.
-        </p>
-        <ul className="m-0 flex list-none flex-col gap-1 p-0 pt-2">
-          <li>
-            <Record>Datos de ejemplo: estudiantes y registros ficticios</Record>
-          </li>
-          <li>
-            <Record>{GRADING_SCALE.label}</Record>
-          </li>
-          {BIMESTER_CALENDAR.confirmed ? null : (
+      {headless ? (
+        refresh
+      ) : (
+        <div className="flex flex-col gap-4 pt-6 lg:pt-12">
+          <Eyebrow>
+            Aprendizajes · {formatSection(student.sectionName)} · {bimesterName(now.bimester)}
+          </Eyebrow>
+          <h1 className="m-0 max-w-[16ch] font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance break-words lg:text-60">
+            {title}
+          </h1>
+          <p className="m-0 max-w-[56ch] text-muted lg:text-20 lg:leading-[1.4]">
+            Por curso: en qué se trabaja ahora, lo que ya puede hacer y quién lo observó. No hay
+            promedios ni comparaciones con otros estudiantes.
+          </p>
+          <ul className="m-0 flex list-none flex-col gap-1 p-0 pt-2">
             <li>
-              <Record>{BIMESTER_CALENDAR.label}</Record>
+              <Record>Datos de ejemplo: estudiantes y registros ficticios</Record>
             </li>
-          )}
-          {view.lastRecordedAt ? (
             <li>
-              <Record>Último registro · {formatDateTime(view.lastRecordedAt)}</Record>
+              <Record>{GRADING_SCALE.label}</Record>
             </li>
-          ) : null}
-        </ul>
-        <LiveRefresh
-          kinds={["asistencia", "evidencia", "resultado"]}
-          studentId={student.id}
-          offsetMs={offsetMs}
-          className="min-h-[20px]"
-        />
-      </div>
+            {BIMESTER_CALENDAR.confirmed ? null : (
+              <li>
+                <Record>{BIMESTER_CALENDAR.label}</Record>
+              </li>
+            )}
+            {view.lastRecordedAt ? (
+              <li>
+                <Record>Último registro · {formatDateTime(view.lastRecordedAt)}</Record>
+              </li>
+            ) : null}
+          </ul>
+          {refresh}
+        </div>
+      )}
 
       {month && bienestarHref ? (
         <section
           aria-labelledby="bienestar"
           data-bienestar-compact
-          className="mt-12 grid grid-cols-1 gap-6 border-t border-line pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
+          className={
+            "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16" +
+            (headless ? " pt-4" : " mt-12 border-t border-line pt-12")
+          }
         >
           <div className="flex flex-col gap-4">
             <h2
@@ -139,4 +155,14 @@ export function LearningPage({
       </div>
     </div>
   );
+}
+
+/** The mono lines that say what is an example, for a frame that holds the title itself. */
+export function learningRecords(view: LearningView): string[] {
+  return [
+    "Datos de ejemplo: estudiantes y registros ficticios",
+    GRADING_SCALE.label,
+    ...(BIMESTER_CALENDAR.confirmed ? [] : [BIMESTER_CALENDAR.label]),
+    ...(view.lastRecordedAt ? [`Último registro · ${formatDateTime(view.lastRecordedAt)}`] : []),
+  ];
 }

@@ -35,6 +35,7 @@ export default async function FuturoRoute({ params }: { params: Promise<{ studen
 
   return (
     <SpaceFrame
+      world
       space="futuro"
       child={child}
       siblings={siblings}
@@ -50,6 +51,7 @@ export default async function FuturoRoute({ params }: { params: Promise<{ studen
     >
       <SpaceSection
         id="ascend"
+        icon={{ name: "ascend", stage: child.stage }}
         title="Qué es Paradise Ascend"
         lede={
           <p className="m-0">
@@ -84,6 +86,7 @@ export default async function FuturoRoute({ params }: { params: Promise<{ studen
 
       <SpaceSection
         id="ahora"
+        icon={{ name: "futuro", stage: child.stage }}
         title="Lo que ya lo prepara"
         lede={
           <p className="m-0">

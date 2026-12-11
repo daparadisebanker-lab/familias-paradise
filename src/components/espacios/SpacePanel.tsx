@@ -1,5 +1,9 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+
+import { StageIcon } from "@/components/stage/icons/StageIcon";
+import { StageStep } from "@/components/stage/StageScope";
+import type { Stage } from "@/lib/domain/enums";
 
 import {
   SPACE_SURFACE,
@@ -59,7 +63,7 @@ export function SpacePanel({
       data-space-state={panel.state.kind}
       data-surface={surface}
       className={cn(
-        "group flex min-h-[160px] min-w-0 flex-col gap-4 rounded-sm p-6 no-underline transition-state lg:min-h-[320px] lg:gap-6 lg:p-8",
+        "group @container flex min-h-[160px] min-w-0 flex-col gap-4 rounded-sm p-6 no-underline transition-state lg:min-h-[320px] lg:gap-6 lg:p-8",
         SURFACE[surface],
         PRESSED[surface],
         className,
@@ -192,6 +196,116 @@ export function SpacePanelSkeleton({ surface }: { surface: SpaceSurface }) {
         <span className="block h-6 w-2/3 rounded-sm bg-current opacity-10" />
       </span>
       <span className="block h-3 w-1/2 rounded-sm bg-current opacity-15" />
+    </div>
+  );
+}
+
+/** The panel's icon size in each world (DESIGN_GUIDE §13 «Icons»). */
+const WORLD_ICON_SIZE: Record<Stage, number> = {
+  early_years: 48,
+  global_primary: 32,
+  global_secondary: 24,
+};
+
+/**
+ * The figure's ink per world surface: which SpaceFigure surface each world panel is. Early
+ * Years: paper, or full jade (night ink); Global Primary: the red tint, or the ground;
+ * Global Secondary: night.
+ */
+function worldSurface(stage: Stage, alt: boolean): SpaceSurface {
+  if (stage === "global_secondary") return "night";
+  if (stage === "early_years") return alt ? "stage" : "paper";
+  return alt ? "paper" : "stage";
+}
+
+/**
+ * A space inside the child's stage world (DESIGN_GUIDE §13): the same data as the host's
+ * panel, in the world's own panel (`fp-panel`): the stage's icon in its inflection, the name
+ * in the world's voice (serif in Early Years, the interface in Global Primary, the record in
+ * Global Secondary), the lead figure, the live sentence and its source, and the visible
+ * state. The name is the link and the whole panel its target. `tone="alt"` takes the world's
+ * second surface; `step` cuts the stage mark's corner.
+ */
+export function WorldSpacePanel({
+  panel,
+  stage,
+  tone,
+  step = false,
+  index = 0,
+  className,
+}: {
+  panel: SpacePanelData;
+  stage: Stage;
+  tone?: "alt";
+  step?: boolean;
+  index?: number;
+  className?: string;
+}) {
+  const surface = worldSurface(stage, tone === "alt");
+  const size = WORLD_ICON_SIZE[stage];
+  const icon =
+    stage === "global_primary" ? (
+      <span className="fp-tile flex size-12 shrink-0 items-center justify-center rounded-sm">
+        <StageIcon name={panel.key} stage={stage} size={size} />
+      </span>
+    ) : (
+      <StageIcon name={panel.key} stage={stage} size={size} />
+    );
+  return (
+    <section
+      data-space={panel.key}
+      data-space-state={panel.state.kind}
+      data-tone={tone}
+      aria-labelledby={`espacio-${panel.key}`}
+      className={cn(
+        "fp-panel fp-enter @container flex min-w-0 flex-col gap-4 p-(--world-pad)",
+        step && "pb-[calc(var(--world-pad)+var(--world-step-h))]",
+        className,
+      )}
+      style={{ "--i": index } as CSSProperties}
+    >
+      <div className="flex items-start justify-between gap-4">
+        {icon}
+        <SpaceState kind={panel.state.kind} surface={surface}>
+          {panel.state.label}
+        </SpaceState>
+      </div>
+      <h3 id={`espacio-${panel.key}`} className="fp-panel-title">
+        <Link href={panel.href} prefetch={false} className="fp-panel-link no-underline">
+          {panel.name}
+        </Link>
+      </h3>
+      <SpaceFigure figure={panel.figure} surface={surface} />
+      <p data-space-sentence className="fp-panel-line mt-auto">
+        {panel.sentence}
+      </p>
+      <p
+        data-space-source
+        className="fp-muted m-0 font-mono text-11 leading-[1.5] tracking-[0.06em] uppercase"
+      >
+        {panel.source}
+      </p>
+      {step ? <StageStep /> : null}
+    </section>
+  );
+}
+
+/** A world panel's skeleton: the same surface and size, no words. */
+export function WorldSpacePanelSkeleton({ tone, className }: { tone?: "alt"; className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      data-skeleton
+      data-tone={tone}
+      className={cn("fp-panel flex flex-col gap-4 p-(--world-pad)", className)}
+    >
+      <div className="flex items-center justify-between gap-4">
+        <span className="block size-8 rounded-sm bg-current opacity-15" />
+        <span className="block h-3 w-24 rounded-sm bg-current opacity-15" />
+      </div>
+      <span className="block h-[20px] w-1/3 rounded-sm bg-current opacity-15" />
+      <span className="block h-16 w-full border-b border-dashed border-current opacity-30" />
+      <span className="mt-auto block h-6 w-2/3 rounded-sm bg-current opacity-10" />
     </div>
   );
 }

@@ -43,6 +43,7 @@ export default async function MapaRoute({ params }: { params: Promise<{ studentI
 
   return (
     <SpaceFrame
+      world
       space="mapa"
       child={child}
       siblings={siblings}
@@ -64,7 +65,11 @@ export default async function MapaRoute({ params }: { params: Promise<{ studentI
       offsetMs={clockOffsetMs(now)}
     >
       {n === 0 ? (
-        <SpaceSection id="metas" title="Todavía no comparte metas">
+        <SpaceSection
+          id="metas"
+          icon={{ name: "mapa", stage: child.stage }}
+          title="Todavía no comparte metas"
+        >
           <p className="m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]">
             {name} todavía no comparte metas con ustedes.
           </p>
@@ -76,6 +81,7 @@ export default async function MapaRoute({ params }: { params: Promise<{ studentI
       ) : (
         <SpaceSection
           id="metas"
+          icon={{ name: "mapa", stage: child.stage }}
           title={`${capital(n)} ${n === 1 ? "meta compartida" : "metas compartidas"}`}
           lede={
             <p className="m-0">
@@ -141,6 +147,7 @@ export default async function MapaRoute({ params }: { params: Promise<{ studentI
 
       <SpaceSection
         id="en-casa"
+        icon={{ name: "ruta", stage: child.stage }}
         title="Cómo acompañar en casa"
         lede={<p className="m-0">Sin preguntar por lo que no comparte.</p>}
       >
