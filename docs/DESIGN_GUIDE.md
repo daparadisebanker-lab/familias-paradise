@@ -139,6 +139,8 @@ Full-bleed `--night` with 48 px vertical padding. Eyebrow in `--on-night-muted`,
 ### Picture slots
 Photos are real or absent. A slot is a block in the stage tint with a mono caption at the bottom left. Drawings use `object-fit: contain` on paper; photos use `cover`.
 
+School photos (`SchoolPhoto`, registered in `src/content/photos.ts`) are the school website's own authorised photos, used as context only: a place, an activity, a stage. Never a named student's portrait or avatar, never the window's photo of a child, never on a window or the hard week. Each carries the mono caption «Foto del colegio · …» under it (never text on the photo), a fixed ratio, and lazy loading. One per screen at most; next to a child's name only a group or a place. Today: the doors `/entrar` and `/clase` (a campus place in the window), the hilo header from 600 px (`stagePhoto`), and `/dev`.
+
 ---
 
 ## 4. Motion

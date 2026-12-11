@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { Imagotype, TextLink } from "@/components/ui";
+import { PHOTOS } from "@/content/photos";
 import { getActor, homeFor } from "@/lib/auth/guards";
 
 import { Door } from "../Door";
@@ -20,6 +21,7 @@ export default async function SignInPage() {
     <Door
       left={<Imagotype />}
       right="Familias"
+      photo={PHOTOS["campus-03-glorieta"]}
       record="Sin contraseñas · el código vence en diez minutos"
       note="¿Cambió de celular o de correo? Avise a la oficina de la escuela."
     >

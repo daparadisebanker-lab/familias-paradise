@@ -6,6 +6,7 @@ import {
   BASE,
   chromium,
   DESKTOP,
+  eventually,
   finish,
   persona,
   PHONE,
@@ -137,6 +138,49 @@ await step("/entrar points Global Secondary students to /clase", async () => {
   await page.waitForURL(/\/clase$/);
   await ctx.close();
 });
+
+await step(
+  "school photos: «Foto del colegio», optimised, never loaded on a phone hilo",
+  async () => {
+    // Doors: a campus photo in the window from 600 px, served by the image optimizer.
+    const ctx = await browser.newContext({ viewport: DESKTOP });
+    const page = await ctx.newPage();
+    for (const path of ["/entrar", "/clase"]) {
+      await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+      const photo = page.locator("figure[data-school-photo]");
+      assert.equal(await photo.count(), 1, `${path}: one school photo`);
+      assert.match(await photo.locator("figcaption").innerText(), /^Foto del colegio · /i, path);
+      const img = photo.locator("img");
+      assert.ok((await img.getAttribute("alt"))?.length, `${path}: alt text`);
+      const loaded = await img.evaluate((el) => ({ w: el.naturalWidth, src: el.currentSrc }));
+      assert.ok(loaded.w > 0, `${path}: the photo loaded`);
+      assert.match(loaded.src, /\/_next\/image\?url=%2Fphotos%2Fweb%2F/, `${path}: optimised`);
+    }
+    await ctx.close();
+    // The hilo: the stage photo beside the title from 600 px; a phone never downloads it.
+    const fam = await persona(browser, "Rosa Torres", { viewport: PHONE });
+    const requested = [];
+    fam.page.on("request", (r) => {
+      if (r.url().includes("photos%2Fweb")) requested.push(r.url());
+    });
+    await fam.page.goto(`${BASE}/`);
+    const hilo = await fam.page.locator('a[href^="/hilo/"]').first().getAttribute("href");
+    await fam.page.goto(`${BASE}${hilo}`, { waitUntil: "networkidle" });
+    assert.equal(await fam.page.locator("figure[data-school-photo]").isVisible(), false);
+    assert.deepEqual(requested, [], "a phone does not download the hilo's school photo");
+    await fam.page.setViewportSize(DESKTOP);
+    const photo = fam.page.locator("figure[data-school-photo]");
+    await photo.waitFor({ state: "visible" });
+    await eventually(
+      () => photo.locator("img").evaluate((el) => el.complete && el.naturalWidth > 0),
+      {
+        what: "the hilo's school photo to load on a wide screen",
+      },
+    );
+    assert.match(await photo.locator("figcaption").innerText(), /^Foto del colegio · /i);
+    await fam.ctx.close();
+  },
+);
 
 await step("an unknown family URL is a real 404", async () => {
   const { ctx, page } = await persona(browser, "Rosa Torres");
