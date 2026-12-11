@@ -256,7 +256,7 @@ export function WindowScreen({
         strip={strip}
         left={
           <>
-            <header className="flex flex-col gap-4 bg-stage px-6 pt-12 pb-8 text-night">
+            <header className="flex flex-col gap-4 bg-stage px-6 pt-12 pb-8 text-night md:mx-6">
               <Eyebrow tone="inherit">
                 {studentWrote ? writesThisWeek(a) : "Ventana de la semana"}
               </Eyebrow>
@@ -272,7 +272,7 @@ export function WindowScreen({
               </div>
             </header>
             {view.photo ? (
-              <figure className="relative mx-6 mt-8 mb-0 aspect-[3/2] overflow-hidden bg-stage-tint md:mx-0">
+              <figure className="relative mx-6 mt-8 mb-0 aspect-[3/2] overflow-hidden bg-stage-tint">
                 <PrivateImage image={view.photo} fit="cover" />
               </figure>
             ) : null}
@@ -453,6 +453,9 @@ function stripLine(view: WindowView, year: FamilyYear) {
  * view; what was seen, what is behind it, the dinner question and the reply read on the
  * right. The hero and the name block stay siblings so the name still rises as the shutters
  * clear (globals.css). Columns use `display: contents` on a phone, so the DOM order is one.
+ * From 768 px both columns cancel the 24 px phone margin their blocks carry, so text lines up
+ * with the page edge (the bar, the footer); filled fields (the window, the stage field) take
+ * the margin back and stand at the same edge.
  */
 function Spread({
   stage,
@@ -474,7 +477,7 @@ function Spread({
       <div className="mx-auto flex min-h-dvh w-full max-w-(--container-column) flex-col md:box-content md:w-auto md:max-w-(--container-page) md:px-8 lg:px-12">
         <div className="md:-mx-6">{top}</div>
         <main className="flex flex-1 flex-col md:grid md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:grid-rows-[auto_1fr] md:gap-x-8 md:pt-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-16">
-          <div className="contents md:sticky md:top-6 md:col-start-1 md:row-span-2 md:flex md:flex-col md:self-start">
+          <div className="contents md:sticky md:top-6 md:col-start-1 md:row-span-2 md:-mx-6 md:flex md:min-w-0 md:flex-col md:self-start md:[&>.fp-window]:mx-6">
             {left}
             {strip ? <div className="order-1 md:order-none">{strip}</div> : null}
           </div>

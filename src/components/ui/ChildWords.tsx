@@ -48,7 +48,7 @@ export function ChildWords({
       {audio ? <AudioPlayButton src={audio.src} seconds={audio.seconds} /> : null}
       {transcript ? (
         <details className="text-14" data-print="hide">
-          <summary className="cursor-pointer font-medium underline underline-offset-4">
+          <summary className="-my-3 cursor-pointer py-3 font-medium underline underline-offset-4">
             Leer la transcripción
           </summary>
           <div className="pt-2">{transcript}</div>

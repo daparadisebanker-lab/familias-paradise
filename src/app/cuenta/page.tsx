@@ -155,7 +155,12 @@ async function GuardianAccount({
             <FlagBlock
               title="Falta su respuesta a una autorización."
               action={
-                <TextLink href={`${CONSENT_STEP_PATH}?desde=cuenta`}>Responder ahora</TextLink>
+                <TextLink
+                  href={`${CONSENT_STEP_PATH}?desde=cuenta`}
+                  className="inline-flex min-h-[44px] items-center"
+                >
+                  Responder ahora
+                </TextLink>
               }
             >
               Mientras falte, no podemos mostrarle las ventanas.

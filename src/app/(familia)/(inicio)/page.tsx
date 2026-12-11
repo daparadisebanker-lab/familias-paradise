@@ -219,7 +219,7 @@ function ChildBlock({
         <Link
           href={`/ventana/${window.id}`}
           prefetch={false}
-          className="underline decoration-line decoration-1 underline-offset-[6px] transition-state hover:text-stage-deep hover:decoration-current active:text-stage-deep"
+          className="inline-flex min-h-[44px] items-center underline decoration-line decoration-1 underline-offset-[6px] transition-state hover:text-stage-deep hover:decoration-current active:text-stage-deep"
         >
           {student.firstName}
         </Link>
