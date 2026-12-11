@@ -111,7 +111,7 @@ describe("la tela", () => {
         n: 3,
         of: 18,
         href: "/direccion?semana=1",
-        label: "3 de 18 con ventana",
+        label: "3 de 18 estudiantes recibieron su ventana",
       },
       {
         week: 2,
@@ -119,10 +119,18 @@ describe("la tela", () => {
         n: 17,
         of: 18,
         href: "/direccion?semana=2",
-        label: "17 de 18 con ventana",
+        label: "17 de 18 estudiantes recibieron su ventana",
       },
     ]);
     expect(rows[0]!.cells.map((c) => c.week)).toEqual([2]);
+  });
+
+  it("each row ends with the section's students: the whole every square fills to", () => {
+    expect(rows.map((r) => r.aside)).toEqual([
+      { estudiantes: { kind: "count", n: 15 } },
+      { estudiantes: { kind: "count", n: 18 } },
+      { estudiantes: { kind: "count", n: 16 } },
+    ]);
   });
 
   it("a week without classes is a dashed square that says so", () => {
@@ -131,7 +139,7 @@ describe("la tela", () => {
 });
 
 describe("tendencia", () => {
-  it("sums the sections per sent week: delivered, opened before Monday, replied; enrolled as the whole", () => {
+  it("sums the sections per sent week; delivered out of the students, opened and replied out of the delivered", () => {
     const [delivered, opened, replied] = trendSeries(
       [cell("w1", "4b", 3), cell("w1", "3a", 2), cell("w2", "4b", 17), cell("w9", "4b", 18)],
       weekNumber,
@@ -148,6 +156,8 @@ describe("tendencia", () => {
       { week: 1, n: 1 },
       { week: 2, n: 15 },
     ]);
+    expect(opened!.of).toEqual(delivered!.values);
+    expect(replied!.of).toEqual(delivered!.values);
     expect(replied!.values).toEqual([
       { week: 1, n: 0 },
       { week: 2, n: 1 },
@@ -157,6 +167,7 @@ describe("tendencia", () => {
 
 describe("el recorrido de la semana", () => {
   const t = {
+    enrolled: 52,
     with_moment: 48,
     drafted: 40,
     approved_by_deadline: 47,
@@ -172,6 +183,13 @@ describe("el recorrido de la semana", () => {
     expect(steps[3]!.note).toBe(formatDateTime(sendAt));
   });
 
+  it("each count names its whole, the same one the rest of the screen uses", () => {
+    const steps = weekSteps(t, true, sendAt);
+    // Moments and deliveries of the students; drafts and approvals of the moments;
+    // openings and replies of the windows delivered (as in the opening and the table).
+    expect(steps.map((s) => s.of)).toEqual([52, 48, 48, 52, 47, 47]);
+  });
+
   it("before the Friday send, the last three steps say they are still to come", () => {
     const steps = weekSteps(
       { ...t, delivered: 0, opened_before_monday: 0, replied: 0 },
@@ -179,7 +197,9 @@ describe("el recorrido de la semana", () => {
       sendAt,
     );
     expect(steps.slice(3).map((s) => s.note)).toEqual(["Por venir", "Por venir", "Por venir"]);
-    expect(steps[2]!.note).toBe("Hasta ahora");
+    expect(steps[2]!.note).toBe("De los momentos · hasta ahora");
+    // Nothing delivered yet: no whole to count the last three steps out of.
+    expect(steps.slice(3).map((s) => s.of)).toEqual([undefined, undefined, undefined]);
   });
 });
 

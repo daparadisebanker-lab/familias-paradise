@@ -16,6 +16,11 @@ export interface Step {
   label: string;
   /** Count mode: how many records reached this step. */
   n?: number;
+  /**
+   * Count mode: the whole this step is counted out of, written beside the count as «88 de
+   * 135» (the bar keeps the figure's own scale, `of` of the path). Never a percentage.
+   */
+  of?: number;
   /** State mode: done, where the person is now, or still to come. */
   state?: StepState;
   /** A mono note under the label ("antes del lunes", "hasta junio"). */
@@ -83,7 +88,16 @@ function Counted({
       {steps.map((s, i) => {
         const n = s.n ?? 0;
         const width = `${(fillFraction(n, max) * 100).toFixed(2)}%`;
-        const words = unit ? countNoun(n, unit.one, unit.other) : String(n);
+        const counted = unit ? countNoun(n, unit.one, unit.other) : String(n);
+        const words =
+          s.of === undefined ? counted : `${n} de ${s.of}${unit ? ` ${unit.other}` : ""}`;
+        const whole =
+          s.of === undefined ? null : (
+            <span aria-hidden="true" className="font-ui text-14 font-medium text-muted">
+              {" "}
+              de {s.of}
+            </span>
+          );
         return (
           <li key={s.key} className="min-w-0">
             {/* Narrow: a row per step, the count right, the bar under. */}
@@ -107,6 +121,7 @@ function Counted({
                 </span>
                 <span className="shrink-0 text-16 font-semibold tabular-nums">
                   <span aria-hidden="true">{n}</span>
+                  {whole}
                   <span className="sr-only">{words}</span>
                 </span>
               </span>
@@ -126,6 +141,7 @@ function Counted({
             >
               <span className="pr-2 font-voice text-30 leading-none font-semibold [font-variant-numeric:lining-nums]">
                 <span aria-hidden="true">{n}</span>
+                {whole}
                 <span className="sr-only">{words}</span>
               </span>
               <span aria-hidden="true" className="relative block h-24 border-b border-line">

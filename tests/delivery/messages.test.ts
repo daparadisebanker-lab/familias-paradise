@@ -115,8 +115,8 @@ const SAMPLE: Record<string, string> = {
   section: "4.º B",
   week: "Sem 12 · 17–21 may",
   coverage: "18 de 20",
-  opened: "80 %",
-  replied: "6",
+  opened: "14 de 18",
+  replied: "6 de 18",
   equity: "2",
 };
 const only = (t: TemplateName) =>

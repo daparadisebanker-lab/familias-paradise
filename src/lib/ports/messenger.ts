@@ -28,7 +28,7 @@ export const STAFF_EMAIL_TEMPLATES = {
   recordatorio_captura: ["section", "count", "url"],
   /** To a tutor: family replies close to the 24 h promise (E7-04). variables: { count, url } */
   respuesta_pendiente: ["count", "url"],
-  /** Monday summary to leadership (E12-04), aggregates only. variables: { week, coverage, opened, replied, equity, url } */
+  /** Monday summary to leadership (E12-04), aggregates only, as «n de N» (never a percentage). variables: { week, coverage, opened, replied, equity, url } */
   informe_direccion: ["week", "coverage", "opened", "replied", "equity", "url"],
   /** To the tutor: a capture went to the hard-week path (E3); no content. variables: { url } */
   aviso_semana_dificil: ["url"],

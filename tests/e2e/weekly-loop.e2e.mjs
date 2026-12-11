@@ -554,11 +554,20 @@ await step("leadership counts move after delivery and replies, and show no conte
   const p = teresa.page;
   await travel(p, SAT);
   await p.goto(`${BASE}/direccion?semana=13`);
-  const coverage = await figure(p, "Estudiantes con ventana");
+  const coverage = await figure(p, "Estudiantes que recibieron su ventana");
   assert.match(coverage ?? "", /^\d+ de \d+$/);
   assert.ok(Number(coverage.split(" ")[0]) > 0);
-  assert.ok(Number(await figure(p, "Familias que respondieron")) >= 1);
+  // Whole numbers with their whole («6 de 135»), never a percentage.
+  const replied = await figure(p, "Ventanas con respuesta de la familia");
+  assert.match(replied ?? "", /^\d+ de \d+$/);
+  assert.ok(Number(replied.split(" ")[0]) >= 1);
+  // The windows that can be replied to are the windows delivered: the same whole.
+  assert.equal(
+    replied.split(" ")[2],
+    (await figure(p, "Ventanas abiertas antes del lunes")).split(" ")[2],
+  );
   const text = await p.getByRole("main").innerText();
+  assert.ok(!/\d\s?%/.test(text), "leadership reads whole numbers, never a percentage");
   for (const secret of [
     TEXT.reply,
     TEXT.fabian,

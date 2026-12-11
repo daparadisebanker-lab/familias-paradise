@@ -1,4 +1,4 @@
-import type { LoomRow, Series, Step } from "@/components/viz";
+import type { LoomAsideColumn, LoomRow, Series, Step } from "@/components/viz";
 import { withActor } from "@/lib/db";
 import { STAGE_LABEL } from "@/lib/domain/enums";
 import { formatDateTime, formatSection } from "@/lib/format";
@@ -81,10 +81,17 @@ export function figureAxis(
   );
 }
 
+/** The tela's one summary column: the section's students, the whole every square fills to. */
+export const TELA_ASIDE: LoomAsideColumn[] = [
+  { key: "estudiantes", label: "Estudiantes de la sección", short: "Est." },
+];
+
 /**
  * La tela: one row per section (stages in the school's order, then by name), one share
  * square per sent week (n delivered of n enrolled; a week without classes is a dashed square).
- * The stage is the row's labelled tag; every cell leads to that week's dashboard.
+ * The stage is the row's labelled tag; every cell leads to that week's dashboard and is named
+ * with both numbers («13 de 16 estudiantes recibieron su ventana»); the row ends with the
+ * section's students, so the whole is on screen, not only the fill.
  */
 export function telaRows(
   cells: readonly FigureCell[],
@@ -119,15 +126,23 @@ export function telaRows(
               of,
               href: href(week),
               label:
-                of > 0 ? `${c.delivered} de ${c.enrolled} con ventana` : "Sin clases esta semana",
+                of > 0
+                  ? `${c.delivered} de ${c.enrolled} estudiantes recibieron su ventana`
+                  : "Sin clases esta semana",
             };
           })
           .sort((a, b) => a.week - b.week),
+        aside: { estudiantes: { kind: "count" as const, n: head.enrolled } },
       };
     });
 }
 
-/** The trend: per sent week, the school's (or the coordinator's stages') totals. */
+/**
+ * The trend: per sent week, the school's (or the coordinator's stages') totals. Each series
+ * carries the whole it is counted out of, the same as everywhere else on the screen: windows
+ * delivered out of the students; opened before Monday and replied out of the windows
+ * delivered.
+ */
 export function trendSeries(
   cells: readonly FigureCell[],
   weekNumber: ReadonlyMap<string, number>,
@@ -149,31 +164,41 @@ export function trendSeries(
   const weeks = [...sum.keys()].sort((a, b) => a - b);
   const series = (pick: (s: NonNullable<ReturnType<typeof sum.get>>) => number): WeekCount[] =>
     weeks.map((week) => ({ week, n: pick(sum.get(week)!) }));
-  const of = series((s) => s.enrolled);
+  const students = series((s) => s.enrolled);
+  const delivered = series((s) => s.delivered);
   return [
-    { key: "entregadas", label: "Ventanas entregadas", values: series((s) => s.delivered), of },
+    {
+      key: "entregadas",
+      label: "Estudiantes que recibieron su ventana",
+      values: delivered,
+      of: students,
+    },
     {
       key: "abiertas",
-      label: "Abiertas antes del lunes",
+      label: "Ventanas abiertas antes del lunes",
       values: series((s) => s.opened),
-      of,
+      of: delivered,
     },
     {
       key: "respondidas",
-      label: "Con respuesta de la familia",
+      label: "Ventanas con respuesta de la familia",
       values: series((s) => s.replied),
-      of,
+      of: delivered,
     },
   ];
 }
 
 /**
  * El recorrido de la semana: from the moment captured to the family's reply, as counts of
- * the week shown. Before the Friday send the last three steps are still to come and say so.
+ * the week shown, each written with the whole it comes from («88 de 135»): moments out of
+ * the students, drafts and approvals out of the moments, deliveries out of the students,
+ * openings and replies out of the windows delivered. Before the Friday send the last three
+ * steps are still to come and say so.
  */
 export function weekSteps(
   t: Pick<
     Totals,
+    | "enrolled"
     | "with_moment"
     | "drafted"
     | "approved_by_deadline"
@@ -185,37 +210,49 @@ export function weekSteps(
   sendAt: Date,
 ): Step[] {
   const later = deadlinePassed ? undefined : "Por venir";
+  const sent = deadlinePassed ? t.delivered : undefined;
   return [
-    { key: "momento", label: "Momentos registrados", n: t.with_moment, note: "Captura" },
+    {
+      key: "momento",
+      label: "Momentos registrados",
+      n: t.with_moment,
+      of: t.enrolled,
+      note: "De los estudiantes",
+    },
     {
       key: "borrador",
       label: "Con borrador automático",
       n: t.drafted,
-      note: "Primer borrador",
+      of: t.with_moment,
+      note: "De los momentos",
     },
     {
       key: "aprobada",
       label: "Aprobadas",
       n: t.approved_by_deadline,
-      note: deadlinePassed ? "Hasta el envío" : "Hasta ahora",
+      of: t.with_moment,
+      note: deadlinePassed ? "De los momentos · al envío" : "De los momentos · hasta ahora",
     },
     {
       key: "entregada",
       label: "Entregadas",
       n: t.delivered,
+      of: deadlinePassed ? t.enrolled : undefined,
       note: later ?? formatDateTime(sendAt),
     },
     {
       key: "abierta",
       label: "Abiertas antes del lunes",
       n: t.opened_before_monday,
-      note: later ?? "Por la familia",
+      of: sent,
+      note: later ?? "De las entregadas",
     },
     {
       key: "respuesta",
-      label: "Con respuesta",
+      label: "Con respuesta de la familia",
       n: t.replied,
-      note: later ?? "De la familia",
+      of: sent,
+      note: later ?? "De las entregadas · hasta hoy",
     },
   ];
 }

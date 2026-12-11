@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { loadDashboard, type LeaderRef } from "@/lib/insights/dashboard";
-import { formatPct, formatUsd, share, totals, weeksWithData } from "@/lib/insights/measures";
+import { formatShare, formatUsd, share, totals, weeksWithData } from "@/lib/insights/measures";
 import { reportJobKey, REPORT_JOB, sendLeadershipReport } from "@/lib/insights/report";
 import { JOBS } from "@/lib/jobs";
 import { runJob } from "@/lib/jobs/run";
@@ -19,10 +19,11 @@ const leader = (key: string) => db.actors.staff(key) as LeaderRef;
 const now = new Date(DEMO_NOW);
 
 describe("measures", () => {
-  it("a share with nothing to divide is no data, not zero", () => {
-    expect(share(0, 0).pct).toBeNull();
-    expect(formatPct(share(0, 0))).toBe("—");
-    expect(formatPct(share(17, 18))).toBe("94 %");
+  it("a measure is a count and its whole, never a percentage; no whole is no data", () => {
+    expect(share(17, 18)).toEqual({ n: 17, of: 18 });
+    expect(formatShare(share(17, 18))).toBe("17 de 18");
+    expect(formatShare(share(0, 0))).toBe("—");
+    expect(formatShare(share(0, 18))).toBe("0 de 18");
   });
   it("weeks with data count only Fridays that have passed with deliveries", () => {
     const at = new Date("2027-05-27T10:00:00-05:00");
@@ -56,7 +57,9 @@ describe("E12-02 · the dashboard", () => {
     const d = (await loadDashboard(leader("teresa"), now))!;
     expect(d.week.number).toBe(12);
     expect(d.stages.sort()).toEqual(["early_years", "global_primary", "global_secondary"]);
-    expect(d.coverage).toEqual({ n: 135, of: 153, pct: 88 });
+    expect(d.coverage).toEqual({ n: 135, of: 153 });
+    expect(d.openedBeforeMonday.of).toBe(135);
+    expect(d.replied.of).toBe(135);
     expect(d.openedBeforeMonday.n).toBe(88);
     expect(d.equityTotal).toBe(1);
     expect(d.equityNames).toBeNull();
@@ -198,6 +201,11 @@ describe("E12-04 · weekly report by e-mail", () => {
       "week",
     ]);
     expect(teresa.week).toMatch(/^Sem\s13/); // the week label holds a no-break space
+    // Whole numbers with their whole, never a percentage.
+    // ("—" when no window was delivered, so there is nothing to count out of.)
+    expect(teresa.coverage).toMatch(/^\d+ de \d+$/);
+    for (const k of ["opened", "replied"]) expect(teresa[k]).toMatch(/^(\d+ de \d+|—)$/);
+    expect(JSON.stringify(teresa)).not.toContain("%");
     // Coordinator's numbers cover only their stages.
     expect(rows[0]!.payload.coverage).not.toBe(teresa.coverage);
     // No names anywhere in what is sent.

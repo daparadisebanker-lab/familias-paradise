@@ -125,10 +125,8 @@ function TelarFigure({
       headingLevel={2}
       lead={
         delivered === 0
-          ? "Todavía no llegó ninguna ventana."
-          : delivered === 1
-            ? "Una ventana llegó a casa."
-            : `${numberWord(delivered, true)} ventanas llegaron a casa.`
+          ? "Todavía no llegó ninguna ventana este año."
+          : `${delivered === 1 ? "Una ventana llegó" : `${numberWord(delivered, true)} ventanas llegaron`} a casa este año, a ${rows.length === 1 ? "un estudiante" : `${numberWord(rows.length)} estudiantes`}.`
       }
       caption={`Un nudo por cada ventana que llegó a una familia, una casa cuando la familia respondió y, en la columna «Hoy», cómo va la de esta semana. Muestra dónde ha mirado ${who}, no cómo le va a cada estudiante.${withNotes ? " Bajo el nombre, quien lleva dos semanas o más sin ventana." : ""}`}
       legend={telarLegend(rows)}
@@ -152,7 +150,7 @@ function ThisWeek({ telar }: { telar: TelarData }) {
   return (
     <Figure
       eyebrow={`Esta semana · semana${NBSP}${telar.week.number}`}
-      caption="Dónde está la ventana de cada estudiante, con las marcas de la columna «Hoy». Solo cuentas."
+      caption={`Dónde está esta semana la ventana de cada uno de sus ${telar.students.length} estudiantes, con las marcas de la columna «Hoy». Las cinco cifras suman ${telar.students.length}.`}
     >
       <div className="flex flex-col gap-4">
         <WeekStates counts={counts} label="Las ventanas de esta semana, por estado" />

@@ -2,18 +2,22 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { cn, EmptyState, Eyebrow, FlagBlock, Record } from "@/components/ui";
-import { Figure, Loom, ShareSquare, SmallMultiples, Steps, TELA_LEGEND } from "@/components/viz";
+import { Figure, Loom, SmallMultiples, Steps, TELA_LEGEND } from "@/components/viz";
+import { CountBar, CountOf, UnitMarks } from "@/components/viz/direccion/Counts";
 import type { LegendItem } from "@/components/viz";
 import { EquityLegend, EquityMarks, StageTag } from "@/components/viz/direccion/EquityMarks";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { STAGE_LABEL, type Stage } from "@/lib/domain/enums";
 import type { DeliveryIssueKind } from "@/lib/delivery/issues";
 import {
+  addDays,
   formatDateTime,
   formatDayRange,
+  formatLongDate,
   formatSection,
   formatTime,
   formatWeekLabel,
+  limaInstant,
   NBSP,
 } from "@/lib/format";
 import { loadDashboard, type Dashboard } from "@/lib/insights/dashboard";
@@ -21,16 +25,11 @@ import {
   equitySections,
   loadFigures,
   stageAttr,
+  TELA_ASIDE,
   weekSteps,
   type DireccionFigures,
 } from "@/lib/insights/figures";
-import {
-  formatPct,
-  formatUsd,
-  share,
-  WEEKS_BEFORE_TARGETS,
-  type SectionRow,
-} from "@/lib/insights/measures";
+import { formatUsd, WEEKS_BEFORE_TARGETS, type SectionRow } from "@/lib/insights/measures";
 import { requestClock } from "@/lib/request-clock";
 import { formatWeekRun } from "@/lib/viz";
 
@@ -60,7 +59,6 @@ const ISSUE_SHORT: Record<DeliveryIssueKind, string> = {
   reintentando: "reintentando",
 };
 
-const num = "text-right font-medium [font-variant-numeric:tabular-nums]";
 const weekHref = (n: number) => `/direccion?semana=${n}`;
 
 function Section({
@@ -105,79 +103,124 @@ function MeasureRow({ label, value, source }: { label: string; value: ReactNode;
   );
 }
 
-function coverageCell(r: { delivered: number; enrolled: number }) {
-  return `${r.delivered} de ${r.enrolled}`;
+/** "lunes 24 de mayo": the Monday after the week, the edge of «antes del lunes». */
+function mondayAfter(week: { starts_on: string }): string {
+  return formatLongDate(limaInstant(addDays(week.starts_on, 7), 12));
 }
 
-/** The section's coverage as a share square beside its count (the tela's mark, in the row). */
-function Coverage({
-  r,
-  delivered,
+/** One measure of the opening: «88 de 135», its bar on the school's scale, what it counts. */
+function LeadMeasure({
+  measure,
+  n,
+  of,
+  scale,
+  words,
+  pending,
 }: {
-  r: { delivered: number; enrolled: number; with_moment: number };
-  delivered: boolean;
+  /** The plain name of the measure (read by the end-to-end tests: `data-measure`). */
+  measure: string;
+  n: number;
+  of: number;
+  scale: number;
+  /** What is counted, out of what, and when: one short sentence after the numbers. */
+  words: string;
+  /** Before the Friday send: the measure does not exist yet; say when it will. */
+  pending?: string;
 }) {
-  const n = delivered ? r.delivered : r.with_moment;
   return (
-    <span className="inline-flex items-center gap-2">
-      <ShareSquare n={n} of={r.enrolled} size={12} />
-      {n} de {r.enrolled}
-    </span>
+    <div data-measure={measure} className="flex flex-col gap-2 border-t border-line py-3">
+      {pending ? (
+        <>
+          <span className="text-16 font-medium">{words}</span>
+          <span className="text-14 text-muted">{pending}</span>
+        </>
+      ) : (
+        <>
+          <CountOf
+            data-measure-value
+            n={n}
+            of={of}
+            className="text-20 leading-[1.2] font-semibold"
+            wholeClassName="text-16 font-medium text-muted"
+          />
+          <CountBar n={n} of={of} scale={scale} />
+          <span className="text-14 leading-[1.45]">{words}</span>
+        </>
+      )}
+    </div>
   );
 }
 
-/** The opening: the one serif figure, then the three numbers that follow from it. */
+/**
+ * The opening: one large figure (students who received their window, as squares, one per
+ * student), then three measures that follow from it, each «n de N» with the whole named.
+ */
 function Lead({ d }: { d: Dashboard }) {
   const delivered = d.deadlinePassed;
-  const rows: Array<[string, string]> = [
-    [
-      delivered
-        ? `La abrieron antes del lunes · ${formatPct(d.openedBeforeMonday)}`
-        : "Abiertas antes del lunes",
-      delivered ? `${d.openedBeforeMonday.n}` : "—",
-    ],
-    ["Familias que respondieron", delivered ? `${d.replied.n}` : "—"],
-    ["Dos semanas o más sin ventana", `${d.equityTotal}`],
-  ];
+  const t = d.totals;
+  const sentOn = formatLongDate(d.week.send_at);
+  const after = `Se cuentan después del envío del ${sentOn}.`;
   const leadLabel = delivered
-    ? `Estudiantes con ventana · ${formatPct(d.coverage)}`
+    ? "Estudiantes que recibieron su ventana"
     : "Estudiantes con un momento registrado";
+  const n = delivered ? d.coverage.n : t.with_moment;
   return (
     <section
       aria-label="Lo principal de la semana"
       className="grid min-w-0 grid-cols-1 content-start gap-6 tablet:grid-cols-2 tablet:gap-x-8 lg:grid-cols-1"
     >
-      <div data-measure={leadLabel} className="flex flex-col gap-2">
-        <Eyebrow className="mb-4">
-          {delivered ? "La semana, entregada" : "La semana, en curso"}
+      <div data-measure={leadLabel} className="flex flex-col gap-3">
+        <Eyebrow className="mb-2">
+          {delivered ? `Semana ${d.week.number}, entregada` : `Semana ${d.week.number}, en curso`}
         </Eyebrow>
-        <div
+        <CountOf
           data-measure-value
+          n={n}
+          of={t.enrolled}
+          tabular={false}
           className="font-voice text-60 leading-none font-semibold tracking-[-0.02em] [font-variant-numeric:lining-nums] lg:text-76"
-        >
+          wholeClassName="text-muted"
+        />
+        <UnitMarks n={n} of={t.enrolled} size={8} className="max-w-[400px] pt-1" />
+        <p className="m-0 text-16 leading-[1.45]">
           {delivered
-            ? `${d.coverage.n} de ${d.coverage.of}`
-            : `${d.totals.with_moment} de ${d.totals.enrolled}`}
-        </div>
-        <Record>{leadLabel}</Record>
+            ? `estudiantes recibieron su ventana el ${sentOn}. Un cuadro por estudiante.`
+            : `estudiantes tienen un momento registrado hasta ahora. Un cuadro por estudiante.`}
+        </p>
       </div>
-      <dl className="m-0 flex flex-col self-end">
-        {rows.map(([label, value]) => (
-          <div
-            key={label}
-            data-measure={label}
-            className="flex items-baseline justify-between gap-4 border-t border-line py-3"
-          >
-            <dt className="text-14 text-muted">{label}</dt>
-            <dd
-              data-measure-value
-              className="m-0 text-20 font-semibold [font-variant-numeric:tabular-nums]"
-            >
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div className="flex flex-col self-end">
+        <LeadMeasure
+          measure="Ventanas abiertas antes del lunes"
+          n={d.openedBeforeMonday.n}
+          of={d.openedBeforeMonday.of}
+          scale={t.enrolled}
+          words={
+            delivered
+              ? `ventanas entregadas que la familia abrió antes del ${mondayAfter(d.week)}.`
+              : "Ventanas abiertas antes del lunes"
+          }
+          pending={delivered ? undefined : after}
+        />
+        <LeadMeasure
+          measure="Ventanas con respuesta de la familia"
+          n={d.replied.n}
+          of={d.replied.of}
+          scale={t.enrolled}
+          words={
+            delivered
+              ? "ventanas entregadas con respuesta de la familia, contadas hasta hoy."
+              : "Ventanas con respuesta de la familia"
+          }
+          pending={delivered ? undefined : after}
+        />
+        <LeadMeasure
+          measure="Estudiantes con dos semanas o más sin ventana"
+          n={d.equityTotal}
+          of={t.enrolled}
+          scale={t.enrolled}
+          words={`estudiantes llevan dos semanas seguidas o más sin ventana, hasta la semana ${d.week.number}.`}
+        />
+      </div>
       <Record className="tablet:col-span-2 lg:col-span-1">
         {delivered
           ? `Fuente: ventanas entregadas el ${formatDateTime(d.week.send_at)} Las respuestas se cuentan, nunca se leen aquí.`
@@ -192,12 +235,18 @@ function Tela({ f }: { f: DireccionFigures }) {
     (l) =>
       (l.mark !== "feriado" || f.weeks.some((w) => w.state === "feriado")) &&
       (l.mark !== "hoy" || f.today !== null),
+  ).map((l) =>
+    l.mark === "share"
+      ? { ...l, label: "Se llena con los estudiantes que recibieron su ventana" }
+      : l.mark === "share-empty"
+        ? { ...l, label: "Ningún estudiante recibió su ventana" }
+        : l,
   );
   return (
     <Figure
       eyebrow="La tela"
       headingLevel={2}
-      caption="Dónde ha mirado la escuela y dónde no: cada cuadro se llena según cuántos estudiantes de la sección recibieron su ventana esa semana. Solo cuentas."
+      caption="Cada cuadro es una sección en una semana. Se llena con los estudiantes que recibieron su ventana, de los que tiene la sección (columna «Est.»). Cada cuadro dice sus dos números al pasar el cursor y abre esa semana."
       legend={legend}
       source={
         f.sent.length > 0
@@ -211,7 +260,8 @@ function Tela({ f }: { f: DireccionFigures }) {
           today={f.today}
           rows={f.tela}
           rowHeader="Sección"
-          caption="Parte de cada sección con ventana, semana por semana. Cada cuadro abre esa semana."
+          aside={TELA_ASIDE}
+          caption="Estudiantes de cada sección que recibieron su ventana, semana por semana, de los estudiantes de la sección. Cada cuadro abre esa semana."
           className={cn(
             // Room for «Global Secondary» under the section's name, in the record type.
             "[--viz-row-head:calc(var(--s-96)+var(--s-64))] print:overflow-visible",
@@ -228,17 +278,87 @@ function Tela({ f }: { f: DireccionFigures }) {
   );
 }
 
-/** Phone layout: one block of labelled figures per row (a 6-column table cannot hold at 390 px). */
-function Figures({ items }: { items: Array<[string, ReactNode]> }) {
+/** A section's (or the school's) four counts for the week shown, each with its whole. */
+interface WeekCounts {
+  enrolled: number;
+  with_moment: number;
+  delivered: number;
+  opened_before_monday: number;
+  replied: number;
+  /** Students two weeks or more without a window. */
+  equity: number;
+}
+
+/** The four columns of the breakdown: what each counts and out of what, in plain words. */
+function columns(delivered: boolean) {
+  return [
+    {
+      key: "ventana",
+      title: delivered ? "Recibieron su ventana" : "Tienen un momento",
+      whole: "de los estudiantes",
+      n: (c: WeekCounts) => (delivered ? c.delivered : c.with_moment),
+      of: (c: WeekCounts) => c.enrolled,
+      tone: "count" as const,
+      empty: undefined as string | undefined,
+    },
+    {
+      key: "abiertas",
+      title: "Abiertas antes del lunes",
+      whole: "de las entregadas",
+      n: (c: WeekCounts) => c.opened_before_monday,
+      of: (c: WeekCounts) => (delivered ? c.delivered : 0),
+      tone: "count" as const,
+      empty: delivered ? undefined : "Después del envío",
+    },
+    {
+      key: "respuesta",
+      title: "Con respuesta",
+      whole: "de las entregadas, hasta hoy",
+      n: (c: WeekCounts) => c.replied,
+      of: (c: WeekCounts) => (delivered ? c.delivered : 0),
+      tone: "count" as const,
+      empty: delivered ? undefined : "Después del envío",
+    },
+    {
+      key: "equidad",
+      title: "Dos semanas o más sin ventana",
+      whole: "de los estudiantes",
+      n: (c: WeekCounts) => c.equity,
+      of: (c: WeekCounts) => c.enrolled,
+      tone: "gap" as const,
+      empty: undefined,
+    },
+  ];
+}
+
+/** One count in the breakdown: «13 de 16», then a square per unit of the whole. */
+function Cell({
+  n,
+  of,
+  tone,
+  marks = true,
+  strong = false,
+  empty,
+}: {
+  n: number;
+  of: number;
+  tone: "count" | "gap";
+  marks?: boolean;
+  strong?: boolean;
+  /** What to say when there is no whole yet (before the Friday send). */
+  empty?: string;
+}) {
+  if (of <= 0 && empty) return <span className="text-14 text-muted">{empty}</span>;
   return (
-    <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-3">
-      {items.map(([label, value]) => (
-        <div key={label} className="flex flex-col gap-1">
-          <dt className="font-mono text-11 tracking-[0.06em] text-muted uppercase">{label}</dt>
-          <dd className="m-0 text-20 font-semibold [font-variant-numeric:tabular-nums]">{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <span className="flex flex-col gap-2">
+      <CountOf
+        n={n}
+        of={of}
+        className={cn("text-16", strong ? "font-semibold" : "font-medium")}
+        wholeClassName="font-normal text-muted"
+      />
+      {marks ? <UnitMarks n={n} of={of} tone={tone} /> : null}
+    </span>
   );
 }
 
@@ -260,28 +380,48 @@ function absenceNote(r: SectionRow): string | null {
   return null;
 }
 
-function SectionList({ d }: { d: Dashboard }) {
+function sectionCounts(d: Dashboard): Array<{ r: SectionRow; c: WeekCounts }> {
   const equityBySection = new Map(d.equity.map((e) => [e.section_id, e.students]));
-  const delivered = d.deadlinePassed;
-  const figures = (
-    r: {
-      delivered: number;
-      enrolled: number;
-      with_moment: number;
-      opened_before_monday: number;
-      replied: number;
-    },
-    equity: number,
-    opened: string,
-  ): Array<[string, ReactNode]> => [
-    [delivered ? "Con ventana" : "Con momento", <Coverage key="c" r={r} delivered={delivered} />],
-    ["Abiertas antes del lunes", delivered ? opened : "—"],
-    ["Respondidas", delivered ? r.replied : "—"],
-    ["Dos semanas o más sin ventana", equity],
-  ];
+  // The school's order: by stage, then as the database lists the sections (by grade).
+  return (["early_years", "global_primary", "global_secondary"] as Stage[]).flatMap((stage) =>
+    d.rows
+      .filter((r) => r.stage === stage)
+      .map((r) => ({ r, c: { ...r, equity: equityBySection.get(r.section_id) ?? 0 } })),
+  );
+}
+
+/**
+ * Phone and tablet: a block per section, its four counts in a grid (two across on a phone,
+ * four on a tablet), each with its whole named above it. The table needs 1024 px.
+ */
+function SectionList({ d }: { d: Dashboard }) {
+  const cols = columns(d.deadlinePassed);
+  const school: WeekCounts = { ...d.totals, equity: d.equityTotal };
+  const block = (c: WeekCounts, strong: boolean) => (
+    <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4 tablet:grid-cols-4">
+      {cols.map((col) => (
+        <div key={col.key} className="flex min-w-0 flex-col justify-between gap-1">
+          <dt className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+            {col.title}
+            <span className="block normal-case">{col.whole}</span>
+          </dt>
+          <dd className="m-0">
+            <Cell
+              n={col.n(c)}
+              of={col.of(c)}
+              tone={col.tone}
+              marks={!strong}
+              strong={strong}
+              empty={col.empty}
+            />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
   return (
-    <ul className="m-0 flex list-none flex-col p-0 md:hidden">
-      {d.rows.map((r) => {
+    <ul className="m-0 flex list-none flex-col p-0 lg:hidden">
+      {sectionCounts(d).map(({ r, c }) => {
         const note = absenceNote(r);
         return (
           <li key={r.section_id} className="flex flex-col gap-3 border-t border-line py-4">
@@ -289,102 +429,84 @@ function SectionList({ d }: { d: Dashboard }) {
               <SectionHead r={r} />
               {note ? <span className="text-14 font-normal text-muted">{note}</span> : null}
             </div>
-            <Figures
-              items={figures(
-                r,
-                equityBySection.get(r.section_id) ?? 0,
-                formatPct(share(r.opened_before_monday, r.delivered)),
-              )}
-            />
+            {block(c, false)}
           </li>
         );
       })}
       <li className="flex flex-col gap-3 border-t-2 border-night py-4">
-        <span className="font-semibold">{d.stages.length === 3 ? "Escuela" : "Sus etapas"}</span>
-        <Figures items={figures(d.totals, d.equityTotal, formatPct(d.openedBeforeMonday))} />
+        <span className="font-semibold">
+          {d.stages.length === 3 ? "Toda la escuela" : "Sus etapas"} · {d.totals.enrolled}{" "}
+          estudiantes
+        </span>
+        {block(school, true)}
       </li>
     </ul>
   );
 }
 
 function SectionTable({ d }: { d: Dashboard }) {
-  const groups = (["early_years", "global_primary", "global_secondary"] as Stage[])
-    .map((stage) => ({ stage, rows: d.rows.filter((r) => r.stage === stage) }))
-    .filter((g) => g.rows.length > 0);
-  const equityBySection = new Map(d.equity.map((e) => [e.section_id, e.students]));
-  const delivered = d.deadlinePassed;
+  const cols = columns(d.deadlinePassed);
+  const school: WeekCounts = { ...d.totals, equity: d.equityTotal };
   return (
-    <div className="hidden md:block">
+    <div className="hidden lg:block">
       <table className="w-full border-collapse text-left text-16">
         <caption className="sr-only">
-          Ventanas por sección, {formatWeekLabel(d.week)}. Solo conteos.
+          Cada sección en la {formatWeekLabel(d.week)}: cuántos y de cuántos, en números enteros.
         </caption>
         <thead>
-          <tr className="font-mono text-11 tracking-[0.06em] text-muted uppercase">
-            <th scope="col" className="py-3 pr-4 font-medium">
+          <tr className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+            <th scope="col" className="py-3 pr-6 align-bottom font-medium">
               Sección
             </th>
-            <th scope="col" className="py-3 pr-4 text-right font-medium">
-              Estudiantes
-            </th>
-            <th scope="col" className="py-3 pr-4 text-right font-medium">
-              {delivered ? "Con ventana" : "Con momento"}
-            </th>
-            <th scope="col" className="py-3 pr-4 text-right font-medium">
-              Abiertas antes del lunes
-            </th>
-            <th scope="col" className="py-3 pr-4 text-right font-medium">
-              Respondidas
-            </th>
-            <th scope="col" className="py-3 text-right font-medium">
-              Dos semanas o más sin ventana
-            </th>
+            {cols.map((col) => (
+              <th
+                key={col.key}
+                scope="col"
+                className="py-3 pr-6 align-bottom font-medium last:pr-0"
+              >
+                {col.title}
+                <span className="block normal-case">{col.whole}</span>
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {groups.map((g) =>
-            g.rows.map((r: SectionRow) => {
-              const note = absenceNote(r);
-              return (
-                <tr key={r.section_id} className="border-t border-line align-top">
-                  <th scope="row" className="py-4 pr-4 font-medium">
-                    <SectionHead r={r} />
-                    {note ? (
-                      <span className="mt-1 block text-14 font-normal text-muted">{note}</span>
-                    ) : null}
-                  </th>
-                  <td className={cn("py-4 pr-4", num)}>{r.enrolled}</td>
-                  <td className={cn("py-4 pr-4", num)}>
-                    <Coverage r={r} delivered={delivered} />
+          {sectionCounts(d).map(({ r, c }) => {
+            const note = absenceNote(r);
+            return (
+              <tr key={r.section_id} className="border-t border-line align-top">
+                <th scope="row" className="py-4 pr-6 font-medium">
+                  <SectionHead r={r} />
+                  {note ? (
+                    <span className="mt-1 block text-14 font-normal text-muted">{note}</span>
+                  ) : null}
+                </th>
+                {cols.map((col) => (
+                  <td key={col.key} className="py-4 pr-6 last:pr-0">
+                    <Cell n={col.n(c)} of={col.of(c)} tone={col.tone} empty={col.empty} />
                   </td>
-                  <td className={cn("py-4 pr-4", num)}>
-                    {delivered ? formatPct(share(r.opened_before_monday, r.delivered)) : "—"}
-                  </td>
-                  <td className={cn("py-4 pr-4", num)}>{delivered ? r.replied : "—"}</td>
-                  <td className={cn("py-4", num)}>{equityBySection.get(r.section_id) ?? 0}</td>
-                </tr>
-              );
-            }),
-          )}
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
         <tfoot>
-          <tr className="border-t-2 border-night">
-            <th scope="row" className="py-4 pr-4 font-semibold">
-              {d.stages.length === 3 ? "Escuela" : "Sus etapas"}
+          <tr className="border-t-2 border-night align-top">
+            <th scope="row" className="py-4 pr-6 font-semibold">
+              {d.stages.length === 3 ? "Toda la escuela" : "Sus etapas"}
             </th>
-            <td className={cn("py-4 pr-4 font-semibold", num)}>{d.totals.enrolled}</td>
-            <td className={cn("py-4 pr-4 font-semibold", num)}>
-              {delivered
-                ? coverageCell(d.totals)
-                : `${d.totals.with_moment} de ${d.totals.enrolled}`}
-            </td>
-            <td className={cn("py-4 pr-4 font-semibold", num)}>
-              {delivered ? formatPct(d.openedBeforeMonday) : "—"}
-            </td>
-            <td className={cn("py-4 pr-4 font-semibold", num)}>
-              {delivered ? d.totals.replied : "—"}
-            </td>
-            <td className={cn("py-4 font-semibold", num)}>{d.equityTotal}</td>
+            {cols.map((col) => (
+              <td key={col.key} className="py-4 pr-6 last:pr-0">
+                <Cell
+                  n={col.n(school)}
+                  of={col.of(school)}
+                  tone={col.tone}
+                  marks={false}
+                  strong
+                  empty={col.empty}
+                />
+              </td>
+            ))}
           </tr>
         </tfoot>
       </table>
@@ -395,7 +517,7 @@ function SectionTable({ d }: { d: Dashboard }) {
 function TrendList({ d }: { d: Dashboard }) {
   const shown = d.trend.filter((t) => new Date(t.send_at) <= new Date(d.week.send_at));
   return (
-    <ul className="m-0 flex list-none flex-col p-0 md:hidden">
+    <ul className="m-0 flex list-none flex-col p-0 lg:hidden">
       {shown.map((t) => {
         const current = t.week_id === d.week.id;
         return (
@@ -411,11 +533,16 @@ function TrendList({ d }: { d: Dashboard }) {
               Sem{NBSP}
               {t.number} · {formatDayRange(t.starts_on, t.ends_on)}
             </Link>
-            <span className="text-[15px] [font-variant-numeric:tabular-nums]">
-              {t.delivered} de {t.enrolled} con ventana ·{" "}
-              {formatPct(share(t.opened_before_monday, t.delivered))} antes del lunes · {t.replied}{" "}
-              {t.replied === 1 ? "respuesta" : "respuestas"}
-            </span>
+            <dl className="m-0 grid grid-cols-1 gap-1 text-[15px] tablet:grid-cols-2 tablet:gap-x-6">
+              {trendCounts(t).map(([label, n, of]) => (
+                <div key={label} className="flex items-baseline justify-between gap-4">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="m-0 shrink-0">
+                    <CountOf n={n} of={of} className="font-medium" wholeClassName="text-muted" />
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </li>
         );
       })}
@@ -423,31 +550,45 @@ function TrendList({ d }: { d: Dashboard }) {
   );
 }
 
+/** A past week's four counts, each with its whole: [what, n, out of]. */
+function trendCounts(t: Dashboard["trend"][number]): Array<[string, number, number]> {
+  return [
+    ["Recibieron su ventana, de los estudiantes", t.delivered, t.enrolled],
+    ["Abiertas antes del lunes, de las entregadas", t.opened_before_monday, t.delivered],
+    ["Con respuesta, de las entregadas", t.replied, t.delivered],
+    [
+      "Pasan los controles al primer borrador, de los borradores automáticos",
+      t.first_pass,
+      t.drafted,
+    ],
+  ];
+}
+
 function TrendTable({ d }: { d: Dashboard }) {
   const now = d.trend.filter((t) => new Date(t.send_at) <= new Date(d.week.send_at));
+  const heads: Array<[string, string]> = [
+    ["Recibieron su ventana", "de los estudiantes"],
+    ["Abiertas antes del lunes", "de las entregadas"],
+    ["Con respuesta", "de las entregadas, hasta hoy"],
+    ["Pasan los controles al primer borrador", "de los borradores automáticos"],
+  ];
   return (
-    <div className="hidden md:block">
+    <div className="hidden lg:block">
       <table className="w-full border-collapse text-left text-16">
         <caption className="sr-only">
-          Las últimas semanas, de la más reciente a la más antigua.
+          Las últimas semanas, de la más reciente a la más antigua, en números enteros.
         </caption>
         <thead>
-          <tr className="font-mono text-11 tracking-[0.06em] text-muted uppercase">
-            <th scope="col" className="py-3 pr-4 font-medium">
+          <tr className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+            <th scope="col" className="py-3 pr-6 align-bottom font-medium">
               Semana
             </th>
-            <th scope="col" className="py-3 pr-4 text-right font-medium">
-              Con ventana
-            </th>
-            <th scope="col" className="py-3 pr-4 text-right font-medium">
-              Abiertas antes del lunes
-            </th>
-            <th scope="col" className="py-3 pr-4 text-right font-medium">
-              Respondidas
-            </th>
-            <th scope="col" className="py-3 text-right font-medium">
-              Pasan los controles al primer borrador
-            </th>
+            {heads.map(([title, whole]) => (
+              <th key={title} scope="col" className="py-3 pr-6 align-bottom font-medium last:pr-0">
+                {title}
+                <span className="block normal-case">{whole}</span>
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -455,7 +596,7 @@ function TrendTable({ d }: { d: Dashboard }) {
             const current = t.week_id === d.week.id;
             return (
               <tr key={t.week_id} className={cn("border-t border-line", current && "bg-paper")}>
-                <th scope="row" className="py-3 pr-4 font-medium">
+                <th scope="row" className="py-3 pr-6 font-medium">
                   <Link
                     href={weekHref(t.number)}
                     aria-current={current ? "page" : undefined}
@@ -465,14 +606,11 @@ function TrendTable({ d }: { d: Dashboard }) {
                     {t.number} · {formatDayRange(t.starts_on, t.ends_on)}
                   </Link>
                 </th>
-                <td className={cn("py-3 pr-4", num)}>
-                  {t.delivered} de {t.enrolled}
-                </td>
-                <td className={cn("py-3 pr-4", num)}>
-                  {formatPct(share(t.opened_before_monday, t.delivered))}
-                </td>
-                <td className={cn("py-3 pr-4", num)}>{t.replied}</td>
-                <td className={cn("py-3", num)}>{formatPct(share(t.first_pass, t.drafted))}</td>
+                {trendCounts(t).map(([label, n, of]) => (
+                  <td key={label} className="py-3 pr-6 last:pr-0">
+                    <CountOf n={n} of={of} className="font-medium" wholeClassName="text-muted" />
+                  </td>
+                ))}
               </tr>
             );
           })}
@@ -607,11 +745,12 @@ export default async function Page({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div className="flex flex-col gap-4">
             <p className="m-0 max-w-[24ch] font-voice text-38 leading-[1.05] font-semibold tracking-[-0.02em] tablet:text-48">
-              La cercanía de la escuela, medida cada semana.
+              La cercanía de la escuela, contada cada semana.
             </p>
             <p className="m-0 max-w-[60ch] text-muted">
-              {stagesLabel(d.stages)}. Solo conteos: aquí no se lee ninguna ventana ni ninguna
-              respuesta de las familias.
+              {stagesLabel(d.stages)}. Solo números enteros: cada cifra dice qué cuenta y de
+              cuántos, sin porcentajes. Aquí no se lee ninguna ventana ni ninguna respuesta de las
+              familias.
             </p>
           </div>
           <nav aria-label="Semanas" className="flex flex-wrap gap-x-6 text-[15px] lg:shrink-0">
@@ -674,7 +813,7 @@ export default async function Page({
                 <span className="font-medium [font-variant-numeric:tabular-nums] tablet:text-right">
                   {r.pending === 0
                     ? "Todo aprobado"
-                    : `${r.pending} por aprobar · ${r.approved} aprobadas`}
+                    : `${r.approved} de ${r.approved + r.pending} aprobadas · faltan ${r.pending}`}
                 </span>
               </div>
             ))}
@@ -685,7 +824,7 @@ export default async function Page({
       <Figure
         eyebrow="El recorrido de la semana"
         headingLevel={2}
-        caption={`${formatWeekLabel(d.week)}. De ${d.totals.enrolled} estudiantes: cuántas ventanas llegaron a cada paso, del momento registrado a la respuesta de la familia.`}
+        caption={`${formatWeekLabel(d.week)}. Cuántas ventanas llegaron a cada paso, del momento registrado a la respuesta de la familia, y de cuántas. Todas las barras usan la misma escala: los ${d.totals.enrolled} estudiantes.${d.stages.includes("global_secondary") ? " En Global Secondary cada estudiante escribe su ventana: esas no pasan por el borrador automático." : ""}`}
         source={
           delivered
             ? `Fuente: momentos, borradores y aprobaciones de la semana; entregas del ${formatDateTime(d.week.send_at)}; aperturas y respuestas contadas, nunca leídas`
@@ -696,7 +835,7 @@ export default async function Page({
           steps={weekSteps(d.totals, delivered, d.week.send_at)}
           of={d.totals.enrolled}
           unit={{ one: "ventana", other: "ventanas" }}
-          label={`El recorrido de la semana, de ${d.totals.enrolled} estudiantes`}
+          label={`El recorrido de la semana ${d.week.number}`}
         />
       </Figure>
 
@@ -705,7 +844,7 @@ export default async function Page({
           <Figure
             eyebrow="Tendencia"
             headingLevel={2}
-            caption="Semana a semana desde el inicio del año: ventanas entregadas, abiertas antes del lunes y con respuesta. La columna clara es el total de estudiantes. Solo cuentas, sin metas."
+            caption="Semana a semana desde el inicio del año. La barra oscura es lo contado; la columna clara, de cuántos: los estudiantes, o las ventanas entregadas. Al lado, los dos números de la semana mostrada. Sin metas."
             source={
               f.sent.length > 0
                 ? `Fuente: entregas, aperturas y respuestas · ${formatWeekRun(f.sent)}`
@@ -722,7 +861,7 @@ export default async function Page({
                 today={f.today}
                 series={f.trend}
                 current={trendCurrent}
-                label="Ventanas entregadas, abiertas antes del lunes y con respuesta, por semana"
+                label="Por semana: estudiantes que recibieron su ventana, de los estudiantes; ventanas abiertas antes del lunes y con respuesta, de las entregadas"
               />
             ) : (
               <p className="m-0 border-t border-line py-4 text-muted">
@@ -753,7 +892,7 @@ export default async function Page({
         <Section eyebrow="Calidad y tiempo docente" id="calidad">
           <div className="flex flex-col gap-4">
             <MeasureRow
-              label="Ventanas que pasan los tres controles al primer borrador"
+              label="Borradores automáticos que pasan los tres controles a la primera, de los borradores de la semana"
               value={
                 d.firstPass.of > 0 ? `${d.firstPass.n} de ${d.firstPass.of}` : "Sin borradores"
               }
@@ -764,7 +903,7 @@ export default async function Page({
               value={
                 lastSeconds.length === 0
                   ? "Sin grabaciones"
-                  : Math.min(...lastSeconds) === Math.max(...lastSeconds)
+                  : Math.round(Math.min(...lastSeconds)) === Math.round(Math.max(...lastSeconds))
                     ? `${Math.round(lastSeconds[0]!)} s`
                     : `${Math.round(Math.min(...lastSeconds))}–${Math.round(Math.max(...lastSeconds))} s`
               }
