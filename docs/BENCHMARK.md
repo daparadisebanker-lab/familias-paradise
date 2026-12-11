@@ -192,7 +192,7 @@ Cada apoderado recibe su propio enlace por WhatsApp (correo si no hay WhatsApp) 
 - **Early Years:** el docente graba la voz del niño y fotografía su dibujo (pruebas de captura de Early Years).
 - **Global Primary:** la frase del niño, solo con su acuerdo, añadida en la revisión del tutor.
 - **Global Secondary:** el estudiante elige el momento y lo escribe en la hora de tutoría de los jueves (`/estudiante`); puede decir «Esta semana prefiero no compartir» o retirar lo enviado. Del Mapa Personal, la familia ve solo las metas que el estudiante decide compartir.
-*Por qué es distinto:* la autoría cambia por etapa y el estudiante puede decir que no; no es la misma herramienta de publicar para todas las edades.
+*Por qué es distinto:* la autoría cambia por etapa y el estudiante puede decir que no; no es el mismo espacio de publicación para todas las edades.
 
 ### 2.10 Aprobación y moderación
 

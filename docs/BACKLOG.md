@@ -2,7 +2,7 @@
 
 Everything still to be decided, designed and built to make the ecosystem real. Dated 9 December 2026.
 
-**Where things stand.** Designed to hi-fi: the weekly window (family, reply, thread, three stage variants, hard week, teacher capture, Friday review) plus the design system. Wireframed only: the other family views, the assistant, the tutor panel, leadership tools and the innovation displays. Built: nothing yet. The public site (Next.js, Tailwind, Sanity, Supabase, Vercel) is a separate product.
+**Where things stand.** Designed to hi-fi: the weekly Momento (family, reply, thread, three stage variants, hard week, teacher capture, Friday review) plus the design system. Wireframed only: the other family views, the assistant, the tutor panel, leadership tools and the innovation displays. Built: nothing yet. The public site (Next.js, Tailwind, Sanity, Supabase, Vercel) is a separate product.
 
 **How to read it.**
 Priority: **P0** blocks the pilot · **P1** needed for the pilot · **P2** right after the pilot · **P3** later.
@@ -22,11 +22,11 @@ These block work downstream. Each has a recommendation so the build is not stall
 | D-03 | Delivery channel | WhatsApp message with a link to a web app (PWA); email as fallback. No app-store app in year one. | E5 |
 | D-04 | Photo policy | Only the child or the child's work in frame; image consent per family; no downloads. | E2, E6 |
 | D-05 | Teacher time | Protect ten minutes a day for capture and a fixed Friday slot for review. Decide whether specialist teachers also capture. | E2, E4, E14 |
-| D-06 | Hard-news protocol | Define when a phone call comes before the window, and when Psicología is informed. | E3, E6 |
-| D-07 | Secondary authorship | Students write in tutor time on Thursdays; tutor approves like any other window. | E9 |
+| D-06 | Hard-news protocol | Define when a phone call comes before the Momento, and when Psicología is informed. | E3, E6 |
+| D-07 | Secondary authorship | Students write in tutor time on Thursdays; tutor approves like any other Momento. | E9 |
 | D-08 | Assistant name and persona | Decide the name (the option on the table is Pavito, the school mascot). Text first, voice second. | E10 |
 | D-09 | Vendors and data location | Supabase and Vercel as today; a speech-to-text provider and an LLM provider to be chosen with legal review of cross-border transfer. | E0, E3, L-03 |
-| D-10 | Retention | Keep windows for the student's time at the school plus one year; audio of captures deleted after 90 days; families can request deletion. | E1, L-04 |
+| D-10 | Retention | Keep Momentos for the student's time at the school plus one year; audio of captures deleted after 90 days; families can request deletion. | E1, L-04 |
 | D-11 | Brand typeface | Licence Uncut Sans for web, or keep Hanken Grotesk. | E0 |
 | D-12 | Budget and owner | Name one product owner at the school and a monthly ceiling for messaging, transcription and AI costs. | E14 |
 
@@ -51,7 +51,7 @@ These block work downstream. Each has a recommendation so the build is not stall
 |---|---|---|---|---|
 | E0-01 | New private app (separate repo, Vercel project and Supabase project from the public site) | Build | P0 | — |
 | E0-02 | Next.js + TypeScript + Tailwind set-up with `design/tokens.css` and `design/tailwind-theme.ts` | Build | P0 | H |
-| E0-03 | Component library from the design guide (eyebrow, window hero, name block, moment, data row, night block, buttons, chips, flag block, check square, list row) with a gallery page | Build | P0 | H |
+| E0-03 | Component library from the design guide (eyebrow, shuttered photo hero, name block, moment, data row, night block, buttons, chips, flag block, check square, list row) with a gallery page | Build | P0 | H |
 | E0-04 | Fonts through `next/font`, Latin subset, three CSS variables | Build | P0 | H |
 | E0-05 | Environments (local, preview, production), secrets, CI with type-check, lint, tests, accessibility check | Build | P0 | — |
 | E0-06 | Time zone and locale: America/Lima, es-PE date and time formats | Build | P0 | — |
@@ -81,7 +81,7 @@ These block work downstream. Each has a recommendation so the build is not stall
 | E2-01 | Capture screen: pick student, record up to 30 s, optional photo | Build | P0 | H (V07) |
 | E2-02 | Offline queue and background upload | Build | P0 | N |
 | E2-03 | "Les falta esta semana" list and progress for the section | Build | P0 | H (V07) |
-| E2-04 | Equity nudge: students two weeks without a window | Build | P1 | H (V07) |
+| E2-04 | Equity nudge: students two weeks without a Momento | Build | P1 | H (V07) |
 | E2-05 | Photo rule: confirm only this child or their work; disabled without image consent | Build | P0 | N |
 | E2-06 | Early Years: record the child's own words and photograph a drawing | Build | P1 | H (V04) |
 | E2-07 | Private storage for audio and images with short-lived signed URLs | Build | P0 | — |
@@ -99,7 +99,7 @@ These block work downstream. Each has a recommendation so the build is not stall
 | E3-05 | The three quality checks plus other-student and sensitive-topic checks | Build | P0 | H (V08) |
 | E3-06 | Stage templates: Early Years, Primary, Secondary, hard week (no draft) | Build | P0 | H |
 | E3-07 | Evaluation set of 60+ transcripts with expected results; run on every change | Build | P0 | — |
-| E3-08 | Prompt and model versioning; cost and latency tracking per window | Build | P1 | — |
+| E3-08 | Prompt and model versioning; cost and latency tracking per Momento | Build | P1 | — |
 | E3-09 | Question bank by stage and area, written by teachers, as examples for the model | Content | P1 | — |
 | E3-10 | Dinner-question link to the month's Ruta de familias practice | Build | P2 | H (V01) |
 
@@ -109,10 +109,10 @@ These block work downstream. Each has a recommendation so the build is not stall
 |---|---|---|---|---|
 | E4-01 | Review list with checks, status and family preview | Build | P0 | H (V08) |
 | E4-02 | Edit, accept suggestion, re-record, mark as hard week, discard | Build | P0 | H (V08), edit state N |
-| E4-03 | Bulk approve the windows that pass; approval record | Build | P0 | H (V08) |
+| E4-03 | Bulk approve the Momentos that pass; approval record | Build | P0 | H (V08) |
 | E4-04 | Hard-week editor: tutor writes every field | Build | P0 | N |
 | E4-05 | Phone layout of the review (many tutors will approve from a phone) | Design + Build | P0 | N |
-| E4-06 | Unapproved windows roll to Monday; coordinator view | Build | P1 | N |
+| E4-06 | Unapproved Momentos roll to Monday; coordinator view | Build | P1 | N |
 | E4-07 | Delegation when the tutor is absent | Build | P2 | N |
 
 ### E5 · Delivery
@@ -128,21 +128,21 @@ These block work downstream. Each has a recommendation so the build is not stall
 | E5-07 | Notification preferences and quiet hours | Build | P2 | W (F10) |
 | E5-08 | Delivery failures surfaced to the tutor and the office | Build | P1 | N |
 
-### E6 · The family window
+### E6 · The family Momento
 
 | ID | Item | Type | P | Design |
 |---|---|---|---|---|
-| E6-01 | Window page, Global Primary | Build | P0 | H (V01) |
-| E6-02 | Window page, Early Years (audio, drawing, home task) | Build | P0 | H (V04) |
-| E6-03 | Window page, Global Secondary (student-written) | Build | P0 | H (V05) |
+| E6-01 | Momento page, Global Primary | Build | P0 | H (V01) |
+| E6-02 | Momento page, Early Years (audio, drawing, home task) | Build | P0 | H (V04) |
+| E6-03 | Momento page, Global Secondary (student-written) | Build | P0 | H (V05) |
 | E6-04 | Hard-week page with "Hablar con su tutora" and accept-support action | Build | P0 | H (V06) |
-| E6-05 | The window animation, once per visit, reduced-motion safe | Build | P0 | H |
+| E6-05 | The shutters animation, once per visit, reduced-motion safe | Build | P0 | H |
 | E6-06 | Image pipeline: resize, AVIF/WebP, alt text from the moment | Build | P0 | — |
 | E6-07 | Desktop and tablet layout (centred 560 px column) | Design + Build | P1 | N |
 | E6-08 | No-photo variant for Primary and Early Years | Design + Build | P0 | N |
-| E6-09 | States: link expired, not verified yet, window withdrawn, offline | Design + Build | P0 | N |
+| E6-09 | States: link expired, not verified yet, Momento withdrawn, offline | Design + Build | P0 | N |
 | E6-10 | Booking a tutor conversation from the hard-week page | Build | P1 | N |
-| E6-11 | Family home ("Inicio") listing the children and this week's windows | Build | P1 | W (F01) |
+| E6-11 | Family home ("Inicio") listing the children and this week's Momentos | Build | P1 | W (F01) |
 
 ### E7 · Family reply
 
@@ -160,7 +160,7 @@ These block work downstream. Each has a recommendation so the build is not stall
 |---|---|---|---|---|
 | E8-01 | Thread with filters by the four questions | Build | P1 | H (V03) |
 | E8-02 | "Lo que se repite": pattern proposed by the system, approved by the tutor | Build | P2 | H (V03) |
-| E8-03 | Selection of windows for the student-led conference (IV bimester) | Build | P2 | W (I01) |
+| E8-03 | Selection of Momentos for the student-led conference (IV bimester) | Build | P2 | W (I01) |
 | E8-04 | "Mi año en Paradise" keepsake at year end | Design + Build | P3 | W (I02) |
 
 ### E9 · The student's voice
@@ -176,7 +176,7 @@ These block work downstream. Each has a recommendation so the build is not stall
 
 | ID | Item | Type | P | Design |
 |---|---|---|---|---|
-| E10-01 | Knowledge sources and grounding: windows, calendar, notices, syllabus, policies; every answer cites its source and date | Build | P2 | W (A01) |
+| E10-01 | Knowledge sources and grounding: Momentos, calendar, notices, syllabus, policies; every answer cites its source and date | Build | P2 | W (A01) |
 | E10-02 | Per-family scope: answers only about the guardian's own children | Build | P2 | W (A01) |
 | E10-03 | "No tengo ese dato": hand-off to the tutor with the 24 h promise | Build | P2 | W (A03) |
 | E10-04 | Sensitive topics go to a person; never counselling | Build | P2 | W (A04) |
@@ -187,14 +187,14 @@ These block work downstream. Each has a recommendation so the build is not stall
 | E10-09 | Control panel: what it may answer, review of conversations, switch-off | Build | P2 | W (G03) |
 | E10-10 | Hi-fi design of all assistant screens to the guide | Design | P2 | W |
 
-### E11 · The family views (beyond the window)
+### E11 · The family espacios (beyond the Momento)
 
 All are wireframed (F01–F10) and need hi-fi design to the guide before build. Each depends on a data source being settled.
 
 | ID | View | Depends on | P | Design |
 |---|---|---|---|---|
 | E11-01 | Bienestar | Attendance and tutor notes (SIEWEB, D-01) | P2 | W (F02) |
-| E11-02 | Aprendizajes | Syllabus data, evidence from windows, grades source | P2 | W (F03) |
+| E11-02 | Aprendizajes | Syllabus data, evidence from Momentos, grades source | P2 | W (F03) |
 | E11-03 | Mapa Personal | Mapa Personal data entry by students and tutors | P2 | W (F04) |
 | E11-04 | Futuro (Paradise Ascend) | Ascend records for 3.º–5.º | P3 | W (F05) |
 | E11-05 | Comunicación | Messaging model, 24 h promise | P1 | W (F06) |
@@ -203,7 +203,7 @@ All are wireframed (F01–F10) and need hi-fi design to the guide before build. 
 | E11-08 | Comunidad | Calendar and events | P3 | W (F09) |
 | E11-09 | Cuenta y privacidad | E1-07, E1-08 | P1 | W (F10) |
 
-### E12 · Tutor and leadership tools
+### E12 · Tutor and leadership screens
 
 | ID | Item | Type | P | Design |
 |---|---|---|---|---|
@@ -219,7 +219,7 @@ All are wireframed (F01–F10) and need hi-fi design to the guide before build. 
 | E13-01 | Admissions demo with fictional data | Build | P2 | W (I03) |
 | E13-02 | Student-led conference mode | Build | P2 | W (I01) |
 | E13-03 | Campus screen | Build | P3 | W (I04) |
-| E13-04 | Page on the public site explaining the weekly window | Content + Build | P2 | N |
+| E13-04 | Page on the public site explaining the weekly Momento | Content + Build | P2 | N |
 
 ### E14 · Operations and people
 
@@ -244,7 +244,7 @@ All are wireframed (F01–F10) and need hi-fi design to the guide before build. 
 | E15-03 | Sign-in, verification and consent screens | P0 |
 | E15-04 | WhatsApp message and email | P0 |
 | E15-05 | Secondary student writing screen | P0 if in pilot |
-| E15-06 | Desktop layout of the family window; family home | P1 |
+| E15-06 | Desktop layout of the family Momento; family home | P1 |
 | E15-07 | Hi-fi for the tutor panel and leadership dashboard | P1 |
 | E15-08 | Hi-fi for the nine remaining family views and the assistant | P2 |
 | E15-09 | Photography direction for teachers (framing, light, only the child or the work) | P1 |
@@ -259,7 +259,7 @@ A sequence, not a promise. The school year starts in March 2027.
 1. **Now, in parallel:** decisions D-01 to D-06 and D-09; legal L-01 to L-05; design E15-01 to E15-04.
 2. **Foundations:** E0, E1 (schema, security, sign-in, import, consent).
 3. **The loop, end to end with fictional data:** E2 → E3 → E4 → E5 → E6 → E7, thin first, then hardened. Evaluation set E3-07 from day one.
-4. **Dry run with staff only:** two weeks of real captures, windows delivered to staff phones. Train (E14-01).
+4. **Dry run with staff only:** two weeks of real captures, Momentos delivered to staff phones. Train (E14-01).
 5. **Pilot:** three sections, six weeks. Tutor panel and leadership dashboard (E12-01, E12-02) arrive during the pilot.
 6. **After the pilot:** thread (E8), Comunicación and account (E11-05, E11-09), then the remaining views and the assistant in the order their data becomes reliable.
 
@@ -268,9 +268,9 @@ A sequence, not a promise. The school year starts in March 2027.
 | Risk | What reduces it |
 |---|---|
 | Teachers experience it as extra work | Thirty seconds by voice, protected time, volunteers first, show them families' replies |
-| Windows become generic praise | The three checks, the weak/strong training, coordinator reading a sample each week |
+| Momentos become generic praise | The three checks, the weak/strong training, coordinator reading a sample each week |
 | Uneven coverage (some children rarely seen) | The equity nudge and the two-week rule, visible to the coordinator |
 | A privacy mistake (another child named or shown) | Roster check, photo confirmation, approval step, access tests |
 | Families read it as marketing | Facts with dates, hard weeks told plainly, no exclamation marks |
-| Cost drifts | Per-window cost tracking and a monthly ceiling |
+| Cost drifts | Per-Momento cost tracking and a monthly ceiling |
 | SIEWEB cannot share data | CSV import keeps the pilot independent of it |

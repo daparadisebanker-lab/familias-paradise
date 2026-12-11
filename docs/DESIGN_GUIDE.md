@@ -1,6 +1,6 @@
 # Familias Paradise — Design Guide v1
 
-The standard for every screen in the Familias Paradise ecosystem. It was set by the weekly window ("Ventana de la semana"). Any model or developer extending the product reads this first, then opens the reference screens in `design/reference/`.
+The standard for every screen in the Familias Paradise ecosystem. It was set by the weekly piece, the «Momento de la semana» (see «El nombre» in §6; code, URLs and tables keep the older `window`/`ventana`). Any model or developer extending the product reads this first, then opens the reference screens in `design/reference/`.
 
 Interface language is Spanish (Peru), formal address ("usted"). This guide is in English; all UI copy examples are in Spanish and should be used as written.
 
@@ -8,14 +8,14 @@ Interface language is Spanish (Peru), formal address ("usted"). This guide is in
 
 ## 1. The idea in one paragraph
 
-A school's digital layer usually looks like software: cards, badges, dashboards, notifications. Familias Paradise looks like a letter from someone who knows your child. Every screen has one person speaking, one thing to understand and one thing to do. Typography tells you who is speaking, colour tells you which child is being spoken about, and the only thing that moves is the window opening.
+A school's digital layer usually looks like software: cards, badges, dashboards, notifications. Familias Paradise looks like a letter from someone who knows your child. Every screen has one person speaking, one thing to understand and one thing to do. Typography tells you who is speaking, colour tells you which child is being spoken about, and the only thing that moves is the shutters opening over the photo.
 
 Five tests a screen must pass before it ships:
 
 1. **One voice.** Can you say who is speaking in each block (tutor, child, family, school record, interface)?
 2. **One action.** Is there exactly one primary action?
 3. **A fact, not an adjective.** Does every statement about a child rest on something that was seen, with a date and a source?
-4. **Signature.** Is there one element that could only belong to this product (the window, the dinner question, the child's name at 76 px)?
+4. **Signature.** Is there one element that could only belong to this product (the shuttered photo, the dinner question, the child's name at 76 px)?
 5. **Subtraction.** If you remove any element, is something lost? If not, remove it.
 
 ---
@@ -117,11 +117,11 @@ A 20 px hairline, then a mono label. Opens every section.
 .eyebrow::before{content:"";width:20px;height:1px;background:currentColor}
 ```
 
-### The window (hero) — the signature element
-A 400 px-high block (phone) in the stage tint holding the photo, with a cream mullion cross (2 px vertical and horizontal lines through the centre) and two night-coloured shutters that slide apart on load. See section 4 for motion. If there is no photo, the window is omitted and the screen opens with type (see the Secondary and hard-week variants). Never show a stock or placeholder image.
+### The shuttered photo (hero) — the signature element
+A visual signature only: no copy calls the product a «ventana» or explains the shutters. A 400 px-high block (phone) in the stage tint holding the photo, with a cream mullion cross (2 px vertical and horizontal lines through the centre) and two night-coloured shutters that slide apart on load. See section 4 for motion. If there is no photo, the hero is omitted and the screen opens with type (see the Secondary and hard-week variants). Never show a stock or placeholder image.
 
 ### Name block
-Eyebrow "Ventana de la semana", then the child's first name in serif 600 at 76 px (line-height 0.95, −0.03em), then a stage tag: the school's stage mark (a square with its lower-right quarter stepped, `public/brand/etapas/marca-*.svg`) at 10 px in the stage accent, followed by mono 12 px "4.º B · Global Primary". The stepped mark says which child; plain squares stay the pass/fail marks of staff tools.
+Eyebrow "Momento de la semana", then the child's first name in serif 600 at 76 px (line-height 0.95, −0.03em), then a stage tag: the school's stage mark (a square with its lower-right quarter stepped, `public/brand/etapas/marca-*.svg`) at 10 px in the stage accent, followed by mono 12 px "4.º B · Global Primary". The stepped mark says which child; plain squares stay the pass/fail marks of staff tools.
 
 ### Moment
 Serif 600, 30 px, line-height 1.15. One or two sentences. Followed by a signature row: divider, tutor name in sans 14/500 on the left, date in mono on the right.
@@ -151,13 +151,13 @@ Full-bleed `--night` with 48 px vertical padding. Eyebrow in `--on-night-muted`,
 ### Picture slots
 Photos are real or absent. A slot is a block in the stage tint with a mono caption at the bottom left. Drawings use `object-fit: contain` on paper; photos use `cover`.
 
-School photos (`SchoolPhoto`, registered in `src/content/photos.ts`) are the school website's own authorised photos, used as context only: a place, an activity, a stage. Never a named student's portrait or avatar, never the window's photo of a child, never on a window or the hard week. Each carries the mono caption «Foto del colegio · …» under it (never text on the photo), a fixed ratio, and lazy loading. One per screen at most; next to a child's name only a group or a place. Today: the doors `/entrar` and `/clase` (a campus place in the window), the hilo header from 600 px (`stagePhoto`), the Paradise Ascend pages (`/ascend/[studentId]`: the website's Ascend photo, cropped clear of its overlay; `/estudiante/ascend`: a university laboratory, captioned with where it was taken), and `/dev`.
+School photos (`SchoolPhoto`, registered in `src/content/photos.ts`) are the school website's own authorised photos, used as context only: a place, an activity, a stage. Never a named student's portrait or avatar, never the Momento's photo of a child, never on a Momento or the hard week. Each carries the mono caption «Foto del colegio · …» under it (never text on the photo), a fixed ratio, and lazy loading. One per screen at most; next to a child's name only a group or a place. Today: the doors `/entrar` and `/clase` (a campus place in the shuttered hero), the hilo header from 600 px (`stagePhoto`), the Paradise Ascend pages (`/ascend/[studentId]`: the website's Ascend photo, cropped clear of its overlay; `/estudiante/ascend`: a university laboratory, captioned with where it was taken), and `/dev`.
 
 ---
 
 ## 4. Motion
 
-One animation: the window opens. Nothing else moves except state changes.
+One animation: the shutters open over the photo. Nothing else moves except state changes.
 
 ```css
 @keyframes openL{to{transform:translateX(-101%)}}
@@ -170,25 +170,25 @@ One animation: the window opens. Nothing else moves except state changes.
 ```
 
 - Only `transform` and `opacity`. No layout properties, no scroll-jacking, no parallax, no looping decoration.
-- Only the child's newest window opens, once per browser session. Older windows in the thread are an archive: they render open. On a return visit in the same session the newest is already open too.
+- Only the child's newest Momento opens its shutters, once per browser session. Older Momentos in the thread are an archive: they render open. On a return visit in the same session the newest is already open too.
 - The shutters wait for the photo to decode, at most 600 ms, so they never open onto an empty tint. The name block waits with them.
 - State changes (hover, pressed, selected, step change): 150 ms ease-out.
 - The only loop allowed is the recording waveform while the microphone is live.
-- With reduced motion the window is simply open.
+- With reduced motion the shutters are simply open.
 
 ---
 
 ## 5. Screen anatomy
 
-### A weekly window (family, phone-first)
+### A weekly Momento (family, phone-first)
 1. Top bar: the «Familias Paradise» wordmark left (§2, Wordmark), week in mono right ("Sem 12 · 17–21 may").
-2. The window (photo) or a type-led hero.
+2. The shuttered photo or a type-led hero.
 3. Name block.
 4. El momento, signed and dated.
 5. En sus palabras.
 6. Lo que hay detrás: learning, Mapa Personal, value. Three rows at most.
 7. Night block: the dinner question.
-8. One primary action ("Responder con mi voz"), one quiet link ("Ver las 11 ventanas de este año").
+8. One primary action ("Responder con mi voz"), one quiet link ("Ver los 11 Momentos de este año").
 9. Footer in mono: when the next one arrives; who can see this page.
 
 ### Variants by stage
@@ -196,7 +196,7 @@ One animation: the window opens. Nothing else moves except state changes.
 |---|---|---|---|
 | Colour | jade | red | yellow |
 | Who writes | The teacher assembles it | The tutor writes, the child adds a sentence | The student writes, the tutor adds one line |
-| Hero | Photo window | Photo window | Type-led: "Esta semana la escribe él" |
+| Hero | Shuttered photo | Shuttered photo | Type-led: "Esta semana lo escribe él" |
 | Child's voice | Recorded audio and a drawing | A quote | The whole text |
 | Home prompt | A task that belongs to the child | A dinner question | "Una pregunta, no un interrogatorio" |
 
@@ -216,7 +216,7 @@ Voice: a professional educator who knows the child. Warm, exact, calm. No hype, 
 - Names: the child's first name. Staff as "Prof. Lucía M., su tutora" / "Miss Carla V., su maestra".
 - Dates: "Vie 21 may", "4:00 p. m.". Week: "Sem 12 · 17–21 may".
 - Quotes use «comillas latinas».
-- Buttons say what happens: "Responder con mi voz", "Aprobar las 15 que pasan", "Hablar con su tutora esta semana".
+- Buttons say what happens: "Responder con mi voz", "Aprobar los 15 que pasan", "Hablar con su tutora esta semana".
 - Programme names exactly: Early Years, Global Primary, Global Secondary, Currículo Internacional Paradise, Programa de Desarrollo Personal Paradise, Mapa Personal ("Mi camino" in Early Years), Paradise Ascend, Ruta de familias.
 
 Writing a moment (this is also the quality bar the drafting model is held to):
@@ -229,7 +229,7 @@ Writing a moment (this is also the quality bar the drafting model is held to):
 
 Rules for content about a child:
 
-1. One window, one moment. Not a summary of the week.
+1. One Momento, one moment. Not a summary of the week.
 2. A fact someone could have seen: what, when, with what.
 3. No adjective without a fact.
 4. Never name another student.
@@ -242,6 +242,29 @@ Rules for content about a child:
 
 Content limits: moment up to 220 characters; child's words up to 160; each "detrás" row up to 120; question up to 80.
 
+### El nombre
+
+**Decision (11 Dec 2026, owner's brief).** The weekly piece a family receives is the **«Momento de la semana»**. It was «Ventana de la semana»; families did not read «ventana» as a weekly story about their child. «Momento» names what is inside: one real moment, seen by a person, with a date.
+
+Capitalisation and agreement:
+
+- «Momento de la semana» is the name: capital M, «de la semana» lowercase.
+- **«Momento»** with a capital M when it means that weekly piece: «el Momento de Valentina», «Ver el Momento», «once Momentos», «Próximo Momento», «Semana sin Momento».
+- **«momento»** in lowercase for what happened in class and what a teacher records: «registró un momento», «Sin momento», «Guardar el momento», and ordinary Spanish («en este momento»).
+- It is masculine: «el Momento… listo, abierto, aprobado, entregado; lo escribe usted; véalo». Check pronouns sentence by sentence, never by search and replace.
+- Buttons say «Ver el Momento» / «Ver los Momentos». «Abrir» is kept only for opening a message or link (staff counts: «Momentos abiertos antes del lunes»).
+- No metaphor about the old name: nothing «se abre» or has «persianas» in copy. The shutters stay as a visual signature only.
+- Identifiers keep the old word on purpose: URLs (`/ventana/…`, `/estudiante/ventanas`), route folders, tables and columns (`windows`), template names (`ventana_semana`), change kinds (`ventana_*`), test ids.
+
+Two names considered and not used:
+
+1. **«La semana de [nombre]»**: personal and plain, but it promises a summary of the week, which rule 1 above forbids.
+2. **«El viernes de [nombre]»**: names the ritual of the Friday 4:00 p. m. arrival, but breaks on holiday weeks and says nothing about what is inside.
+
+### Espacios, never «herramientas»
+
+A family never reads «herramientas». Each part of the family layer is named by what it gives: **Bienestar, Aprendizajes, Mapa Personal, Futuro, Comunicación, Resumen del bimestre, Ruta de familias, Comunidad** (and the «Momento de la semana»). When a collective word is needed it is **«espacios»** («los espacios de Valentina»). Staff and developer screens may say «herramientas» only for software tools, never for these spaces.
+
 ---
 
 ## 7. Accessibility and responsiveness
@@ -249,7 +272,7 @@ Content limits: moment up to 220 characters; child's words up to 160; each "detr
 - WCAG 2.1 AA. Real `<button>`, `<a>`, `<label>`; visible focus ring (2 px night, 2 px offset); `aria-pressed` on toggles; `aria-live="polite"` on recording state.
 - Every audio item has a transcript. Every photo has alt text written from the moment.
 - Text can scale to 200% without loss; do not fix heights on text containers.
-- Family screens are designed at 390 px and must hold from 320 px. On desktop the window becomes a centred 560 px column; do not stretch it into a dashboard.
+- Family screens are designed at 390 px and must hold from 320 px. On desktop the Momento becomes a centred 560 px column; do not stretch it into a dashboard.
 - Many families open the link on mid-range Android phones on mobile data: page weight under 300 KB before the photo, photo served as AVIF/WebP at device width, fonts subset to Latin.
 - Icons are inline stroke SVG (2 px stroke, `currentColor`). No icon fonts, no emoji.
 
@@ -272,7 +295,7 @@ Pattern map:
 
 | Module | Lead element | Night block | Primary action |
 |---|---|---|---|
-| Inicio | This week's window, per child | The dinner question | Open the window |
+| Inicio | This week's Momento, per child | The dinner question | See the Momento |
 | Bienestar | One sentence on how the child is, signed by the tutor | When to talk to a person | Write to the tutor |
 | Aprendizajes | What the child can now do, per area, as rows | What comes next | See the evidence |
 | Mapa Personal | The child's four goals in their own words (serif italic) | The goal for this bimester | Respond to the goal |
@@ -296,7 +319,7 @@ Before any screen is called done:
 - [ ] One primary action, 56 px, verb-first label.
 - [ ] Every fact has a source and date; no other student is named.
 - [ ] Works at 320 px and at 200% text; keyboard and screen reader pass.
-- [ ] Motion limited to the window and 150 ms state changes; reduced motion respected.
+- [ ] Motion limited to the shutters and 150 ms state changes; reduced motion respected.
 - [ ] Empty, loading, error and "no data" states exist and are written in the same voice.
 - [ ] Copy read aloud once by a Spanish speaker.
 
@@ -306,7 +329,7 @@ Before any screen is called done:
 
 Paste this, then name the module:
 
-> You are designing a screen for Familias Paradise, the family layer of Paradise International College (Tacna, Peru). Read `docs/DESIGN_GUIDE.md` and open `design/reference/` first. Match the weekly window exactly in tokens, type roles (Cormorant Garamond for the human voice, Hanken Grotesk for the interface, DM Mono for the record), spacing scale, 2 px radius, surfaces by contrast, one stage colour and one primary action. Interface in Spanish with "usted". Start from the wireframe of the module, apply the eight steps in section 8, write the copy to section 6 before styling, and run the checklist in section 9. Use sample data only and label it as such. Deliver the phone layout first, then desktop, plus empty, loading, error and no-data states.
+> You are designing a screen for Familias Paradise, the family layer of Paradise International College (Tacna, Peru). Read `docs/DESIGN_GUIDE.md` and open `design/reference/` first. Match the weekly Momento screen exactly in tokens, type roles (Cormorant Garamond for the human voice, Hanken Grotesk for the interface, DM Mono for the record), spacing scale, 2 px radius, surfaces by contrast, one stage colour and one primary action. Interface in Spanish with "usted". Start from the wireframe of the module, apply the eight steps in section 8, write the copy to section 6 before styling, and run the checklist in section 9. Use sample data only and label it as such. Deliver the phone layout first, then desktop, plus empty, loading, error and no-data states.
 
 ---
 
@@ -330,17 +353,17 @@ only says whose stage it is.
 
 | Mark | Drawn as | Means |
 |---|---|---|
-| Knot | 12 px square, radius 2, stage fill with a 1 px stage-deep edge | One delivered window |
-| Open knot | Same size, 2 px night outline, figure background inside | A «semana difícil» window. Not a warning |
+| Knot | 12 px square, radius 2, stage fill with a 1 px stage-deep edge | One delivered Momento |
+| Open knot | Same size, 2 px night outline, figure background inside | A «semana difícil» Momento. Not a warning |
 | Lane | 1 px `--line` hairline | One of the four questions (ser · oficio · carácter · contribución); a knot without a question sits on the centre line |
 | Thread | 2 px night between knots with no school week missing | Weeks in a row |
-| Gap | 1 px muted hairline | School weeks without a window, and the way to today |
+| Gap | 1 px muted hairline | School weeks without a Momento, and the way to today |
 | Feriado | A break in every line, mono «Feriado» (vertical) | A week without a cycle |
 | Por venir | 1 px muted dotted line | Weeks after today. Never knots |
 | Hoy | 1 px night rule, mono «Hoy» | Today's week |
 | Casa | 8 px night house under (or beside) the knot, joined by a muted hairline | The family replied |
-| State | 12 px square: dashed muted (sin momento), night outline (capturado), half night (borrador), full night (aprobada), 2 px red-deep box with a centre (por revisar) | Where this week's window stands (telar) |
-| Share | 16 px square of `--line` that fills with night from the bottom, n of a whole | How much of a section received a window (tela). Neutral, never stage colour |
+| State | 12 px square: dashed muted (sin momento), night outline (capturado), half night (borrador), full night (aprobado), 2 px red-deep box with a centre (por revisar) | Where this week's Momento stands (telar) |
+| Share | 16 px square of `--line` that fills with night from the bottom, n of a whole | How much of a section received a Momento (tela). Neutral, never stage colour |
 
 ### Components (`src/components/viz`, data helpers in `src/lib/viz`)
 
@@ -349,7 +372,7 @@ only says whose stage it is.
 | `Figure` | Every figure's frame: eyebrow (optionally a heading), optional serif lead, the one-line caption, then the figure, its legend, its source line, an optional hidden table |
 | `YearThread` | The hilo. `size="full"` (lanes named, knots as links) or `"mini"` (Inicio, the whole strip one link). `orientation="auto"`: vertical rows under a 600 px container, horizontal above (CSS container query) |
 | `Loom` | The telar (students × weeks: knots, this week's state, questions touched) and the tela (sections × weeks: share squares). A real table, row header pinned, weeks scroll in its own frame |
-| `QuestionTally` | The four questions with a knot per window and the count in serif |
+| `QuestionTally` | The four questions with a knot per Momento and the count in serif |
 | `Tally` | Labelled counts as bars (kinds of «detrás» rows, areas) |
 | `Steps` | A path: counts as a staircase (the week's pipeline) or states (Paradise Ascend) |
 | `SmallMultiples` | Several weekly count series on one axis (Tendencia) |
@@ -366,7 +389,7 @@ sticky figure from 1024 px) and `Stack` (gaps on the scale). The tablet breakpoi
 ### Do
 
 - Caption every figure in one plain sentence that says what it counts; for a child, say it is
-  not a grade («De qué han hablado sus once ventanas. No es una calificación.»).
+  not a grade («De qué han hablado sus once Momentos. No es una calificación.»).
 - Give every figure a text equivalent: links with full names (YearThread, Loom), a list, or
   `Figure`'s hidden `table`.
 - Keep a figure pane shorter than the screen when it is sticky; put the long list in the reading

@@ -1,14 +1,14 @@
 # Familias Paradise
 
-A private web app for the families, teachers and leadership of Paradise International College (Tacna). Its first module is the **Ventana de la semana**: each Friday, every family gets one approved moment of their child's week, the learning behind it and a question for dinner, and can answer the tutor in a sentence or a voice note.
+A private web app for the families, teachers and leadership of Paradise International College (Tacna). Its first module is the **Momento de la semana** (called «Ventana de la semana» until 11 Dec 2026; code and URLs keep `window`/`ventana`): each Friday, every family gets one approved moment of their child's week, the learning behind it and a question for dinner, and can answer the tutor in a sentence or a voice note.
 
 The loop, end to end:
 
 1. **Capture** (Mon–Fri 3:00 p. m.): a teacher records 30 seconds about one child on a phone (`/docente/captura`).
 2. **Drafting**: the recording is transcribed and drafted against the school's records, then checked: a concrete fact, linked learning, an open question, no other student named, no sensitive topic. A sensitive capture gets no draft: it goes to the tutor as a hard week.
-3. **Review** (Friday): the tutor reads every window as the family will see it, fixes what is flagged, approves in bulk what passes and writes the hard weeks by hand (`/docente/revision`). Nothing reaches a family without a tutor's approval of the exact text; the database refuses it otherwise.
+3. **Review** (Friday): the tutor reads every Momento as the family will see it, fixes what is flagged, approves in bulk what passes and writes the hard weeks by hand (`/docente/revision`). Nothing reaches a family without a tutor's approval of the exact text; the database refuses it otherwise.
 4. **Delivery** (Friday 4:00 p. m.): one WhatsApp message per guardian, siblings together, with a personal link; e-mail as the fallback.
-5. **Family**: the window opens (once), the guardian replies, and the year's windows form a thread (`/`, `/ventana/[id]`, `/hilo/[id]`).
+5. **Family**: the Momento arrives (the shutters open once), the guardian replies, and the year's Momentos form a thread (`/`, `/ventana/[id]`, `/hilo/[id]`).
 6. **Tutor inbox**: replies and requests to talk, hard weeks first (`/docente/respuestas`).
 7. Global Secondary students write their own moment (`/estudiante`); leadership sees counts, never content (`/direccion`); the office runs the roster and consent (`/admin`).
 
@@ -44,9 +44,9 @@ Use a separate browser window per person; each starts on `/dev`.
 1. **Thursday, teacher.** Prof. Andrés T. → Captura → section 4.º B → choose Fabián C. → «Dictar por escrito · solo demo» (stands in for the microphone) → write what you saw, with when and what with → Guardar. Do the same for Renata C., naming a classmate on purpose.
 2. **Thursday, sensitive.** Miss Carla V. → Captura → Gabriel → dictate something about a family separation. No draft is made; the tutor gets a hard-week notice (see the outbox).
 3. **Thursday, student.** Student mateo → rewrite the moment with a day («El miércoles…») → choose the day → «Enviar los cambios».
-4. **Friday 12:00, review.** Prof. Lucía M. → Revisión: Fabián is «Lista»; Renata is «Por revisar» with «Solo este estudiante». Edit Renata's text, save: it is checked again and passes. «Aprobar las N que pasan» leaves the flagged ones out. Open Bruno M. (hard week), write it, save, approve. Miss Carla V. → `/dev` → run «Redactar capturas pendientes», then approve Sala de 4 años. Prof. Diego R. → Revisión → Mateo («Lo escribió Mateo») → approve.
-5. **Friday 4:00 p. m., delivery.** In any window: `/dev` → «Viernes 4:00 p. m.» → run «Enviar las ventanas aprobadas» → Bandeja: one message to Rosa Torres with Valentina, Mateo and Thiago; nothing for the flagged windows.
-6. **The family.** In a fresh window, travel to Friday 4:00 p. m., open Rosa Torres's link from the outbox → «Abrir las ventanas» → Valentina's window → «Responder con mi voz» → «Prefiero escribir» → write → send. Carmen Paredes → Bruno's hard week → ask to talk.
+4. **Friday 12:00, review.** Prof. Lucía M. → Revisión: Fabián is «Listo»; Renata is «Por revisar» with «Solo este estudiante». Edit Renata's text, save: it is checked again and passes. «Aprobar los N que pasan» leaves the flagged ones out. Open Bruno M. (hard week), write it, save, approve. Miss Carla V. → `/dev` → run «Redactar capturas pendientes», then approve Sala de 4 años. Prof. Diego R. → Revisión → Mateo («Lo escribió Mateo») → approve.
+5. **Friday 4:00 p. m., delivery.** In any browser window: `/dev` → «Viernes 4:00 p. m.» → run «Enviar los Momentos aprobados» → Bandeja: one message to Rosa Torres with Valentina, Mateo and Thiago; nothing for the flagged Momentos.
+6. **The family.** In a fresh browser window, travel to Friday 4:00 p. m., open Rosa Torres's link from the outbox → «Ver los Momentos» → Valentina's Momento → «Responder con mi voz» → «Prefiero escribir» → write → send. Carmen Paredes → Bruno's hard week → ask to talk.
 7. **Saturday, tutor.** Prof. Lucía M. → Respuestas: the request to talk (hard week first) and Rosa's reply; acknowledge both.
 8. **Leadership.** Prof. Teresa N. → Dirección → week 13: counts move; no names or words.
 
@@ -91,7 +91,7 @@ Real families, staff or students may enter the system only when every item below
 | D-04 | Photo policy | Image consent from every verified guardian; private media, short signed URLs, no download; revoking hides the photo at once |
 | D-05 | Teacher time | Capture closes Friday 3:00 p. m.; Thursday 9:00 a. m. reminder; specialist teachers can capture |
 | D-06 | Hard-news protocol | No automatic draft; the tutor writes it; Psicología informed by a provisional rule (marked in the review screen) |
-| D-07 | Secondary authorship | Students write; the tutor approves like any window; a student may decline |
+| D-07 | Secondary authorship | Students write; the tutor approves like any Momento; a student may decline |
 | D-08 | Assistant name and persona | Not built |
 | D-09 | Vendors and data location | Supabase and Vercel; speech-to-text and drafting behind ports with fixtures |
 | D-10 | Retention | Capture audio: daily job in `simulacion` (counts only) until the office records counsel's confirmation |

@@ -77,13 +77,13 @@ is the code on the account). Footer on the utility templates:
 `https://<host>/e/{{1}}`, where `{{1}}` is the link token.
 
 **`ventana_semana`** — Utility. Variables: {{1}} guardian first name, {{2}} child's first name,
-{{3}} expiry date («viernes 4 de junio»). Button: «Abrir la ventana».
+{{3}} expiry date («viernes 4 de junio»). Button: «Ver el Momento».
 
-> Hola, {{1}}. Ya está lista la ventana de la semana de {{2}}. Ábrala con el botón de abajo. El enlace es personal: no lo reenvíe. Vence el {{3}}. Este chat no recibe respuestas; puede responder desde la ventana.
+> Hola, {{1}}. Ya está listo el Momento de la semana de {{2}}. Véalo con el botón de abajo. El enlace es personal: no lo reenvíe. Vence el {{3}}. Este chat no recibe respuestas; puede responder desde el Momento.
 
-**`ventanas_semana`** — Utility (siblings). {{2}} is the list of first names («Valentina, Mateo y Thiago»). Button: «Abrir las ventanas».
+**`ventanas_semana`** — Utility (siblings). {{2}} is the list of first names («Valentina, Mateo y Thiago»). Button: «Ver los Momentos».
 
-> Hola, {{1}}. Ya están listas las ventanas de la semana de {{2}}, una para cada uno. Ábralas con el botón de abajo. El enlace es personal: no lo reenvíe. Vence el {{3}}. Este chat no recibe respuestas; puede responder desde cada ventana.
+> Hola, {{1}}. Ya están listos los Momentos de la semana de {{2}}, uno para cada uno. Véalos con el botón de abajo. El enlace es personal: no lo reenvíe. Vence el {{3}}. Este chat no recibe respuestas; puede responder desde cada Momento.
 
 **`enlace_nuevo`** — Utility (re-sent link). {{1}} first name, {{2}} expiry date. Button: «Entrar».
 
@@ -93,9 +93,30 @@ is the code on the account). Footer on the utility templates:
 «tú» and cannot be edited); `{{1}}` code, expiry in minutes. Confirm the exact Spanish rendering
 in WhatsApp Manager.
 
-E-mail versions of the same three messages: subjects «La ventana de la semana de Valentina» /
-«Las ventanas de la semana de …», «Su enlace nuevo para Familias Paradise», «Su código para
+E-mail versions of the same three messages: subjects «El Momento de la semana de Valentina» /
+«Los Momentos de la semana de …», «Su enlace nuevo para Familias Paradise», «Su código para
 entrar a Familias Paradise».
+
+### Templates changed by the «Momento» rename (Meta re-approval needed)
+
+On 11 Dec 2026 «Ventana de la semana» became «Momento de la semana» (DESIGN_GUIDE «El nombre»).
+The template **names** stay (`ventana_semana`, `ventanas_semana`: they are identifiers), but
+their body and button text changed, so both must be **edited and re-submitted in WhatsApp
+Manager** before the first real Friday. Until Meta approves the edit, a send with the new text
+fails with a template mismatch; the code already sends the new wording.
+
+| Template | What changed | Re-approval |
+| --- | --- | --- |
+| `ventana_semana` | Body («Ya está listo el Momento… Véalo… desde el Momento») and button («Ver el Momento») | Yes |
+| `ventanas_semana` | Body («Ya están listos los Momentos… uno para cada uno. Véalos… desde cada Momento») and button («Ver los Momentos») | Yes |
+| `enlace_nuevo` | Unchanged | No |
+| `codigo_acceso` | Unchanged (Meta's fixed text) | No |
+
+E-mails need no approval but changed too: `ventana_lista` (subject, preheader, eyebrow,
+headline, lines, button «Ver el Momento» / «Ver los Momentos»), `recordatorio_captura` (last
+line), `informe_direccion` (preheader and lines) and `aviso_semana_dificil` (subject, headline,
+lines). The sign-in page behind the link (`/e/[token]`) says «Ver el Momento» / «Ver los
+Momentos».
 
 ### Staff notices (e-mail only)
 
@@ -116,7 +137,7 @@ outbox shows them too. None carries a family's words or a child's content: only 
   there are several. Life: 7 days. One use: the press spends it and starts a long-lived device
   session.
 - **GET never spends the link.** Chat and mail apps fetch URLs for previews. The page shows only
-  the product (no name, no child) until the guardian presses «Abrir la ventana» (a POST).
+  the product (no name, no child) until the guardian presses «Ver el Momento» (a POST).
   `noindex`, no Open Graph, no images, one small client island.
 - Already signed in as that guardian: straight in. Signed in as someone else: refused («Este
   enlace no es para esta cuenta.»); a link never switches person.
@@ -177,7 +198,7 @@ of that browser, through the same `runJob` and idempotency key.
 1. Meta Business portfolio for the school; business verification.
 2. WhatsApp Business Account and a dedicated number not used in the WhatsApp app.
 3. Display name approved («Paradise International College» or as the school decides).
-4. Submit the four templates in §3, with sample values from the fictional seed; wait for approval.
+4. Submit the four templates in §3, with sample values from the fictional seed; wait for approval. `ventana_semana` and `ventanas_semana` carry the «Momento» wording (§3).
 5. System user with a permanent token; store it as `WHATSAPP_ACCESS_TOKEN` in Vercel (production only).
 6. App webhook: callback `https://<host>/api/webhooks/whatsapp`, verify token, subscribe to `messages` (for statuses).
 7. Payment method on the WhatsApp Business Account.
