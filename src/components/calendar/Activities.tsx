@@ -21,7 +21,7 @@ function Notes({ activities }: { activities: readonly SchoolActivity[] }) {
   return (
     <>
       {notes.map((a) => (
-        <p key={a.n} className="m-0 text-14 leading-[1.45] text-pretty text-muted">
+        <p key={a.n} className="m-0 max-w-[60ch] text-14 leading-[1.45] text-pretty text-muted">
           {a.name}: {a.note!.charAt(0).toLowerCase()}
           {a.note!.slice(1)}
         </p>
@@ -100,7 +100,8 @@ export function ActivityList({
 
 /**
  * The compact form, for the family Inicio under «Próximo Momento»: per child's stage, the
- * activities as one short run of names; the frequency said only where it is not yearly.
+ * activities as one short run of names (side by side from 880 px of container, under the
+ * children's columns); the frequency said only where it is not yearly.
  * Always for families: the generic source line.
  */
 export function ActivityStrip({
@@ -118,7 +119,7 @@ export function ActivityStrip({
     <section
       aria-labelledby={id}
       data-activities
-      className={cn("flex min-w-0 flex-col gap-4", className)}
+      className={cn("@container flex min-w-0 flex-col gap-4", className)}
     >
       <Eyebrow as="h2" className="m-0">
         <span id={id}>Actividades del colegio en 2027</span>
@@ -126,8 +127,12 @@ export function ActivityStrip({
       <div
         className={cn(
           "flex flex-col gap-6",
-          several && groups.length === 2 && "lg:grid lg:grid-cols-2 lg:gap-12",
-          several && groups.length > 2 && "lg:grid lg:grid-cols-3 lg:gap-12",
+          several &&
+            groups.length === 2 &&
+            "@min-[880px]:grid @min-[880px]:grid-cols-2 @min-[880px]:gap-12",
+          several &&
+            groups.length > 2 &&
+            "@min-[880px]:grid @min-[880px]:grid-cols-3 @min-[880px]:gap-12",
         )}
       >
         {groups.map((g) => (
@@ -155,10 +160,12 @@ export function ActivityStrip({
                 </li>
               ))}
             </ul>
-            <Notes activities={g.activities} />
           </div>
         ))}
       </div>
+      <Notes
+        activities={[...new Map(groups.flatMap((g) => g.activities).map((a) => [a.n, a])).values()]}
+      />
       <p className="m-0 text-14 text-muted">
         {tieShortWords("Una vez al año, salvo donde se indica. Todavía sin fechas.")}
       </p>

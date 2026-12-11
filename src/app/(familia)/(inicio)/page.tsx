@@ -15,7 +15,7 @@ import { ActivityStrip, NextMomento } from "@/components/calendar";
 import { activitiesFor } from "@/lib/calendar/activities";
 import { YearStrip } from "@/components/viz/familia/YearStrip";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
-import { STAGE_ATTR, STAGE_LABEL, STAGES } from "@/lib/domain/enums";
+import { STAGE_ATTR, STAGE_LABEL } from "@/lib/domain/enums";
 import { capitalise, tutorRoleLine } from "@/lib/family/addressing";
 import { loadFamilyYears, yearKnots, type FamilyYear } from "@/lib/family/figures";
 import { loadHome, type HomeChild, type ThisWeek } from "@/lib/family/queries";
@@ -62,14 +62,13 @@ export default async function FamilyHome() {
   const thisWeek = children.filter((c) => c.thisWeek.kind === "entregada" && c.window);
   const primary = thisWeek.find((c) => !c.window!.opened) ?? thisWeek[0] ?? null;
   const several = children.length > 1;
-  // The school's activities of the year (no dates), once per stage the children are in.
-  const activityGroups = STAGES.filter((st) => children.some((c) => c.student.stage === st)).map(
-    (stage) => ({
-      stage,
-      names: children.filter((c) => c.student.stage === stage).map((c) => c.student.firstName),
-      activities: activitiesFor(stage),
-    }),
-  );
+  // The school's activities of the year (no dates), once per stage the children are in, in
+  // the children's order so each list stands under its child's column.
+  const activityGroups = [...new Set(children.map((c) => c.student.stage))].map((stage) => ({
+    stage,
+    names: children.filter((c) => c.student.stage === stage).map((c) => c.student.firstName),
+    activities: activitiesFor(stage),
+  }));
 
   return (
     <Page width={children.length === 0 ? "column" : "page"}>
