@@ -14,7 +14,7 @@
 import type { Tx } from "@/lib/db";
 import type { Stage } from "@/lib/domain/enums";
 import { bimesterOfWeek, type Bimester } from "@/lib/academics/bimesters";
-import { loadCurriculum } from "@/lib/academics/curriculum";
+import { CURRICULUM, loadCurriculum } from "@/lib/academics/curriculum";
 import { GRADING_SCALE } from "@/lib/academics/scale";
 import { addDays, limaDateKey, limaInstant } from "@/lib/format";
 
@@ -57,6 +57,49 @@ const WHAT: Record<"school" | "early", readonly string[]> = {
     "Lo hizo con material concreto y pidió volver a hacerlo.",
     "Lo hizo en el patio, durante una actividad guiada.",
   ],
+};
+
+/** A few section notices, every one marked as an example («Fecha de ejemplo»). */
+const NOTICES: readonly {
+  section: string;
+  kind: string;
+  title: string;
+  body: string;
+  starts_on: string;
+  ends_on?: string;
+  at_time?: string;
+}[] = [
+  {
+    section: "4.º B",
+    kind: "aviso",
+    title: "Reunión de aula con las familias",
+    body: "En el aula de 4.º B. Dura una hora. Pueden venir uno o dos familiares.",
+    starts_on: "2027-06-03",
+    at_time: "18:00",
+  },
+  {
+    section: "3.º A",
+    kind: "evaluacion",
+    title: "Exposiciones de Comunicación",
+    body: "Cada estudiante presenta en cinco minutos el trabajo del bimestre.",
+    starts_on: "2027-06-07",
+    ends_on: "2027-06-08",
+  },
+  {
+    section: "Sala de 4 años",
+    kind: "actividad",
+    title: "Mañana de juegos con las familias",
+    body: "En el patio de Early Years, de 9:00 a 11:00 a. m.",
+    starts_on: "2027-06-11",
+  },
+];
+
+/** The fixed content of this module, for the seed fingerprint (src/seed/version.ts). */
+export const ACADEMIC_SEED_CONTENT = {
+  what: WHAT,
+  notices: NOTICES,
+  scale: GRADING_SCALE,
+  curriculum: CURRICULUM,
 };
 
 const SCALE_STEPS = GRADING_SCALE.levels.map((l) => l.value);
@@ -248,32 +291,7 @@ export async function seedAcademics(tx: Tx): Promise<void> {
 
   // ── A few section notices, as examples ─────────────────────────────────────────────
   const tutorOf = (name: string) => students.find((s) => s.section_name === name);
-  const notices = [
-    {
-      section: "4.º B",
-      kind: "aviso",
-      title: "Reunión de aula con las familias",
-      body: "En el aula de 4.º B. Dura una hora. Pueden venir uno o dos familiares.",
-      starts_on: "2027-06-03",
-      at_time: "18:00",
-    },
-    {
-      section: "3.º A",
-      kind: "evaluacion",
-      title: "Exposiciones de Comunicación",
-      body: "Cada estudiante presenta en cinco minutos el trabajo del bimestre.",
-      starts_on: "2027-06-07",
-      ends_on: "2027-06-08",
-    },
-    {
-      section: "Sala de 4 años",
-      kind: "actividad",
-      title: "Mañana de juegos con las familias",
-      body: "En el patio de Early Years, de 9:00 a 11:00 a. m.",
-      starts_on: "2027-06-11",
-    },
-  ];
-  const noticeRows = notices.flatMap((n, i) => {
+  const noticeRows = NOTICES.flatMap((n, i) => {
     const s = tutorOf(n.section);
     if (!s) return [];
     return [

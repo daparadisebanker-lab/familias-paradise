@@ -147,7 +147,7 @@ export default async function TeacherLearningPage({
                   subjectId={subject.id}
                   bimester={ctx.now.bimester}
                   scale={scale}
-                  scaleLabel={GRADING_SCALE.label}
+                  scaleLabel={GRADING_SCALE.staffLabel}
                   today={today}
                   statements={ctx.statements}
                 />
@@ -163,7 +163,7 @@ export default async function TeacherLearningPage({
                     subjectId={subject.id}
                     bimester={ctx.now.bimester}
                     scale={scale}
-                    scaleLabel={GRADING_SCALE.label}
+                    scaleLabel={GRADING_SCALE.staffLabel}
                     current={current}
                   />
                 </section>

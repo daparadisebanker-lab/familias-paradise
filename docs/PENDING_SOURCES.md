@@ -111,8 +111,8 @@ Output: `content/curriculum/*.json`, every item with its `source`.
 | What | Needed for | Where it would come from | Now |
 |---|---|---|---|
 | Units per bimester, 2027 | «Ahora · II bimestre» and «Lo que viene» per subject | Sílabos 2027 | `curriculum_units` is empty; the page says the unit arrives with the 2027 syllabus and shows the 2026 examples of that bimester |
-| The grading scale | Evidence values, bimester results, «La forma del año» | Reglamento Interno | Example scale (C, B, A, AD) in `src/lib/academics/scale.ts`, labelled «Escala de ejemplo, pendiente de confirmar con el Reglamento Interno» on every screen that shows it |
-| Bimester boundaries, 2027 | Which bimester a date belongs to | School calendar 2027 (Plan Anual de Trabajo) | Example weeks 1–10, 11–20, 21–30, 31–40 in `src/lib/academics/bimesters.ts`, labelled as examples |
+| The grading scale | Evidence values, bimester results, «La forma del año» | Reglamento Interno | Example scale (C, B, A, AD) in `src/lib/academics/scale.ts`, labelled «Escala de ejemplo, pendiente de confirmar con el colegio» on every family and student screen (owner's decision 4) and «…con el Reglamento Interno» on staff screens |
+| Bimester boundaries, 2027 | Which bimester a date belongs to | School calendar 2027 (Plan Anual de Trabajo) | Example weeks 1–10, 11–20, 21–30, 31–40 in `src/lib/academics/bimesters.ts`, labelled «Bimestres de ejemplo» (staff: «…pendientes del Plan Anual de Trabajo») |
 | Attendance rules | What counts as «tardanza» and «falta justificada», who records (tutor or first-hour teacher), by what time | Reglamento Interno | Any teacher of the section may record the day; no cut-off time; the four values only |
 | Early Years English hours | The «horas a la semana» line in Early Years | `english.json` has no figure for Early Years | Not shown |
 | Hours per week, other subjects | The «horas a la semana» line | Sílabos 2027 or the study plan | Not shown (only English is published) |

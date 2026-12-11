@@ -4,7 +4,8 @@
  *
  * The school's scale lives in its Reglamento Interno, which is not in this workspace yet
  * (docs/PENDING_SOURCES.md). Until it arrives the demo uses this example scale, and every
- * screen that shows it carries `GRADING_SCALE.label`. To adopt the real scale: add it here
+ * screen that shows it carries `GRADING_SCALE.label` (families and students) or `staffLabel`
+ * (staff, who may read the document's name). To adopt the real scale: add it here
  * with a new `id`, point `GRADING_SCALE` at it and set `confirmed: true`. Records keep the
  * scale id they were written with (learning_*.scale_id), so old values keep their meaning.
  *
@@ -24,8 +25,13 @@ export interface ScaleLevel {
 export interface GradingScale {
   /** Stored with every record. */
   id: string;
-  /** Shown wherever the scale shows. */
+  /**
+   * Shown wherever a family or a student sees the scale. Never names an internal document
+   * (owner's decision 4: «Escala de ejemplo, pendiente de confirmar con el colegio»).
+   */
   label: string;
+  /** The same, for staff screens, which may name the document it waits for. */
+  staffLabel: string;
   /** False until the school's own document confirms it. */
   confirmed: boolean;
   /** From the first step to the highest. */
@@ -35,7 +41,8 @@ export interface GradingScale {
 /** Example only: four levels described in words, lowest first. */
 export const EXAMPLE_SCALE: GradingScale = {
   id: "ejemplo-4-niveles",
-  label: "Escala de ejemplo, pendiente de confirmar con el Reglamento Interno",
+  label: "Escala de ejemplo, pendiente de confirmar con el colegio",
+  staffLabel: "Escala de ejemplo, pendiente de confirmar con el Reglamento Interno",
   confirmed: false,
   levels: [
     { value: "C", name: "En inicio", meaning: "Empieza a hacerlo con ayuda." },

@@ -1,0 +1,96 @@
+// The words families and students read, on every page they can reach (owner's decision 4).
+//
+// Signs in as a family with three children (Rosa Torres: Valentina, Mateo, Thiago) and as a
+// student (Mateo), and crawls every page reachable by links from their home pages, staying
+// inside their own areas. On each page the visible text (document.body.innerText: no URLs,
+// no attributes) must not contain the names of the school's internal documents: «Reglamento
+// Interno», «Plan Anual de Trabajo», «PEI» (staff screens may name them; families never).
+//
+// Run by `pnpm test:e2e` (tests/e2e/run.mjs). Fictional seed only.
+import { assert, BASE, chromium, finish, persona, PHONE, resetDemo, step } from "./lib.mjs";
+
+/** What no family or student page may say, each with why. */
+const FORBIDDEN = [
+  { re: /Reglamento\s+Interno/i, why: "internal document name (decision 4)" },
+  { re: /Plan\s+Anual\s+de\s+Trabajo/i, why: "internal document name (decision 4)" },
+  { re: /\bPEI\b/, why: "internal document name (decision 4)" },
+  { re: /Proyecto\s+Educativo\s+Institucional/i, why: "internal document name (decision 4)" },
+];
+
+/** Paths a crawl may follow for this area. Downloads and media are not pages. */
+const FAMILY = (p) =>
+  (p === "/" || /^\/(ventana|hilo|aprendizajes|ascend|calendario|cuenta)(\/|$)/.test(p)) &&
+  !/^\/cuenta\/datos/.test(p) &&
+  !/\/medio\//.test(p);
+const STUDENT = (p) => /^\/estudiante(\/|$)/.test(p);
+
+/**
+ * Visit `start` and every page linked from it, breadth first, within `allowed`, at most
+ * `max` pages; return [{ path, text }] with each page's visible text.
+ */
+async function crawl(page, starts, allowed, max = 60) {
+  const seen = new Set();
+  const queue = [...starts];
+  const pages = [];
+  while (queue.length && pages.length < max) {
+    const path = queue.shift();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const res = await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    if (!res || res.status() >= 400) continue;
+    const here = new URL(page.url());
+    if (!allowed(here.pathname)) continue;
+    pages.push({ path, text: await page.locator("body").innerText() });
+    const hrefs = await page
+      .locator("a[href]")
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    for (const href of hrefs) {
+      if (!href || href.startsWith("#") || /^(mailto|tel|whatsapp|sms):/.test(href)) continue;
+      const url = new URL(href, `${BASE}${path}`);
+      if (url.origin !== new URL(BASE).origin) continue;
+      const next = url.pathname + url.search;
+      if (allowed(url.pathname) && !seen.has(next)) queue.push(next);
+    }
+  }
+  return pages;
+}
+
+/** Every forbidden word on every page, as "path: word (why)". */
+function offences(pages, forbidden = FORBIDDEN) {
+  const found = [];
+  for (const { path, text } of pages) {
+    for (const { re, why } of forbidden) {
+      const m = re.exec(text);
+      if (m) found.push(`${path}: «${m[0]}» (${why})`);
+    }
+  }
+  return found;
+}
+
+const browser = await chromium.launch();
+await resetDemo(browser);
+
+await step("no family page names the school's internal documents", async () => {
+  const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
+  const pages = await crawl(page, ["/", "/calendario"], FAMILY);
+  assert.ok(pages.length >= 8, `crawled only ${pages.length} family pages`);
+  for (const kind of ["/hilo/", "/aprendizajes/", "/calendario", "/ventana/"])
+    assert.ok(
+      pages.some((p) => p.path.startsWith(kind)),
+      `the crawl reached no ${kind} page`,
+    );
+  assert.deepEqual(offences(pages), []);
+  await ctx.close();
+});
+
+await step("no student page names the school's internal documents", async () => {
+  const { ctx, page } = await persona(browser, "student:mateo", { viewport: PHONE });
+  const pages = await crawl(page, ["/estudiante"], STUDENT);
+  assert.ok(pages.length >= 4, `crawled only ${pages.length} student pages`);
+  assert.ok(pages.some((p) => p.path.startsWith("/estudiante/aprendizajes")));
+  assert.deepEqual(offences(pages), []);
+  await ctx.close();
+});
+
+await browser.close();
+finish();

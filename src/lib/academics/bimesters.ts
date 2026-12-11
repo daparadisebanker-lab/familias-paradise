@@ -10,7 +10,10 @@ export const BIMESTERS: readonly Bimester[] = [1, 2, 3, 4];
 
 export const BIMESTER_CALENDAR = {
   confirmed: false,
-  label: "Bimestres de ejemplo, pendientes del Plan Anual de Trabajo 2027",
+  /** For families and students: never the name of an internal document (owner's decision 4). */
+  label: "Bimestres de ejemplo",
+  /** For staff screens, which may name the document. */
+  staffLabel: "Bimestres de ejemplo, pendientes del Plan Anual de Trabajo",
   /** Inclusive school-week numbers of each bimester. */
   weeks: [
     [1, 10],

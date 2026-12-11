@@ -6,7 +6,7 @@ import { addDays } from "@/lib/format";
 import type { MediaStore } from "@/lib/ports/media";
 
 import { planAscend } from "./ascend";
-import { seedAcademics } from "./academics";
+import { ACADEMIC_SEED_CONTENT, seedAcademics } from "./academics";
 import { insertRows, withRows } from "./batch";
 import { at, sendAt, weekFriday, weekStart } from "./calendar";
 import {
@@ -117,6 +117,7 @@ export function seedFingerprint(): string {
     withdrawn: WITHDRAWN,
     submission: MATEO_SUBMISSION,
     ascend: planAscend(SECTIONS),
+    academics: ACADEMIC_SEED_CONTENT,
     plan: new Seeder({ query: refuse, one: refuse, maybeOne: refuse }).plan(),
   };
   return createHash("sha256").update(JSON.stringify(content)).digest("hex");
