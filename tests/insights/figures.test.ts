@@ -226,19 +226,22 @@ describe("loadFigures, under the person's own claims", () => {
     expect(f.sent.at(-1)).toBe(12);
     expect(f.sent).not.toContain(4); // the holiday
     expect(f.tela.map((r) => r.note)).toEqual([
-      "Early Years",
-      "Global Primary",
-      "Global Secondary",
+      ...Array<string>(3).fill("Early Years"),
+      ...Array<string>(3).fill("Global Primary"),
+      ...Array<string>(3).fill("Global Secondary"),
     ]);
-    // Week 12 matches the dashboard's own count (48 of 49).
+    // Week 12 matches the dashboard's own count (135 of 153).
     const w12 = f.tela.flatMap((r) => r.cells.filter((c) => c.week === 12));
-    expect(w12.reduce((a, c) => a + (c.kind === "share" ? c.n : 0), 0)).toBe(48);
-    expect(f.trend[0]!.values.find((v) => v.week === 12)?.n).toBe(48);
+    expect(w12.reduce((a, c) => a + (c.kind === "share" ? c.n : 0), 0)).toBe(135);
+    expect(f.trend[0]!.values.find((v) => v.week === 12)?.n).toBe(135);
   });
 
   it("a coordinator: only the stages assigned to them", async () => {
     const f = await loadFigures(db.actors.staff("rosa") as LeaderRef, now, 2027, href);
-    expect(f.tela.map((r) => r.note)).toEqual(["Global Primary", "Global Secondary"]);
+    expect(f.tela.map((r) => r.note)).toEqual([
+      ...Array<string>(3).fill("Global Primary"),
+      ...Array<string>(3).fill("Global Secondary"),
+    ]);
   });
 
   it("anyone else is refused by the database", async () => {

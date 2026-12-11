@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 
+import { SEED_VERSION } from "@/seed";
+
 import { DENIED, expectRefused, freshDb, SEED, type TestDb } from "../helpers/db";
 import { describeTable } from "../helpers/rls";
 
@@ -161,6 +163,25 @@ describeTable("media_objects", () => {
         tx.query(
           "insert into public.media_objects (key, content_type, bytes) values ('../etc', 'a/b', '\\x00'::bytea)",
         ),
+      ),
+      /check constraint/,
+    );
+  });
+});
+
+describeTable("demo_seed", () => {
+  it("nobody signed in reads or writes the seed version; the seed writes one row", async () => {
+    const row = await db.system((tx) =>
+      tx.one<{ version: string }>("select version from public.demo_seed"),
+    );
+    expect(row.version).toBe(SEED_VERSION);
+    for (const s of everyone()) {
+      await expectRefused(s.query("select version from public.demo_seed"), DENIED);
+      await expectRefused(s.query("update public.demo_seed set version = 'x'"), DENIED);
+    }
+    await expectRefused(
+      db.system((tx) =>
+        tx.query("insert into public.demo_seed (id, version) values (false, 'otra')"),
       ),
       /check constraint/,
     );

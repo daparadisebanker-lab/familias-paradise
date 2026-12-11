@@ -56,8 +56,17 @@ export function TopBar({
   home?: string;
   className?: string;
 }) {
+  // `cn` joins classes without merging them, so a caller's own horizontal padding (`px-0`
+  // inside a `Page`, which already has the margins) replaces the default instead of competing.
+  const ownPadding = /(?:^|\s)p[xlrse]?-/.test(className ?? "");
   return (
-    <header className={cn("flex h-[56px] items-center justify-between gap-4 px-6", className)}>
+    <header
+      className={cn(
+        "flex h-[56px] items-center justify-between gap-4",
+        !ownPadding && "px-6",
+        className,
+      )}
+    >
       {home ? (
         <Link
           href={home}

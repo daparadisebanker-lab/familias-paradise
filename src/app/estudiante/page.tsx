@@ -166,6 +166,7 @@ export default async function StudentHomePage({
         today={thread.today}
         href="/estudiante/ventanas"
         label="Ver mi hilo"
+        casa={false}
       />
     </Figure>
   );

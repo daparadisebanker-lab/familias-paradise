@@ -82,7 +82,19 @@ describeTable("windows", () => {
     const rows = await db.as
       .staff("mariela")
       .query<{ id: string }>("select id from public.windows");
-    expect(new Set(ids(rows))).toEqual(new Set([W("bruno", CURRENT_WEEK), W("valentina", 9)]));
+    // Exactly the windows a referral points at: Bruno's week in progress, Valentina's
+    // week 9 and the generated hard weeks (seed revision 2), every one a hard week.
+    const referred = await db.system((tx) =>
+      tx.query<{ id: string; stage_variant: string }>(
+        `select distinct w.id, w.stage_variant::text from public.psychology_referrals r
+           join public.windows w on w.id = r.window_id`,
+      ),
+    );
+    expect(new Set(ids(rows))).toEqual(new Set(ids(referred)));
+    expect(ids(rows)).toEqual(
+      expect.arrayContaining([W("bruno", CURRENT_WEEK), W("valentina", 9)]),
+    );
+    expect(referred.every((w) => w.stage_variant === "dificil")).toBe(true);
   });
   it("leadership and coordination read no window content directly", async () => {
     expect(await db.as.staff("teresa").query("select id from public.windows")).toEqual([]);

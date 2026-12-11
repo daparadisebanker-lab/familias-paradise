@@ -7,6 +7,8 @@
 import type { BehindKind, PdpQuestion, Stage } from "@/lib/domain/enums";
 import type { StaffRole } from "@/lib/db";
 
+import { MORE_SECTIONS, MORE_STAFF, MORE_SYLLABUS } from "./school";
+
 export const SCHOOL_YEAR = 2027;
 /** Monday of week 1. Week 12 ends Friday 21 May 2027 (V01). */
 export const YEAR_STARTS_ON = "2027-03-01";
@@ -49,6 +51,8 @@ export const STAFF: StaffSeed[] = [
     role: "tutor",
     email: "carla.valdivia@docentes.example.com",
   },
+  // Tutors of the other six sections (school.ts).
+  ...MORE_STAFF,
   {
     key: "andres",
     displayName: "Prof. Andrés T.",
@@ -96,7 +100,7 @@ export interface SectionSeed {
   /** Family-facing role line for the signature: "su tutora", "su maestra". */
   tutorRoleLine: string;
   teachers: { staff: string; area: string }[];
-  students: { key: string; first: string; last: string; born: string }[];
+  students: { key: string; first: string; last: string; born: string; pronoun?: "el" | "ella" }[];
 }
 
 export const SECTIONS: SectionSeed[] = [
@@ -182,6 +186,8 @@ export const SECTIONS: SectionSeed[] = [
       { key: "benjamin", first: "Benjamín", last: "Gálvez Paz", born: "2022-03-16" },
     ],
   },
+  // Three sections per stage: the other six (school.ts).
+  ...MORE_SECTIONS,
 ];
 
 /** Global Secondary students who sign in to write their own window (E9-01). */
@@ -399,6 +405,7 @@ export const SYLLABUS: Record<
       outcomes: ["Cuenta objetos hasta diez y compara cantidades."],
     },
   ],
+  ...MORE_SYLLABUS,
 };
 
 export interface GoalSeed {
@@ -557,6 +564,11 @@ export interface BehindSeed {
   kind: BehindKind;
   label: string;
   text: string;
+  /**
+   * For a `mapa` row whose label does not name the question («Su círculo · Tacna»): the
+   * question of the goal the text is about, or null when it is about no recorded goal.
+   */
+  goal?: PdpQuestion | null;
 }
 
 export interface WindowCopy {
@@ -817,6 +829,7 @@ export const MATEO: WindowCopy[] = [
         kind: "mapa",
         label: "Su círculo · Tacna",
         text: "Se propuso decidir su lugar de estudio. Esta semana lo hizo.",
+        goal: "caracter",
       },
     ],
     opened: true,
@@ -850,6 +863,7 @@ export const MATEO: WindowCopy[] = [
         kind: "mapa",
         label: "Su círculo · Tacna",
         text: "Decide su tiempo de estudio sin supervisión. Esta vez se le pasó y lo resolvió.",
+        goal: "caracter",
       },
     ],
     opened: true,
@@ -917,6 +931,7 @@ export const MATEO: WindowCopy[] = [
         kind: "mapa",
         label: "Su círculo · Tacna",
         text: "Quiere hablar en público sin leer. Esta semana lo hizo.",
+        goal: null,
       },
     ],
     opened: true,
@@ -933,6 +948,7 @@ export const MATEO: WindowCopy[] = [
         kind: "mapa",
         label: "Su círculo · Tacna",
         text: "Decide su tiempo de estudio sin supervisión. Va en desarrollo.",
+        goal: "caracter",
       },
     ],
     opened: true,
@@ -991,6 +1007,7 @@ export const MATEO: WindowCopy[] = [
         kind: "mapa",
         label: "Su círculo · Tacna",
         text: "Decide su tiempo de estudio sin supervisión. Esta semana lo cumplió.",
+        goal: "caracter",
       },
     ],
     opened: true,

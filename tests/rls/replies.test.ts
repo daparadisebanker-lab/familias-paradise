@@ -140,18 +140,27 @@ describeTable("replies", () => {
 
 describeTable("psychology_referrals", () => {
   it("psychology and coordination read referrals; the section tutor reads their own; nobody else does", async () => {
-    expect(
-      (await db.as.staff("mariela").query("select id from public.psychology_referrals")).length,
-    ).toBe(2);
-    expect(
-      (await db.as.staff("rosa").query("select id from public.psychology_referrals")).length,
-    ).toBe(2);
-    expect(
-      (await db.as.staff("lucia").query("select id from public.psychology_referrals")).length,
-    ).toBe(2);
-    expect(await db.as.staff("diego").query("select id from public.psychology_referrals")).toEqual(
-      [],
+    const all = await db.system((tx) =>
+      tx.query<{ id: string; section_id: string }>(
+        `select r.id, st.section_id from public.psychology_referrals r
+           join public.students st on st.id = r.student_id`,
+      ),
     );
+    const sorted = (rows: { id: string }[]) => rows.map((r) => r.id).sort();
+    const inSection = (key: string) =>
+      sorted(all.filter((r) => r.section_id === SEED.sections[key]));
+    // Bruno's week in progress and Valentina's week 9 are in 4.º B; the generated hard
+    // weeks (seed revision 2) are spread over the other sections.
+    expect(inSection("4b").length).toBeGreaterThanOrEqual(2);
+    expect(inSection("3a").length).toBeGreaterThan(0);
+    const read = async (who: string) =>
+      sorted(
+        await db.as.staff(who).query<{ id: string }>("select id from public.psychology_referrals"),
+      );
+    expect(await read("mariela")).toEqual(sorted(all));
+    expect(await read("rosa")).toEqual(sorted(all));
+    expect(await read("lucia")).toEqual(inSection("4b"));
+    expect(await read("diego")).toEqual(inSection("3a"));
     expect(await db.as.staff("teresa").query("select id from public.psychology_referrals")).toEqual(
       [],
     );

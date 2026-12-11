@@ -178,7 +178,7 @@ db.clock.set("2027-05-28T16:00:00-05:00");
 
 | Suite | What it guards |
 |---|---|
-| `tests/db` | migration runner (order, naming, PGlite only), seed (idempotent, fictional, covers every state the screens need) |
+| `tests/db` | migration runner (order, naming, PGlite only), seed (idempotent, fictional, covers every state the screens need, a full term within the content rules), reseed (seed version, both demo flags, what clearing may touch) |
 | `tests/rls` | one cross-boundary block per table and role; `meta.test.ts` (forced RLS, coverage, `search_path` on security definers); `anon.test.ts` (anon on every table and entry point, `identity_escape`) |
 | `tests/domain` | state machine against `app.window_transitions`, `LIMITS` against CHECK constraints, schemas |
 | `tests/auth` | codes (expiry, attempts, rate limits, unknown destinations), links, sessions, verification |
@@ -290,7 +290,18 @@ The build follows each recommendation until the school decides otherwise.
 
 A preview-only Vercel project (`familias-paradise`, this repository at its root) against a free Supabase project (`familias-paradise-demo`, sa-east-1) that only ever holds the fictional seed.
 
-- **Build command:** `pnpm db:hosted && pnpm build`. `scripts/db-hosted.ts` applies the migrations not yet recorded in `supabase_migrations.schema_migrations` (one transaction per file, recorded under its `NNNN` prefix) as `MIGRATION_DATABASE_URL`, then runs `pnpm db:seed` (idempotent) through `DATABASE_URL`. Without `MIGRATION_DATABASE_URL` it does nothing.
+- **Build command:** `pnpm db:hosted && pnpm build`. `scripts/db-hosted.ts` applies the migrations not yet recorded in `supabase_migrations.schema_migrations` (one transaction per file, recorded under its `NNNN` prefix) as `MIGRATION_DATABASE_URL`, then checks the seed version (below), then runs `pnpm db:seed` (idempotent) through `DATABASE_URL`. Without `MIGRATION_DATABASE_URL` it does nothing.
+- **Seed version and reseed.** The seed writes `SEED_VERSION` (`src/seed/version.ts`) into the one-row table `public.demo_seed` (0009; forced RLS, `service_role` only). `db:hosted` reads it as the migration role and decides with `reseedDecision` (`src/seed/reseed.ts`):
+  - no seed loaded → `db:seed` loads it;
+  - stored version equals the code's → nothing to do;
+  - stored version differs, or a seed without a version (revision 1) → **only when `FAMILIAS_DEMO=1` and `FAMILIAS_DEMO_ALLOW_REAL_DATABASE=1` are both set (exactly `1`)** it clears the demo data and `db:seed` loads the new seed; with either flag missing it logs that the versions differ and leaves the data alone.
+
+  Clearing is one transaction as the schema owner: `TRUNCATE … RESTART IDENTITY` of the explicit list `DEMO_TABLES`, every name qualified with `public.`, **no CASCADE** (a table outside the list that still pointed into it would make the statement fail, not be emptied); the `approvals_no_truncate` guard is disabled for that statement only and enabled again before commit; `retention_settings` gets its default row back. Nothing outside `public` is touched (`app`, `auth`, `storage`, `supabase_migrations`), and `public.audit_log` is kept. `clearDemoStatements` refuses to build the SQL without both flags, so no caller can clear by mistake. The clear and the seed are separate transactions: if the seed fails, the next build finds no seed and loads it. Every log line starts with `db:hosted:` and says which case ran.
+
+  `tests/db/reseed.test.ts` covers the decision, the refusal without flags, that `DEMO_TABLES` plus `audit_log` is exactly the set of tables in `public` (a new table needs a decision there), and a clear-and-reseed on PGlite that leaves another schema, `app.window_transitions` and the audit log as they were. It also compares `seedFingerprint()` (a hash of everything the seed writes) with `SEED_FINGERPRINT`: changing the seed without bumping `SEED_VERSION` fails CI. Bump the version only for a real content change; every bump empties the hosted demo of whatever people did in it.
+
+  Two cautions. Preview builds of different branches share the demo database: a build with an older `SEED_VERSION` reseeds back to its own content (the rule is "differs", not "newer"). And 0009 sits below 0100–0800 in name order: `db:hosted` applies it anyway (it applies every unrecorded file), but a `supabase db push` to an environment that already has 0800 needs `--include-all` (§4).
+- **Seed size.** Revision 2 has nine sections (three per stage), 153 students and a generated year (weeks 1–12) around the hand-written stories; rows are written with multi-row statements (`src/seed/batch.ts`, `jsonb_to_recordset`), so the seed is about 75 statements whatever the size (revision 1 sent one per row, some 3,800), which matters over one pooled connection: through a 30 ms round trip `db:hosted` went from about 115 s to about 11 s.
 - **Roles.** `familias_migrator` (login, BYPASSRLS, member of `authenticated` for the `auth` schema; `create` on the database, on `public` and on `supabase_migrations`) owns the schema, as 0001 requires; `postgres` is a member so the dashboard can manage it. `familias_app` (login, NOINHERIT, member of `anon`, `authenticated`, `service_role`) is the app's connection; `withActor` and `asSystem` switch to those roles per transaction. Supabase's own `postgres` password cannot be set from SQL, hence the separate owner.
 - **Connections** go through the Supabase pooler (IPv4): session mode (5432) for migrations, transaction mode (6543) for the app (`prepare: false`).
 - **Setting up a project:** run `supabase/local/hosted-roles.sql` once as `postgres` (it creates the two roles and their grants), then deploy.
@@ -298,4 +309,4 @@ A preview-only Vercel project (`familias-paradise`, this repository at its root)
 - **Region:** `vercel.json` runs the functions in `gru1` (São Paulo), next to the database.
 - **Media:** `MEDIA_STORE=database` keeps objects in `public.media_objects` (0008); Vercel functions keep no files.
 - **Environment (Preview only):** `MIGRATION_DATABASE_URL`, `DATABASE_URL`, `DATABASE_POOL_MAX=1`, `AUTH_SECRET`, `CRON_SECRET`, `FAMILIAS_DEMO=1`, `FAMILIAS_DEMO_ALLOW_REAL_DATABASE=1`, `MEDIA_STORE=database`. Nothing is set for Production: demo mode never runs there.
-- `/dev` reset is PGlite-only; to start the hosted demo over, drop and recreate the schema in Supabase and redeploy.
+- `/dev` reset is PGlite-only. To start the hosted demo over with the same seed, bump `SEED_VERSION` (and `SEED_FINGERPRINT`) and redeploy; for a clean schema, drop and recreate it in Supabase and redeploy.

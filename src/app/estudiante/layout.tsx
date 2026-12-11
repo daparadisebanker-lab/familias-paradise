@@ -16,7 +16,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
   return (
     <Page stage="global-secondary">
       <SkipLink />
-      <TopBar right="Estudiante" className="px-0!" />
+      <TopBar right="Estudiante" className="px-0" />
       <StudentNav mapaLabel="Mi Mapa" />
       <div id="contenido" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         {children}

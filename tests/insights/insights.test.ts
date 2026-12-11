@@ -56,8 +56,8 @@ describe("E12-02 · the dashboard", () => {
     const d = (await loadDashboard(leader("teresa"), now))!;
     expect(d.week.number).toBe(12);
     expect(d.stages.sort()).toEqual(["early_years", "global_primary", "global_secondary"]);
-    expect(d.coverage).toEqual({ n: 48, of: 49, pct: 98 });
-    expect(d.openedBeforeMonday.n).toBe(34);
+    expect(d.coverage).toEqual({ n: 135, of: 153, pct: 88 });
+    expect(d.openedBeforeMonday.n).toBe(88);
     expect(d.equityTotal).toBe(1);
     expect(d.equityNames).toBeNull();
     expect(d.notApprovedByFour).toEqual([]);
@@ -75,7 +75,14 @@ describe("E12-02 · the dashboard", () => {
   });
   it("a coordinator sees their stages and the names in them", async () => {
     const d = (await loadDashboard(leader("rosa"), now))!;
-    expect(d.rows.map((r) => r.section_name).sort()).toEqual(["3.º A", "4.º B"]);
+    expect(d.rows.map((r) => r.section_name).sort()).toEqual([
+      "1.º A",
+      "2.º A",
+      "3.º A",
+      "4.º B",
+      "5.º B",
+      "6.º A",
+    ]);
     expect(d.equityNames?.map((n) => n.display_name)).toEqual(["Samuel T."]);
   });
   it("the week in progress shows what is pending, never a judgement before 4:00 p. m.", async () => {
@@ -88,22 +95,41 @@ describe("E12-02 · the dashboard", () => {
       13,
     ))!;
     expect(after.notApprovedByFour.map((s) => s.section_name).sort()).toEqual([
+      "1.º A",
+      "2.º A",
       "3.º A",
       "4.º B",
+      "5.º B",
+      "6.º A",
+      "Sala de 3 años",
       "Sala de 4 años",
+      "Sala de 5 años",
     ]);
   });
   it("before 4:00 p. m. it shows each section's review, counts only, for the person's stages", async () => {
     const d = (await loadDashboard(leader("teresa"), now, 13))!;
     expect(d.reviewStatus.map((r) => r.section_name).sort()).toEqual([
+      "1.º A",
+      "2.º A",
       "3.º A",
       "4.º B",
+      "5.º B",
+      "6.º A",
+      "Sala de 3 años",
       "Sala de 4 años",
+      "Sala de 5 años",
     ]);
     const b = d.reviewStatus.find((r) => r.section_name === "4.º B")!;
     expect(b.pending).toBeGreaterThan(0);
     const coord = (await loadDashboard(leader("rosa"), now, 13))!;
-    expect(coord.reviewStatus.map((r) => r.section_name).sort()).toEqual(["3.º A", "4.º B"]);
+    expect(coord.reviewStatus.map((r) => r.section_name).sort()).toEqual([
+      "1.º A",
+      "2.º A",
+      "3.º A",
+      "4.º B",
+      "5.º B",
+      "6.º A",
+    ]);
     const after = (await loadDashboard(
       leader("teresa"),
       new Date("2027-05-28T16:30:00-05:00"),

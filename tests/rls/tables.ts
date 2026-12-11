@@ -37,6 +37,7 @@ export const RLS_TEST_FILES: Record<string, string> = {
   outbox: "tests/rls/ops.test.ts",
   job_runs: "tests/rls/ops.test.ts",
   media_objects: "tests/rls/ops.test.ts",
+  demo_seed: "tests/rls/ops.test.ts",
   audit_log: "tests/rls/ops.test.ts",
   delivery_messages: "tests/rls/delivery.test.ts",
   review_requests: "tests/rls/review.test.ts",

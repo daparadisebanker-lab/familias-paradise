@@ -30,7 +30,7 @@ export function Door({
 }) {
   return (
     <Page stage={stage}>
-      <TopBar left={left} right={right} className="px-0!" />
+      <TopBar left={left} right={right} className="px-0" />
       <main className="grid flex-1 grid-cols-1 content-start gap-8 pt-8 lg:grid-cols-2 lg:content-center lg:gap-16 lg:py-16">
         <div className={window === "always" ? "block" : "hidden tablet:block"}>
           <ClosedWindow />
