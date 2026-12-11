@@ -507,8 +507,13 @@
   .fp-thread[data-size="mini"] .fp-knot[data-variant="dificil"] {
     border-width: 1px;
   }
+  /* The whole mini strip is one link: at least 44 px tall (WCAG 2.5.8), the strip centred in
+     it, also when the Casa lane is left out. */
   .fp-th-link {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
     color: inherit;
     text-decoration: none;
     transition: background-color var(--t-state) var(--ease);
