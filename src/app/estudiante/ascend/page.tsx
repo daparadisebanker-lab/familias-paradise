@@ -2,10 +2,11 @@ import { notFound } from "next/navigation";
 
 import { AscendNext, AscendQuestions, AscendRoutes } from "@/components/ascend/AscendBlocks";
 import { AscendNoteForm } from "@/components/ascend/AscendNoteForm";
-import { AscendPhoto } from "@/components/ascend/AscendPhoto";
 import { Eyebrow, Record } from "@/components/ui";
+import { SchoolPhoto } from "@/components/ui/SchoolPhoto";
 import { Figure } from "@/components/viz";
 import { AscendLegend, AscendPath } from "@/components/viz/ascend/AscendPath";
+import { PHOTOS } from "@/content/photos";
 import { ascendCaption, stepOptions, routeOptions } from "@/lib/ascend/copy";
 import { ASCEND_KIND_LABEL, gradeWord } from "@/lib/ascend/model";
 import { loadAscend } from "@/lib/ascend/queries";
@@ -79,9 +80,8 @@ export default async function StudentAscendPage() {
           <AscendRoutes path={path} name={student.firstName} audience="estudiante" />
           <AscendQuestions path={path} audience="estudiante" />
         </div>
-        <AscendPhoto
-          id="F47"
-          caption="Tutoría en Global Secondary · Foto del colegio"
+        <SchoolPhoto
+          photo={PHOTOS["gs-huesos"]}
           sizes="(min-width: 1024px) 440px, 100vw"
           className="lg:self-start"
         />

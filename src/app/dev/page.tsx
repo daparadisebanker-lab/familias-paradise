@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { Button, Eyebrow, Page, Record } from "@/components/ui";
+import { SchoolPhoto } from "@/components/ui/SchoolPhoto";
+import { PHOTOS } from "@/content/photos";
 import { AUTH_ERROR_COPY, type AuthErrorCode } from "@/lib/auth/errors";
 import { asSystem } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
@@ -173,22 +175,31 @@ export default async function DevHome({
   return (
     <Page>
       <main className="flex flex-col gap-16 py-12 lg:gap-24 lg:py-16">
-        <header className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
-          <div className="flex flex-col gap-3">
-            <Eyebrow as="h1">Modo demo · datos ficticios</Eyebrow>
-            <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-76 lg:leading-[0.95] lg:tracking-[-0.03em]">
-              Herramientas de demostración.
-            </p>
+        <header className="grid grid-cols-1 gap-8 tablet:grid-cols-[minmax(0,1fr)_minmax(0,280px)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+          <div className="flex min-w-0 flex-col gap-8 tablet:justify-between">
+            <div className="flex flex-col gap-3">
+              <Eyebrow as="h1">Modo demo · datos ficticios</Eyebrow>
+              <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-76 lg:leading-[0.95] lg:tracking-[-0.03em]">
+                Herramientas de demostración.
+              </p>
+            </div>
+            <div className="flex max-w-[40rem] flex-col gap-2 border-t border-line pt-3">
+              <p className="m-0 text-muted">
+                Elija una persona y un lugar para entrar como ella. Todos los datos son ficticios.
+              </p>
+              <Record>
+                Ahora: {formatDateTime(now)} · {counts.windows} ventanas · {counts.outbox} mensajes
+                en la bandeja
+              </Record>
+            </div>
           </div>
-          <div className="flex flex-col gap-2 border-t border-line pt-3">
-            <p className="m-0 text-muted">
-              Elija una persona y un lugar para entrar como ella. Todos los datos son ficticios.
-            </p>
-            <Record>
-              Ahora: {formatDateTime(now)} · {counts.windows} ventanas · {counts.outbox} mensajes en
-              la bandeja
-            </Record>
-          </div>
+          {/* The school the demo is about: its photo is real; the demo's people are fictional. */}
+          <SchoolPhoto
+            photo={PHOTOS.F07}
+            ratio="3/2"
+            sizes="(min-width: 1440px) 460px, (min-width: 1024px) 38vw, (min-width: 600px) 280px, calc(100vw - 48px)"
+            eager
+          />
         </header>
 
         <div id="personas" className="flex flex-col gap-12 lg:gap-16">

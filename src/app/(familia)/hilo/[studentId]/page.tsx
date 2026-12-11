@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { BackArrow, Eyebrow, NightBlock, Page, Panes, Record, Stack } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
+import { SchoolPhoto } from "@/components/ui/SchoolPhoto";
 import {
   Figure,
   Legend,
@@ -13,6 +14,7 @@ import {
   type LegendItem,
 } from "@/components/viz";
 import { Conversation } from "@/components/viz/familia/Conversation";
+import { stagePhoto } from "@/content/photos";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { PDP_LABEL, PDP_QUESTIONS, STAGE_ATTR, type PdpQuestion } from "@/lib/domain/enums";
 import { tutorRoleLine } from "@/lib/family/addressing";
@@ -86,27 +88,34 @@ export default async function ThreadPage({
         </div>
       </header>
       <main className="flex flex-1 flex-col">
-        <div className="flex flex-col gap-3 pt-6 lg:pt-12">
-          <Eyebrow>
-            {total === 0
-              ? "Todavía ninguna"
-              : total === 1
-                ? "Un viernes"
-                : `${numberWord(total, true)} viernes`}
-          </Eyebrow>
-          <h1 className="m-0 font-voice text-60 leading-[0.95] font-semibold tracking-[-0.03em] break-words lg:text-76">
-            El hilo de {name}
-          </h1>
-          <p className="m-0 max-w-[48ch] text-muted lg:text-20 lg:leading-[1.4]">
-            Cada ventana es un punto. Juntas muestran en quién se está convirtiendo.
-          </p>
-        </div>
-
-        {total === 0 ? (
-          <EmptyYear name={name} thread={thread} year={year} axis={axis} now={now} />
-        ) : (
-          <>
-            <div className="flex flex-col gap-4 pt-8 lg:pt-12">
+        {/* From 600 px a school photo of the stage stands beside the title: context, a group
+            at school, captioned as the school's. Never a photo of this child. From 1024 px it
+            spans the title and the question filter, so the year figure does not move down. */}
+        <div className="grid grid-cols-1 tablet:grid-cols-[minmax(0,1fr)_minmax(0,280px)] tablet:gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,384px)] lg:gap-x-12">
+          <div className="flex min-w-0 flex-col gap-3 pt-6 lg:pt-12">
+            <Eyebrow>
+              {total === 0
+                ? "Todavía ninguna"
+                : total === 1
+                  ? "Un viernes"
+                  : `${numberWord(total, true)} viernes`}
+            </Eyebrow>
+            <h1 className="m-0 font-voice text-60 leading-[0.95] font-semibold tracking-[-0.03em] break-words lg:text-76">
+              El hilo de {name}
+            </h1>
+            <p className="m-0 max-w-[48ch] text-muted lg:text-20 lg:leading-[1.4]">
+              Cada ventana es un punto. Juntas muestran en quién se está convirtiendo.
+            </p>
+          </div>
+          <div className="hidden min-w-0 pt-6 tablet:block lg:row-span-2 lg:pt-12">
+            <SchoolPhoto
+              photo={stagePhoto(student.stage)}
+              ratio="3/2"
+              sizes="(min-width: 1024px) 384px, 280px"
+            />
+          </div>
+          {total > 0 ? (
+            <div className="flex min-w-0 flex-col gap-4 pt-8 tablet:col-span-2 lg:col-span-1 lg:pt-12">
               <nav aria-label="Filtrar por pregunta" className="flex flex-wrap gap-2">
                 <FilterChip href={base} selected={!filter}>
                   Todas
@@ -128,7 +137,13 @@ export default async function ThreadPage({
                 ) : null}
               </div>
             </div>
+          ) : null}
+        </div>
 
+        {total === 0 ? (
+          <EmptyYear name={name} thread={thread} year={year} axis={axis} now={now} />
+        ) : (
+          <>
             {/* From 600 px: the year across the page. On a phone the list below is the hilo.
                 Its knots are not links: each window is one link, in the list right below, so
                 the keyboard meets it once and the page's first window link is always visible. */}

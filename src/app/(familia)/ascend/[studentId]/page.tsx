@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { AscendNext, AscendQuestions, AscendRoutes } from "@/components/ascend/AscendBlocks";
-import { AscendPhoto } from "@/components/ascend/AscendPhoto";
 import { BackArrow, Eyebrow, Page, Record } from "@/components/ui";
+import { SchoolPhoto } from "@/components/ui/SchoolPhoto";
 import { Figure } from "@/components/viz";
 import { AscendLegend, AscendPath } from "@/components/viz/ascend/AscendPath";
 import { ascendCaption, ascendSummary } from "@/lib/ascend/copy";
 import { gradeWord } from "@/lib/ascend/model";
 import { loadAscend } from "@/lib/ascend/queries";
+import { PHOTOS } from "@/content/photos";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { STAGE_ATTR } from "@/lib/domain/enums";
 import { formatSection } from "@/lib/format";
@@ -99,9 +100,8 @@ export default async function FamilyAscendPage({
             <AscendQuestions path={path} audience="familia" />
           </div>
           <div className="flex min-w-0 flex-col gap-6">
-            <AscendPhoto
-              id="F27"
-              caption="Global Secondary en clase · Foto del colegio"
+            <SchoolPhoto
+              photo={PHOTOS.F27}
               sizes="(min-width: 1024px) 440px, 100vw"
             />
             <section className="flex flex-col gap-4 border-t border-line pt-3">

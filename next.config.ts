@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
   logging: { serverFunctions: false },
   // PGlite ships WASM and data files that must be loaded from node_modules at runtime.
   serverExternalPackages: ["@electric-sql/pglite", "postgres", "sharp"],
+  // Only the school's website photos (src/content/photos.ts) go through the image optimizer.
+  // The window's own photos are private, signed and served as they are (`unoptimized`).
+  images: { localPatterns: [{ pathname: "/photos/web/**", search: "" }] },
   async headers() {
     // The Content-Security-Policy (with a per-request nonce) is set in src/proxy.ts.
     return [
