@@ -70,7 +70,7 @@ export async function saveChildWordsAction(
     const copy = copyForError(error);
     if (copy) return { status: "error", error: copy };
     if (/^not_found/.test(error instanceof Error ? error.message : "")) {
-      return { status: "error", error: "No encontramos esa ventana en sus secciones." };
+      return { status: "error", error: "No encontramos ese Momento en sus secciones." };
     }
     log.error("child_words.save.failed", error);
     return { status: "error", error: GENERIC_ERROR };

@@ -13,15 +13,15 @@ export const CONSENT_LABEL: Record<ConsentKind, { title: string; what: string }>
   },
   imagen: {
     title: "Fotos",
-    what: "Fotos de su hijo o de su trabajo en su ventana. Sin esta autorización, no se toman.",
+    what: "Fotos de su hijo o de su trabajo en su Momento. Sin esta autorización, no se toman.",
   },
   voz: {
     title: "Voz",
-    what: "Grabaciones de la voz de su hijo en su ventana. Sin esta autorización, no se graban.",
+    what: "Grabaciones de la voz de su hijo en su Momento. Sin esta autorización, no se graban.",
   },
   whatsapp: {
     title: "Avisos por WhatsApp",
-    what: "Un mensaje con el enlace cuando llega una ventana. Sin esta autorización, le avisamos por correo.",
+    what: "Un mensaje con el enlace cuando llega un Momento. Sin esta autorización, le avisamos por correo.",
   },
 };
 

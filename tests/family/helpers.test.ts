@@ -46,8 +46,8 @@ describe("addressing: gendered words come from data, with neutral fallbacks", ()
     expect(whoCanSee(valentina, { studentSeesIt: false, hardWeek: true })).toMatch(/Psicología/);
   });
   it("pronouns", () => {
-    expect(writesThisWeek(mateo)).toBe("Esta semana la escribe él");
-    expect(writesThisWeek(unknown)).toBe("Esta semana la escribe Alex");
+    expect(writesThisWeek(mateo)).toBe("Esta semana lo escribe él");
+    expect(writesThisWeek(unknown)).toBe("Esta semana lo escribe Alex");
     expect(choseToShare(valentina, 9)).toBe("Valentina, 9 años · ella eligió compartirlo");
     expect(choseToShare(unknown, null)).toBe("Alex · eligió compartirlo");
   });

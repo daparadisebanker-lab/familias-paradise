@@ -93,7 +93,7 @@ export function WindowScreen({
     <PageFooter
       record={
         view.nextArrival
-          ? `La próxima ventana llega ${formatArrival(view.nextArrival, now)}`
+          ? `El próximo Momento llega ${formatArrival(view.nextArrival, now)}`
           : undefined
       }
       note={whoCanSee(a, { studentSeesIt: stage === "global_secondary", hardWeek: hard })}
@@ -103,14 +103,14 @@ export function WindowScreen({
   const strip =
     year && year.weeks.length > 0 ? (
       <section className="flex flex-col gap-4 px-6 pt-12 md:pt-8" data-print="hide">
-        <Eyebrow as="h2">Esta ventana en su año</Eyebrow>
+        <Eyebrow as="h2">Este Momento en su año</Eyebrow>
         <YearStrip
           weeks={weekAxis(year.weeks, year.today)}
           knots={yearKnots(year)}
           today={year.today}
           href={`/hilo/${view.student.id}`}
           label={`Ver el hilo de ${view.student.firstName}`}
-          mark={{ week: view.week.number, label: "Esta ventana" }}
+          mark={{ week: view.week.number, label: "Este Momento" }}
           caption={stripLine(view, year)}
           // The window opening is this page's one animation: the strip is simply drawn.
           animate={false}
@@ -126,7 +126,7 @@ export function WindowScreen({
   const threadLink = (variant: "primary" | "text") => (
     <ButtonLink href={`/hilo/${view.student.id}`} variant={variant} prefetch={false}>
       {view.yearCount > 1
-        ? `Ver las ${view.yearCount} ventanas de este año`
+        ? `Ver los ${view.yearCount} Momentos de este año`
         : `Ver el hilo de ${view.student.firstName}`}
     </ButtonLink>
   );
@@ -258,7 +258,7 @@ export function WindowScreen({
           <>
             <header className="flex flex-col gap-4 bg-stage px-6 pt-12 pb-8 text-night md:mx-6">
               <Eyebrow tone="inherit">
-                {studentWrote ? writesThisWeek(a) : "Ventana de la semana"}
+                {studentWrote ? writesThisWeek(a) : "Momento de la semana"}
               </Eyebrow>
               {/* The stage field is the stage mark here: the tag carries no square of its own. */}
               <div className="flex flex-col gap-3">
@@ -437,12 +437,12 @@ export function WindowScreen({
   );
 }
 
-/** «Sem 12 de 40 · su ventana número 11 de este año», under the strip. */
+/** «Sem 12 de 40 · su Momento 11 de este año», under the strip. */
 function stripLine(view: WindowView, year: FamilyYear) {
   const last = year.weeks.at(-1)?.number ?? view.week.number;
   const n = year.windows.findIndex((w) => w.id === view.id) + 1;
   const which =
-    n === 1 ? "su primera ventana del año" : n > 1 ? `su ventana ${n} de este año` : null;
+    n === 1 ? "su primer Momento del año" : n > 1 ? `su Momento ${n} de este año` : null;
   return [`Sem\u00a0${view.week.number} de ${last}`, which].filter(Boolean).join(" · ");
 }
 

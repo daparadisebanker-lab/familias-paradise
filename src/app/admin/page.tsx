@@ -41,7 +41,7 @@ export default async function AdminHome() {
       href: "/admin/envios",
       n: issues.length,
       what: ["envío con problemas", "envíos con problemas"],
-      help: "Una ventana aprobada no llegó a un apoderado: falta un dato, una autorización o falló el envío.",
+      help: "Un Momento aprobado no llegó a un apoderado: falta un dato, una autorización o falló el envío.",
     },
     {
       href: "/admin/solicitudes",
@@ -70,7 +70,7 @@ export default async function AdminHome() {
     <AdminPage
       eyebrow="Pendientes"
       title="Lo que espera a la oficina."
-      lead="La oficina gestiona la nómina, los vínculos y las autorizaciones. No lee las ventanas ni las respuestas de las familias."
+      lead="La oficina gestiona la nómina, los vínculos y las autorizaciones. No lee los Momentos ni las respuestas de las familias."
     >
       <section aria-label="Pendientes" className="flex flex-col">
         {items.map((i) => (

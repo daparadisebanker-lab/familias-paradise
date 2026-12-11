@@ -32,7 +32,7 @@ export default async function LinksPage({ searchParams }: { searchParams: Search
     <AdminPage
       eyebrow="Vínculos"
       title="Vínculos por verificar."
-      lead="Compare con el expediente de matrícula antes de verificar. Al verificar, el apoderado ve las ventanas entregadas de ese estudiante. Si no corresponde, retírelo con un motivo."
+      lead="Compare con el expediente de matrícula antes de verificar. Al verificar, el apoderado ve los Momentos entregados de ese estudiante. Si no corresponde, retírelo con un motivo."
     >
       <Flash ok={one(params.ok)} error={one(params.error)} />
       <section aria-label="Vínculos pendientes" className="flex flex-col">

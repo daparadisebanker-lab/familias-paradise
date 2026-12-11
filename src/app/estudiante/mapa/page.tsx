@@ -93,7 +93,7 @@ export default async function MapaPage() {
         <Figure
           eyebrow="Mi Mapa"
           headingLevel={2}
-          caption={`Cada meta es un camino por las semanas del año. Cada marca es una semana en que una ventana suya habló de esa meta. No mide su avance. ${countNoun(shared, "meta compartida", "metas compartidas")} con su familia.`}
+          caption={`Cada meta es un camino por las semanas del año. Cada marca es una semana en que un Momento suyo habló de esa meta. No mide su avance. ${countNoun(shared, "meta compartida", "metas compartidas")} con su familia.`}
         >
           <div className="flex flex-col gap-8">
             <GoalLegend today={thread.today !== null} holiday={holiday} />
@@ -121,8 +121,8 @@ export default async function MapaPage() {
                   />
                   <p className="sr-only">
                     {marks.length === 0
-                      ? "Ninguna ventana habló todavía de esta meta."
-                      : `${countNoun(marks.length, "ventana habló", "ventanas hablaron")} de esta meta.`}
+                      ? "Ningún Momento habló todavía de esta meta."
+                      : `${countNoun(marks.length, "Momento habló", "Momentos hablaron")} de esta meta.`}
                   </p>
                   <GoalWeeks
                     marks={marks}

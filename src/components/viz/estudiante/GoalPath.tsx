@@ -118,9 +118,9 @@ export function GoalWeeks({
   goalLabel: string;
 }) {
   if (marks.length === 0)
-    return <p className="m-0 text-14 text-muted">Ninguna ventana habló todavía de esta meta.</p>;
+    return <p className="m-0 text-14 text-muted">Ningún Momento habló todavía de esta meta.</p>;
   return (
-    <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={`Ventanas de ${goalLabel}`}>
+    <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={`Momentos de ${goalLabel}`}>
       {marks.map((m) => (
         <li key={m.week}>
           <Link
@@ -153,7 +153,7 @@ export function GoalLegend({ today, holiday }: { today: boolean; holiday: boolea
         <span className="flex w-6 justify-center">
           <Knot />
         </span>
-        Una ventana habló de la meta
+        Un Momento habló de la meta
       </li>
       <li className={item}>
         {line()}

@@ -163,7 +163,7 @@ function Lead({ d }: { d: Dashboard }) {
   const sentOn = formatLongDate(d.week.send_at);
   const after = `Se cuentan después del envío del ${sentOn}.`;
   const leadLabel = delivered
-    ? "Estudiantes que recibieron su ventana"
+    ? "Estudiantes que recibieron su Momento"
     : "Estudiantes con un momento registrado";
   const n = delivered ? d.coverage.n : t.with_moment;
   return (
@@ -186,46 +186,46 @@ function Lead({ d }: { d: Dashboard }) {
         <UnitMarks n={n} of={t.enrolled} size={8} className="max-w-[400px] pt-1" />
         <p className="m-0 text-16 leading-[1.45]">
           {delivered
-            ? `estudiantes recibieron su ventana el ${sentOn}. Un cuadro por estudiante.`
+            ? `estudiantes recibieron su Momento el ${sentOn}. Un cuadro por estudiante.`
             : `estudiantes tienen un momento registrado hasta ahora. Un cuadro por estudiante.`}
         </p>
       </div>
       <div className="flex flex-col self-end">
         <LeadMeasure
-          measure="Ventanas abiertas antes del lunes"
+          measure="Momentos abiertos antes del lunes"
           n={d.openedBeforeMonday.n}
           of={d.openedBeforeMonday.of}
           scale={t.enrolled}
           words={
             delivered
-              ? `ventanas entregadas que la familia abrió antes del ${mondayAfter(d.week)}.`
-              : "Ventanas abiertas antes del lunes"
+              ? `Momentos entregados que la familia abrió antes del ${mondayAfter(d.week)}.`
+              : "Momentos abiertos antes del lunes"
           }
           pending={delivered ? undefined : after}
         />
         <LeadMeasure
-          measure="Ventanas con respuesta de la familia"
+          measure="Momentos con respuesta de la familia"
           n={d.replied.n}
           of={d.replied.of}
           scale={t.enrolled}
           words={
             delivered
-              ? "ventanas entregadas con respuesta de la familia, contadas hasta hoy."
-              : "Ventanas con respuesta de la familia"
+              ? "Momentos entregados con respuesta de la familia, contados hasta hoy."
+              : "Momentos con respuesta de la familia"
           }
           pending={delivered ? undefined : after}
         />
         <LeadMeasure
-          measure="Estudiantes con dos semanas o más sin ventana"
+          measure="Estudiantes con dos semanas o más sin Momento"
           n={d.equityTotal}
           of={t.enrolled}
           scale={t.enrolled}
-          words={`estudiantes llevan dos semanas seguidas o más sin ventana, hasta la semana ${d.week.number}.`}
+          words={`estudiantes llevan dos semanas seguidas o más sin Momento, hasta la semana ${d.week.number}.`}
         />
       </div>
       <Record className="tablet:col-span-2 lg:col-span-1">
         {delivered
-          ? `Fuente: ventanas entregadas el ${formatDateTime(d.week.send_at)} Las respuestas se cuentan, nunca se leen aquí.`
+          ? `Fuente: Momentos entregados el ${formatDateTime(d.week.send_at)} Las respuestas se cuentan, nunca se leen aquí.`
           : `Se entregan el ${formatDateTime(d.week.send_at)} Hasta entonces solo se cuentan los momentos registrados.`}
       </Record>
     </section>
@@ -239,20 +239,20 @@ function Tela({ f }: { f: DireccionFigures }) {
       (l.mark !== "hoy" || f.today !== null),
   ).map((l) =>
     l.mark === "share"
-      ? { ...l, label: "Se llena con los estudiantes que recibieron su ventana" }
+      ? { ...l, label: "Se llena con los estudiantes que recibieron su Momento" }
       : l.mark === "share-empty"
-        ? { ...l, label: "Ningún estudiante recibió su ventana" }
+        ? { ...l, label: "Ningún estudiante recibió su Momento" }
         : l,
   );
   return (
     <Figure
       eyebrow="La tela"
       headingLevel={2}
-      caption="Cada cuadro es una sección en una semana. Se llena con los estudiantes que recibieron su ventana, de los que tiene la sección (columna «Est.»). Cada cuadro dice sus dos números al pasar el cursor y abre esa semana."
+      caption="Cada cuadro es una sección en una semana. Se llena con los estudiantes que recibieron su Momento, de los que tiene la sección (columna «Est.»). Cada cuadro dice sus dos números al pasar el cursor y abre esa semana."
       legend={legend}
       source={
         f.sent.length > 0
-          ? `Fuente: ventanas entregadas cada viernes · ${formatWeekRun(f.sent)}${f.anyNoClasses ? " · Cuadro punteado: sin clases" : ""}`
+          ? `Fuente: Momentos entregados cada viernes · ${formatWeekRun(f.sent)}${f.anyNoClasses ? " · Cuadro punteado: sin clases" : ""}`
           : undefined
       }
     >
@@ -263,7 +263,7 @@ function Tela({ f }: { f: DireccionFigures }) {
           rows={f.tela}
           rowHeader="Sección"
           aside={TELA_ASIDE}
-          caption="Estudiantes de cada sección que recibieron su ventana, semana por semana, de los estudiantes de la sección. Cada cuadro abre esa semana."
+          caption="Estudiantes de cada sección que recibieron su Momento, semana por semana, de los estudiantes de la sección. Cada cuadro abre esa semana."
           className={cn(
             // Room for «Global Secondary» under the section's name, in the record type.
             "[--viz-row-head:calc(var(--s-96)+var(--s-64))] print:overflow-visible",
@@ -296,7 +296,7 @@ function columns(delivered: boolean) {
   return [
     {
       key: "ventana",
-      title: delivered ? "Recibieron su ventana" : "Tienen un momento",
+      title: delivered ? "Recibieron su Momento" : "Tienen un momento",
       whole: "de los estudiantes",
       n: (c: WeekCounts) => (delivered ? c.delivered : c.with_moment),
       of: (c: WeekCounts) => c.enrolled,
@@ -305,8 +305,8 @@ function columns(delivered: boolean) {
     },
     {
       key: "abiertas",
-      title: "Abiertas antes del lunes",
-      whole: "de las entregadas",
+      title: "Abiertos antes del lunes",
+      whole: "de los entregados",
       n: (c: WeekCounts) => c.opened_before_monday,
       of: (c: WeekCounts) => (delivered ? c.delivered : 0),
       tone: "count" as const,
@@ -315,7 +315,7 @@ function columns(delivered: boolean) {
     {
       key: "respuesta",
       title: "Con respuesta",
-      whole: "de las entregadas, hasta hoy",
+      whole: "de los entregados, hasta hoy",
       n: (c: WeekCounts) => c.replied,
       of: (c: WeekCounts) => (delivered ? c.delivered : 0),
       tone: "count" as const,
@@ -323,7 +323,7 @@ function columns(delivered: boolean) {
     },
     {
       key: "equidad",
-      title: "Dos semanas o más sin ventana",
+      title: "Dos semanas o más sin Momento",
       whole: "de los estudiantes",
       n: (c: WeekCounts) => c.equity,
       of: (c: WeekCounts) => c.enrolled,
@@ -555,9 +555,9 @@ function TrendList({ d }: { d: Dashboard }) {
 /** A past week's four counts, each with its whole: [what, n, out of]. */
 function trendCounts(t: Dashboard["trend"][number]): Array<[string, number, number]> {
   return [
-    ["Recibieron su ventana, de los estudiantes", t.delivered, t.enrolled],
-    ["Abiertas antes del lunes, de las entregadas", t.opened_before_monday, t.delivered],
-    ["Con respuesta, de las entregadas", t.replied, t.delivered],
+    ["Recibieron su Momento, de los estudiantes", t.delivered, t.enrolled],
+    ["Abiertos antes del lunes, de los entregados", t.opened_before_monday, t.delivered],
+    ["Con respuesta, de los entregados", t.replied, t.delivered],
     [
       "Pasan los controles al primer borrador, de los borradores automáticos",
       t.first_pass,
@@ -569,9 +569,9 @@ function trendCounts(t: Dashboard["trend"][number]): Array<[string, number, numb
 function TrendTable({ d }: { d: Dashboard }) {
   const now = d.trend.filter((t) => new Date(t.send_at) <= new Date(d.week.send_at));
   const heads: Array<[string, string]> = [
-    ["Recibieron su ventana", "de los estudiantes"],
-    ["Abiertas antes del lunes", "de las entregadas"],
-    ["Con respuesta", "de las entregadas, hasta hoy"],
+    ["Recibieron su Momento", "de los estudiantes"],
+    ["Abiertos antes del lunes", "de los entregados"],
+    ["Con respuesta", "de los entregados, hasta hoy"],
     ["Pasan los controles al primer borrador", "de los borradores automáticos"],
   ];
   return (
@@ -656,10 +656,10 @@ function Equity({ d }: { d: Dashboard }) {
   return (
     <Section eyebrow="Equidad" id="equidad">
       <p className="m-0 max-w-[60ch] text-14 text-muted">
-        Estudiantes sin ventana entregada dos semanas o más seguidas, por sección. Las semanas de
+        Estudiantes sin Momento entregado dos semanas o más seguidas, por sección. Las semanas de
         ausencia y sin clases no cuentan. No es una calificación de nadie.
       </p>
-      <EquityMarks sections={sections} label="Estudiantes con dos semanas o más sin ventana" />
+      <EquityMarks sections={sections} label="Estudiantes con dos semanas o más sin Momento" />
       <EquityLegend />
       {d.equityNames ? (
         d.equityNames.length > 0 ? (
@@ -668,19 +668,19 @@ function Equity({ d }: { d: Dashboard }) {
             <EquityNames names={d.equityNames} />
           </div>
         ) : (
-          <p className="m-0">Ningún estudiante de sus etapas lleva dos semanas sin ventana.</p>
+          <p className="m-0">Ningún estudiante de sus etapas lleva dos semanas sin Momento.</p>
         )
       ) : (
         <p className="m-0 max-w-[60ch]">
           {d.equityTotal === 0
-            ? "Ningún estudiante lleva dos semanas o más sin ventana."
-            : `${d.equityTotal} ${d.equityTotal === 1 ? "estudiante lleva" : "estudiantes llevan"} dos semanas o más sin ventana. `}
+            ? "Ningún estudiante lleva dos semanas o más sin Momento."
+            : `${d.equityTotal} ${d.equityTotal === 1 ? "estudiante lleva" : "estudiantes llevan"} dos semanas o más sin Momento. `}
           {d.equityTotal > 0
             ? "Los nombres los ve la coordinación de cada etapa, que acuerda con el tutor el siguiente paso."
             : null}
         </p>
       )}
-      <Record>Fuente: ventanas entregadas hasta la {formatWeekLabel(d.week)}</Record>
+      <Record>Fuente: Momentos entregados hasta la {formatWeekLabel(d.week)}</Record>
     </Section>
   );
 }
@@ -721,7 +721,7 @@ export default async function Page({
   const attention = [
     ...d.notApprovedByFour.map(
       (s) =>
-        `${formatSection(s.section_name)}: ${s.pending} ${s.pending === 1 ? "ventana quedó" : "ventanas quedaron"} sin aprobar a las 4:00 p. m.`,
+        `${formatSection(s.section_name)}: ${s.pending} ${s.pending === 1 ? "Momento quedó" : "Momentos quedaron"} sin aprobar a las 4:00 p. m.`,
     ),
     // app.delivery_issue_counts: the same definition as the tutor panel and the office.
     ...d.deliveryIssues.map(
@@ -751,7 +751,7 @@ export default async function Page({
             </p>
             <p className="m-0 max-w-[60ch] text-muted">
               {stagesLabel(d.stages)}. Solo números enteros: cada cifra dice qué cuenta y de
-              cuántos, sin porcentajes. Aquí no se lee ninguna ventana ni ninguna respuesta de las
+              cuántos, sin porcentajes. Aquí no se lee ningún Momento ni ninguna respuesta de las
               familias.
             </p>
           </div>
@@ -796,7 +796,7 @@ export default async function Page({
       {d.reviewStatus.length > 0 ? (
         <Section eyebrow="Revisión de esta semana" id="revision">
           <p className="m-0 text-muted">
-            Ventanas por aprobar antes del envío de las {formatTime(d.week.send_at)}. Cuando el
+            Momentos por aprobar antes del envío de las {formatTime(d.week.send_at)}. Cuando el
             tutor no está, la coordinación aprueba por delegación.
           </p>
           <div className="flex flex-col">
@@ -815,7 +815,7 @@ export default async function Page({
                 <span className="font-medium [font-variant-numeric:tabular-nums] tablet:text-right">
                   {r.pending === 0
                     ? "Todo aprobado"
-                    : `${r.approved} de ${r.approved + r.pending} aprobadas · faltan ${r.pending}`}
+                    : `${r.approved} de ${r.approved + r.pending} aprobados · faltan ${r.pending}`}
                 </span>
               </div>
             ))}
@@ -826,7 +826,7 @@ export default async function Page({
       <Figure
         eyebrow="El recorrido de la semana"
         headingLevel={2}
-        caption={`${formatWeekLabel(d.week)}. Cuántas ventanas llegaron a cada paso, del momento registrado a la respuesta de la familia, y de cuántas. Todas las barras usan la misma escala: los ${d.totals.enrolled} estudiantes.${d.stages.includes("global_secondary") ? " En Global Secondary cada estudiante escribe su ventana: esas no pasan por el borrador automático." : ""}`}
+        caption={`${formatWeekLabel(d.week)}. Cuántos Momentos llegaron a cada paso, del momento registrado a la respuesta de la familia, y de cuántas. Todas las barras usan la misma escala: los ${d.totals.enrolled} estudiantes.${d.stages.includes("global_secondary") ? " En Global Secondary cada estudiante escribe su Momento: esos no pasan por el borrador automático." : ""}`}
         source={
           delivered
             ? `Fuente: momentos, borradores y aprobaciones de la semana; entregas del ${formatDateTime(d.week.send_at)}; aperturas y respuestas contadas, nunca leídas`
@@ -836,7 +836,7 @@ export default async function Page({
         <Steps
           steps={weekSteps(d.totals, delivered, d.week.send_at)}
           of={d.totals.enrolled}
-          unit={{ one: "ventana", other: "ventanas" }}
+          unit={{ one: "Momento", other: "Momentos" }}
           label={`El recorrido de la semana ${d.week.number}`}
         />
       </Figure>
@@ -846,7 +846,7 @@ export default async function Page({
           <Figure
             eyebrow="Tendencia"
             headingLevel={2}
-            caption="Semana a semana desde el inicio del año. La barra oscura es lo contado; la columna clara, de cuántos: los estudiantes, o las ventanas entregadas. Al lado, los dos números de la semana mostrada. Sin metas."
+            caption="Semana a semana desde el inicio del año. La barra oscura es lo contado; la columna clara, de cuántos: los estudiantes, o los Momentos entregados. Al lado, los dos números de la semana mostrada. Sin metas."
             source={
               f.sent.length > 0
                 ? `Fuente: entregas, aperturas y respuestas · ${formatWeekRun(f.sent)}`
@@ -863,7 +863,7 @@ export default async function Page({
                 today={f.today}
                 series={f.trend}
                 current={trendCurrent}
-                label="Por semana: estudiantes que recibieron su ventana, de los estudiantes; ventanas abiertas antes del lunes y con respuesta, de las entregadas"
+                label="Por semana: estudiantes que recibieron su Momento, de los estudiantes; Momentos abiertos antes del lunes y con respuesta, de los entregados"
               />
             ) : (
               <p className="m-0 border-t border-line py-4 text-muted">
@@ -873,7 +873,7 @@ export default async function Page({
           </Figure>
           <p className="m-0 max-w-[60ch] text-14 text-muted">
             {d.targetsPending
-              ? `Aún no hay ${WEEKS_BEFORE_TARGETS} semanas de datos. Las metas se fijan después de las primeras cuatro semanas con ventanas entregadas.`
+              ? `Aún no hay ${WEEKS_BEFORE_TARGETS} semanas de datos. Las metas se fijan después de las primeras cuatro semanas con Momentos entregados.`
               : "Las metas se acuerdan con la dirección a partir de estas semanas. Este tablero no las fija."}
           </p>
         </section>
@@ -900,7 +900,7 @@ export default async function Page({
               value={
                 d.firstPass.of > 0 ? `${d.firstPass.n} de ${d.firstPass.of}` : "Sin borradores"
               }
-              source="Fuente: primer borrador automático de cada ventana, antes de cualquier edición"
+              source="Fuente: primer borrador automático de cada Momento, antes de cualquier edición"
             />
             <MeasureRow
               label="Segundos de grabación por momento (mediana por sección)"
@@ -932,7 +932,7 @@ export default async function Page({
             <MeasureRow
               label="Borradores automáticos registrados"
               value={`${d.cost.runs}`}
-              source={`Fuente: ${d.cost.windows} ${d.cost.windows === 1 ? "ventana" : "ventanas"} con borrador este mes`}
+              source={`Fuente: ${d.cost.windows} ${d.cost.windows === 1 ? "Momento" : "Momentos"} con borrador este mes`}
             />
             <MeasureRow
               label="Costo registrado de esos borradores"

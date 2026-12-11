@@ -360,10 +360,10 @@ export function renderExportText(data: DataExport): string {
         `También tienen acceso en su hogar: ${k.householdWithAccess.map((h) => `${h.name} (${h.relationship})`).join(", ")}`,
       );
     for (const goal of k.sharedGoals) line(`Meta compartida (${goal.question}): ${goal.text}`);
-    line(`Ventanas entregadas: ${k.windows.length}`);
+    line(`Momentos entregados: ${k.windows.length}`);
     for (const w of k.windows) {
       line();
-      line(`  Semana ${w.week} · entregada ${when(w.deliveredAt)}`);
+      line(`  Semana ${w.week} · entregado ${when(w.deliveredAt)}`);
       if (w.moment) line(`  El momento: ${w.moment}`);
       if (w.contextLine) line(`  ${w.contextLine}`);
       if (w.childWords) line(`  En sus palabras: «${w.childWords}»`);

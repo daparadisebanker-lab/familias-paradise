@@ -106,7 +106,7 @@ export function ChildWordsCapture({
         </div>
       ) : null}
       <p className="m-0 text-14 text-muted">
-        Si la ventana ya estaba aprobada, este cambio la devuelve a revisión.
+        Si el Momento ya estaba aprobado, este cambio lo devuelve a revisión.
       </p>
       <Button type="submit" variant="secondary" disabled={pending || over} className="self-start">
         {pending ? "Guardando…" : "Guardar sus palabras"}

@@ -55,7 +55,7 @@ export default async function Gallery() {
       <header className="mx-auto flex w-full max-w-[880px] flex-col gap-2 px-6">
         <Eyebrow as="h1">Galería · datos ficticios</Eyebrow>
         <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em]">
-          Tres voces, una ventana.
+          Tres voces, un Momento.
         </p>
         <TextLink
           href="/dev/galeria/ventana"
@@ -111,7 +111,7 @@ export default async function Gallery() {
         <Specimen title="Botones">
           <Button>Responder con mi voz</Button>
           <Button variant="secondary">Ver el hilo del año</Button>
-          <Button variant="text">Ver las 11 ventanas de este año</Button>
+          <Button variant="text">Ver los 11 Momentos de este año</Button>
         </Specimen>
 
         <Specimen title="Chips">

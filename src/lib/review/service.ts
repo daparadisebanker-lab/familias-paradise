@@ -365,7 +365,7 @@ export async function approveOne(
 }
 
 /**
- * "Aprobar las N que pasan": approves, in one transaction, exactly the windows the tutor
+ * "Aprobar los N que pasan": approves, in one transaction, exactly the windows the tutor
  * saw (id + content hash) that still pass. A flagged window in the request is skipped,
  * never approved: the server decides, not the button.
  */

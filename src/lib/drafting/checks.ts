@@ -394,7 +394,7 @@ export function checkForbidden(fields: TextFields, source: string): CheckFlag | 
   if (RELIGION.test(f)) {
     return flag(
       "hecho_concreto",
-      "Menciona religión: una ventana no la incluye.",
+      "Menciona religión: un Momento no la incluye.",
       "Quite esa parte y deje solo lo que hizo.",
     );
   }
@@ -475,7 +475,7 @@ export function runWindowChecks(i: WindowChecksInput): CheckFlag[] {
         ? "El texto incluye instrucciones para el sistema."
         : "La grabación incluía instrucciones para el sistema; se ignoraron.",
       suggestion: studentWritten
-        ? "Converse con el estudiante: la ventana cuenta solo lo que pasó en clase."
+        ? "Converse con el estudiante: el Momento cuenta solo lo que pasó en clase."
         : "Revise que el texto diga solo lo que pasó en clase.",
       source: "rule",
     });

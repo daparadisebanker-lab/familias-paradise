@@ -244,7 +244,7 @@ export function weekState(current: TelarCurrent): { state: TelarState; words: st
     case "borrador":
       return { state: "borrador", words: "Borrador en preparación" };
     case "dificil":
-      return { state: "capturado", words: "Semana difícil: la escribe usted" };
+      return { state: "capturado", words: "Semana difícil: lo escribe usted" };
     case "marcado":
       return { state: "por_revisar", words: "Por revisar: tiene una observación" };
     case "listo":
@@ -252,12 +252,12 @@ export function weekState(current: TelarCurrent): { state: TelarState; words: st
         ? { state: "por_revisar", words: "Por revisar: tiene una observación" }
         : { state: "borrador", words: "Borrador listo para aprobar" };
     case "fallido":
-      return { state: "aprobado", words: "Aprobada · el envío no llegó" };
+      return { state: "aprobado", words: "Aprobado · el envío no llegó" };
     case "aprobado":
     case "programado":
-      return { state: "aprobado", words: "Aprobada" };
+      return { state: "aprobado", words: "Aprobado" };
     default:
-      return { state: "aprobado", words: "Entregada" };
+      return { state: "aprobado", words: "Entregado" };
   }
 }
 
@@ -432,9 +432,9 @@ export function reviewProgress(
     },
     {
       key: "aprobadas",
-      label: "Aprobadas",
+      label: "Aprobados",
       n: count((r) => APPROVED.has(r.state)),
-      note: hard > 0 ? `${hard} la escribe usted` : undefined,
+      note: hard > 0 ? `${hard} ${hard === 1 ? "lo" : "los"} escribe usted` : undefined,
     },
   ];
 }
@@ -688,6 +688,6 @@ export function authorSteps(
     },
     { key: "escribio", label: "Escribieron", n: rows.filter((r) => r.wrote).length },
     { key: "enviado", label: "Enviaron a tutoría", n: rows.filter((r) => r.sent).length },
-    { key: "aprobada", label: "Ventana aprobada", n: rows.filter((r) => r.approved).length },
+    { key: "aprobada", label: "Momento aprobado", n: rows.filter((r) => r.approved).length },
   ];
 }

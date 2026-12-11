@@ -8,7 +8,7 @@ import { requireStudent } from "@/lib/auth/guards";
 import { requestClock } from "@/lib/request-clock";
 import { loadStudentThread, studentKnots, studentWindowHref } from "@/lib/student/figures";
 
-export const metadata = { title: "Mi ventana" };
+export const metadata = { title: "Mi Momento" };
 
 /**
  * One of the student's delivered windows, opened from a knot of «Mi hilo». RLS returns
@@ -41,7 +41,7 @@ export default async function MyWindowPage({ params }: { params: Promise<{ seman
       </Link>
       <div className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
         <WindowRecord w={w} heading="h1" size="page" />
-        <aside aria-label="Sobre esta ventana" className="flex min-w-0 flex-col gap-12">
+        <aside aria-label="Sobre este Momento" className="flex min-w-0 flex-col gap-12">
           {w.behind.length > 0 ? (
             <section aria-labelledby="detras" className="flex flex-col gap-3">
               <Eyebrow as="h2" className="m-0">
@@ -62,7 +62,7 @@ export default async function MyWindowPage({ params }: { params: Promise<{ seman
           <Figure
             eyebrow="En su año"
             headingLevel={2}
-            caption="Cada nudo es una ventana que llegó a su familia. No es una calificación."
+            caption="Cada nudo es un Momento que llegó a su familia. No es una calificación."
           >
             <YearThread
               size="mini"

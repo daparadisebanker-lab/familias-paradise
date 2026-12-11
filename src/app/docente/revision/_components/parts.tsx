@@ -41,16 +41,16 @@ export function CheckCell({ state, label }: { state: CheckState; label: string }
 }
 
 const STATE: Record<ReviewState, { text: string; className: string }> = {
-  lista: { text: "Lista", className: "text-ey-deep" },
+  lista: { text: "Listo", className: "text-ey-deep" },
   por_revisar: { text: "Por revisar", className: "text-gp-deep" },
-  la_escribe_usted: { text: "La escribe usted", className: "text-night" },
-  aprobada: { text: "Aprobada", className: "text-ey-deep" },
+  la_escribe_usted: { text: "Lo escribe usted", className: "text-night" },
+  aprobada: { text: "Aprobado", className: "text-ey-deep" },
   aprobar_de_nuevo: { text: "Aprobar de nuevo", className: "text-gp-deep" },
   en_borrador: { text: "En borrador", className: "text-muted" },
   sin_momento: { text: "Sin momento", className: "text-muted" },
   ausente: { text: "Ausente", className: "text-muted" },
-  descartada: { text: "Descartada", className: "text-muted" },
-  entregada: { text: "Entregada", className: "text-muted" },
+  descartada: { text: "Descartado", className: "text-muted" },
+  entregada: { text: "Entregado", className: "text-muted" },
 };
 
 /** Review state in mono, coloured as DESIGN_GUIDE §3 (jade passes, red-deep needs review). */

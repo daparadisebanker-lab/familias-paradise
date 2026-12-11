@@ -39,7 +39,7 @@ export function PressToEnter({ token, label }: { token: string; label: string })
     state === "offline" || offline
       ? OFFLINE
       : state?.error
-        ? "No pudimos abrirla. Intente de nuevo en unos minutos."
+        ? "No pudimos abrir el Momento. Intente de nuevo en unos minutos."
         : null;
   return (
     <form

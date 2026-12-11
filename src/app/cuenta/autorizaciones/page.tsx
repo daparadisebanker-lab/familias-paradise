@@ -13,7 +13,7 @@ export const metadata = { title: "Sus autorizaciones" };
 const ERRORS: Record<string, string> = {
   faltan: "Falta responder alguna pregunta. Marque «Sí» o «No» en cada una.",
   datos:
-    "Sin la autorización de datos no podemos mostrarle las ventanas de su hijo. Puede volver cuando quiera, o escribir a la oficina si tiene dudas.",
+    "Sin la autorización de datos no podemos mostrarle los Momentos de su hijo. Puede volver cuando quiera, o escribir a la oficina si tiene dudas.",
   guardar: "No pudimos guardar sus respuestas. Intente de nuevo en unos minutos.",
 };
 

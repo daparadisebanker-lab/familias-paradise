@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Familias Paradise",
     short_name: "Paradise",
-    description: "La ventana de la semana de su hijo o hija.",
+    description: "El Momento de la semana de su hijo o hija.",
     lang: "es-PE",
     start_url: "/",
     scope: "/",

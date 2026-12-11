@@ -8,7 +8,7 @@ import { Legend, type LegendItem } from "./Legend";
 
 /** A visually hidden table: the text equivalent of a figure (VISUAL_VISION §3, rule 5). */
 export interface FigureTable {
-  /** Names the table for screen readers ("Ventanas por pregunta"). */
+  /** Names the table for screen readers ("Momentos por pregunta"). */
   caption: string;
   /** Column headers. */
   columns: string[];
@@ -22,14 +22,14 @@ export interface FigureProps {
   eyebrow: string;
   /** Render the eyebrow as a heading of this level when the figure opens a section. */
   headingLevel?: 2 | 3 | 4;
-  /** Optional large summary in the serif (one figure per screen at most: "Once ventanas"). */
+  /** Optional large summary in the serif (one figure per screen at most: "Once Momentos"). */
   lead?: string;
   /**
    * One line in plain Spanish that says what the figure counts, and for a child that it is not
    * a grade: «De qué han hablado sus once ventanas. No es una calificación.» Required.
    */
   caption: string;
-  /** Source line in mono under the figure ("Ventanas entregadas · al vie 28 may"). */
+  /** Source line in mono under the figure ("Momentos entregados · al vie 28 may"). */
   source?: string;
   /** The marks this figure draws, explained under it. */
   legend?: readonly LegendItem[];

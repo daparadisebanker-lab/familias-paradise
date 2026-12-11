@@ -120,21 +120,21 @@ export default function FigureGallery() {
         <Specimen
           id="hilo"
           name="YearThread · full · orientation auto"
-          use="El hilo de un estudiante. Horizontal desde 600 px de ancho del contenedor, vertical debajo (una fila por ventana). Semana 13 de 40, feriado en la semana 4, once ventanas, cinco respuestas."
+          use="El hilo de un estudiante. Horizontal desde 600 px de ancho del contenedor, vertical debajo (una fila por Momento). Semana 13 de 40, feriado en la semana 4, once Momentos, cinco respuestas."
           stage="global-primary"
         >
           <Figure
             eyebrow="El hilo de Valentina"
             lead="Once viernes"
-            caption="Cada ventana es un punto en la pregunta de la que habló. No es una calificación."
+            caption="Cada Momento es un punto en la pregunta de la que habló. No es una calificación."
             legend={THREAD_LEGEND}
-            source={`Ventanas entregadas a su familia · su familia respondió ${replies}`}
+            source={`Momentos entregados a su familia · su familia respondió ${replies}`}
           >
             <YearThread
               weeks={WEEKS}
               knots={VALENTINA}
               today={TODAY}
-              label="Ventanas de Valentina en 2027"
+              label="Momentos de Valentina en 2027"
             />
           </Figure>
         </Specimen>
@@ -142,12 +142,12 @@ export default function FigureGallery() {
         <Specimen
           id="carril"
           name="YearThread · horizontal · highlight"
-          use="Con una pregunta elegida (el filtro ?pregunta=), las demás ventanas se atenúan. Forzado en horizontal: debajo de 736 px se desplaza dentro de su propio marco."
+          use="Con una pregunta elegida (el filtro ?pregunta=), los demás Momentos se atenúan. Forzado en horizontal: debajo de 736 px se desplaza dentro de su propio marco."
           stage="global-primary"
         >
           <Figure
             eyebrow="Oficio"
-            caption="Las ventanas de Valentina que hablan de su oficio, en su lugar del año."
+            caption="Los Momentos de Valentina que hablan de su oficio, en su lugar del año."
           >
             <YearThread
               weeks={WEEKS}
@@ -155,7 +155,7 @@ export default function FigureGallery() {
               today={TODAY}
               orientation="horizontal"
               highlight="oficio"
-              label="Ventanas de Valentina sobre Oficio"
+              label="Momentos de Valentina sobre Oficio"
             />
           </Figure>
         </Specimen>
@@ -163,7 +163,7 @@ export default function FigureGallery() {
         <Specimen
           id="paneles"
           name="Panes · YearThread vertical · QuestionTally"
-          use="Desde 1024 px, la figura queda a la vista mientras la columna de lectura se desplaza. El hilo vertical, más reciente primero, es también la lista de ventanas."
+          use="Desde 1024 px, la figura queda a la vista mientras la columna de lectura se desplaza. El hilo vertical, más reciente primero, es también la lista de Momentos."
           stage="global-primary"
         >
           <Panes
@@ -171,7 +171,7 @@ export default function FigureGallery() {
             figure={
               <Figure
                 eyebrow="Las cuatro preguntas"
-                caption="De qué han hablado sus once ventanas. No es una calificación."
+                caption="De qué han hablado sus once Momentos. No es una calificación."
               >
                 <QuestionTally
                   counts={counts}
@@ -184,8 +184,8 @@ export default function FigureGallery() {
             }
           >
             <Figure
-              eyebrow="Una ventana por fila"
-              caption="Las once ventanas de Valentina, de la más reciente a la primera."
+              eyebrow="Un Momento por fila"
+              caption="Los once Momentos de Valentina, del más reciente al primero."
             >
               <YearThread
                 weeks={WEEKS}
@@ -193,7 +193,7 @@ export default function FigureGallery() {
                 today={TODAY}
                 orientation="vertical"
                 order="newest-first"
-                label="Ventanas de Valentina, la más reciente primero"
+                label="Momentos de Valentina, el más reciente primero"
               />
             </Figure>
           </Panes>
@@ -201,19 +201,19 @@ export default function FigureGallery() {
 
         <Specimen
           id="huecos"
-          name="YearThread · semanas sin ventana y semana difícil"
-          use="Una línea fina cruza las semanas sin ventana; la semana difícil es un nudo abierto, no una alarma."
+          name="YearThread · semanas sin Momento y semana difícil"
+          use="Una línea fina cruza las semanas sin Momento; la semana difícil es un nudo abierto, no una alarma."
           stage="global-secondary"
         >
           <Figure
             eyebrow="El hilo de Mateo"
-            caption="Siete ventanas hasta hoy. Las semanas sin ventana se ven como una línea fina."
+            caption="Siete Momentos hasta hoy. Las semanas sin Momento se ven como una línea fina."
           >
             <YearThread
               weeks={WEEKS}
               knots={MATEO}
               today={TODAY}
-              label="Ventanas de Mateo en 2027"
+              label="Momentos de Mateo en 2027"
             />
           </Figure>
         </Specimen>
@@ -251,19 +251,19 @@ export default function FigureGallery() {
 
         <Specimen
           id="vacio"
-          name="YearThread · sin ventanas todavía"
-          use="Primera semana del año: el hilo está por venir. La pantalla dice cuándo llega la primera ventana."
+          name="YearThread · sin Momentos todavía"
+          use="Primera semana del año: el hilo está por venir. La pantalla dice cuándo llega el primer Momento."
           stage="global-primary"
         >
           <Figure
             eyebrow="El hilo de Valentina"
-            caption="Todavía no hay ventanas este año. Cada viernes se suma un punto."
+            caption="Todavía no hay Momentos este año. Cada viernes se suma un punto."
           >
             <YearThread
               weeks={WEEKS_AT_START}
               knots={[]}
               today={1}
-              label="Ventanas de Valentina en 2027"
+              label="Momentos de Valentina en 2027"
             />
           </Figure>
         </Specimen>
@@ -271,28 +271,28 @@ export default function FigureGallery() {
         <Specimen
           id="detras"
           name="Tally · tono de etapa"
-          use="Cuentas con etiqueta, en barras horizontales: lo que hay detrás de las ventanas por tipo y por área."
+          use="Cuentas con etiqueta, en barras horizontales: lo que hay detrás de los Momentos por tipo y por área."
           stage="global-primary"
         >
           <div className="grid gap-12 tablet:grid-cols-2 tablet:gap-8 lg:gap-12">
             <Figure
               eyebrow="Lo que hay detrás"
-              caption="Qué acompaña a sus once ventanas. Cuenta filas; no mide a nadie."
+              caption="Qué acompaña a sus once Momentos. Cuenta filas; no mide a nadie."
             >
               <Tally
                 items={BEHIND_KINDS}
-                unit={{ one: "ventana", other: "ventanas" }}
+                unit={{ one: "Momento", other: "Momentos" }}
                 label="Filas por tipo"
               />
             </Figure>
             <Figure
               eyebrow="Por área"
-              caption="Las ventanas que vienen de una unidad del sílabo, por área."
+              caption="Los Momentos que vienen de una unidad del sílabo, por área."
             >
               <Tally
                 items={BEHIND_AREAS}
-                unit={{ one: "ventana", other: "ventanas" }}
-                label="Ventanas por área"
+                unit={{ one: "Momento", other: "Momentos" }}
+                label="Momentos por área"
               />
             </Figure>
           </div>
@@ -305,13 +305,13 @@ export default function FigureGallery() {
         >
           <Figure
             eyebrow="El recorrido de la semana · 4.º B"
-            caption="Cuántas ventanas llegaron a cada paso esta semana, de 18 estudiantes."
-            source="Ventanas de la semana 12 · al lunes 7:00 a. m."
+            caption="Cuántos Momentos llegaron a cada paso esta semana, de 18 estudiantes."
+            source="Momentos de la semana 12 · al lunes 7:00 a. m."
           >
             <Steps
               steps={PIPELINE}
               of={18}
-              unit={{ one: "ventana", other: "ventanas" }}
+              unit={{ one: "Momento", other: "Momentos" }}
               label="El recorrido de la semana"
             />
           </Figure>
@@ -357,12 +357,12 @@ export default function FigureGallery() {
         <Specimen
           id="telar"
           name="Loom · el telar de una sección"
-          use="Estudiantes hacia abajo, semanas a lo ancho: un nudo por ventana entregada, el estado de esta semana y las preguntas que ya se trataron. A 320 px se desplaza dentro de su marco con los nombres fijos."
+          use="Estudiantes hacia abajo, semanas a lo ancho: un nudo por Momento entregado, el estado de esta semana y las preguntas que ya se trataron. A 320 px se desplaza dentro de su marco con los nombres fijos."
           stage="global-primary"
         >
           <Figure
             eyebrow="El telar de 4.º B"
-            caption="A quién y de qué ha mirado la sección este año. Cada celda lleva a su ventana."
+            caption="A quién y de qué ha mirado la sección este año. Cada celda lleva a su Momento."
             legend={TELAR_LEGEND}
           >
             <Loom
@@ -370,7 +370,7 @@ export default function FigureGallery() {
               today={TODAY}
               rows={telar()}
               rowHeader="Estudiante"
-              caption="Ventanas de 4.º B, semanas 1 a 20"
+              caption="Momentos de 4.º B, semanas 1 a 20"
               aside={PDP_QUESTIONS.map((q) => ({
                 key: q,
                 label: PDP_LABEL[q],
@@ -383,20 +383,20 @@ export default function FigureGallery() {
         <Specimen
           id="tela"
           name="Loom · la tela del colegio"
-          use="Secciones hacia abajo, semanas a lo ancho: cada cuadro se llena según cuántos de la sección recibieron ventana. Tonos neutros; la etapa va en la etiqueta."
+          use="Secciones hacia abajo, semanas a lo ancho: cada cuadro se llena según cuántos de la sección recibieron Momento. Tonos neutros; la etapa va en la etiqueta."
         >
           <Figure
             eyebrow="La tela"
             caption="Dónde ha mirado el colegio y dónde no, semana por semana. Solo cuentas."
             legend={TELA_LEGEND}
-            source="Ventanas entregadas por sección · datos ficticios"
+            source="Momentos entregados por sección · datos ficticios"
           >
             <Loom
               weeks={WEEKS.slice(0, 20)}
               today={TODAY}
               rows={tela()}
               rowHeader="Sección"
-              caption="Parte de cada sección con ventana, semanas 1 a 20"
+              caption="Parte de cada sección con Momento, semanas 1 a 20"
             />
           </Figure>
         </Specimen>
@@ -410,13 +410,13 @@ export default function FigureGallery() {
             eyebrow="Tendencia · 4.º B"
             caption="Semana a semana, de 18 estudiantes. Solo cuentas, sin metas."
             legend={WEEKS_LEGEND}
-            source="Ventanas de 4.º B · semanas 1 a 12"
+            source="Momentos de 4.º B · semanas 1 a 12"
           >
             <SmallMultiples
               weeks={WEEKS}
               today={TODAY}
               series={section4bTrend()}
-              label="Ventanas de 4.º B por semana"
+              label="Momentos de 4.º B por semana"
             />
           </Figure>
         </Specimen>
@@ -431,7 +431,7 @@ export default function FigureGallery() {
             <Figure
               surface="paper"
               eyebrow="Las cuatro preguntas"
-              caption="De qué han hablado sus once ventanas. No es una calificación."
+              caption="De qué han hablado sus once Momentos. No es una calificación."
             >
               <QuestionTally counts={counts} units={false} />
             </Figure>

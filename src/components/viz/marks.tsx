@@ -20,7 +20,7 @@ export const STATE_LABEL: Record<StateMarkKind, string> = {
   capturado: "Momento capturado",
   borrador: "Borrador",
   por_revisar: "Por revisar",
-  aprobado: "Aprobada",
+  aprobado: "Aprobado",
 };
 
 /** A knot: a delivered window. Filled stage square with a deep edge; open for «semana difícil». */

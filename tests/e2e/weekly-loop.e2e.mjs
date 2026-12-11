@@ -73,7 +73,7 @@ const rowState = async (page, shortName) =>
 
 async function openReview(page) {
   await page.goto(`${BASE}/docente/revision`);
-  await page.getByRole("list", { name: "Ventanas de la semana" }).waitFor();
+  await page.getByRole("list", { name: "Momentos de la semana" }).waitFor();
 }
 
 /** Capture a moment by demo dictation for one student on the capture screen. */
@@ -164,7 +164,7 @@ await step("the clean capture arrives as a draft that passes the checks", async 
   await eventually(
     async () => {
       await openReview(lucia.page);
-      return (await rowState(lucia.page, "Fabián C.")) === "lista";
+      return (await rowState(lucia.page, "Fabián C.")) === "listo";
     },
     { what: "Fabián's draft to be Lista" },
   );
@@ -180,9 +180,9 @@ await step("the sensitive capture went down the hard-week path, with no draft", 
   await openReview(carla.page);
   await travel(carla.page, FRI_REVIEW);
   await openReview(carla.page);
-  assert.equal(await rowState(carla.page, "Gabriel"), "la escribe usted");
+  assert.equal(await rowState(carla.page, "Gabriel"), "lo escribe usted");
   const listText = await carla.page
-    .getByRole("list", { name: "Ventanas de la semana" })
+    .getByRole("list", { name: "Momentos de la semana" })
     .innerText();
   assert.ok(!listText.includes("separaron"), "the sensitive words must not appear as a draft");
 });
@@ -191,13 +191,13 @@ await step("the tutor fixes the flag; the window is checked again and passes", a
   const p = lucia.page;
   await row(p, "Renata C.").click();
   await p.getByRole("button", { name: "Editar el texto" }).click();
-  const form = p.getByRole("form", { name: "Editar la ventana de Renata" });
+  const form = p.getByRole("form", { name: "Editar el Momento de Renata" });
   await form.locator("textarea").first().fill(TEXT.renataFixed);
   await form.getByRole("button", { name: "Guardar y revisar de nuevo" }).click();
   await eventually(
     async () => {
       await openReview(p);
-      return (await rowState(p, "Renata C.")) === "lista";
+      return (await rowState(p, "Renata C.")) === "listo";
     },
     { what: "Renata to pass after the edit" },
   );
@@ -208,16 +208,16 @@ await step("bulk approval takes the ones that pass and leaves the flagged ones o
   const p = lucia.page;
   const flaggedBefore = ["Samuel T.", "Camila R."];
   for (const s of flaggedBefore) assert.equal(await rowState(p, s), "por revisar", s);
-  const bulk = p.getByRole("button", { name: /^Aprobar (las \d+ que pasan|la que pasa)$/ });
+  const bulk = p.getByRole("button", { name: /^Aprobar (los \d+ que pasan|el que pasa)$/ });
   const label = await bulk.innerText();
   bulkCount = Number(label.match(/\d+/)?.[0] ?? 1);
   await bulk.click();
-  await eventually(async () => (await rowState(p, "Renata C.")) === "aprobada", {
+  await eventually(async () => (await rowState(p, "Renata C.")) === "aprobado", {
     what: "approval to land",
   });
   await openReview(p);
   for (const s of ["Fabián C.", "Renata C.", "Valentina Q."])
-    assert.equal(await rowState(p, s), "aprobada", s);
+    assert.equal(await rowState(p, s), "aprobado", s);
   for (const s of flaggedBefore) assert.equal(await rowState(p, s), "por revisar", s);
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/loop-review.png`, fullPage: true });
 });
@@ -233,12 +233,12 @@ await step("the tutor writes the hard week by hand and approves it", async () =>
   await fields.nth(2).fill("Le dimos más tiempo en las tareas y trabajó al lado de su tutora.");
   await fields.nth(3).fill("Conversar con ustedes esta semana para acompañarlo juntos.");
   await fields.nth(4).fill("¿Qué fue lo que más disfrutó hacer esta semana?");
-  await form.getByRole("button", { name: "Guardar la ventana" }).click();
-  await p.getByRole("button", { name: "Aprobar esta ventana" }).click();
+  await form.getByRole("button", { name: "Guardar el Momento" }).click();
+  await p.getByRole("button", { name: "Aprobar este Momento" }).click();
   await eventually(
     async () => {
       await openReview(p);
-      return (await rowState(p, "Bruno M.")) === "aprobada";
+      return (await rowState(p, "Bruno M.")) === "aprobado";
     },
     { what: "the hard week to be approved" },
   );
@@ -250,12 +250,12 @@ await step(
     const p = carla.page;
     assert.equal(await runJob(p, "redactar-capturas"), "succeeded");
     await openReview(p);
-    assert.equal(await rowState(p, "Thiago"), "lista");
-    await p.getByRole("button", { name: /^Aprobar (las \d+ que pasan|la que pasa)$/ }).click();
-    await eventually(async () => (await rowState(p, "Thiago")) === "aprobada", {
+    assert.equal(await rowState(p, "Thiago"), "listo");
+    await p.getByRole("button", { name: /^Aprobar (los \d+ que pasan|el que pasa)$/ }).click();
+    await eventually(async () => (await rowState(p, "Thiago")) === "aprobado", {
       what: "Thiago approved",
     });
-    assert.equal(await rowState(p, "Gabriel"), "la escribe usted");
+    assert.equal(await rowState(p, "Gabriel"), "lo escribe usted");
   },
 );
 
@@ -270,14 +270,14 @@ await step("the tutor approves the student's own text", async () => {
   await eventually(
     async () => {
       await openReview(p);
-      return (await rowState(p, "Mateo Q.")) === "lista";
+      return (await rowState(p, "Mateo Q.")) === "listo";
     },
     { what: "Mateo's text to pass the checks" },
   );
   await row(p, "Mateo Q.").click();
   await p.getByText("Lo escribió Mateo").waitFor();
-  await p.getByRole("button", { name: "Aprobar esta ventana" }).click();
-  await eventually(async () => (await rowState(p, "Mateo Q.")) === "aprobada", {
+  await p.getByRole("button", { name: "Aprobar este Momento" }).click();
+  await eventually(async () => (await rowState(p, "Mateo Q.")) === "aprobado", {
     what: "Mateo approved",
   });
 });
@@ -347,24 +347,24 @@ let valentinaId = null;
 await step("the guardian opens the WhatsApp link and sees all three windows", async () => {
   await travel(rosa, FRI_SEND);
   await rosa.goto(`${BASE}${rosaLink}`);
-  await rosa.getByRole("button", { name: "Abrir las ventanas" }).click();
+  await rosa.getByRole("button", { name: "Ver los Momentos" }).click();
   await rosa.waitForURL((u) => u.pathname === "/");
   for (const name of ["Valentina", "Mateo", "Thiago"])
     await rosa
-      .getByRole("link", { name: new RegExp(`ventana de ${name}`) })
+      .getByRole("link", { name: new RegExp(`Momento de ${name}`) })
       .first()
       .waitFor();
 });
 
 await step("the window shows the approved text; replying in text reaches the tutor", async () => {
   await rosa
-    .getByRole("link", { name: /ventana de Valentina/ })
+    .getByRole("link", { name: /Momento de Valentina/ })
     .first()
     .click();
   await rosa.waitForURL(/\/ventana\/[0-9a-f-]{36}$/);
   valentinaW13 = new URL(rosa.url()).pathname.split("/")[2];
   const thread = rosa
-    .getByRole("link", { name: /Ver (el hilo de Valentina|las \d+ ventanas)/ })
+    .getByRole("link", { name: /Ver (el hilo de Valentina|los \d+ Momentos)/ })
     .first();
   valentinaId = (await thread.getAttribute("href")).split("/")[2];
   await rosa.goto(`${BASE}/ventana/${valentinaW13}/responder`);
@@ -554,17 +554,17 @@ await step("leadership counts move after delivery and replies, and show no conte
   const p = teresa.page;
   await travel(p, SAT);
   await p.goto(`${BASE}/direccion?semana=13`);
-  const coverage = await figure(p, "Estudiantes que recibieron su ventana");
+  const coverage = await figure(p, "Estudiantes que recibieron su Momento");
   assert.match(coverage ?? "", /^\d+ de \d+$/);
   assert.ok(Number(coverage.split(" ")[0]) > 0);
   // Whole numbers with their whole («6 de 150»), never a percentage.
-  const replied = await figure(p, "Ventanas con respuesta de la familia");
+  const replied = await figure(p, "Momentos con respuesta de la familia");
   assert.match(replied ?? "", /^\d+ de \d+$/);
   assert.ok(Number(replied.split(" ")[0]) >= 1);
   // The windows that can be replied to are the windows delivered: the same whole.
   assert.equal(
     replied.split(" ")[2],
-    (await figure(p, "Ventanas abiertas antes del lunes")).split(" ")[2],
+    (await figure(p, "Momentos abiertos antes del lunes")).split(" ")[2],
   );
   const text = await p.getByRole("main").innerText();
   assert.ok(!/\d\s?%/.test(text), "leadership reads whole numbers, never a percentage");

@@ -44,7 +44,7 @@ export interface LoomShareCell {
   of: number;
   /** Where the cell leads (that section's week). */
   href?: string;
-  /** Overrides the accessible name's count phrase ("15 de 18 con ventana"). */
+  /** Overrides the accessible name's count phrase ("15 de 18 con Momento"). */
   label?: string;
 }
 
@@ -105,7 +105,7 @@ export interface LoomProps {
   rows: LoomRow[];
   /** Header of the row column ("Estudiante", "Sección"). */
   rowHeader: string;
-  /** Names the table for screen readers ("Ventanas de 4.º B, semana por semana"). */
+  /** Names the table for screen readers ("Momentos de 4.º B, semana por semana"). */
   caption: string;
   /** Summary columns after the weeks (the four questions, a count). */
   aside?: LoomAsideColumn[];
@@ -144,7 +144,7 @@ function cellName(week: AxisWeek, cell: LoomCell): string {
       .filter(Boolean)
       .join(" · ");
   if (cell.kind === "share")
-    return `${w} · ${cell.label ?? (cell.of > 0 ? `${cell.n} de ${cell.of} con ventana` : "Sin clases")}`;
+    return `${w} · ${cell.label ?? (cell.of > 0 ? `${cell.n} de ${cell.of} con Momento` : "Sin clases")}`;
   return `${w} · ${cell.label ?? STATE_LABEL[cell.state]}`;
 }
 

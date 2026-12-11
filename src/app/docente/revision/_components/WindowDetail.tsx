@@ -156,7 +156,7 @@ export function WindowDetail({
         const kind = suggestionKind(f.check, f.suggestion);
         const help =
           kind === "replace_moment" || kind === "replace_question"
-            ? `La ventana habla solo de su hijo o hija. Sugerencia: «${f.suggestion}»`
+            ? `El Momento habla solo de su hijo o hija. Sugerencia: «${f.suggestion}»`
             : (f.suggestion ?? "Edite el texto para resolverlo.");
         const action =
           kind === "replace_moment" || kind === "replace_question" ? (
@@ -234,7 +234,7 @@ export function WindowDetail({
 
       {editing && editable ? (
         <form
-          aria-label={`Editar la ventana de ${row.firstName}`}
+          aria-label={`Editar el Momento de ${row.firstName}`}
           className="flex flex-col gap-4 bg-paper p-6"
           onSubmit={(e) => {
             e.preventDefault();
@@ -255,7 +255,7 @@ export function WindowDetail({
         >
           {row.state === "aprobada" ? (
             <p className="m-0 text-14 text-alert-ink">
-              Ya está aprobada. Si la cambia, vuelve a revisión y tendrá que aprobarla de nuevo.
+              Ya está aprobado. Si lo cambia, vuelve a revisión y tendrá que aprobarlo de nuevo.
             </p>
           ) : null}
           <CountedField
@@ -339,11 +339,11 @@ export function WindowDetail({
       !["sin_momento", "ausente", "en_borrador"].includes(row.state) ? (
         <div className="flex flex-col gap-3">
           <Eyebrow as="h3">
-            {isHard ? "Así la recibirá la familia" : "Así la recibe la familia"}
+            {isHard ? "Así lo recibirá la familia" : "Así lo recibe la familia"}
           </Eyebrow>
           <div
             role="region"
-            aria-label={`Vista previa de la ventana de ${row.firstName}`}
+            aria-label={`Vista previa del Momento de ${row.firstName}`}
             className="overflow-hidden border-y border-line"
           >
             <FamilyPreview
@@ -403,7 +403,7 @@ export function WindowDetail({
           <div className="hidden flex-wrap gap-3 md:flex">
             {approvable ? (
               <Button variant="secondary" disabled={pending} onClick={approve}>
-                Aprobar esta ventana
+                Aprobar este Momento
               </Button>
             ) : null}
             {editable && !editing ? (
@@ -442,7 +442,7 @@ export function WindowDetail({
                 </Button>
               ) : null}
               <Button variant="text" disabled={pending} onClick={() => setConfirm("discard")}>
-                Descartar esta ventana
+                Descartar este Momento
               </Button>
             </div>
           </details>
@@ -459,7 +459,7 @@ export function WindowDetail({
             ¿Escribir una semana difícil para {row.firstName}?
           </p>
           <p className="m-0 text-14">
-            Se borra el borrador automático, la foto y sus palabras. Usted escribe la ventana
+            Se borra el borrador automático, la foto y sus palabras. Usted escribe el Momento
             palabra por palabra.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -473,7 +473,7 @@ export function WindowDetail({
                 )
               }
             >
-              Escribirla yo
+              Escribirlo yo
             </BlockAction>
             <Button variant="text" onClick={() => setConfirm(null)}>
               Conservar el borrador
@@ -494,10 +494,10 @@ export function WindowDetail({
           }}
         >
           <p id={`${ids}-discard`} className="m-0 font-semibold">
-            ¿Descartar la ventana de {row.firstName}?
+            ¿Descartar el Momento de {row.firstName}?
           </p>
           <p className="m-0 text-14">
-            Esta semana su familia no recibirá ventana. El motivo queda en el registro.
+            Esta semana su familia no recibirá Momento. El motivo queda en el registro.
           </p>
           <label
             htmlFor={`${ids}-reason`}
@@ -518,10 +518,10 @@ export function WindowDetail({
           />
           <div className="flex flex-wrap gap-3">
             <BlockAction type="submit" disabled={pending || reason.trim().length < 5}>
-              Descartar la ventana
+              Descartar el Momento
             </BlockAction>
             <Button variant="text" onClick={() => setConfirm(null)}>
-              Conservarla
+              Conservarlo
             </Button>
           </div>
         </form>
@@ -554,7 +554,7 @@ function StatusNote({ row, sendAt }: { row: ReviewRow; sendAt: string }) {
           className="mt-1 block size-3 shrink-0 border border-ey-deep bg-ey"
         />
         <span>
-          Aprobada por {row.approval.by} · {formatDateTime(new Date(row.approval.at))}. Sale{" "}
+          Aprobado por {row.approval.by} · {formatDateTime(new Date(row.approval.at))}. Sale{" "}
           {row.scheduledFor ? formatDateTime(new Date(row.scheduledFor)) : sendAt}.
         </span>
       </div>
@@ -563,15 +563,15 @@ function StatusNote({ row, sendAt }: { row: ReviewRow; sendAt: string }) {
   if (row.state === "aprobar_de_nuevo") {
     return (
       <p className="m-0 bg-alert-bg p-4 text-14 text-alert-ink">
-        <strong className="font-semibold">La editó después de aprobarla.</strong> La aprobación
-        anterior ya no vale: apruébela de nuevo para que salga.
+        <strong className="font-semibold">Lo editó después de aprobarlo.</strong> La aprobación
+        anterior ya no vale: apruébelo de nuevo para que salga.
       </p>
     );
   }
   if (row.state === "la_escribe_usted") {
     return (
       <p className="m-0 text-14 text-muted">
-        Semana difícil. No tiene borrador automático ni foto: la escribe usted, palabra por palabra.
+        Semana difícil. No tiene borrador automático ni foto: lo escribe usted, palabra por palabra.
         {row.referral ? " Psicología está informada, según el protocolo de semana difícil." : ""}
       </p>
     );
@@ -612,7 +612,7 @@ function EmptyWindow({
           Ausente toda la semana.
         </p>
         <p className="m-0 text-muted">
-          Su familia no recibe ventana esta semana. Nada sale de forma automática.
+          Su familia no recibe Momento esta semana. Nada sale de forma automática.
         </p>
       </div>
     );

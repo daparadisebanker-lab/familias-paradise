@@ -55,7 +55,7 @@ export interface YearThreadProps {
   /** Mini only: the strip links here ("/hilo/…"), named by `label`. */
   href?: string;
   /**
-   * Accessible name of the thread ("Ventanas de Valentina en 2027"). For a linked mini it is
+   * Accessible name of the thread ("Momentos de Valentina en 2027"). For a linked mini it is
    * the link's name ("Ver el hilo de Valentina").
    */
   label: string;
@@ -595,15 +595,16 @@ function Vertical({
   );
 }
 
-/** "Once ventanas hasta la semana 13 de 40. Su familia respondió a tres." */
+/** "Once Momentos hasta la semana 13 de 40. Su familia respondió a tres." */
 function summary(weeks: AxisWeek[], knots: ThreadKnot[], today: number | null, casa: boolean) {
   const placed = layoutThread(weeks, knots, today).knots;
   const n = placed.length;
   const replies = casa ? placed.filter((k) => k.reply).length : 0;
   const last = weeks.at(-1)?.number ?? 0;
-  const count = `${numberWord(n, true)} ${n === 1 ? "ventana" : "ventanas"}`;
+  const count = `${numberWord(n, true, "m")} ${n === 1 ? "Momento" : "Momentos"}`;
   const until = today !== null ? ` hasta la semana ${today} de ${last}` : " en el año";
-  const reply = replies > 0 ? ` Su familia respondió a ${numberWord(replies)}.` : "";
+  const reply =
+    replies > 0 ? ` Su familia respondió a ${replies === 1 ? "uno" : numberWord(replies)}.` : "";
   return `${count}${until}.${reply}`;
 }
 

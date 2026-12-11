@@ -60,8 +60,8 @@ export default async function MyThreadPage() {
           </Eyebrow>
           <p className="m-0 max-w-[24ch] font-voice text-38 leading-[1.05] font-semibold tracking-[-0.02em] text-balance lg:text-48">
             {windows.length === 0
-              ? "Su hilo empieza con su primera ventana."
-              : `${numberWord(counts.total, true)} ${counts.total === 1 ? "ventana llegó" : "ventanas llegaron"} a su familia.`}
+              ? "Su hilo empieza con su primer Momento."
+              : `${numberWord(counts.total, true, "m")} ${counts.total === 1 ? "Momento llegó" : "Momentos llegaron"} a su familia.`}
           </p>
         </div>
         {week && !week.is_holiday ? (
@@ -79,8 +79,8 @@ export default async function MyThreadPage() {
 
       {windows.length === 0 ? (
         <div className="[&>section]:px-0">
-          <EmptyState title="Todavía no hay ventanas entregadas.">
-            Cuando su primera ventana llegue a su familia, la verá aquí, en su semana.
+          <EmptyState title="Todavía no hay Momentos entregados.">
+            Cuando su primer Momento llegue a su familia, lo verá aquí, en su semana.
           </EmptyState>
         </div>
       ) : (
@@ -88,9 +88,9 @@ export default async function MyThreadPage() {
           <Figure
             eyebrow="Su año, semana a semana"
             headingLevel={2}
-            caption={`Cada nudo es una ventana que llegó a su familia, en la pregunta de la que habló. ${counts.mine === counts.total ? "Todas las escribió usted." : `${numberWord(counts.mine, true)} las escribió usted.`} No es una calificación.`}
+            caption={`Cada nudo es un Momento que llegó a su familia, en la pregunta de la que habló. ${counts.mine === counts.total ? "Todos los escribió usted." : `${numberWord(counts.mine, true, "m")} los escribió usted.`} No es una calificación.`}
             legend={legend}
-            source={`Ventanas entregadas · ${countNoun(counts.mine, "escrita", "escritas")} por usted`}
+            source={`Momentos entregados · ${countNoun(counts.mine, "escrito", "escritos")} por usted`}
           >
             <YearThread
               weeks={weeks}
@@ -98,7 +98,7 @@ export default async function MyThreadPage() {
               today={today}
               order="newest-first"
               casa={false}
-              label={`Sus ventanas: ${countNoun(counts.total, "ventana", "ventanas")}`}
+              label={`Sus Momentos: ${countNoun(counts.total, "Momento", "Momentos")}`}
             />
           </Figure>
 
@@ -106,25 +106,25 @@ export default async function MyThreadPage() {
             <Figure
               eyebrow="Las cuatro preguntas"
               headingLevel={2}
-              caption="De cuál de las cuatro preguntas habló cada ventana. Cuenta ventanas; no es una calificación."
+              caption="De cuál de las cuatro preguntas habló cada Momento. Cuenta Momentos; no es una calificación."
               table={{
-                caption: "Ventanas por pregunta",
-                columns: ["Pregunta", "Ventanas"],
+                caption: "Momentos por pregunta",
+                columns: ["Pregunta", "Momentos"],
                 rows: PDP_QUESTIONS.map((q) => [PDP_LABEL[q], counts.questions[q]]),
               }}
             >
-              <QuestionTally counts={counts.questions} label="Ventanas por pregunta" />
+              <QuestionTally counts={counts.questions} label="Momentos por pregunta" />
             </Figure>
             {counts.behind.length > 0 ? (
               <Figure
                 eyebrow="Lo que hay detrás"
                 headingLevel={2}
-                caption="Con qué se conectó cada ventana: lo que aprendió, su Mapa Personal, un valor, Paradise Ascend. Cuenta filas; no mide a nadie."
+                caption="Con qué se conectó cada Momento: lo que aprendió, su Mapa Personal, un valor, Paradise Ascend. Cuenta filas; no mide a nadie."
               >
                 <Tally
                   items={counts.behind}
                   unit={{ one: "conexión", other: "conexiones" }}
-                  label="Conexiones de sus ventanas"
+                  label="Conexiones de sus Momentos"
                 />
               </Figure>
             ) : null}
@@ -134,7 +134,7 @@ export default async function MyThreadPage() {
               vertical thread above is the list, and each row opens its window. */}
           <section aria-labelledby="leer" className="hidden flex-col gap-8 @min-[600px]:flex">
             <Eyebrow as="h2" className="m-0">
-              <span id="leer">Sus ventanas, de la más reciente</span>
+              <span id="leer">Sus Momentos, del más reciente</span>
             </Eyebrow>
             <ol className="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-12 p-0 lg:gap-x-16 @min-[640px]:grid-cols-2">
               {newestFirst.map((w) => (

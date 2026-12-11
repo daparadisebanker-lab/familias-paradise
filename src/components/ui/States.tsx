@@ -55,7 +55,7 @@ function StateBlock({
 export function EmptyState({ title = "Todavía no hay nada aquí.", children, ...rest }: StateProps) {
   return (
     <StateBlock eyebrow="Por ahora" title={title} {...rest}>
-      {children ?? "Cuando su tutora envíe la primera ventana, la verá en esta página."}
+      {children ?? "Cuando su tutora envíe el primer Momento, lo verá en esta página."}
     </StateBlock>
   );
 }

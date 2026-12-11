@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Familias Paradise", template: "%s · Familias Paradise" },
-  description: "La ventana de la semana de su hijo o hija.",
+  description: "El Momento de la semana de su hijo o hija.",
   applicationName: "Familias Paradise",
   // Private app: never indexed (also X-Robots-Tag and robots.txt).
   robots: {

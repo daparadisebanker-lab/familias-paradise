@@ -142,8 +142,8 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
             ok: false,
             message:
               current.flags.length > 0
-                ? `La ventana de ${current.firstName} tiene una observación: resuélvala antes de aprobar.`
-                : `La ventana de ${current.firstName} no está lista para aprobar.`,
+                ? `El Momento de ${current.firstName} tiene una observación: resuélvala antes de aprobar.`
+                : `El Momento de ${current.firstName} no está listo para aprobar.`,
           });
           return;
         }
@@ -175,14 +175,14 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
     });
 
   const bulkLabel =
-    eligible.length === 1 ? "Aprobar la que pasa" : `Aprobar las ${eligible.length} que pasan`;
+    eligible.length === 1 ? "Aprobar el que pasa" : `Aprobar los ${eligible.length} que pasan`;
   const approvedNote =
     data.counts.approved > 0 ? (
       <p className="m-0 flex items-center gap-2 text-14 text-ey-deep">
         <span aria-hidden="true" className="block size-3 shrink-0 border border-ey-deep bg-ey" />
         {data.counts.approved === 1
-          ? "Una ventana aprobada."
-          : `${data.counts.approved} ventanas aprobadas.`}
+          ? "Un Momento aprobado."
+          : `${data.counts.approved} Momentos aprobados.`}
       </p>
     ) : null;
 
@@ -206,7 +206,7 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_360px] md:items-start lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 2xl:grid-cols-[minmax(0,1fr)_440px]">
         {/* The list. On a phone it gives way to the detail screen. */}
         <div className={cn("flex min-w-0 flex-col gap-4", phoneDetail && "hidden md:flex")}>
-          <div role="list" aria-label="Ventanas de la semana" className="border-b border-line">
+          <div role="list" aria-label="Momentos de la semana" className="border-b border-line">
             <div
               aria-hidden="true"
               className="hidden gap-3 px-4 pb-3 font-mono text-11 tracking-[0.06em] text-muted uppercase lg:grid"
@@ -336,7 +336,7 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
               </Button>
             ) : (
               (approvedNote ?? (
-                <p className="m-0 text-[15px]">Ninguna ventana pasa los tres controles todavía.</p>
+                <p className="m-0 text-[15px]">Ningún Momento pasa los tres controles todavía.</p>
               ))
             )}
             <p className="m-0 hidden font-mono text-11 leading-[1.6] tracking-[0.06em] text-muted uppercase lg:block">

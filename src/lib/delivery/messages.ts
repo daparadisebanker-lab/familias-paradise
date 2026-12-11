@@ -54,23 +54,23 @@ export const WHATSAPP_TEMPLATES = {
     name: "ventana_semana",
     category: "UTILITY",
     body:
-      "Hola, {{1}}. Ya está lista la ventana de la semana de {{2}}. Ábrala con el botón de abajo. " +
+      "Hola, {{1}}. Ya está listo el Momento de la semana de {{2}}. Véalo con el botón de abajo. " +
       "El enlace es personal: no lo reenvíe. Vence el {{3}}. " +
-      "Este chat no recibe respuestas; puede responder desde la ventana.",
+      "Este chat no recibe respuestas; puede responder desde el Momento.",
     bodyVars: ["guardianName", "firstNames", "expiresOn"],
     footer: SCHOOL_LINE,
-    button: { text: "Abrir la ventana", urlPrefix: "/e/" },
+    button: { text: "Ver el Momento", urlPrefix: "/e/" },
   },
   ventanas_semana: {
     name: "ventanas_semana",
     category: "UTILITY",
     body:
-      "Hola, {{1}}. Ya están listas las ventanas de la semana de {{2}}, una para cada uno. " +
-      "Ábralas con el botón de abajo. El enlace es personal: no lo reenvíe. Vence el {{3}}. " +
-      "Este chat no recibe respuestas; puede responder desde cada ventana.",
+      "Hola, {{1}}. Ya están listos los Momentos de la semana de {{2}}, uno para cada uno. " +
+      "Véalos con el botón de abajo. El enlace es personal: no lo reenvíe. Vence el {{3}}. " +
+      "Este chat no recibe respuestas; puede responder desde cada Momento.",
     bodyVars: ["guardianName", "firstNames", "expiresOn"],
     footer: SCHOOL_LINE,
-    button: { text: "Abrir las ventanas", urlPrefix: "/e/" },
+    button: { text: "Ver los Momentos", urlPrefix: "/e/" },
   },
   enlace_nuevo: {
     name: "enlace_nuevo",
@@ -318,24 +318,24 @@ const EMAILS: { [K in TemplateName]: (v: Get<K>) => EmailParts } = {
     const names = v("firstNames");
     return {
       subject: plural
-        ? `Las ventanas de la semana de ${names}`
-        : `La ventana de la semana de ${names}`,
+        ? `Los Momentos de la semana de ${names}`
+        : `El Momento de la semana de ${names}`,
       // The inbox preview leads with the child; the expiry is in the body.
       preheader: plural
-        ? `Las ventanas de esta semana de ${names} ya están listas.`
-        : `La ventana de esta semana de ${names} ya está lista.`,
-      eyebrow: "Ventana de la semana",
+        ? `Los Momentos de esta semana de ${names} ya están listos.`
+        : `El Momento de esta semana de ${names} ya está listo.`,
+      eyebrow: "Momento de la semana",
       greeting: `Hola, ${v("guardianName")}.`,
       headline: plural
-        ? `Ya están listas las ventanas de la semana de ${names}.`
-        : `Ya está lista la ventana de la semana de ${names}.`,
+        ? `Ya están listos los Momentos de la semana de ${names}.`
+        : `Ya está listo el Momento de la semana de ${names}.`,
       lines: [
         plural
-          ? "Hay una para cada uno. Ábralas con su enlace personal."
-          : "Ábrala con su enlace personal.",
-        `El enlace es solo para usted y vence el ${v("expiresOn")}. Puede responder desde la ventana.`,
+          ? "Hay uno para cada uno. Véalos con su enlace personal."
+          : "Véalo con su enlace personal.",
+        `El enlace es solo para usted y vence el ${v("expiresOn")}. Puede responder desde el Momento.`,
       ],
-      action: { label: plural ? "Abrir las ventanas" : "Abrir la ventana", url: safeUrl(v("url")) },
+      action: { label: plural ? "Ver los Momentos" : "Ver el Momento", url: safeUrl(v("url")) },
       notes: [NOTE_PERSONAL, NOTE_WHY],
     };
   },
@@ -380,7 +380,7 @@ const EMAILS: { [K in TemplateName]: (v: Get<K>) => EmailParts } = {
       headline: `En ${v("section")}, ${missing}.`,
       lines: [
         "La captura cierra el viernes a las 3:00 p. m.",
-        "Sin un momento, ese estudiante no recibe ventana esta semana: no enviamos ventanas de relleno.",
+        "Sin un momento registrado, ese estudiante no recibe su Momento el viernes: no enviamos Momentos de relleno.",
       ],
       action: { label: "Grabar un momento", url: safeUrl(v("url")) },
       notes: [NOTE_STAFF],
@@ -407,28 +407,28 @@ const EMAILS: { [K in TemplateName]: (v: Get<K>) => EmailParts } = {
   },
   informe_direccion: (v) => ({
     subject: `Resumen semanal · ${v("week")}`,
-    preheader: `Estudiantes que recibieron su ventana: ${v("coverage")}.`,
+    preheader: `Estudiantes que recibieron su Momento: ${v("coverage")}.`,
     eyebrow: `Resumen semanal · ${v("week")}`,
     greeting: "Hola.",
-    headline: "Así llegó la ventana de la semana a las familias.",
+    headline: "Así llegó el Momento de la semana a las familias.",
     lines: [
-      `Estudiantes que recibieron su ventana el viernes: ${v("coverage")}.`,
-      `Ventanas entregadas que la familia abrió antes del lunes: ${v("opened")}.`,
-      `Ventanas entregadas con respuesta de la familia, hasta hoy: ${v("replied")}.`,
-      `Estudiantes con dos semanas seguidas o más sin ventana: ${v("equity")}.`,
+      `Estudiantes que recibieron su Momento el viernes: ${v("coverage")}.`,
+      `Momentos entregados que la familia abrió antes del lunes: ${v("opened")}.`,
+      `Momentos entregados con respuesta de la familia, hasta hoy: ${v("replied")}.`,
+      `Estudiantes con dos semanas seguidas o más sin Momento: ${v("equity")}.`,
     ],
     action: { label: "Abrir el tablero", url: safeUrl(v("url")) },
-    notes: ["Solo conteos: sin nombres ni contenido de ventanas o respuestas.", NOTE_STAFF],
+    notes: ["Solo conteos: sin nombres ni contenido de Momentos o respuestas.", NOTE_STAFF],
   }),
   aviso_semana_dificil: (v) => ({
-    subject: "Una ventana de esta semana necesita sus palabras",
+    subject: "Un Momento de esta semana necesita sus palabras",
     preheader: "No preparamos borradores cuando una captura toca un tema delicado.",
     eyebrow: "Semana difícil",
     greeting: "Hola.",
-    headline: "Una ventana de esta semana necesita sus palabras.",
+    headline: "Un Momento de esta semana necesita sus palabras.",
     lines: [
-      "Una captura toca un tema delicado. En ese caso no preparamos un borrador: la ventana la escribe usted, palabra por palabra, y termina en una conversación con la familia.",
-      "La encontrará en la revisión del viernes, marcada como semana difícil.",
+      "Una captura toca un tema delicado. En ese caso no preparamos un borrador: el Momento lo escribe usted, palabra por palabra, y termina en una conversación con la familia.",
+      "Lo encontrará en la revisión del viernes, marcado como semana difícil.",
     ],
     action: { label: "Abrir la revisión", url: safeUrl(v("url")) },
     notes: [NOTE_STAFF],

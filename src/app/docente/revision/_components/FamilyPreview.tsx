@@ -85,10 +85,7 @@ export function FamilyPreview({
     const context = draft?.contextLine !== undefined ? draft.contextLine : row.contextLine;
     const guidance = draft?.guidance !== undefined ? draft.guidance : row.guidance;
     return (
-      <article
-        aria-label="Vista previa de la ventana"
-        className="flex flex-col bg-ground text-night"
-      >
+      <article aria-label="Vista previa del Momento" className="flex flex-col bg-ground text-night">
         <TopBar right={weekLabel} />
         <section className="flex flex-col gap-4 px-6 pt-12">
           <Eyebrow>
@@ -150,7 +147,7 @@ export function FamilyPreview({
   const stageLabel = `${formatSection(row.sectionName)} · ${STAGE_LABEL[stage]}`;
   return (
     <article
-      aria-label="Vista previa de la ventana"
+      aria-label="Vista previa del Momento"
       data-stage={STAGE_ATTR[stage]}
       className="flex flex-col bg-ground text-night"
     >
@@ -159,7 +156,7 @@ export function FamilyPreview({
         // V05: the stage field carries the name, as on the family page.
         <header className="flex flex-col gap-4 bg-stage px-6 pt-12 pb-8 text-night">
           <Eyebrow tone="inherit">
-            {studentWrote ? writesThisWeek(a) : "Ventana de la semana"}
+            {studentWrote ? writesThisWeek(a) : "Momento de la semana"}
           </Eyebrow>
           <div className="flex flex-col gap-3">
             <h4 className="m-0 font-voice text-76 leading-[0.95] font-semibold tracking-[-0.03em] break-words">

@@ -29,7 +29,7 @@ export default async function Page({
     return (
       <main className={STAFF_GUTTER}>
         <EmptyState page title="Todavía no hay una semana abierta.">
-          Cuando empiece la primera semana del año, sus ventanas aparecerán aquí para revisarlas.
+          Cuando empiece la primera semana del año, sus Momentos aparecerán aquí para revisarlos.
         </EmptyState>
       </main>
     );
@@ -43,8 +43,8 @@ export default async function Page({
           La revisión la hace el tutor de cada sección, o quien coordina cuando se la delegan.
         </EmptyState>
       ) : data.week.isHoliday ? (
-        <EmptyState page title="Esta semana no hay ventanas.">
-          {data.week.holidayLabel ? `${data.week.holidayLabel}. ` : ""}La próxima ventana sale el
+        <EmptyState page title="Esta semana no hay Momentos.">
+          {data.week.holidayLabel ? `${data.week.holidayLabel}. ` : ""}El próximo Momento sale el
           viernes de la semana siguiente.
         </EmptyState>
       ) : data.rows.length === 0 ? (
@@ -86,11 +86,11 @@ function Header({ data }: { data: ReviewData }) {
           </div>
           <h1 className="m-0 max-w-[16ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] xl:text-60">
             {toReview === 1
-              ? "Una ventana, una revisión."
-              : `${numberWord(toReview, true)} ventanas, una revisión.`}
+              ? "Un Momento, una revisión."
+              : `${numberWord(toReview, true, "m")} Momentos, una revisión.`}
           </h1>
           <p className="m-0 max-w-[60ch] text-16 text-muted lg:text-20">
-            Usted ya vio los momentos durante la semana. Hoy solo confirma que cada ventana dice
+            Usted ya vio los momentos durante la semana. Hoy solo confirma que cada Momento dice
             algo verdadero.
           </p>
         </div>
@@ -115,13 +115,13 @@ function Header({ data }: { data: ReviewData }) {
       </div>
       <Figure
         eyebrow={`La semana de ${formatSection(section.name)}`}
-        caption={`Una ventana por estudiante: hasta dónde llegó la de cada uno de los ${numberWord(data.enrolled)} de la sección. Solo cuentas.`}
-        source={`Ventanas de la semana ${data.week.number} · sin las de semanas anteriores`}
+        caption={`Un Momento por estudiante: hasta dónde llegó el de cada uno de los ${numberWord(data.enrolled)} de la sección. Solo cuentas.`}
+        source={`Momentos de la semana ${data.week.number} · sin los de semanas anteriores`}
       >
         <Steps
           steps={reviewProgress(data.rows, data.week.id)}
           of={Math.max(1, data.enrolled)}
-          unit={{ one: "ventana", other: "ventanas" }}
+          unit={{ one: "Momento", other: "Momentos" }}
           label="La semana de la sección, paso a paso"
         />
       </Figure>
@@ -138,8 +138,8 @@ function LateSections({ data }: { data: ReviewData }) {
         <span id="late-title">Sin aprobar después de las {formatTime(data.week.sendAt)}</span>
       </Eyebrow>
       <p className="m-0 max-w-[60ch] text-muted">
-        Estas ventanas no salieron. Se quedan para el lunes, salvo que el tutor, o usted por
-        delegación, las apruebe antes.
+        Estos Momentos no salieron. Se quedan para el lunes, salvo que el tutor, o usted por
+        delegación, los apruebe antes.
       </p>
       <div role="list" className="border-b border-line">
         {late.map((s) => (
@@ -150,7 +150,7 @@ function LateSections({ data }: { data: ReviewData }) {
           >
             <span className="font-semibold">{formatSection(s.sectionName)}</span>
             <span className="order-3 col-span-2 text-14 text-muted lg:order-none lg:col-span-1 lg:text-16">
-              {s.pending === 1 ? "Una ventana sin aprobar" : `${s.pending} ventanas sin aprobar`}
+              {s.pending === 1 ? "Un Momento sin aprobar" : `${s.pending} Momentos sin aprobar`}
               {s.flagged > 0 ? ` · ${s.flagged} por revisar` : ""}
               {s.hard > 0 ? ` · ${s.hard} semana difícil` : ""}
               {s.tutorName ? ` · ${s.tutorName}` : ""}

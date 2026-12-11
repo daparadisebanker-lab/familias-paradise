@@ -83,7 +83,7 @@ export function Telar({
 }) {
   const w = telarWeeks(weeks, today);
   const withAside = toLoomRows(rows, true);
-  const caption = (what: string) => `Ventanas de ${sectionName}, ${what}`;
+  const caption = (what: string) => `Momentos de ${sectionName}, ${what}`;
   const span = (ws: AxisWeek[]) =>
     ws.length > 1 ? `semanas ${ws[0]!.number} a ${ws.at(-1)!.number}` : "esta semana";
   return (

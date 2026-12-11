@@ -55,18 +55,18 @@ export default async function AccessLinkPage({ params }: { params: Promise<{ tok
       const several = state.windowId === null;
       return (
         <Screen
-          eyebrow="Ventana de la semana"
-          title={several ? "Sus ventanas están listas." : "Su ventana está lista."}
+          eyebrow="Momento de la semana"
+          title={several ? "Sus Momentos están listos." : "Su Momento está listo."}
           body={
             several
-              ? "Toque el botón para abrirlas. Hay una para cada uno. Este enlace es solo para usted."
-              : "Toque el botón para abrirla. Este enlace es solo para usted."
+              ? "Toque el botón para verlos. Hay uno para cada uno. Este enlace es solo para usted."
+              : "Toque el botón para verlo. Este enlace es solo para usted."
           }
           record={`Enlace personal · vence el ${formatLongDate(state.expiresAt)}`}
           footer="Si usted no esperaba este mensaje, puede cerrar esta página."
           window
         >
-          <PressToEnter token={token} label={several ? "Abrir las ventanas" : "Abrir la ventana"} />
+          <PressToEnter token={token} label={several ? "Ver los Momentos" : "Ver el Momento"} />
         </Screen>
       );
     }
@@ -97,7 +97,7 @@ export default async function AccessLinkPage({ params }: { params: Promise<{ tok
         <Screen
           eyebrow="Falta un paso"
           title="La oficina aún no confirma su vínculo."
-          body="Antes de abrir la primera ventana, la oficina de la escuela confirma que usted es apoderado del estudiante. Cuando lo confirme, este enlace le dejará entrar."
+          body="Antes de ver el primer Momento, la oficina de la escuela confirma que usted es apoderado del estudiante. Cuando lo confirme, este enlace le dejará entrar."
           footer="Si cree que ya debería poder entrar, avise a la oficina de la escuela."
         />
       );

@@ -185,7 +185,7 @@ export function studentKnots(windows: readonly StudentWindow[]): ThreadKnot[] {
     week: w.week,
     lane: w.pdp,
     variant: w.variant === "dificil" ? "dificil" : "ventana",
-    label: (w.moment ?? "Ventana de la semana") + (w.mine ? "" : " · La escribió su tutoría"),
+    label: (w.moment ?? "Momento de la semana") + (w.mine ? "" : " · Lo escribió su tutoría"),
     href: studentWindowHref(w.week),
   }));
 }
@@ -239,7 +239,7 @@ export function goalPaths(
       .map((w) => ({
         week: w.week,
         weekLabel: w.weekLabel,
-        windowLabel: w.moment ?? "Ventana de la semana",
+        windowLabel: w.moment ?? "Momento de la semana",
       }));
     return { goal, marks };
   });

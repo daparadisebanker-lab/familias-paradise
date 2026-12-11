@@ -119,7 +119,7 @@ describe("student figures · data shaping", () => {
     expect(knots[1]).toMatchObject({
       variant: "dificil",
       lane: null,
-      label: "Momento 5 · La escribió su tutoría",
+      label: "Momento 5 · Lo escribió su tutoría",
     });
   });
 

@@ -39,7 +39,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
     <AdminPage
       eyebrow={year ? `Calendario ${year}` : "Calendario"}
       title="Semanas, cierres y envíos."
-      lead="Todas las horas son de Lima. La captura se cierra a la hora indicada y las ventanas aprobadas salen a la hora de envío. En una semana de feriado no se pide ventana."
+      lead="Todas las horas son de Lima. La captura se cierra a la hora indicada y los Momentos aprobados salen a la hora de envío. En una semana de feriado no se pide Momento."
       aside={
         years.length > 1 ? (
           <nav aria-label="Año escolar" className="flex gap-4">
@@ -75,7 +75,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
             <span>
               {formatDayRange(w.startsOn, w.endsOn)}
               {w.isHoliday ? (
-                <span className="block text-14 font-medium">Sin ventana · {w.holidayLabel}</span>
+                <span className="block text-14 font-medium">Sin Momento · {w.holidayLabel}</span>
               ) : null}
             </span>
             <span className="text-14">
@@ -121,7 +121,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
                     defaultChecked={w.isHoliday}
                     className="size-6 accent-night"
                   />
-                  Feriado o pausa: no se pide ventana
+                  Feriado o pausa: no se pide Momento
                 </label>
                 <label className="flex flex-col gap-1 text-14">
                   Nombre del feriado

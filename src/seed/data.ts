@@ -1113,7 +1113,7 @@ export const THIAGO: WindowCopy[] = [
     week: 8,
     observedDow: 2,
     pdp: "oficio",
-    moment: "Sembró su semilla de frijol y la puso junto a la ventana sin que se lo dijeran.",
+    moment: "Sembró su semilla de frijol y la puso al sol sin que se lo dijeran.",
     question: "Dele una semilla y un vaso con algodón.",
     behind: [
       {
@@ -1552,7 +1552,7 @@ export const THREAD_PATTERNS: {
 }[] = [
   {
     student: "valentina",
-    statement: "En cuatro de once ventanas, Valentina le explica algo a alguien.",
+    statement: "En cuatro de once Momentos, Valentina le explica algo a alguien.",
     detail:
       "De ahí nació su meta de Oficio. Su tutora lo llevará a la conferencia que Valentina dirigirá en el IV bimestre.",
     weeks: [1, 3, 11, 12],
@@ -1560,7 +1560,7 @@ export const THREAD_PATTERNS: {
   },
   {
     student: "mateo",
-    statement: "En cuatro de once ventanas, Mateo decide algo por su cuenta.",
+    statement: "En cuatro de once Momentos, Mateo decide algo por su cuenta.",
     detail: "Propuesta del sistema, todavía sin revisar por su tutor.",
     weeks: [1, 9, 10, 12],
     approvedBy: null,
@@ -1568,4 +1568,4 @@ export const THREAD_PATTERNS: {
 ];
 
 /** A delivered window withdrawn afterwards (E6-09): Bruno, week 11. */
-export const WITHDRAWN = { student: "bruno", week: 11, reason: "Retirada por la tutora." } as const;
+export const WITHDRAWN = { student: "bruno", week: 11, reason: "Retirado por la tutora." } as const;

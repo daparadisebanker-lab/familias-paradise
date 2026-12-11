@@ -93,7 +93,7 @@ export const MATEO: ThreadKnot[] = (
 export const THIAGO: ThreadKnot[] = [1, 2, 3, 5, 6, 7, 9, 10, 11, 12].map((week, i) => ({
   week,
   lane: PDP_QUESTIONS[(i * 3 + 1) % 4]!,
-  label: "Ventana de la Sala de 4 años",
+  label: "Momento de la Sala de 4 años",
   reply: week % 3 === 0,
 }));
 
@@ -116,10 +116,10 @@ export const BEHIND_AREAS: TallyItem[] = [
 export const PIPELINE: Step[] = [
   { key: "capturados", label: "Momentos capturados", n: 17 },
   { key: "borradores", label: "Borradores", n: 17 },
-  { key: "aprobadas", label: "Aprobadas", n: 16, note: "antes de las 4:00 p. m." },
-  { key: "entregadas", label: "Entregadas", n: 16 },
-  { key: "abiertas", label: "Abiertas", n: 13, note: "antes del lunes" },
-  { key: "respondidas", label: "Respondidas", n: 7 },
+  { key: "aprobadas", label: "Aprobados", n: 16, note: "antes de las 4:00 p. m." },
+  { key: "entregadas", label: "Entregados", n: 16 },
+  { key: "abiertas", label: "Abiertos", n: 13, note: "antes del lunes" },
+  { key: "respondidas", label: "Respondidos", n: 7 },
 ];
 
 /** Paradise Ascend for a Global Secondary 3.º student. */
@@ -155,7 +155,7 @@ export function telar(): LoomRow[] {
               week: w.number,
               lane: PDP_QUESTIONS[Math.floor(rnd() * 4)]! as PdpQuestion | null,
               variant: (rnd() > 0.985 ? "dificil" : "ventana") as ThreadKnot["variant"],
-              label: "Ventana entregada",
+              label: "Momento entregado",
               reply: rnd() > 0.62,
             }));
     const touched = new Set(knots.map((k) => k.lane));
@@ -244,8 +244,8 @@ export function section4bTrend(): Series[] {
   }));
   const of = weeks.map((week) => ({ week, n: 18 }));
   return [
-    { key: "entregadas", label: "Ventanas entregadas", values: delivered, of },
-    { key: "abiertas", label: "Abiertas antes del lunes", values: opened, of },
+    { key: "entregadas", label: "Momentos entregados", values: delivered, of },
+    { key: "abiertas", label: "Abiertos antes del lunes", values: opened, of },
     { key: "respondidas", label: "Con respuesta de la familia", values: replied, of },
   ];
 }

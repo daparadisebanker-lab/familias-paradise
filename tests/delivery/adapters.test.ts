@@ -154,7 +154,7 @@ describe("e-mail HTTP adapter (contract, mocked HTTP)", () => {
     expect(headers["idempotency-key"]).toBe(email.idempotencyKey);
     const body = JSON.parse(String(init!.body));
     expect(body.to).toEqual(["rosa.torres@familias.example.com"]);
-    expect(body.subject).toBe("La ventana de la semana de Valentina");
+    expect(body.subject).toBe("El Momento de la semana de Valentina");
     expect(body.html).toContain(email.variables.url);
     expect(body.text).toContain(email.variables.url);
   });

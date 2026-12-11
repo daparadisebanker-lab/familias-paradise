@@ -35,13 +35,13 @@ export default async function TutorStudentsPage() {
           </p>
           <p className="m-0 max-w-[60ch] text-muted">
             En la tutoría del jueves, cada estudiante entra con un código que usted le da aquí. Lo
-            que escriben llega a su revisión del viernes como cualquier otra ventana.
+            que escriben llega a su revisión del viernes como cualquier otro Momento.
           </p>
         </header>
         {steps && students.length > 0 ? (
           <Figure
             eyebrow="Esta semana en tutoría"
-            caption={`De ${students.length === 1 ? "su estudiante" : `sus ${numberWord(students.length)} estudiantes`} con cuenta: cuántos entraron con un código, escribieron, lo enviaron a tutoría y tienen su ventana aprobada. Solo cuentas.`}
+            caption={`De ${students.length === 1 ? "su estudiante" : `sus ${numberWord(students.length)} estudiantes`} con cuenta: cuántos entraron con un código, escribieron, lo enviaron a tutoría y tienen su Momento aprobado. Solo cuentas.`}
             source="Códigos y textos de la semana en curso"
           >
             <Steps

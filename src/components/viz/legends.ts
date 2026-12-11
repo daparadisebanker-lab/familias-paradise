@@ -7,11 +7,11 @@ import type { LegendItem } from "./Legend";
 
 /** The hilo of one student (family, student). */
 export const THREAD_LEGEND: readonly LegendItem[] = [
-  { mark: "knot", label: "Una ventana" },
+  { mark: "knot", label: "Un Momento" },
   { mark: "open-knot", label: "Semana difícil" },
   { mark: "casa", label: "Su familia respondió" },
   { mark: "thread", label: "Semanas seguidas" },
-  { mark: "gap", label: "Semana sin ventana" },
+  { mark: "gap", label: "Semana sin Momento" },
   { mark: "feriado", label: "Feriado" },
   { mark: "por-venir", label: "Por venir" },
   { mark: "hoy", label: "Hoy" },
@@ -19,22 +19,22 @@ export const THREAD_LEGEND: readonly LegendItem[] = [
 
 /** The telar of one section (tutor, teachers). */
 export const TELAR_LEGEND: readonly LegendItem[] = [
-  { mark: "knot", label: "Ventana entregada" },
+  { mark: "knot", label: "Momento entregado" },
   { mark: "open-knot", label: "Semana difícil" },
   { mark: "casa", label: "La familia respondió" },
   { mark: "state-sin_momento", label: "Sin momento" },
   { mark: "state-capturado", label: "Momento capturado" },
   { mark: "state-borrador", label: "Borrador" },
   { mark: "state-por_revisar", label: "Por revisar" },
-  { mark: "state-aprobado", label: "Aprobada" },
+  { mark: "state-aprobado", label: "Aprobado" },
   { mark: "presence", label: "Pregunta tratada" },
   { mark: "absence", label: "Todavía no" },
 ];
 
 /** The tela of the school (coordination, leadership). */
 export const TELA_LEGEND: readonly LegendItem[] = [
-  { mark: "share", label: "Parte de la sección con ventana" },
-  { mark: "share-empty", label: "Ninguna ventana" },
+  { mark: "share", label: "Parte de la sección con Momento" },
+  { mark: "share-empty", label: "Ningún Momento" },
   { mark: "feriado", label: "Feriado" },
   { mark: "hoy", label: "Hoy" },
 ];

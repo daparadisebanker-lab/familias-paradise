@@ -31,7 +31,7 @@ export function YearStrip({
   href: string;
   /** The link's accessible name ("Ver el hilo de Valentina"). */
   label: string;
-  /** A week to point at under the strip, with its words ("Esta ventana"). */
+  /** A week to point at under the strip, with its words ("Este Momento"). */
   mark?: { week: number; label: string } | null;
   /** A mono line under the strip (what it shows, in words). */
   caption?: ReactNode;

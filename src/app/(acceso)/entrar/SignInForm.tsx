@@ -194,8 +194,8 @@ function Pending() {
   return (
     <div className="flex flex-col gap-8">
       <Heading eyebrow="Falta un paso" title="La oficina aún no confirma su vínculo." as="h1">
-        Antes de abrir la primera ventana, la oficina de la escuela confirma que usted es apoderado
-        del estudiante. Cuando lo confirme, podrá entrar con este mismo celular o correo.
+        Antes de ver el primer Momento, la oficina de la escuela confirma que usted es apoderado del
+        estudiante. Cuando lo confirme, podrá entrar con este mismo celular o correo.
       </Heading>
       <p className="m-0 border-t border-line pt-4 text-14 text-muted">
         Si cree que ya debería poder entrar, avise a la oficina de la escuela.

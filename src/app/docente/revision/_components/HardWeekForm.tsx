@@ -193,8 +193,8 @@ export function HardWeekForm({
         />
         <div className="flex flex-col gap-1 bg-ground p-4 text-14">
           <p className="m-0">
-            Al guardar, Psicología queda informada, según el protocolo de semana difícil. La ventana
-            no se envía hasta que usted la apruebe.
+            Al guardar, Psicología queda informada, según el protocolo de semana difícil. El Momento
+            no se envía hasta que usted lo apruebe.
           </p>
           {REFERRAL_RULE_IS_PLACEHOLDER ? (
             <Record>Regla provisional · decisión D-06 pendiente</Record>
@@ -207,7 +207,7 @@ export function HardWeekForm({
             className="bg-night text-on-night hover:bg-night-soft"
             disabled={pending || tooLong || missing || saved}
           >
-            Guardar la ventana
+            Guardar el Momento
           </Button>
           {!saved ? (
             <span className="text-14 text-muted" role="status">
@@ -220,11 +220,11 @@ export function HardWeekForm({
         ) : null}
       </form>
       <div className="flex flex-col gap-3">
-        <Eyebrow as="h3">Así la recibirá la familia</Eyebrow>
+        <Eyebrow as="h3">Así lo recibirá la familia</Eyebrow>
         <div
           tabIndex={0}
           role="region"
-          aria-label={`Vista previa de la ventana de ${row.firstName}`}
+          aria-label={`Vista previa del Momento de ${row.firstName}`}
           className="overflow-hidden border-y border-line lg:max-h-[min(1100px,calc(100dvh-160px))] lg:overflow-y-auto"
         >
           <FamilyPreview

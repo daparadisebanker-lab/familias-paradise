@@ -96,7 +96,7 @@ export default async function ThreadPage({
           <div className="flex min-w-0 flex-col gap-3 pt-6 lg:pt-12">
             <Eyebrow>
               {total === 0
-                ? "Todavía ninguna"
+                ? "Todavía ningún viernes"
                 : total === 1
                   ? "Un viernes"
                   : `${numberWord(total, true)} viernes`}
@@ -105,7 +105,7 @@ export default async function ThreadPage({
               El hilo de {name}
             </h1>
             <p className="m-0 max-w-[48ch] text-muted lg:text-20 lg:leading-[1.4]">
-              Cada ventana es un punto. Juntas muestran en quién se está convirtiendo.
+              Cada Momento es un punto. Juntos muestran en quién se está convirtiendo.
             </p>
           </div>
           <div className="hidden min-w-0 pt-6 tablet:block lg:row-span-2 lg:pt-12">
@@ -133,7 +133,7 @@ export default async function ThreadPage({
                 {filter && shown === 0 ? (
                   <p className="m-0 text-muted">
                     {tieShortWords(
-                      `Todavía ninguna ventana de ${name} habla de ${PDP_LABEL[filter]}. Las demás siguen en el hilo, más tenues.`,
+                      `Todavía ningún Momento de ${name} habla de ${PDP_LABEL[filter]}. Las demás siguen en el hilo, más tenues.`,
                     )}
                   </p>
                 ) : null}
@@ -152,9 +152,9 @@ export default async function ThreadPage({
             <div className="hidden pt-8 tablet:block">
               <Figure
                 eyebrow={`El año de ${name}`}
-                caption="Cada ventana es un punto en la pregunta de la que habló; la casa, una respuesta suya. No es una calificación."
+                caption="Cada Momento es un punto en la pregunta de la que habló; la casa, una respuesta suya. No es una calificación."
                 legend={threadLegend(axis, knots, year.today)}
-                source={`Ventanas entregadas a su familia · al ${formatShortDate(now)}`}
+                source={`Momentos entregados a su familia · al ${formatShortDate(now)}`}
               >
                 <YearThread
                   weeks={axis}
@@ -162,7 +162,7 @@ export default async function ThreadPage({
                   today={year.today}
                   orientation="horizontal"
                   highlight={filter}
-                  label={`Ventanas de ${name} en ${student.schoolYear}`}
+                  label={`Momentos de ${name} en ${student.schoolYear}`}
                 />
               </Figure>
             </div>
@@ -212,9 +212,9 @@ export default async function ThreadPage({
 
 function countLine(filter: PdpQuestion | null, shown: number, total: number) {
   if (!filter)
-    return total === 1 ? "La primera de este año" : `Las ${numberWord(total)} de este año`;
-  if (shown === 0) return `Ninguna de ${numberWord(total)} · ${PDP_LABEL[filter]}`;
-  return `${numberWord(shown, true)} de ${numberWord(total)} · ${PDP_LABEL[filter]}`;
+    return total === 1 ? "El primero de este año" : `Los ${numberWord(total)} de este año`;
+  if (shown === 0) return `Ninguno de ${numberWord(total)} · ${PDP_LABEL[filter]}`;
+  return `${numberWord(shown, true, "m")} de ${numberWord(total)} · ${PDP_LABEL[filter]}`;
 }
 
 /**
@@ -237,9 +237,9 @@ function WindowList({
   const knots = yearKnots(year, (wid) => `/ventana/${wid}`);
   return (
     <Figure
-      eyebrow="Ventana por ventana"
+      eyebrow="Momento por Momento"
       headingLevel={2}
-      caption={`${total === 1 ? "Su primera ventana" : `Sus ${numberWord(total)} ventanas, de la más reciente a la primera`}, en la pregunta de la que habló. No es una calificación.`}
+      caption={`${total === 1 ? "Su primer Momento" : `Sus ${numberWord(total)} Momentos, del más reciente al primero`}, en la pregunta de la que habló. No es una calificación.`}
     >
       <div className="flex flex-col gap-6">
         <Legend
@@ -254,7 +254,7 @@ function WindowList({
           orientation="vertical"
           order="newest-first"
           highlight={filter}
-          label={`Las ventanas de ${name}, de la más reciente a la primera`}
+          label={`Los Momentos de ${name}, del más reciente al primero`}
         />
       </div>
     </Figure>
@@ -278,11 +278,11 @@ function SmallFigures({
   const areas = behindByArea(year.behind);
   const talk = conversation(year);
   const talkLegend: LegendItem[] = [
-    { mark: "knot", label: "Llegó la ventana" },
+    { mark: "knot", label: "Llegó el Momento" },
     ...(talk.weeks.some((w) => w.hard)
       ? [{ mark: "open-knot" as const, label: "Semana difícil" }]
       : []),
-    { mark: "presence", label: "Su familia la abrió" },
+    { mark: "presence", label: "Su familia lo abrió" },
     ...(talk.opened < talk.delivered
       ? [{ mark: "absence" as const, label: "Todavía sin abrir" }]
       : []),
@@ -293,7 +293,7 @@ function SmallFigures({
       <Figure
         eyebrow="Las cuatro preguntas"
         headingLevel={2}
-        caption={`De qué ${total === 1 ? "ha hablado su primera ventana" : `han hablado sus ${numberWord(total)} ventanas`}. No es una calificación.`}
+        caption={`De qué ${total === 1 ? "ha hablado su primer Momento" : `han hablado sus ${numberWord(total)} Momentos`}. No es una calificación.`}
       >
         <QuestionTally counts={tallyByQuestion(thread.items)} current={filter} />
       </Figure>
@@ -302,7 +302,7 @@ function SmallFigures({
         <Figure
           eyebrow="Lo que hay detrás"
           headingLevel={2}
-          caption="Qué acompañó a cada ventana: lo que aprendió, su camino, un valor. Cuenta filas; no mide a nadie."
+          caption="Qué acompañó a cada Momento: lo que aprendió, su camino, un valor. Cuenta filas; no mide a nadie."
         >
           <div className="flex flex-col gap-8">
             <Tally
@@ -332,17 +332,17 @@ function SmallFigures({
       <Figure
         eyebrow="La conversación"
         headingLevel={2}
-        caption={`Cada columna es una ventana: si su familia la abrió y si usted respondió. Sus respuestas las ven solo usted y ${tutor}.`}
+        caption={`Cada columna es un Momento: si su familia lo abrió y si usted respondió. Sus respuestas las ven solo usted y ${tutor}.`}
         legend={talkLegend}
         source={[
-          `Abiertas ${talk.opened} de ${talk.delivered}`,
+          `Abiertos ${talk.opened} de ${talk.delivered}`,
           talk.replied > 0
             ? `Usted respondió ${talk.replied === 1 ? "una vez" : `${numberWord(talk.replied)} veces`} · ${formatWeekRun(talk.repliedWeeks)}`
             : "Todavía sin respuestas suyas",
         ].join(" · ")}
         table={{
-          caption: "Ventanas del año: abiertas y respondidas",
-          columns: ["Semana", "Su familia la abrió", "Usted respondió"],
+          caption: "Momentos del año: abiertos y respondidos",
+          columns: ["Semana", "Su familia lo abrió", "Usted respondió"],
           rows: talk.weeks.map((w) => [
             `Semana ${w.week}${w.hard ? " · Semana difícil" : ""}`,
             w.opened ? "Sí" : "Todavía no",
@@ -374,26 +374,26 @@ function EmptyYear({
     <div className="flex flex-col gap-12 pt-12 lg:pt-16">
       <section className="flex max-w-[40rem] flex-col gap-3">
         <p className="m-0 font-voice text-30 leading-[1.15] font-semibold lg:text-38">
-          Todavía no hay ventanas de {name} este año.
+          Todavía no hay Momentos de {name} este año.
         </p>
         <p className="m-0 text-muted">
           {tieShortWords(
             thread.nextArrival
-              ? `La primera llega ${formatArrival(thread.nextArrival, now)} Cada viernes se suma un punto a este hilo.`
+              ? `El primero llega ${formatArrival(thread.nextArrival, now)} Cada viernes se suma un punto a este hilo.`
               : "Cada viernes se suma un punto a este hilo.",
           )}
         </p>
       </section>
       <Figure
         eyebrow={`El año de ${name}`}
-        caption="Aquí aparecerá cada ventana, en la pregunta de la que hable. No es una calificación."
+        caption="Aquí aparecerá cada Momento, en la pregunta de la que hable. No es una calificación."
         legend={threadLegend(axis, [], year.today)}
       >
         <YearThread
           weeks={axis}
           knots={[]}
           today={year.today}
-          label={`Ventanas de ${name} en ${thread.student.schoolYear}`}
+          label={`Momentos de ${name} en ${thread.student.schoolYear}`}
         />
       </Figure>
     </div>

@@ -86,7 +86,7 @@ export default async function FamilyHome() {
           {home.pendingLinks > 0 ? (
             <StateScreen eyebrow="Inicio" title="Estamos confirmando sus datos." role="status">
               El colegio está verificando que usted es apoderado o apoderada. Cuando termine, aquí
-              verá la ventana de cada semana. No necesita hacer nada más.
+              verá el Momento de cada semana. No necesita hacer nada más.
             </StateScreen>
           ) : (
             <StateScreen eyebrow="Inicio" title="Todavía no hay estudiantes en su cuenta.">
@@ -197,8 +197,8 @@ export default async function FamilyHome() {
             home.nextArrival
               ? children.length > 0
                 ? undefined
-                : `La próxima ventana llega ${formatArrival(home.nextArrival, now)}`
-              : "No hay más ventanas programadas este año"
+                : `El próximo Momento llega ${formatArrival(home.nextArrival, now)}`
+              : "No hay más Momentos programados este año"
           }
           note={
             <>
@@ -224,8 +224,8 @@ function yearLine(year: FamilyYear) {
   const last = year.weeks.at(-1)?.number ?? 0;
   const count =
     n === 0
-      ? "Todavía ninguna ventana"
-      : `${numberWord(n, true)} ${n === 1 ? "ventana" : "ventanas"}`;
+      ? "Todavía ningún Momento"
+      : `${numberWord(n, true, "m")} ${n === 1 ? "Momento" : "Momentos"}`;
   if (year.today === null) return `${count} en el año`;
   if (year.today === 0) return `${count} · el año empieza pronto`;
   return `${count} · Sem\u00a0${year.today} de ${last}`;
@@ -299,8 +299,8 @@ function ChildBlock({
           <div className="flex flex-col gap-3">
             <Eyebrow>
               {isThisWeek
-                ? `Ventana de esta semana · ${formatThreadLabel(window.week)}`
-                : `Última ventana · ${formatThreadLabel(window.week)}`}
+                ? `Momento de esta semana · ${formatThreadLabel(window.week)}`
+                : `Último Momento · ${formatThreadLabel(window.week)}`}
             </Eyebrow>
             {ownWords ? (
               <p className="hang-quote m-0 font-voice text-24 leading-[1.2] font-medium italic">
@@ -322,12 +322,12 @@ function ChildBlock({
                 prefetch={false}
                 variant={primary ? "primary" : "secondary"}
               >
-                Abrir la ventana de {student.firstName}
+                Ver el Momento de {student.firstName}
               </ButtonLink>
             ) : null}
             {yearCount > 1 ? (
               <TextLink href={`/hilo/${student.id}`} prefetch={false} className="self-start py-3">
-                Ver las {yearCount} ventanas de este año
+                Ver los {yearCount} Momentos de este año
               </TextLink>
             ) : null}
           </div>
@@ -347,29 +347,29 @@ function WeekLine({ thisWeek, child }: { thisWeek: ThisWeek; child: HomeChild })
   let text: string | null = null;
   switch (thisWeek.kind) {
     case "entregada":
-      text = child.window!.opened ? null : "Todavía no la abren.";
+      text = child.window!.opened ? null : "Todavía no lo abren.";
       break;
     case "en_camino":
       text = null;
       break;
     case "feriado":
       text = thisWeek.label
-        ? `Esta semana no hay ventana: ${thisWeek.label.toLocaleLowerCase("es-PE")}.`
-        : "Esta semana no hay ventana: no hay clases.";
+        ? `Esta semana no hay Momento: ${thisWeek.label.toLocaleLowerCase("es-PE")}.`
+        : "Esta semana no hay Momento: no hay clases.";
       break;
     case "sin_ventana":
       text = {
-        retirada: `La ventana de esta semana fue retirada por ${tutor}. Si desea saber más, puede escribirle.`,
-        ausente: `${name} no asistió esta semana, así que no hay ventana. La próxima llega como siempre.`,
-        sin_clases: `La sección de ${name} no tuvo clases esta semana, así que no hay ventana.`,
-        ninguna: `Esta semana no hay ventana de ${name}. ${capitalise(tutor)} no registró un momento para compartir.`,
+        retirada: `El Momento de esta semana fue retirado por ${tutor}. Si desea saber más, puede escribirle.`,
+        ausente: `${name} no asistió esta semana, así que no hay Momento. El próximo llega como siempre.`,
+        sin_clases: `La sección de ${name} no tuvo clases esta semana, así que no hay Momento.`,
+        ninguna: `Esta semana no hay Momento de ${name}. ${capitalise(tutor)} no registró un momento para compartir.`,
       }[thisWeek.reason];
       break;
     case "fuera_de_calendario":
-      text = child.window ? null : `Las ventanas de ${name} empiezan con el año escolar.`;
+      text = child.window ? null : `Los Momentos de ${name} empiezan con el año escolar.`;
       break;
   }
-  if (!text && !child.window) text = `Todavía no hay ventanas de ${name} este año.`;
+  if (!text && !child.window) text = `Todavía no hay Momentos de ${name} este año.`;
   return text ? <p className="m-0 text-muted">{tieShortWords(text)}</p> : null;
 }
 
@@ -382,10 +382,10 @@ function summary(children: HomeChild[]) {
   const arrived = children.filter((c) => c.thisWeek.kind === "entregada");
   if (children.length === 1) {
     return arrived.length
-      ? `La ventana de ${children[0]!.student.firstName} de esta semana ya llegó.`
-      : `Aquí está la última ventana de ${children[0]!.student.firstName}.`;
+      ? `El Momento de ${children[0]!.student.firstName} de esta semana ya llegó.`
+      : `Aquí está el último Momento de ${children[0]!.student.firstName}.`;
   }
-  if (arrived.length === 0) return "Aquí están las últimas ventanas de sus hijos.";
-  if (arrived.length === children.length) return "Las ventanas de esta semana ya llegaron.";
-  return `Llegaron ${arrived.length} de ${children.length} ventanas de esta semana.`;
+  if (arrived.length === 0) return "Aquí están los últimos Momentos de sus hijos.";
+  if (arrived.length === children.length) return "Los Momentos de esta semana ya llegaron.";
+  return `Llegaron ${arrived.length} de ${children.length} Momentos de esta semana.`;
 }

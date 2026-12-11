@@ -149,7 +149,7 @@ function dificil(
 ): Decision {
   const named = categories.map((c) => SENSITIVE_LABEL[c]).join(", ");
   const reason = clip(
-    `Tema sensible (${named || "sin categoría"}): la escribe usted, sin borrador automático.`,
+    `Tema sensible (${named || "sin categoría"}): lo escribe usted, sin borrador automático.`,
     160,
   );
   return {
@@ -164,7 +164,7 @@ function dificil(
       tema_sensible: "fail",
     },
     reason,
-    suggestion: "Escriba usted la ventana y, si corresponde, converse antes con la familia.",
+    suggestion: "Escriba usted el Momento y, si corresponde, converse antes con la familia.",
     sensitive: { categories, by },
     droppedRows: 0,
     ...base,

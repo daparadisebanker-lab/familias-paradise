@@ -229,7 +229,7 @@ export function formatDuration(seconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Spanish number words for small counts used in headlines ("Once viernes", "Dieciocho ventanas"). */
+/** Spanish number words for small counts used in headlines ("Once viernes", "Dieciocho Momentos"). */
 const NUMBER_WORDS = [
   "cero",
   "una",
@@ -254,9 +254,17 @@ const NUMBER_WORDS = [
   "veinte",
 ] as const;
 
-/** Feminine number word for 0–20 (ventanas, semanas); digits above that. */
-export function numberWord(n: number, capitalised = false): string {
-  const word = Number.isInteger(n) && n >= 0 && n <= 20 ? NUMBER_WORDS[n]! : String(n);
+/**
+ * Number word for 0–20; digits above that. Feminine by default (semanas, respuestas: «una»);
+ * `"m"` for a masculine noun (Momentos, estudiantes: «un»). Only 1 differs.
+ */
+export function numberWord(n: number, capitalised = false, gender: "f" | "m" = "f"): string {
+  const word =
+    n === 1 && gender === "m"
+      ? "un"
+      : Number.isInteger(n) && n >= 0 && n <= 20
+        ? NUMBER_WORDS[n]!
+        : String(n);
   return capitalised ? word.charAt(0).toLocaleUpperCase(LOCALE) + word.slice(1) : word;
 }
 

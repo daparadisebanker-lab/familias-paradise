@@ -124,7 +124,7 @@ await step("a family reaches Inicio, the year thread and its account from any pa
   await page.getByRole("link", { name: "Paradise · Inicio" }).click();
   await page.waitForURL((u) => u.pathname === "/");
   await page
-    .getByRole("link", { name: /^Ver las \d+ ventanas de este año$/ })
+    .getByRole("link", { name: /^Ver los \d+ Momentos de este año$/ })
     .first()
     .click();
   await page.waitForURL(/\/hilo\//);

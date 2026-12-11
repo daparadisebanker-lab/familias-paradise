@@ -52,7 +52,7 @@ export default async function SectionsPage({ searchParams }: { searchParams: Sea
     <AdminPage
       eyebrow={`Secciones ${year}`}
       title="Secciones, tutorías y asignaciones."
-      lead="La tutora aprueba las ventanas de su sección. Los docentes asignados escriben en ella. Un cambio rige desde la próxima solicitud de esa persona."
+      lead="La tutora aprueba los Momentos de su sección. Los docentes asignados escriben en ella. Un cambio rige desde la próxima solicitud de esa persona."
     >
       <Flash ok={one(params.ok)} error={one(params.error)} />
       <Block title="Secciones" count={sections.length}>

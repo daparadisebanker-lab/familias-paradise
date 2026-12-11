@@ -63,7 +63,7 @@ export default async function Outbox({
           </p>
           <form action={runDeliveryNow} className="flex flex-wrap items-center gap-4">
             <Button type="submit" variant="secondary">
-              Enviar las ventanas aprobadas
+              Enviar los Momentos aprobados
             </Button>
             <Link
               href="/dev"
@@ -81,7 +81,7 @@ export default async function Outbox({
         </div>
         {rows.length === 0 ? (
           <p className="m-0 text-muted lg:col-span-2">
-            Todavía no hay mensajes. Pida un código en «Entrar» o envíe las ventanas aprobadas.
+            Todavía no hay mensajes. Pida un código en «Entrar» o envíe los Momentos aprobados.
           </p>
         ) : null}
         {rows.map((r) => (

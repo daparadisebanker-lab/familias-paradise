@@ -67,12 +67,12 @@ const STATUS_COPY: Partial<Record<Progress, { title: string; body: (h: StudentHo
     entregada: {
       title: "Ya está en casa.",
       body: () =>
-        "Su familia recibió su ventana. Ya no se puede cambiar. La encontrará en «Mis ventanas».",
+        "Su familia recibió su Momento. Ya no se puede cambiar. Lo encontrará en «Mi hilo».",
     },
     no_enviada: {
       title: "Esta semana no se envió.",
       body: () =>
-        "Su tutoría decidió no enviar esta ventana. Si quiere saber por qué, pregúntele en la próxima tutoría.",
+        "Su tutoría decidió no enviar este Momento. Si quiere saber por qué, pregúntele en la próxima tutoría.",
     },
   };
 
@@ -155,8 +155,8 @@ export default async function StudentHomePage({
       eyebrow="Mi hilo"
       caption={
         delivered === 0
-          ? "Aquí aparecerá cada ventana que llegue a su familia, en su semana."
-          : `${countNoun(delivered, "ventana llegó", "ventanas llegaron")} a su familia este año. No es una calificación.`
+          ? "Aquí aparecerá cada Momento que llegue a su familia, en su semana."
+          : `${countNoun(delivered, "Momento llegó", "Momentos llegaron")} a su familia este año. No es una calificación.`
       }
     >
       <YearThread
@@ -225,7 +225,7 @@ export default async function StudentHomePage({
     return (
       <Frame {...frame} eyebrow={formatWeekLabel(week)}>
         <div className="[&>section]:px-0 [&>section]:py-0">
-          <EmptyState title="Esta semana no hay ventana.">
+          <EmptyState title="Esta semana no hay Momento.">
             Es una semana sin clases. Vuelva la próxima semana.
           </EmptyState>
         </div>
@@ -242,7 +242,7 @@ export default async function StudentHomePage({
   return (
     <Frame
       {...frame}
-      eyebrow={`${formatWeekLabel(week)} · Esta semana la escribe usted`}
+      eyebrow={`${formatWeekLabel(week)} · Esta semana lo escribe usted`}
       footer={footer}
     >
       {writing ? (
@@ -268,7 +268,7 @@ export default async function StudentHomePage({
           <p className="m-0">
             {submission?.tutor_may_send_line
               ? `${tutorName ?? "Su tutoría"} puede enviar a su familia solo su propia línea de la semana, con su conocimiento. Su familia no recibe nada escrito por usted.`
-              : "Su familia no recibe una ventana suya esta semana. Su tutoría lo sabe."}
+              : "Su familia no recibe un Momento suyo esta semana. Su tutoría lo sabe."}
           </p>
           {open ? (
             <div className="tablet:max-w-[360px]">

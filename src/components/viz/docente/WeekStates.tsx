@@ -16,7 +16,7 @@ export function WeekStates({
   label,
 }: {
   counts: Record<TelarState, number>;
-  /** Names the list for screen readers ("Las ventanas de esta semana, por estado"). */
+  /** Names the list for screen readers ("Los Momentos de esta semana, por estado"). */
   label: string;
 }) {
   return (
@@ -37,7 +37,7 @@ export function WeekStates({
             >
               <span aria-hidden="true">{n}</span>
               <span className="sr-only">
-                {countNoun(n, "ventana", "ventanas")}: {STATE_LABEL[s]}
+                {countNoun(n, "Momento", "Momentos")}: {STATE_LABEL[s]}
               </span>
             </span>
             <span

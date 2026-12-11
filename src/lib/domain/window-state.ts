@@ -105,26 +105,26 @@ export function guardTransition(
   if (ctx.by === "pipeline" && isHardWeek && to !== "dificil") {
     return deny(
       "dificil_no_automatic_draft",
-      "Una semana difícil no lleva borrador automático: la escribe su tutor.",
+      "Una semana difícil no lleva borrador automático: el Momento lo escribe su tutor.",
     );
   }
   if (to === "dificil" && ctx.draftedBy === "pipeline") {
     // The caller must clear the automatic draft (drafted_by = staff) when marking a hard week.
     return deny(
       "dificil_no_automatic_draft",
-      "Al marcarla como semana difícil se descarta el borrador automático.",
+      "Al marcarlo como semana difícil se descarta el borrador automático.",
     );
   }
 
   // Only people approve, and only with an approval record that matches the content.
   if (APPROVAL_REQUIRED.has(to)) {
     if (to === "aprobado" && ctx.by !== "staff") {
-      return deny("not_allowed_for_actor", "Solo su tutor puede aprobar una ventana.");
+      return deny("not_allowed_for_actor", "Solo su tutor puede aprobar un Momento.");
     }
     if (!ctx.hasValidApproval) {
       return deny(
         "approval_required",
-        "Falta la aprobación de su tutor para esta versión de la ventana.",
+        "Falta la aprobación de su tutor para esta versión del Momento.",
       );
     }
   }
@@ -133,7 +133,7 @@ export function guardTransition(
   }
 
   if (to === "descartado" && DELIVERED.has(from) && !ctx.reason?.trim()) {
-    return deny("reason_required", "Indique por qué se retira una ventana ya entregada.");
+    return deny("reason_required", "Indique por qué se retira un Momento ya entregado.");
   }
 
   return { ok: true };

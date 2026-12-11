@@ -309,13 +309,12 @@ export function threadLegend(
   const inARow = order.some((n, i) => i > 0 && weeks.has(n) && weeks.has(order[i - 1]!));
   const gap = order.some((n) => !weeks.has(n));
   const items: LegendItem[] = [];
-  if (drawn.some((k) => k.variant !== "dificil"))
-    items.push({ mark: "knot", label: "Una ventana" });
+  if (drawn.some((k) => k.variant !== "dificil")) items.push({ mark: "knot", label: "Un Momento" });
   if (drawn.some((k) => k.variant === "dificil"))
     items.push({ mark: "open-knot", label: "Semana difícil" });
   if (drawn.some((k) => k.reply)) items.push({ mark: "casa", label: "Usted respondió" });
   if (inARow) items.push({ mark: "thread", label: "Semanas seguidas" });
-  if (gap) items.push({ mark: "gap", label: "Semana sin ventana" });
+  if (gap) items.push({ mark: "gap", label: "Semana sin Momento" });
   const lastAxis = axis.at(-1)?.number ?? 0;
   if (axis.some((w) => w.state === "feriado")) items.push({ mark: "feriado", label: "Feriado" });
   if (today !== null && today < lastAxis) items.push({ mark: "por-venir", label: "Por venir" });

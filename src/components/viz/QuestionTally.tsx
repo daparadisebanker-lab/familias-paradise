@@ -19,7 +19,7 @@ export interface QuestionTallyProps {
   showNone?: boolean;
   /** Draw one small knot per window beside each count (default true; false for a compact row). */
   units?: boolean;
-  /** Names the list for screen readers ("Ventanas por pregunta"). */
+  /** Names the list for screen readers ("Momentos por pregunta"). */
   label?: string;
   className?: string;
 }
@@ -37,7 +37,7 @@ function Row({
   current: boolean;
   units: boolean;
 }) {
-  const word = n === 1 ? "ventana" : "ventanas";
+  const word = n === 1 ? "Momento" : "Momentos";
   const body: ReactNode = (
     <>
       <span className="flex min-w-0 flex-col gap-2">
@@ -50,7 +50,7 @@ function Row({
               ))}
             </span>
           ) : (
-            <span className="text-14 text-muted">Todavía ninguna</span>
+            <span className="text-14 text-muted">Todavía ninguno</span>
           )
         ) : null}
       </span>
@@ -87,7 +87,7 @@ function Row({
  * The four questions of the Programa de Desarrollo Personal Paradise with how many windows
  * spoke of each: the question in mono, one small knot per window, the count in the serif.
  * A count of records, never a score; caption it so (e.g. «De qué han hablado sus once
- * ventanas. No es una calificación.»). Server component.
+ * Momentos. No es una calificación.»). Server component.
  */
 export function QuestionTally({
   counts,
@@ -95,7 +95,7 @@ export function QuestionTally({
   current = null,
   showNone = true,
   units = true,
-  label = "Ventanas por pregunta",
+  label = "Momentos por pregunta",
   className,
 }: QuestionTallyProps) {
   return (

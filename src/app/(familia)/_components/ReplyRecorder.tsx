@@ -518,7 +518,7 @@ const ERROR_COPY: Record<SendError, string> = {
   failed: "No pudimos enviar su respuesta. Sigue aquí: intente de nuevo en unos minutos.",
   consent:
     "Para responder con su voz hace falta su autorización de voz. Puede escribir su respuesta.",
-  gone: "Esta ventana ya no está disponible para responder.",
+  gone: "Este Momento ya no está disponible para responder.",
   too_long: "La grabación es demasiado larga. Grabe de nuevo, hasta un minuto.",
 };
 

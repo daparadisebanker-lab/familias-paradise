@@ -61,7 +61,7 @@ function ThisWeek({ year }: { year: StudentYear }) {
       : canReview
         ? {
             href: telarHref.review(section.id, student.id, week.id),
-            label: "Ver su ventana en la revisión",
+            label: "Ver su Momento en la revisión",
           }
         : null;
   return (
@@ -164,7 +164,7 @@ function StudentYearView({ year, ascend }: { year: StudentYear; ascend?: ReactNo
       (l.mark !== "casa" || replied > 0) &&
       (l.mark !== "feriado" || weeks.some((w) => w.state === "feriado")),
   );
-  const many = n === 1 ? "una ventana" : `${numberWord(n)} ventanas`;
+  const many = n === 1 ? "un Momento" : `${numberWord(n)} Momentos`;
 
   return (
     <main
@@ -186,7 +186,7 @@ function StudentYearView({ year, ascend }: { year: StudentYear; ascend?: ReactNo
           {student.shortName}
         </h1>
         <p className="m-0 max-w-[60ch] text-muted">
-          Las ventanas que llegaron a su familia este año y lo que su familia respondió. Lo que se
+          Los Momentos que llegaron a su familia este año y lo que su familia respondió. Lo que se
           ha mirado, no una calificación.
         </p>
       </header>
@@ -194,10 +194,10 @@ function StudentYearView({ year, ascend }: { year: StudentYear; ascend?: ReactNo
       <Figure
         eyebrow={`El hilo de ${student.firstName}`}
         headingLevel={2}
-        lead={n === 0 ? "Todavía ninguna ventana." : `${many[0]!.toUpperCase()}${many.slice(1)}.`}
-        caption="Cada ventana es un nudo sobre la pregunta de la que habló; la casa, cuando su familia respondió. Cada nudo lleva a su ventana, más abajo. No es una calificación."
+        lead={n === 0 ? "Todavía ningún Momento." : `${many[0]!.toUpperCase()}${many.slice(1)}.`}
+        caption="Cada Momento es un nudo sobre la pregunta de la que habló; la casa, cuando su familia respondió. Cada nudo lleva a su Momento, más abajo. No es una calificación."
         legend={legend}
-        source={`Ventanas entregadas · su familia respondió ${replied === 1 ? "una" : numberWord(replied)}`}
+        source={`Momentos entregados · su familia respondió a ${replied === 1 ? "uno" : numberWord(replied)}`}
       >
         {/* --cols and the container let the mini's knots shrink with the strip (globals.css
             sizes them from both; the thread itself does not set them on its root). */}
@@ -211,7 +211,7 @@ function StudentYearView({ year, ascend }: { year: StudentYear; ascend?: ReactNo
             today={today}
             size="mini"
             href="#ventanas"
-            label={`Ir a las ventanas de ${student.firstName}`}
+            label={`Ir a los Momentos de ${student.firstName}`}
           />
         </div>
         <div className="hidden tablet:block">
@@ -220,7 +220,7 @@ function StudentYearView({ year, ascend }: { year: StudentYear; ascend?: ReactNo
             knots={knots}
             today={today}
             orientation="horizontal"
-            label={`Ventanas de ${student.firstName} en ${year.schoolYear}`}
+            label={`Momentos de ${student.firstName} en ${year.schoolYear}`}
           />
         </div>
       </Figure>
@@ -230,11 +230,11 @@ function StudentYearView({ year, ascend }: { year: StudentYear; ascend?: ReactNo
           <ThisWeek year={year} />
           <Figure
             eyebrow="Las cuatro preguntas"
-            caption={`De qué han hablado sus ${n === 1 ? "única ventana" : `${numberWord(n)} ventanas`}. No es una calificación.`}
+            caption={`De qué ${n === 1 ? "ha hablado su único Momento" : `han hablado sus ${numberWord(n)} Momentos`}. No es una calificación.`}
           >
             <QuestionTally
               counts={counts}
-              label={`Ventanas de ${student.firstName} por pregunta`}
+              label={`Momentos de ${student.firstName} por pregunta`}
             />
           </Figure>
           {unread ? (
@@ -252,11 +252,11 @@ function StudentYearView({ year, ascend }: { year: StudentYear; ascend?: ReactNo
           className="flex min-w-0 scroll-mt-6 flex-col"
         >
           <Eyebrow as="h2" className="pb-3">
-            <span id="ventanas-t">Las ventanas, de la más reciente a la primera</span>
+            <span id="ventanas-t">Los Momentos, del más reciente al primero</span>
           </Eyebrow>
           {n === 0 ? (
             <p className="m-0 border-t border-line py-6 text-muted">
-              Todavía no llegó ninguna ventana a su familia este año.
+              Todavía no llegó ningún Momento a su familia este año.
             </p>
           ) : (
             <ol className="m-0 list-none border-b border-line p-0">

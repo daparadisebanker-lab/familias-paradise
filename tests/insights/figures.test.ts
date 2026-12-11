@@ -111,7 +111,7 @@ describe("la tela", () => {
         n: 3,
         of: 18,
         href: "/direccion?semana=1",
-        label: "3 de 18 estudiantes recibieron su ventana",
+        label: "3 de 18 estudiantes recibieron su Momento",
       },
       {
         week: 2,
@@ -119,7 +119,7 @@ describe("la tela", () => {
         n: 17,
         of: 18,
         href: "/direccion?semana=2",
-        label: "17 de 18 estudiantes recibieron su ventana",
+        label: "17 de 18 estudiantes recibieron su Momento",
       },
     ]);
     expect(rows[0]!.cells.map((c) => c.week)).toEqual([2]);

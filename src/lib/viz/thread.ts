@@ -273,7 +273,7 @@ export interface VerticalLink {
   /** Lane position at the bottom of the band. */
   to: number;
   style: SegmentStyle;
-  /** School weeks without a window that this band stands for ("Sem 6 y 7 · sin ventana"). */
+  /** School weeks without a window that this band stands for ("Sem 6 y 7 · sin Momento"). */
   gaps: number[];
   /** Feriado weeks inside the band: the line breaks and the band says so. */
   holidays: AxisWeek[];
@@ -308,7 +308,7 @@ export type VerticalItem = VerticalKnotRow | VerticalLink | VerticalToday | Vert
 
 function linkNotes(gaps: number[], holidays: AxisWeek[]): string[] {
   const notes: string[] = [];
-  if (gaps.length) notes.push(`${formatWeekRun(gaps)} · sin ventana`);
+  if (gaps.length) notes.push(`${formatWeekRun(gaps)} · sin Momento`);
   for (const h of holidays) notes.push(`${formatWeekRun([h.number])} · ${h.note ?? "Feriado"}`);
   return notes;
 }

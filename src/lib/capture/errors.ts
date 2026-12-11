@@ -29,7 +29,7 @@ export const CAPTURE_ERRORS = {
     permanent: true,
     copy: "La captura de esa semana cerró el viernes a las 3:00 p. m. No se guardó.",
   },
-  capture_holiday_week: { permanent: true, copy: "Esa semana no hay ventanas. No se guardó." },
+  capture_holiday_week: { permanent: true, copy: "Esa semana no hay Momentos. No se guardó." },
   recorded_at_invalid: {
     permanent: true,
     copy: "La fecha del teléfono no coincide con la del colegio. Revísela y grabe de nuevo.",

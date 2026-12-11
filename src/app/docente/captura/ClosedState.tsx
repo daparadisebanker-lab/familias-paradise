@@ -17,7 +17,7 @@ export function ClosedState({
     reason === "closed"
       ? "La captura de esta semana cerró."
       : reason === "holiday"
-        ? "Esta semana no hay ventanas."
+        ? "Esta semana no hay Momentos."
         : reason === "sin_clases"
           ? `Esta semana no hay clases en ${sectionName}.`
           : "Hoy no hay captura.";
@@ -25,7 +25,7 @@ export function ClosedState({
     reason === "closed"
       ? "Lo grabado hasta el viernes a las 3:00 p. m. ya está en su revisión."
       : reason === "sin_clases"
-        ? "Nadie de la sección recibe ventana esta semana."
+        ? "Nadie de la sección recibe Momento esta semana."
         : "Los momentos se graban de lunes a viernes.";
   return (
     <section className="flex flex-col gap-4 px-6 pt-4 pb-12">

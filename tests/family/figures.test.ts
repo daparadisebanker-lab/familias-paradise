@@ -162,13 +162,13 @@ describe("threadLegend", () => {
     threadLegend(weekAxis(y.weeks, y.today), yearKnots(y), y.today).map((i) => i.label);
 
   it("lists only the marks the figure draws", () => {
-    expect(labels(year([win(1)]))).toEqual(["Una ventana", "Semana sin ventana", "Feriado", "Hoy"]);
+    expect(labels(year([win(1)]))).toEqual(["Un Momento", "Semana sin Momento", "Feriado", "Hoy"]);
     expect(labels(year([win(1), win(2, { variant: "dificil" })], ["id-2"]))).toEqual([
-      "Una ventana",
+      "Un Momento",
       "Semana difícil",
       "Usted respondió",
       "Semanas seguidas",
-      "Semana sin ventana",
+      "Semana sin Momento",
       "Feriado",
       "Hoy",
     ]);

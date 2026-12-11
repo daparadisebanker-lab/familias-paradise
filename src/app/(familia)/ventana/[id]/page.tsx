@@ -22,7 +22,7 @@ import { requestClock } from "@/lib/request-clock";
 import { StateScreen } from "../../_components/StateScreen";
 import { WindowScreen } from "../../_components/WindowScreen";
 
-export const metadata = { title: "Ventana de la semana" };
+export const metadata = { title: "Momento de la semana" };
 
 /**
  * V01/V04/V05/V06. Row-level security decides visibility: another family's id and an id
@@ -72,21 +72,21 @@ export default async function WindowPage({
       <main className="flex flex-1 flex-col">
         {note.state === "retirada" ? (
           <StateScreen
-            eyebrow="Ventana retirada"
-            title="Esta ventana ya no está disponible."
+            eyebrow="Momento retirado"
+            title="Este Momento ya no está disponible."
             action={<ButtonLink href="/">Volver al inicio</ButtonLink>}
           >
-            {tutor} la retiró después de enviarla. Si quiere saber por qué, puede preguntarle.
+            {tutor} lo retiró después de enviarlo. Si quiere saber por qué, puede preguntarle.
           </StateScreen>
         ) : (
           <StateScreen
             eyebrow="Todavía no llega"
-            title={`La ventana de ${name} todavía no ha llegado.`}
+            title={`El Momento de ${name} todavía no ha llegado.`}
             action={<ButtonLink href="/">Volver al inicio</ButtonLink>}
           >
             {arrival
-              ? `Las ventanas llegan ${arrival}, después de que ${tutorRoleLine(note.student.tutorTitle)} las revisa. Le enviaremos el enlace, como cada semana.`
-              : "Le enviaremos el enlace cuando esté lista."}
+              ? `Los Momentos llegan ${arrival}, después de que ${tutorRoleLine(note.student.tutorTitle)} los revisa. Le enviaremos el enlace, como cada semana.`
+              : "Le enviaremos el enlace cuando esté listo."}
           </StateScreen>
         )}
         <PageFooter

@@ -35,7 +35,7 @@ export interface StepsProps {
   steps: Step[];
   /** Count mode: what a full bar stands for (enrolled); default the largest count. */
   of?: number;
-  /** Count mode: the noun counted, for screen readers ({ one: "ventana", other: "ventanas" }). */
+  /** Count mode: the noun counted, for screen readers ({ one: "Momento", other: "Momentos" }). */
   unit?: { one: string; other: string };
   /** `neutral` (default): muted bars, for staff and leadership. `stage`: the stage colour. */
   tone?: "neutral" | "stage";

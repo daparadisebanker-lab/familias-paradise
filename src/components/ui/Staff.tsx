@@ -30,9 +30,9 @@ export function CheckSquare({ state, label }: { state: "pass" | "fail" | "na"; l
 }
 
 const STATUS = {
-  lista: { text: "Lista", className: "text-ey-deep" },
+  lista: { text: "Listo", className: "text-ey-deep" },
   por_revisar: { text: "Por revisar", className: "text-gp-deep" },
-  la_escribe_usted: { text: "La escribe usted", className: "text-night" },
+  la_escribe_usted: { text: "Lo escribe usted", className: "text-night" },
 } as const;
 
 /** Review status in mono. */

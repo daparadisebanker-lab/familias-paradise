@@ -125,12 +125,12 @@ function TelarFigure({
       headingLevel={2}
       lead={
         delivered === 0
-          ? "Todavía no llegó ninguna ventana este año."
-          : `${delivered === 1 ? "Una ventana llegó" : `${numberWord(delivered, true)} ventanas llegaron`} a casa este año, a ${rows.length === 1 ? "un estudiante" : `${numberWord(rows.length)} estudiantes`}.`
+          ? "Todavía no llegó ningún Momento este año."
+          : `${delivered === 1 ? "Un Momento llegó" : `${numberWord(delivered, true)} Momentos llegaron`} a casa este año, a ${rows.length === 1 ? "un estudiante" : `${numberWord(rows.length)} estudiantes`}.`
       }
-      caption={`Un nudo por cada ventana que llegó a una familia, una casa cuando la familia respondió y, en la columna «Hoy», cómo va la de esta semana. Muestra dónde ha mirado ${who}, no cómo le va a cada estudiante.${withNotes ? " Bajo el nombre, quien lleva dos semanas o más sin ventana." : ""}`}
+      caption={`Un nudo por cada Momento que llegó a una familia, una casa cuando la familia respondió y, en la columna «Hoy», cómo va el de esta semana. Muestra dónde ha mirado ${who}, no cómo le va a cada estudiante.${withNotes ? " Bajo el nombre, quien lleva dos semanas o más sin Momento." : ""}`}
       legend={telarLegend(rows)}
-      source={`Ventanas entregadas · ${formatSection(section.name)} · ${formatDateTime(new Date(telar.now))}`}
+      source={`Momentos entregados · ${formatSection(section.name)} · ${formatDateTime(new Date(telar.now))}`}
       stage={STAGE_ATTR[section.stage]}
     >
       <Telar rows={rows} weeks={weeks} today={today} sectionName={formatSection(section.name)} />
@@ -150,10 +150,10 @@ function ThisWeek({ telar }: { telar: TelarData }) {
   return (
     <Figure
       eyebrow={`Esta semana · semana${NBSP}${telar.week.number}`}
-      caption={`Dónde está esta semana la ventana de cada uno de sus ${telar.students.length} estudiantes, con las marcas de la columna «Hoy». Las cinco cifras suman ${telar.students.length}.`}
+      caption={`Dónde está esta semana el Momento de cada uno de sus ${telar.students.length} estudiantes, con las marcas de la columna «Hoy». Las cinco cifras suman ${telar.students.length}.`}
     >
       <div className="flex flex-col gap-4">
-        <WeekStates counts={counts} label="Las ventanas de esta semana, por estado" />
+        <WeekStates counts={counts} label="Los Momentos de esta semana, por estado" />
         {telar.students.length > 0 ? (
           missing.length > 0 ? (
             <p className="m-0 text-16">
@@ -188,8 +188,8 @@ function NotYet({ telar }: { telar: TelarData }) {
         <span id="preg">Preguntas que todavía no aparecen</span>
       </Eyebrow>
       <p className="m-0 max-w-[60ch] text-14 text-muted">
-        Las cuatro preguntas del Programa de Desarrollo Personal Paradise y los estudiantes cuyas
-        ventanas de este año todavía no hablan de ella. Dice dónde mirar después, no una falta.
+        Las cuatro preguntas del Programa de Desarrollo Personal Paradise y los estudiantes cuyos
+        Momentos de este año todavía no hablan de ella. Dice dónde mirar después, no una falta.
       </p>
       <ul className="m-0 list-none border-b border-line p-0">
         {list.map((q) => (
@@ -198,9 +198,9 @@ function NotYet({ telar }: { telar: TelarData }) {
               <span className="font-semibold">{q.label}</span>
               <Record>
                 {q.students.length === 0
-                  ? "Ya en las ventanas de todos"
+                  ? "Ya en los Momentos de todos"
                   : q.students.length === 1
-                    ? "Todavía no en una"
+                    ? "Todavía no en uno"
                     : `Todavía no en ${numberWord(q.students.length)}`}
               </Record>
             </div>
@@ -248,7 +248,7 @@ function Panel({
   const notes = new Map(
     data.gaps.map((g) => [
       g.studentId,
-      g.weeksWithout === 1 ? "1 semana sin ventana" : `${g.weeksWithout} semanas sin ventana`,
+      g.weeksWithout === 1 ? "1 semana sin Momento" : `${g.weeksWithout} semanas sin Momento`,
     ]),
   );
   const rows = telarRows(telar, notes);
@@ -263,8 +263,8 @@ function Panel({
           </Eyebrow>
           <h1 className="m-0 max-w-[22ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] xl:text-48">
             {data.week.isHoliday
-              ? "Esta semana no hay ventanas."
-              : `${numberWord(withMoment, true)} de ${numberWord(enrolled)} ventanas tienen un momento.`}
+              ? "Esta semana no hay Momentos."
+              : `${numberWord(withMoment, true, "m")} de ${numberWord(enrolled)} estudiantes ${withMoment === 1 ? "tiene" : "tienen"} un momento registrado.`}
           </h1>
           {!data.week.isHoliday ? (
             <p className="m-0 max-w-[60ch] text-muted">
@@ -273,7 +273,7 @@ function Panel({
                 : "La captura ya cerró. "}
               {data.week.pastSend
                 ? "El envío de esta semana ya salió."
-                : `Las ventanas se envían el ${formatLongDate(sendAt)} a las ${formatTime(sendAt)}`}
+                : `Los Momentos se envían el ${formatLongDate(sendAt)} a las ${formatTime(sendAt)}`}
             </p>
           ) : null}
           <SectionNav telar={telar} />
@@ -343,7 +343,7 @@ function TeacherPanel({ telar }: { telar: TelarData }) {
             {telar.week.number} · {formatDateTime(now)}
           </Eyebrow>
           <h1 className="m-0 max-w-[22ch] font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] xl:text-48">
-            {`Las ventanas de ${formatSection(section.name)}, semana a semana.`}
+            {`Los Momentos de ${formatSection(section.name)}, semana a semana.`}
           </h1>
           <p className="m-0 max-w-[60ch] text-muted">
             Usted enseña en esta sección. Aquí ve lo que llegó a cada familia y cómo va esta semana.
@@ -415,7 +415,7 @@ function Gaps({ data }: { data: PanelData }) {
       </Eyebrow>
       {data.gaps.length === 0 ? (
         <p className="m-0 text-14 text-muted">
-          Ningún estudiante lleva dos semanas o más sin ventana.
+          Ningún estudiante lleva dos semanas o más sin Momento.
         </p>
       ) : (
         <ul className="m-0 list-none border-b border-line p-0">
@@ -431,7 +431,7 @@ function Gaps({ data }: { data: PanelData }) {
                   {g.weeksWithout === 1
                     ? "Una semana"
                     : `${numberWord(g.weeksWithout, true)} semanas`}{" "}
-                  sin ventana
+                  sin Momento
                 </Record>
               </Link>
             </li>
@@ -451,7 +451,7 @@ function Deliveries({ data }: { data: PanelData }) {
       </Eyebrow>
       {data.deliveryIssues.length === 0 ? (
         <p className="m-0 text-14 text-muted">
-          Todas las ventanas aprobadas de esta semana y la anterior llegaron.
+          Todos los Momentos aprobados de esta semana y la anterior llegaron.
         </p>
       ) : (
         <>
@@ -592,7 +592,7 @@ function Patterns({ patterns }: { patterns: PanelPattern[] }) {
                   <span className="font-semibold">{p.studentName}</span>
                   <Record>
                     {p.status === "propuesto"
-                      ? `Propuesto · en ${numberWord(p.evidence)} ${p.evidence === 1 ? "ventana" : "ventanas"}`
+                      ? `Propuesto · en ${numberWord(p.evidence, false, "m")} ${p.evidence === 1 ? "Momento" : "Momentos"}`
                       : `En su hilo · aprobado ${p.reviewedAt ? formatDateTime(p.reviewedAt) : ""}${p.reviewedBy ? ` · ${p.reviewedBy}` : ""}`}
                   </Record>
                 </div>

@@ -64,11 +64,11 @@ export function V01Window({ photoSrc }: { photoSrc: string | null }) {
         </p>
         <ButtonLink href="#">Responder con mi voz</ButtonLink>
         <ButtonLink href="#" variant="text">
-          Ver las 11 ventanas de este año
+          Ver los 11 Momentos de este año
         </ButtonLink>
       </section>
       <PageFooter
-        record="La próxima ventana llega el viernes 28, 4:00 p. m."
+        record="El próximo Momento llega el viernes 28, 4:00 p. m."
         note="Solo ustedes y su tutora ven esta página."
       />
     </FamilyScreen>

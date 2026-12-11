@@ -145,8 +145,8 @@ function WeekAtHome({ week }: { week: ReplyWeek }) {
   return (
     <Figure
       eyebrow={`La semana ${week.weekNumber} en casa`}
-      caption={`De las ${numberWord(week.delivered)} ventanas que llegaron a casa: en cuántas respondió la familia y en cuántas usted ya leyó la respuesta. Solo cuentas.`}
-      source={`Ventanas entregadas · ${week.weekLabel}`}
+      caption={`De los ${numberWord(week.delivered)} Momentos que llegaron a casa: en cuántos respondió la familia y en cuántos usted ya leyó la respuesta. Solo cuentas.`}
+      source={`Momentos entregados · ${week.weekLabel}`}
     >
       <Steps
         steps={[
@@ -161,7 +161,7 @@ function WeekAtHome({ week }: { week: ReplyWeek }) {
           },
         ]}
         of={Math.max(1, week.delivered)}
-        unit={{ one: "ventana", other: "ventanas" }}
+        unit={{ one: "Momento", other: "Momentos" }}
         label="La semana en casa, paso a paso"
       />
     </Figure>
@@ -189,7 +189,7 @@ function ConversationRow({ request: c }: { request: InboxConversation }) {
       </div>
       <p className="m-0 text-16">
         {c.kind === "acepta_propuesta"
-          ? "Acepta la propuesta que usted le hizo en la ventana."
+          ? "Acepta la propuesta que usted le hizo en el Momento."
           : "Pide hablar con usted esta semana."}
       </p>
       <Record>

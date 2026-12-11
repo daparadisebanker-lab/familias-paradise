@@ -54,23 +54,23 @@ const DECISION_WORD = {
 const WHO_SEES = [
   {
     who: "Usted y su hogar",
-    what: "Cada persona con vínculo verificado ve las ventanas entregadas de sus hijos y solo sus propias respuestas.",
+    what: "Cada persona con vínculo verificado ve los Momentos entregados de sus hijos y solo sus propias respuestas.",
   },
   {
     who: "Tutora y docentes de la sección",
-    what: "Escriben y revisan las ventanas de su sección, leen las respuestas de la familia y saben qué autorizó usted.",
+    what: "Escriben y revisan los Momentos de su sección, leen las respuestas de la familia y saben qué autorizó usted.",
   },
   {
     who: "Coordinación y dirección",
-    what: "Ven cuántas ventanas hay por sección. Para leer una ventana concreta deben escribir un motivo, y esa lectura queda registrada.",
+    what: "Ven cuántos Momentos hay por sección. Para leer un Momento concreto deben escribir un motivo, y esa lectura queda registrada.",
   },
   {
     who: "Psicología",
-    what: "Solo las ventanas de una semana difícil que la tutora le deriva.",
+    what: "Solo los Momentos de una semana difícil que la tutora le deriva.",
   },
   {
     who: "Oficina",
-    what: "Nombres, secciones, contactos y vínculos. Nunca el contenido de las ventanas ni sus respuestas.",
+    what: "Nombres, secciones, contactos y vínculos. Nunca el contenido de los Momentos ni sus respuestas.",
   },
   { who: "Otras familias", what: "Nada de lo suyo ni de sus hijos." },
 ];
@@ -163,7 +163,7 @@ async function GuardianAccount({
                 </TextLink>
               }
             >
-              Mientras falte, no podemos mostrarle las ventanas.
+              Mientras falte, no podemos mostrarle los Momentos.
             </FlagBlock>
           ) : null}
         </header>
@@ -315,7 +315,7 @@ async function GuardianAccount({
             {error && ERRORS[error] ? <Notice tone="alert">{ERRORS[error]}</Notice> : null}
             <form action={savePreferencesAction} className="flex flex-col gap-4">
               <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-                <legend className="mb-2 font-medium">Cuando llega una ventana, avísenme por</legend>
+                <legend className="mb-2 font-medium">Cuando llega un Momento, avísenme por</legend>
                 <label className="flex min-h-[44px] items-center gap-3">
                   <input
                     type="radio"
@@ -368,7 +368,7 @@ async function GuardianAccount({
                   </label>
                 </div>
                 <p className="m-0 text-14 text-muted">
-                  Hora de Lima. Si una ventana llega en su silencio, le avisamos cuando termine.
+                  Hora de Lima. Si un Momento llega en su silencio, le avisamos cuando termine.
                 </p>
               </fieldset>
               <Button type="submit" variant="secondary" className="self-start">
@@ -380,7 +380,7 @@ async function GuardianAccount({
           <Section id="datos" eyebrow="Sus datos">
             <p className="m-0">
               Puede descargar todo lo que el colegio guarda de usted y de sus hijos en esta
-              aplicación: sus datos, las ventanas entregadas, sus respuestas y sus autorizaciones.
+              aplicación: sus datos, los Momentos entregados, sus respuestas y sus autorizaciones.
             </p>
             <form action="/cuenta/datos" method="post" className="flex flex-col gap-2">
               <input type="hidden" name="formato" value="texto" />
@@ -418,7 +418,7 @@ async function GuardianAccount({
             <ul className="m-0 flex list-none flex-col gap-3 p-0 font-voice text-24 leading-[1.2] font-medium">
               <li>Mostrar a otra familia algo suyo o de sus hijos.</li>
               <li>Tomar una foto o grabar la voz de su hijo sin su autorización.</li>
-              <li>Enviarle una ventana que su tutora no aprobó.</li>
+              <li>Enviarle un Momento que su tutora no aprobó.</li>
             </ul>
           </section>
 

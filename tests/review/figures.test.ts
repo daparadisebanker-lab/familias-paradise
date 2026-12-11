@@ -62,7 +62,7 @@ describe("weekState: this week's window as a state mark", () => {
     expect(weekState(cur({ status: "listo", openFlags: 1 })).state).toBe("por_revisar");
     expect(weekState(cur({ status: "dificil" }))).toEqual({
       state: "capturado",
-      words: "Semana difícil: la escribe usted",
+      words: "Semana difícil: lo escribe usted",
     });
     expect(weekState(cur({ status: "descartado" })).state).toBe("sin_momento");
   });
@@ -222,7 +222,7 @@ describe("reviewProgress: the Friday review as a staircase", () => {
     ]);
     expect(steps[1]!.note).toBe("1 en preparación");
     expect(steps[2]!.note).toBe("1 por revisar");
-    expect(steps[3]!.note).toBe("1 la escribe usted");
+    expect(steps[3]!.note).toBe("1 lo escribe usted");
     for (let i = 1; i < steps.length; i++) expect(steps[i]!.n).toBeLessThanOrEqual(steps[i - 1]!.n);
   });
 });

@@ -226,7 +226,7 @@ export function stripInjection(transcript: string): { clean: string; found: bool
 }
 
 const META =
-  /^(?:(?:bueno|ya|ok|este),?\s*)*(?:les cuento que|le cuento que|quería contarles que|queria contarles que|hoy les quiero contar que|les comento que|miren,?|fíjese que|fijese que|para la ventana(?: de la semana)?,?|esto es para la ventana,?|grabo para)\s*/i;
+  /^(?:(?:bueno|ya|ok|este),?\s*)*(?:les cuento que|le cuento que|quería contarles que|queria contarles que|hoy les quiero contar que|les comento que|miren,?|fíjese que|fijese que|para (?:la ventana|el momento)(?: de la semana)?,?|esto es para (?:la ventana|el momento),?|grabo para)\s*/i;
 const END_META = /^(eso es todo|nada más|nada mas|eso sería|eso seria|listo|fin|chau|gracias)\b/i;
 
 export function removeFillers(s: string): string {

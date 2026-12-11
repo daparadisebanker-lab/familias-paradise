@@ -681,7 +681,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
                 ¿{selected.firstName} faltó toda la semana?
               </p>
               <p className="m-0 text-14 text-on-night-muted">
-                Su familia no recibirá ventana esta semana. Solo la oficina puede deshacerlo.
+                Su familia no recibirá Momento esta semana. Solo la oficina puede deshacerlo.
               </p>
               {absenceMessage ? <p className="m-0 text-14 text-gs-tint">{absenceMessage}</p> : null}
               <div className="flex flex-wrap gap-3">
@@ -755,7 +755,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
         {nudge ? (
           <p className="m-0 flex items-baseline gap-2 text-14 text-gs-tint">
             <span aria-hidden="true" className="block size-2 flex-none bg-gs" />
-            {nudge.firstName} no tiene una ventana desde hace {numberWord(nudge.weeksWithout!)}{" "}
+            {nudge.firstName} no tiene un Momento desde hace {numberWord(nudge.weeksWithout!)}{" "}
             semanas.
           </p>
         ) : null}

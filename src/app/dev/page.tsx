@@ -143,7 +143,7 @@ const MOMENTS = [
 
 /** Plain-language names for the scheduled jobs (src/lib/jobs). */
 const JOB_LABEL: Record<string, string> = {
-  "entregar-ventanas": "Enviar las ventanas aprobadas",
+  "entregar-ventanas": "Enviar los Momentos aprobados",
   "recordatorio-jueves": "Recordatorio del jueves a docentes",
   "recordatorio-respuestas": "Recordatorio de respuestas pendientes",
   "informe-direccion": "Informe del lunes a dirección",
@@ -180,7 +180,7 @@ export default async function DevHome({
             <div className="flex flex-col gap-3">
               <Eyebrow as="h1">Modo demo · datos ficticios</Eyebrow>
               <p className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-76 lg:leading-[0.95] lg:tracking-[-0.03em]">
-                Herramientas de demostración.
+                Entrar a la demostración.
               </p>
             </div>
             <div className="flex max-w-[40rem] flex-col gap-2 border-t border-line pt-3">
@@ -188,7 +188,7 @@ export default async function DevHome({
                 Elija una persona y un lugar para entrar como ella. Todos los datos son ficticios.
               </p>
               <Record>
-                Ahora: {formatDateTime(now)} · {counts.windows} ventanas · {counts.outbox} mensajes
+                Ahora: {formatDateTime(now)} · {counts.windows} Momentos · {counts.outbox} mensajes
                 en la bandeja
               </Record>
             </div>

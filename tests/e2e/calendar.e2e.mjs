@@ -144,7 +144,7 @@ await step(
     assert.match(text, /Fuente: calendario semanal de Familias Paradise/i);
     assert.equal(await block.locator("time").getAttribute("datetime"), "2027-05-28");
     // Said once: the footer no longer repeats it.
-    assert.equal(await page.getByText(/La próxima ventana llega/).count(), 0);
+    assert.equal(await page.getByText(/El próximo Momento llega/).count(), 0);
     await ctx.close();
   },
 );

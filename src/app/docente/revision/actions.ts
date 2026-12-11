@@ -32,13 +32,13 @@ export type ActionResult =
 
 const MESSAGES: Record<string, string> = {
   stale:
-    "Esta ventana cambió desde que usted la abrió. La mostramos de nuevo: revísela antes de seguir.",
-  not_editable: "Esta ventana ya no se puede cambiar.",
-  not_found: "No encontramos esa ventana en su sección.",
+    "Este Momento cambió desde que usted lo abrió. Lo mostramos de nuevo: revíselo antes de seguir.",
+  not_editable: "Este Momento ya no se puede cambiar.",
+  not_found: "No encontramos ese Momento en su sección.",
   no_suggestion: "Esta observación no trae un texto para aceptar. Edítela o vuelva a grabar.",
   invalid: "Revise los campos marcados.",
   names_student:
-    "El texto nombra a otro estudiante. Quítelo: una ventana nunca nombra a otros estudiantes.",
+    "El texto nombra a otro estudiante. Quítelo: un Momento nunca nombra a otros estudiantes.",
 };
 
 async function run<T>(
@@ -98,12 +98,12 @@ export async function approveBulkAction(items: { windowId: string; seenHash: str
       if (n === 0)
         return {
           ok: false,
-          message: "Ninguna ventana se aprobó: cambiaron o necesitan su revisión una por una.",
+          message: "Ningún Momento se aprobó: cambiaron o necesitan su revisión uno por uno.",
         };
-      const head = n === 1 ? "Una ventana aprobada." : `${n} ventanas aprobadas.`;
+      const head = n === 1 ? "Un Momento aprobado." : `${n} Momentos aprobados.`;
       const tail =
         left > 0
-          ? ` ${left === 1 ? "Una cambió" : `${left} cambiaron`} o necesita su revisión: quedan en la lista.`
+          ? ` ${left === 1 ? "Uno cambió" : `${left} cambiaron`} o necesita su revisión: quedan en la lista.`
           : "";
       return { ok: true, message: `${head} Salen ${when(r.scheduledFor)}${tail}` };
     },
@@ -118,7 +118,7 @@ export async function approveOneAction(windowId: string, seenHash: string) {
     () => approveOne(actor, { windowId, seenHash }, at),
     (r) => {
       if (r.approved.length === 1)
-        return { ok: true, message: `Aprobada. Sale ${when(r.scheduledFor)}` };
+        return { ok: true, message: `Aprobado. Sale ${when(r.scheduledFor)}` };
       const reason = r.skipped[0]?.reason;
       return {
         ok: false,
@@ -130,8 +130,8 @@ export async function approveOneAction(windowId: string, seenHash: string) {
               : reason === "names_student"
                 ? MESSAGES.names_student!
                 : reason === "not_approver"
-                  ? "Solo el tutor de la sección, o quien coordina por delegación, aprueba esta ventana."
-                  : "A esta ventana le falta el momento o la pregunta.",
+                  ? "Solo el tutor de la sección, o quien coordina por delegación, aprueba este Momento."
+                  : "A este Momento le falta el momento o la pregunta.",
       };
     },
   );
@@ -158,7 +158,7 @@ export async function editAction(input: {
     (r) => ({
       ok: true,
       message:
-        (r.approvalInvalidated ? "La aprobación anterior ya no vale: la ventana cambió. " : "") +
+        (r.approvalInvalidated ? "La aprobación anterior ya no vale: el Momento cambió. " : "") +
         (r.status === "listo"
           ? "Guardado. Pasa los controles."
           : `Guardado. Queda por revisar: ${r.failures.map((f) => f.message).join(" ")}`),
@@ -206,7 +206,7 @@ export async function markHardAction(windowId: string) {
   return run(
     "mark_hard",
     () => markHardWeek(actor, { windowId }, at),
-    () => ({ ok: true, message: "Es una semana difícil. Escríbala usted, palabra por palabra." }),
+    () => ({ ok: true, message: "Es una semana difícil. Escríbalo usted, palabra por palabra." }),
   );
 }
 
@@ -217,7 +217,7 @@ export async function startHardAction(studentId: string, weekId: string) {
     () => startHardWeek(actor, { studentId, weekId }),
     (r) => ({
       ok: true,
-      message: "Es una semana difícil. Escríbala usted, palabra por palabra.",
+      message: "Es una semana difícil. Escríbalo usted, palabra por palabra.",
       extra: { windowId: r.windowId },
     }),
   );
@@ -253,6 +253,6 @@ export async function discardAction(windowId: string, reason: string) {
   return run(
     "discard",
     () => discardWindow(actor, { windowId, reason }),
-    () => ({ ok: true, message: "Descartada. Esta semana su familia no recibe ventana." }),
+    () => ({ ok: true, message: "Descartado. Esta semana su familia no recibe Momento." }),
   );
 }

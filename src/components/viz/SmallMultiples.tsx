@@ -15,7 +15,7 @@ import { cn } from "../ui/cn";
 /** One small multiple: a weekly count series. */
 export interface Series {
   key: string;
-  /** "Ventanas entregadas". */
+  /** "Momentos entregados". */
   label: string;
   /** Counts by week (weeks with no row count as 0; weeks after `today` are never drawn). */
   values: WeekCount[];
@@ -41,7 +41,7 @@ export interface SmallMultiplesProps {
   current?: number | null;
   /** `shared` (default): one scale for all, so heights compare. `own`: each its own. */
   scale?: "shared" | "own";
-  /** Names the figure's hidden table ("Ventanas por semana"). */
+  /** Names the figure's hidden table ("Momentos por semana"). */
   label: string;
   className?: string;
 }

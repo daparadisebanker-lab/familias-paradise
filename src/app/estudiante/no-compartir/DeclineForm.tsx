@@ -15,7 +15,7 @@ const OPTIONS = [
   {
     value: "no",
     title: "Que no se envíe nada esta semana",
-    body: "Su familia no recibe una ventana suya esta semana.",
+    body: "Su familia no recibe un Momento suyo esta semana.",
   },
 ];
 

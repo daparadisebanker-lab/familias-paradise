@@ -12,4 +12,4 @@ export const SEED_VERSION = "2027.4";
  * seedFingerprint() of the content SEED_VERSION names. When a test reports a new fingerprint,
  * bump SEED_VERSION and paste the new value here, in the same commit.
  */
-export const SEED_FINGERPRINT = "4c235406d0628bf1037948ce8b7dc7d79f520d15570171d5646646b1e75d72fa";
+export const SEED_FINGERPRINT = "6b9ccca34d92fb7512b5ff84a3524e8d983b947b1a32a5e7657a38bb1a996155";

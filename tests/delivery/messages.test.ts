@@ -41,9 +41,10 @@ describe("message wording (E5-05)", () => {
   it("WhatsApp: singular and plural templates, link only in the button", () => {
     const w = renderWhatsApp("ventana_lista", one);
     expect(w.templateName).toBe("ventana_semana");
-    expect(w.body).toContain("Ya está lista la ventana de la semana de Valentina.");
+    expect(w.body).toContain("Ya está listo el Momento de la semana de Valentina.");
+    expect(w.body).not.toMatch(/\bventanas?\b/i);
     expect(w.body).not.toContain("http");
-    expect(w.button).toEqual({ text: "Abrir la ventana", url: URL_ });
+    expect(w.button).toEqual({ text: "Ver el Momento", url: URL_ });
     expect(w.params).toEqual(["Rosa", "Valentina", "viernes 4 de junio"]);
     const p = renderWhatsApp("ventana_lista", {
       ...one,
@@ -51,7 +52,10 @@ describe("message wording (E5-05)", () => {
       count: "3",
     });
     expect(p.templateName).toBe("ventanas_semana");
-    expect(p.button?.text).toBe("Abrir las ventanas");
+    expect(p.body).toContain(
+      "Ya están listos los Momentos de la semana de Mateo, Thiago y Valentina",
+    );
+    expect(p.button?.text).toBe("Ver los Momentos");
   });
 
   it("follows the voice: no exclamation marks, no emoji, usted", () => {
@@ -77,13 +81,13 @@ describe("message wording (E5-05)", () => {
 
   it("e-mail: HTML and plain text with the same link, dark mode, no images, escaped", () => {
     const e = renderEmail("ventana_lista", { ...one, guardianName: "<b>Rosa</b>" });
-    expect(e.subject).toBe("La ventana de la semana de Valentina");
+    expect(e.subject).toBe("El Momento de la semana de Valentina");
     // The inbox preview leads with the child, not the expiry.
-    expect(e.preheader).toBe("La ventana de esta semana de Valentina ya está lista.");
+    expect(e.preheader).toBe("El Momento de esta semana de Valentina ya está listo.");
     expect(
       renderEmail("ventana_lista", { ...one, firstNames: "Mateo y Valentina", count: "2" })
         .preheader,
-    ).toBe("Las ventanas de esta semana de Mateo y Valentina ya están listas.");
+    ).toBe("Los Momentos de esta semana de Mateo y Valentina ya están listos.");
     expect(e.html).toContain(`href="${URL_}"`);
     expect(e.text).toContain(URL_);
     expect(e.html).toContain('name="color-scheme" content="light dark"');

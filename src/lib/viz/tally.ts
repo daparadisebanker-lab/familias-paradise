@@ -67,7 +67,7 @@ export function seriesByWeek(
   return weekNumbers.map((w) => (lastWeek !== null && w > lastWeek ? null : (byWeek.get(w) ?? 0)));
 }
 
-/** "1 ventana", "11 ventanas": a count with its noun. */
+/** "1 Momento", "11 Momentos": a count with its noun. */
 export function countNoun(n: number, one: string, other: string): string {
   return `${n} ${n === 1 ? one : other}`;
 }

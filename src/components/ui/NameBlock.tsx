@@ -43,7 +43,7 @@ export function StageTag({
 export function NameBlock({
   name,
   stageLabel,
-  eyebrow = "Ventana de la semana",
+  eyebrow = "Momento de la semana",
   rise = false,
   as: Heading = "h1",
 }: {

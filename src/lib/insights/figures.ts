@@ -127,7 +127,7 @@ export function telaRows(
               href: href(week),
               label:
                 of > 0
-                  ? `${c.delivered} de ${c.enrolled} estudiantes recibieron su ventana`
+                  ? `${c.delivered} de ${c.enrolled} estudiantes recibieron su Momento`
                   : "Sin clases esta semana",
             };
           })
@@ -169,19 +169,19 @@ export function trendSeries(
   return [
     {
       key: "entregadas",
-      label: "Estudiantes que recibieron su ventana",
+      label: "Estudiantes que recibieron su Momento",
       values: delivered,
       of: students,
     },
     {
       key: "abiertas",
-      label: "Ventanas abiertas antes del lunes",
+      label: "Momentos abiertos antes del lunes",
       values: series((s) => s.opened),
       of: delivered,
     },
     {
       key: "respondidas",
-      label: "Ventanas con respuesta de la familia",
+      label: "Momentos con respuesta de la familia",
       values: series((s) => s.replied),
       of: delivered,
     },
@@ -228,31 +228,31 @@ export function weekSteps(
     },
     {
       key: "aprobada",
-      label: "Aprobadas",
+      label: "Aprobados",
       n: t.approved_by_deadline,
       of: t.with_moment,
       note: deadlinePassed ? "De los momentos · al envío" : "De los momentos · hasta ahora",
     },
     {
       key: "entregada",
-      label: "Entregadas",
+      label: "Entregados",
       n: t.delivered,
       of: deadlinePassed ? t.enrolled : undefined,
       note: later ?? formatDateTime(sendAt),
     },
     {
       key: "abierta",
-      label: "Abiertas antes del lunes",
+      label: "Abiertos antes del lunes",
       n: t.opened_before_monday,
       of: sent,
-      note: later ?? "De las entregadas",
+      note: later ?? "De los entregados",
     },
     {
       key: "respuesta",
       label: "Con respuesta de la familia",
       n: t.replied,
       of: sent,
-      note: later ?? "De las entregadas · hasta hoy",
+      note: later ?? "De los entregados · hasta hoy",
     },
   ];
 }

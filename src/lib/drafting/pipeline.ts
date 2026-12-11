@@ -140,7 +140,7 @@ async function recordRun(tx: Tx, r: RunRecord): Promise<void> {
       r.error ? clip(r.error, 500) : null,
       JSON.stringify(d?.checks ?? {}),
       d?.reason ??
-        (r.sensitiveBy ? "No se pudo revisar si es un tema sensible: la escribe usted." : null),
+        (r.sensitiveBy ? "No se pudo revisar si es un tema sensible: lo escribe usted." : null),
       d?.suggestion ?? null,
       d?.sensitive?.categories ?? [],
       r.sensitiveBy ?? d?.sensitive?.by ?? null,

@@ -43,7 +43,7 @@ export default async function ReplyPage({ params }: { params: Promise<{ id: stri
             className="flex min-h-[44px] items-center gap-2 text-[15px] font-medium no-underline transition-state hover:text-stage-deep active:text-stage-deep"
           >
             <BackArrow />
-            La ventana
+            El Momento
           </Link>
           <div className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
             {s.firstName} · {`sem\u00a0${ctx.weekNumber}`}

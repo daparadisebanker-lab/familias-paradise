@@ -40,9 +40,9 @@ export function signature(displayName: string, t: TutorTitle, isSectionTutor: bo
   return isSectionTutor && t ? `${displayName}, su ${t}` : displayName;
 }
 
-/** V05 eyebrow: "Esta semana la escribe él" / "… ella" / "… Mateo". */
+/** V05 eyebrow: "Esta semana lo escribe él" / "… ella" / "… Mateo". */
 export function writesThisWeek(a: Addressing): string {
-  return `Esta semana la escribe ${pronounWord(a.pronoun) ?? a.firstName}`;
+  return `Esta semana lo escribe ${pronounWord(a.pronoun) ?? a.firstName}`;
 }
 
 /** V01 caption: "Valentina, 9 años · ella eligió compartirlo". */
@@ -70,16 +70,16 @@ export function talkToTutor(t: TutorTitle): string {
   return t ? `Hablar con su ${t} esta semana` : "Pedir una conversación esta semana";
 }
 
-/** V06 subtitle: "Esta la escribió su tutora, palabra por palabra." */
+/** V06 subtitle: "Este lo escribió su tutora, palabra por palabra." */
 export function writtenByTutor(t: TutorTitle): string {
-  return `No toda ventana es una celebración. Esta la escribió ${tutorRoleLine(t)}, palabra por palabra.`;
+  return `No todo Momento es una celebración. Este lo escribió ${tutorRoleLine(t)}, palabra por palabra.`;
 }
 
 /** V04 note: who assembles an Early Years window. */
 export function earlyYearsNote(a: Addressing): string {
   const child = a.pronoun === "el" ? "del niño" : a.pronoun === "ella" ? "de la niña" : null;
   const voice = child ? `la voz ${child}` : `la voz de ${a.firstName}`;
-  return `En Early Years la ventana la arma ${tutorRoleLine(a.tutorTitle)} con la foto, el dibujo y ${voice}.`;
+  return `En Early Years el Momento lo arma ${tutorRoleLine(a.tutorTitle)} con la foto, el dibujo y ${voice}.`;
 }
 
 /** V05 note: what stays between the student and the tutor. */
@@ -88,7 +88,7 @@ export function secondaryNote(a: Addressing, age: number | null): string {
   const first = `Lo que ${a.firstName} no comparte queda entre ${between} y ${tutorRoleLine(a.tutorTitle)}.`;
   if (age === null) return first;
   const opens = pronounWord(a.pronoun) ?? a.firstName;
-  return `${first} A los ${age}, la ventana la abre ${opens}.`;
+  return `${first} A los ${age}, el Momento lo escribe ${opens}.`;
 }
 
 /** Reply confirmation subject: "La Prof. Lucía M." (title before a name takes the article). */

@@ -26,11 +26,11 @@ export default async function DeliveryIssuesPage() {
     <AdminPage
       eyebrow="Envíos"
       title="Envíos con problemas."
-      lead="Ventanas aprobadas que no llegaron a un apoderado esta semana o la anterior. La oficina corrige el teléfono, el correo o el vínculo con la familia."
+      lead="Momentos aprobados que no llegaron a un apoderado esta semana o la anterior. La oficina corrige el teléfono, el correo o el vínculo con la familia."
     >
       <section aria-label="Envíos con problemas" className="flex flex-col">
         <Heads labels={["Estudiante", "Apoderado", "Qué pasa"]} cols={COLS} />
-        {issues.length === 0 ? <Empty>Todas las ventanas aprobadas llegaron.</Empty> : null}
+        {issues.length === 0 ? <Empty>Todos los Momentos aprobados llegaron.</Empty> : null}
         {issues.map((i) => (
           <Line key={`${i.windowId}:${i.guardianId}`} cols={COLS}>
             <span className="flex flex-col gap-1">

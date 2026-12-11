@@ -204,10 +204,10 @@ describe("verticalThread", () => {
     ]);
     const links = items.filter((i) => i.kind === "link");
     expect(links.map((l) => [l.style, l.notes])).toEqual([
-      ["gap", [`Sem${NBSP}1 · sin ventana`]],
+      ["gap", [`Sem${NBSP}1 · sin Momento`]],
       ["close", []],
-      ["gap", [`Sem${NBSP}5 · sin ventana`, `Sem${NBSP}4 · Feriado`]],
-      ["gap", [`Sem${NBSP}7 · sin ventana`]], // week 8 is today: not a gap
+      ["gap", [`Sem${NBSP}5 · sin Momento`, `Sem${NBSP}4 · Feriado`]],
+      ["gap", [`Sem${NBSP}7 · sin Momento`]], // week 8 is today: not a gap
     ]);
     const today = items.find((i) => i.kind === "today");
     expect(today).toMatchObject({ note: `Hoy · Sem${NBSP}8`, lane: CENTRE });
@@ -251,7 +251,7 @@ describe("verticalThread", () => {
     const items = verticalThread(weeks, [], 8);
     expect(items.map((i) => i.kind)).toEqual(["link", "today", "future"]);
     expect(items[0]).toMatchObject({
-      notes: [`Sem${NBSP}1–3 y 5–7 · sin ventana`, `Sem${NBSP}4 · Feriado`],
+      notes: [`Sem${NBSP}1–3 y 5–7 · sin Momento`, `Sem${NBSP}4 · Feriado`],
     });
   });
 });

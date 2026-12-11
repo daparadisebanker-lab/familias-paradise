@@ -42,7 +42,7 @@ export function EquityMarks({
               )}
               <span className="sr-only">
                 {" "}
-                {s.without === 1 ? "estudiante" : "estudiantes"} con dos semanas o más sin ventana
+                {s.without === 1 ? "estudiante" : "estudiantes"} con dos semanas o más sin Momento
               </span>
             </span>
           </span>
@@ -71,7 +71,7 @@ export function EquityLegend() {
     <ul aria-label="Leyenda" className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
       <li className={item}>
         <span aria-hidden="true" className="block size-[10px] rounded-sm border-2 border-night" />
-        Dos semanas o más sin ventana
+        Dos semanas o más sin Momento
       </li>
       <li className={item}>
         <span aria-hidden="true" className="block size-[10px] rounded-sm bg-line" />
