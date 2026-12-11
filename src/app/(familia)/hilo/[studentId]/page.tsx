@@ -64,6 +64,7 @@ export default async function ThreadPage({
   const base = `/hilo/${student.id}`;
   const axis = weekAxis(year.weeks, year.today);
   const knots = yearKnots(year, (wid) => `/ventana/${wid}`);
+  const overview = yearKnots(year);
   const shown = filter ? thread.items.filter((i) => i.pdp === filter).length : total;
 
   return (
@@ -126,7 +127,9 @@ export default async function ThreadPage({
               </div>
             </div>
 
-            {/* From 600 px: the year across the page. On a phone the list below is the hilo. */}
+            {/* From 600 px: the year across the page. On a phone the list below is the hilo.
+                Its knots are not links: each window is one link, in the list right below, so
+                the keyboard meets it once and the page's first window link is always visible. */}
             <div className="hidden pt-8 tablet:block">
               <Figure
                 eyebrow={`El año de ${name}`}
@@ -136,7 +139,7 @@ export default async function ThreadPage({
               >
                 <YearThread
                   weeks={axis}
-                  knots={knots}
+                  knots={overview}
                   today={year.today}
                   orientation="horizontal"
                   highlight={filter}
