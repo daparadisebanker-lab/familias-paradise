@@ -4,7 +4,10 @@
 // student (Mateo), and crawls every page reachable by links from their home pages, staying
 // inside their own areas. On each page the visible text (document.body.innerText: no URLs,
 // no attributes) must not contain the names of the school's internal documents: «Reglamento
-// Interno», «Plan Anual de Trabajo», «PEI» (staff screens may name them; families never).
+// Interno», «Plan Anual de Trabajo», «PEI» (staff screens may name them; families never),
+// and the product is never called a «ventana» nor its parts «herramientas»: the weekly piece
+// is the «Momento de la semana» and the parts are «espacios». URLs (/ventana/…,
+// /estudiante/ventanas) and attributes keep the old word on purpose; only text is checked.
 //
 // Run by `pnpm test:e2e` (tests/e2e/run.mjs). Fictional seed only.
 import { assert, BASE, chromium, finish, persona, PHONE, resetDemo, step } from "./lib.mjs";
@@ -15,6 +18,8 @@ const FORBIDDEN = [
   { re: /Plan\s+Anual\s+de\s+Trabajo/i, why: "internal document name (decision 4)" },
   { re: /\bPEI\b/, why: "internal document name (decision 4)" },
   { re: /Proyecto\s+Educativo\s+Institucional/i, why: "internal document name (decision 4)" },
+  { re: /\bventanas?\b/i, why: "the weekly piece is the «Momento de la semana»" },
+  { re: /\bherramientas?\b/i, why: "families read «espacios», never «herramientas»" },
 ];
 
 /** Paths a crawl may follow for this area. Downloads and media are not pages. */
@@ -70,9 +75,21 @@ function offences(pages, forbidden = FORBIDDEN) {
 const browser = await chromium.launch();
 await resetDemo(browser);
 
-await step("no family page names the school's internal documents", async () => {
+await step("no family page names internal documents, «ventana» or «herramienta»", async () => {
   const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
-  const pages = await crawl(page, ["/", "/calendario"], FAMILY);
+  // Each child's spaces, whether or not Inicio links them yet.
+  await page.goto(`${BASE}/`);
+  const ids = [
+    ...new Set(
+      (
+        await page
+          .locator('a[href^="/hilo/"]')
+          .evaluateAll((as) => as.map((a) => a.getAttribute("href")))
+      ).map((h) => h.split("/")[2].split("?")[0]),
+    ),
+  ];
+  const spaces = ids.flatMap((id) => [`/aprendizajes/${id}`, `/ascend/${id}`]);
+  const pages = await crawl(page, ["/", "/calendario", ...spaces], FAMILY);
   assert.ok(pages.length >= 8, `crawled only ${pages.length} family pages`);
   for (const kind of ["/hilo/", "/aprendizajes/", "/calendario", "/ventana/"])
     assert.ok(
@@ -83,7 +100,7 @@ await step("no family page names the school's internal documents", async () => {
   await ctx.close();
 });
 
-await step("no student page names the school's internal documents", async () => {
+await step("no student page names internal documents, «ventana» or «herramienta»", async () => {
   const { ctx, page } = await persona(browser, "student:mateo", { viewport: PHONE });
   const pages = await crawl(page, ["/estudiante"], STUDENT);
   assert.ok(pages.length >= 4, `crawled only ${pages.length} student pages`);
