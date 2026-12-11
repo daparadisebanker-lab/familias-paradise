@@ -115,7 +115,7 @@ function Header({ data }: { data: ReviewData }) {
       </div>
       <Figure
         eyebrow={`La semana de ${formatSection(section.name)}`}
-        caption={`Hasta dónde llegó cada una de las ${numberWord(data.enrolled)} ventanas de esta semana. Solo cuentas.`}
+        caption={`Una ventana por estudiante: hasta dónde llegó la de cada uno de los ${numberWord(data.enrolled)} de la sección. Solo cuentas.`}
         source={`Ventanas de la semana ${data.week.number} · sin las de semanas anteriores`}
       >
         <Steps

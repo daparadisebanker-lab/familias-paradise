@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { Button, Eyebrow, Record } from "@/components/ui";
 import { PDP_LABEL } from "@/lib/domain/enums";
 import { LIMITS } from "@/lib/domain/schemas";
+import type { TutorTitle } from "@/lib/family/addressing";
 import { REFERRAL_RULE_IS_PLACEHOLDER } from "@/lib/review/referral";
 import type { ReviewRow } from "@/lib/review/types";
 
@@ -26,10 +27,13 @@ const clip = (s: string, n: number) =>
 export function HardWeekForm({
   row,
   weekLabel,
+  tutorTitle = null,
   onResult,
 }: {
   row: ReviewRow;
   weekLabel: string;
+  /** How the family addresses the tutor, for the preview's wording. */
+  tutorTitle?: TutorTitle;
   onResult: (r: ActionResult) => void;
 }) {
   const ids = useId();
@@ -226,6 +230,7 @@ export function HardWeekForm({
           <FamilyPreview
             row={row}
             weekLabel={weekLabel}
+            tutorTitle={tutorTitle}
             draft={{
               moment: f.moment,
               contextLine: f.contextLine || null,

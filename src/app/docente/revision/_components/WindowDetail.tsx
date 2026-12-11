@@ -227,6 +227,7 @@ export function WindowDetail({
           key={`${row.windowId}:${row.hash}`}
           row={row}
           weekLabel={data.week.label}
+          tutorTitle={data.tutorTitle}
           onResult={onResult}
         />
       ) : null}
@@ -303,7 +304,9 @@ export function WindowDetail({
           ))}
           <CountedField
             id={`${ids}-question`}
-            label={row.stage === "early_years" ? "Para hacer en casa" : "Pregunta para la cena"}
+            label={
+              row.stage === "early_years" ? "Para esta semana en casa" : "Pregunta para la cena"
+            }
             value={draft.question}
             max={LIMITS.question}
             rows={2}
@@ -343,7 +346,12 @@ export function WindowDetail({
             aria-label={`Vista previa de la ventana de ${row.firstName}`}
             className="overflow-hidden border-y border-line"
           >
-            <FamilyPreview row={row} weekLabel={data.week.label} draft={previewDraft} />
+            <FamilyPreview
+              row={row}
+              weekLabel={data.week.label}
+              tutorTitle={data.tutorTitle}
+              draft={previewDraft}
+            />
           </div>
           {!row.flags.length && !isHard && row.state === "lista" ? (
             <div className="flex items-center gap-2 text-14 text-ey-deep">

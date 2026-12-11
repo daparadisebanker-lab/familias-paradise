@@ -203,7 +203,7 @@ export function ReviewBoard({ data, header }: { data: ReviewData; header: ReactN
         ) : null}
       </div>
 
-      <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_360px] md:items-start lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 2xl:grid-cols-[minmax(0,1fr)_440px]">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_360px] md:items-start lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 2xl:grid-cols-[minmax(0,1fr)_440px]">
         {/* The list. On a phone it gives way to the detail screen. */}
         <div className={cn("flex min-w-0 flex-col gap-4", phoneDetail && "hidden md:flex")}>
           <div role="list" aria-label="Ventanas de la semana" className="border-b border-line">

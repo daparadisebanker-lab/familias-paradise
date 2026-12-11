@@ -1,3 +1,4 @@
+import type { TutorTitle } from "@/lib/family/addressing";
 import type {
   BehindKind,
   DraftedBy,
@@ -132,6 +133,8 @@ export interface ReviewData {
   sections: ReviewSectionOption[];
   section: ReviewSectionOption | null;
   tutorName: string | null;
+  /** How families address the section's tutor (sections.tutor_title), for the preview. */
+  tutorTitle?: TutorTitle;
   enrolled: number;
   rows: ReviewRow[];
   counts: { ready: number; flagged: number; hard: number; approved: number; pending: number };

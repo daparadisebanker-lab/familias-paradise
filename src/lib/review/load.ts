@@ -7,6 +7,7 @@ import type {
   WindowCheck,
   WindowStatus,
 } from "@/lib/domain/enums";
+import type { TutorTitle } from "@/lib/family/addressing";
 import { ageOn, formatAge, formatWeekLabel, limaDateKey, studentShortName } from "@/lib/format";
 import { getMediaStore } from "@/lib/ports";
 
@@ -140,12 +141,14 @@ export async function loadReview(
     };
     if (!section) return base;
 
-    const tutor = await tx.maybeOne<{ display_name: string }>(
-      `select st.display_name from public.sections s join public.staff st on st.id = s.tutor_staff_id
+    const tutor = await tx.maybeOne<{ display_name: string; tutor_title: TutorTitle }>(
+      `select st.display_name, s.tutor_title
+         from public.sections s join public.staff st on st.id = s.tutor_staff_id
         where s.id = $1`,
       [section.id],
     );
     base.tutorName = tutor?.display_name ?? null;
+    base.tutorTitle = tutor?.tutor_title ?? null;
 
     const students = await tx.query<{
       id: string;
