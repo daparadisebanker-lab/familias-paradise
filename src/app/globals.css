@@ -69,6 +69,11 @@
 
   /* Component dimensions that are not spacing (DESIGN_GUIDE §2: touch targets, column). */
   --container-column: 560px;
+  /* Wide screens (VISUAL_VISION §5): content up to 1200 px (max-w-page). */
+  --container-page: 1200px;
+
+  /* VISUAL_VISION §5 starts the tablet layout at 600 px: `tablet:` sits under Tailwind's sm/md/lg. */
+  --breakpoint-tablet: 37.5rem;
 }
 
 /* Values that change per screen (stage) or come from next/font. */
@@ -202,6 +207,595 @@
 }
 
 /*
+ * Figures (DESIGN_GUIDE §12, VISUAL_VISION §2–§5): the marks, the hilo, the loom and the
+ * small figures of src/components/viz. Geometry that depends on data (a knot's column, a
+ * bar's height) arrives as custom properties set inline by the components; every colour,
+ * size and time here is a token.
+ */
+@layer components {
+  .fp-figure[data-surface="paper"] {
+    --viz-bg: var(--paper);
+    --viz-hover: var(--ground);
+  }
+
+  /* ── Marks ─────────────────────────────────────────────────────────────────────────── */
+  /* Knot: a delivered window. Stage fill with a stage-deep edge (fills alone are under 3:1). */
+  .fp-knot {
+    display: block;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--knot, var(--viz-knot));
+    height: var(--knot, var(--viz-knot));
+    border: 1px solid var(--stage-deep);
+    border-radius: var(--radius);
+    background: var(--stage);
+  }
+  /* Open knot: «semana difícil». Same size, outline only, no stage colour. Not a warning. */
+  .fp-knot[data-variant="dificil"] {
+    border: 2px solid var(--night);
+    background: var(--viz-bg);
+  }
+  /* Casa: the family answered. A small house in night. */
+  .fp-casa {
+    display: block;
+    flex: none;
+    width: var(--casa, var(--s-8));
+    height: var(--casa, var(--s-8));
+    fill: var(--night);
+  }
+  /* Absence (a question not touched yet): an empty muted outline. */
+  .fp-absent {
+    display: block;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--knot, var(--viz-knot));
+    height: var(--knot, var(--viz-knot));
+    border: 1px solid var(--muted);
+    border-radius: var(--radius);
+  }
+  /* State of this week's window: the square fills as the work goes, night only. */
+  .fp-state {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--viz-knot);
+    height: var(--viz-knot);
+    overflow: hidden;
+    border: 1px solid var(--night);
+    border-radius: var(--radius);
+  }
+  .fp-state[data-state="sin_momento"] {
+    border-style: dashed;
+    border-color: var(--muted);
+  }
+  .fp-state[data-state="borrador"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 50%;
+    background: var(--night);
+  }
+  .fp-state[data-state="aprobado"] {
+    background: var(--night);
+  }
+  .fp-state[data-state="por_revisar"] {
+    border: 2px solid var(--gp-deep);
+  }
+  .fp-state[data-state="por_revisar"]::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: var(--gp-deep);
+  }
+  /* Share: a square that fills from the bottom by count (n of a whole). Neutral (muted on line), never stage. */
+  .fp-share {
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--share, var(--s-16));
+    height: var(--share, var(--s-16));
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--line);
+  }
+  .fp-share::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(var(--fill, 0) * 100%);
+    background: var(--muted);
+  }
+  .fp-share[data-none] {
+    background: none;
+    border: 1px dashed var(--line);
+  }
+
+  /* ── The hilo ──────────────────────────────────────────────────────────────────────── */
+  .fp-thread {
+    position: relative;
+    container-type: inline-size;
+  }
+  .fp-thread[data-orientation="auto"] > .fp-tv {
+    display: none;
+  }
+  @container (width < 600px) {
+    .fp-thread[data-orientation="auto"] > .fp-th {
+      display: none;
+    }
+    .fp-thread[data-orientation="auto"] > .fp-tv {
+      display: block;
+    }
+  }
+
+  /* Horizontal: weeks across, the four lanes down, casa marks under, months below. */
+  .fp-th-frame {
+    position: relative;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .fp-th-grid {
+    display: grid;
+    grid-template-columns: var(--viz-gutter) minmax(0, 1fr);
+    min-width: calc(var(--viz-gutter) + var(--cols) * var(--viz-col-min));
+  }
+  .fp-thread[data-size="mini"] .fp-th-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    padding-inline: var(--s-4); /* half a knot, so week 1 and week 40 are not cut */
+  }
+  .fp-th-gutter {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--viz-bg);
+  }
+  .fp-th-lane {
+    position: absolute;
+    right: var(--s-8);
+    top: var(--y);
+    translate: 0 -50%;
+    font: 400 var(--t-11) / 1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  .fp-th-lane[data-on] {
+    font-weight: 500;
+    color: var(--night);
+  }
+  .fp-th-plot {
+    position: relative;
+    height: var(--h);
+    overflow-x: clip;
+  }
+  .fp-th-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .fp-th-x {
+    position: absolute;
+    left: calc(var(--i) * 100% / var(--cols));
+    width: calc(100% / var(--cols));
+  }
+  .fp-th-knots {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fp-th-slot {
+    top: var(--top);
+    height: var(--band);
+  }
+  .fp-th-col {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  a.fp-th-col {
+    transition: background-color var(--t-state) var(--ease);
+  }
+  a.fp-th-col:hover,
+  a.fp-th-col:focus-visible {
+    background: var(--viz-hover);
+  }
+  a.fp-th-col:focus-visible {
+    outline: none;
+  }
+  a.fp-th-col:focus-visible .fp-knot {
+    outline: 2px solid var(--night);
+    outline-offset: 2px;
+  }
+  .fp-th-col > .fp-knot,
+  .fp-th-col > .fp-casa {
+    position: absolute;
+    left: 50%;
+    translate: -50% -50%;
+  }
+  .fp-th-col > .fp-knot {
+    top: var(--ky);
+  }
+  .fp-th-col > .fp-casa {
+    top: var(--cy);
+  }
+  .fp-th-col > .fp-knot[data-dim] {
+    opacity: 0.35;
+  }
+  .fp-th-tie {
+    position: absolute;
+    left: 50%;
+    top: var(--ty);
+    height: var(--th);
+    width: 1px;
+    translate: -50% 0;
+    background: var(--muted);
+  }
+  .fp-th-hoy {
+    top: 0;
+    bottom: var(--below);
+    pointer-events: none;
+  }
+  .fp-th-hoy::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: var(--s-16);
+    bottom: 0;
+    width: 1px;
+    background: var(--night);
+  }
+  /* At the first or last weeks the flag hangs inward from the line, so the gutter never hides it. */
+  .fp-th-flag[data-edge="start"] {
+    translate: 0 0;
+  }
+  .fp-th-flag[data-edge="end"] {
+    translate: -100% 0;
+  }
+  .fp-th-flag {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    font: 500 var(--t-11) / 1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--night);
+  }
+  .fp-th-feriado {
+    top: var(--top);
+    height: var(--band);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .fp-th-feriado > span {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font: 400 var(--t-11) / 1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  .fp-th-tick {
+    bottom: 0;
+    height: var(--s-24);
+    width: auto;
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--line);
+    display: flex;
+    align-items: flex-end;
+    font: 400 var(--t-11) / 1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  /* Mini: the year at a glance. Knots shrink with the strip, between 4 and 8 px. */
+  .fp-thread[data-size="mini"] {
+    --knot: clamp(4px, calc(100cqw / var(--cols) - 4px), 8px);
+    --casa: clamp(4px, calc(100cqw / var(--cols) - 4px), 6px);
+  }
+  .fp-thread[data-size="mini"] .fp-knot[data-variant="dificil"] {
+    border-width: 1px;
+  }
+  .fp-th-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--t-state) var(--ease);
+  }
+  .fp-th-link:hover {
+    background: var(--viz-hover);
+  }
+
+  /* Vertical (phones): one knot per row, the thread in a gutter of four lanes beside it. */
+  .fp-tv-head,
+  .fp-tv-item {
+    display: grid;
+    grid-template-columns: var(--g) minmax(0, 1fr);
+    column-gap: var(--s-12);
+  }
+  .fp-tv-head {
+    align-items: end;
+    padding-bottom: var(--s-8);
+  }
+  .fp-tv-heads {
+    position: relative;
+    height: var(--head);
+  }
+  .fp-tv-heads > span {
+    position: absolute;
+    bottom: 0;
+    left: var(--x);
+    translate: -50% 0;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font: 400 var(--t-11) / 1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  .fp-tv-heads > span[data-on] {
+    font-weight: 500;
+    color: var(--night);
+  }
+  .fp-tv-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fp-tv-gutter {
+    position: relative;
+    align-self: stretch;
+  }
+  .fp-tv-gutter > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .fp-tv-row {
+    min-height: var(--viz-row);
+    color: inherit;
+    text-decoration: none;
+  }
+  a.fp-tv-row {
+    transition:
+      background-color var(--t-state) var(--ease),
+      color var(--t-state) var(--ease);
+  }
+  a.fp-tv-row:hover,
+  a.fp-tv-row:focus-visible {
+    background: var(--viz-hover);
+  }
+  a.fp-tv-row:focus-visible {
+    outline-offset: -2px;
+  }
+  .fp-tv-mark {
+    position: absolute;
+    left: var(--x);
+    top: var(--ky);
+    translate: -50% -50%;
+  }
+  .fp-tv-row .fp-knot[data-dim] {
+    opacity: 0.35;
+  }
+  .fp-tv-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding: var(--s-12) var(--s-8) var(--s-12) 0;
+  }
+  .fp-tv-band {
+    min-height: var(--s-24);
+  }
+  .fp-tv-notes {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--s-4);
+    padding: var(--s-4) 0;
+  }
+
+  /* ── The loom (telar and tela) ─────────────────────────────────────────────────────── */
+  .fp-loom-frame {
+    position: relative;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .fp-loom {
+    width: 100%;
+    min-width: calc(
+      var(--viz-row-head) + var(--cols) * var(--viz-col) + var(--aside, 0) * var(--s-48)
+    );
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .fp-loom th,
+  .fp-loom td {
+    padding: 0;
+    font-weight: inherit;
+  }
+  .fp-loom thead th {
+    height: var(--s-24);
+    vertical-align: bottom;
+    text-align: left;
+    white-space: nowrap;
+    overflow: visible;
+    font: 400 var(--t-11) / 1.5 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .fp-loom thead th[data-today] {
+    font-weight: 500;
+    color: var(--night);
+  }
+  .fp-loom thead th.fp-loom-num {
+    text-align: center;
+  }
+  .fp-loom .fp-loom-pin {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--viz-bg);
+  }
+  .fp-loom tbody th {
+    height: var(--viz-row);
+    padding-right: var(--s-12);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .fp-loom tbody td {
+    position: relative;
+    height: var(--viz-row);
+    text-align: center;
+    vertical-align: middle;
+  }
+  .fp-loom tbody tr + tr > * {
+    border-top: 1px solid var(--line);
+  }
+  .fp-loom[data-thread] tbody tr + tr > * {
+    border-top: 0;
+  }
+  .fp-loom [data-today] {
+    background: var(--viz-hover);
+  }
+  .fp-loom[data-thread] td[data-state="lectiva"]::before,
+  .fp-loom[data-thread] td[data-state="por_venir"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px solid var(--line);
+  }
+  .fp-loom[data-thread] td[data-state="por_venir"]::before {
+    border-top-style: dotted;
+    border-top-color: var(--muted);
+  }
+  .fp-loom-cell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: var(--viz-row);
+    color: inherit;
+    text-decoration: none;
+  }
+  .fp-loom-cell > .fp-casa {
+    position: absolute;
+    left: 50%;
+    bottom: var(--s-4);
+    translate: -50% 0;
+    --casa: 6px;
+  }
+  a.fp-loom-cell {
+    transition: background-color var(--t-state) var(--ease);
+  }
+  a.fp-loom-cell:hover,
+  a.fp-loom-cell:focus-visible {
+    background: var(--line);
+  }
+  a.fp-loom-cell:focus-visible,
+  .fp-loom-rowlink:focus-visible {
+    outline-offset: -2px;
+  }
+  .fp-loom-feriado {
+    vertical-align: middle;
+  }
+  .fp-loom-feriado > span {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font: 400 var(--t-11) / 1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  .fp-loom-rowlink {
+    display: flex;
+    min-height: var(--viz-row);
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* ── Small multiples ───────────────────────────────────────────────────────────────── */
+  .fp-sm-plot {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: 2px;
+    height: var(--s-48);
+  }
+  .fp-sm-col {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+  }
+  .fp-sm-col[data-state="por_venir"] {
+    border-bottom: 1px dotted var(--muted);
+  }
+  .fp-sm-col[data-state="feriado"] {
+    border-bottom-color: transparent;
+  }
+  .fp-sm-of,
+  .fp-sm-bar {
+    position: absolute;
+    inset: auto 0 0;
+    border-radius: 1px 1px 0 0;
+  }
+  .fp-sm-of {
+    height: calc(var(--of) * 100%);
+    background: var(--line);
+  }
+  .fp-sm-bar {
+    height: max(2px, calc(var(--v) * 100%));
+    background: var(--muted);
+  }
+  .fp-sm-col[data-current] .fp-sm-bar {
+    background: var(--night);
+  }
+  .fp-sm-axis {
+    position: relative;
+    height: var(--s-16);
+    overflow-x: clip;
+  }
+}
+
+/* The thread draws once (VISUAL_VISION §4): each piece in turn, knots as the line reaches them. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-draw] .fp-draw {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    animation: fp-draw var(--t, 0ms) linear var(--d, 0ms) forwards;
+  }
+  [data-draw] .fp-appear {
+    opacity: 0;
+    animation: fp-appear var(--t-state) var(--ease-paradise) var(--d, 0ms) forwards;
+  }
+}
+@keyframes fp-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/*
  * Unlayered on purpose: whatever transition a control declares, its focus ring is never
  * animated (staff screens still use transition-colors, which includes outline-color).
  */
@@ -257,6 +851,12 @@
   }
   .fp-window img {
     object-fit: contain !important;
+  }
+  .fp-draw,
+  .fp-appear {
+    animation: none !important;
+    opacity: 1 !important;
+    stroke-dasharray: none !important;
   }
   .rise {
     animation: none !important;

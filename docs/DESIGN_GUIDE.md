@@ -299,3 +299,74 @@ Paste this, then name the module:
 ## 11. Notes for whoever builds from the design canvas files
 
 The `.dc.html` files in `design/reference/source/` are design-canvas sources, not production code. They use inline styles and a small templating runtime (`{{ }}`, `sc-if`, `sc-for`). Take structure, values and copy from them; implement as React components with the tokens. `design/reference/static-html/` has the static screens as plain HTML that opens in any browser with the real fonts. The PNGs in `design/reference/screens/` were rendered with substitute fonts (Crimson Text, DM Sans) and are for layout only.
+
+---
+
+## 12. Figures
+
+`docs/VISUAL_VISION.md` sets the direction («Un hilo, un telar, una tela») and wins where it
+and this guide disagree about figures, motion or wide screens. This section is the working
+reference for the pieces that implement it. The gallery at `/dev/galeria/figuras` (demo mode)
+shows every one with fictional data in realistic states; open it before building a screen.
+
+### The marks
+
+The same mark means the same thing in every figure. Position and shape carry meaning; colour
+only says whose stage it is.
+
+| Mark | Drawn as | Means |
+|---|---|---|
+| Knot | 12 px square, radius 2, stage fill with a 1 px stage-deep edge | One delivered window |
+| Open knot | Same size, 2 px night outline, figure background inside | A «semana difícil» window. Not a warning |
+| Lane | 1 px `--line` hairline | One of the four questions (ser · oficio · carácter · contribución); a knot without a question sits on the centre line |
+| Thread | 2 px night between knots with no school week missing | Weeks in a row |
+| Gap | 1 px muted hairline | School weeks without a window, and the way to today |
+| Feriado | A break in every line, mono «Feriado» (vertical) | A week without a cycle |
+| Por venir | 1 px muted dotted line | Weeks after today. Never knots |
+| Hoy | 1 px night rule, mono «Hoy» | Today's week |
+| Casa | 8 px night house under (or beside) the knot, joined by a muted hairline | The family replied |
+| State | 12 px square: dashed muted (sin momento), night outline (capturado), half night (borrador), full night (aprobada), 2 px red-deep box with a centre (por revisar) | Where this week's window stands (telar) |
+| Share | 16 px square of `--line` that fills with night from the bottom, n of a whole | How much of a section received a window (tela). Neutral, never stage colour |
+
+### Components (`src/components/viz`, data helpers in `src/lib/viz`)
+
+| Component | Use |
+|---|---|
+| `Figure` | Every figure's frame: eyebrow (optionally a heading), optional serif lead, the one-line caption, then the figure, its legend, its source line, an optional hidden table |
+| `YearThread` | The hilo. `size="full"` (lanes named, knots as links) or `"mini"` (Inicio, the whole strip one link). `orientation="auto"`: vertical rows under a 600 px container, horizontal above (CSS container query) |
+| `Loom` | The telar (students × weeks: knots, this week's state, questions touched) and the tela (sections × weeks: share squares). A real table, row header pinned, weeks scroll in its own frame |
+| `QuestionTally` | The four questions with a knot per window and the count in serif |
+| `Tally` | Labelled counts as bars (kinds of «detrás» rows, areas) |
+| `Steps` | A path: counts as a staircase (the week's pipeline) or states (Paradise Ascend) |
+| `SmallMultiples` | Several weekly count series on one axis (Tendencia) |
+| `Legend` | The marks and their names; presets `THREAD_LEGEND`, `TELAR_LEGEND`, `TELA_LEGEND`, `WEEKS_LEGEND` |
+
+Build props on the server: `weekAxis(weekRows, today)` for the axis, `threadKnots(items, { href, replied })`
+for knots, `tallyByQuestion(items)`, `tallyBy(items, key, label, keys)` for counts.
+
+Layout for wide screens is in `src/components/ui/Layout.tsx`: `Page` (margins 24 · 32 · 48 px,
+content to 1200 px, or `column` 560 px, or `full`), `Panes` (figure beside reading column;
+sticky figure from 1024 px) and `Stack` (gaps on the scale). The tablet breakpoint is
+`tablet:` (600 px); `lg:` is 1024 px.
+
+### Do
+
+- Caption every figure in one plain sentence that says what it counts; for a child, say it is
+  not a grade («De qué han hablado sus once ventanas. No es una calificación.»).
+- Give every figure a text equivalent: links with full names (YearThread, Loom), a list, or
+  `Figure`'s hidden `table`.
+- Keep a figure pane shorter than the screen when it is sticky; put the long list in the reading
+  column.
+- Show counts as numbers or words («15 de 18»). Use the serif only for one large summary.
+- List in a legend only the marks the figure draws.
+
+### Don't
+
+- No scores, levels, percentages of progress for a child, averages to families, rankings or
+  comparisons between students. No targets, trend arrows or forecasts the data model lacks.
+- No stage colour as text, as status, or in leadership share squares. Never colour alone.
+- No chart library, canvas or client JavaScript for a figure. No new animation: the thread
+  draws once (≤ 900 ms, CSS, none with reduced motion) and state changes take 150 ms.
+- No horizontal page scroll: only the hilo's and the loom's own frames scroll, and only when
+  the weeks do not fit (16 px a week for the hilo, 20 px for the loom).
+- No figure text under 11 px: labels are HTML, not scaled SVG text.

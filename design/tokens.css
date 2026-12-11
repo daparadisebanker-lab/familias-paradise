@@ -38,7 +38,28 @@
   --t-shutter: 1s;
   --d-shutter: .3s;
   --t-rise: .6s;
+  --t-draw: .9s;                /* the thread draws once: never longer (VISUAL_VISION §4) */
+
+  /* Page (VISUAL_VISION §5): 24 px margins to 599, 32 px to 1023, then 48 px and 1200 px of content */
+  --page-max: 1200px;
+  --page-margin: var(--s-24);
+  --page-margin-tablet: var(--s-32);
+  --page-margin-wide: var(--s-48);
+  --pane-min: 280px;            /* a figure and a reading column sit side by side when both get this */
+
+  /* Figures (DESIGN_GUIDE §12) */
+  --viz-bg: var(--ground);      /* the surface under a figure: open marks knock the line out with it */
+  --viz-hover: var(--paper);    /* hover, focus and «Hoy» band inside a figure (ground on paper) */
+  --viz-knot: 12px;             /* a knot, an open knot, a state mark */
+  --viz-col: 20px;              /* a week column of the loom */
+  --viz-col-min: 16px;          /* narrowest week of a horizontal hilo before its frame scrolls */
+  --viz-gutter: 96px;           /* the lane names of a horizontal hilo */
+  --viz-row: 44px;              /* a loom row: the touch target */
+  --viz-row-head: 128px;        /* the loom's pinned row header */
 }
+/* From 600 px the loom's row header has room for a section and its stage on one line each. */
+@media (min-width: 600px) { :root { --viz-row-head: 176px; } }
+
 [data-stage="early-years"]      { --stage: var(--ey); --stage-tint: var(--ey-tint); --stage-deep: var(--ey-deep); }
 [data-stage="global-primary"]   { --stage: var(--gp); --stage-tint: var(--gp-tint); --stage-deep: var(--gp-deep); }
 [data-stage="global-secondary"] { --stage: var(--gs); --stage-tint: var(--gs-tint); --stage-deep: var(--gs-deep); }

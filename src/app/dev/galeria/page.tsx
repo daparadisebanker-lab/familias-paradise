@@ -57,6 +57,7 @@ export default async function Gallery() {
           Tres voces, una ventana.
         </p>
         <TextLink href="/dev/galeria/ventana">Ver V01 sola, para comparar</TextLink>
+        <TextLink href="/dev/galeria/figuras">Ver las figuras: el hilo, el telar, la tela</TextLink>
       </header>
 
       <div className="border-y border-line">

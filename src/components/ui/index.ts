@@ -15,3 +15,4 @@ export { EmptyState, ErrorState, LoadingState, NoDataState } from "./States";
 export { WindowHero } from "./WindowHero";
 export { OPENED_WINDOWS_COOKIE, wasOpenedThisSession } from "./window-cookie";
 export { BackArrow, MicIcon } from "./Icons";
+export { Page, Panes, Stack, type Space } from "./Layout";
