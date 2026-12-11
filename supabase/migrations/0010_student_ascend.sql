@@ -216,3 +216,9 @@ revoke all on function app.ascend_counts() from public;
 revoke all on function app.ascend_tutored_student_ids() from public;
 grant execute on function app.ascend_tutored_student_ids() to authenticated, service_role;
 grant execute on function app.ascend_counts() to authenticated, service_role;
+-- This file sorts before 0100–0800. On a fresh database it runs before them, and the
+-- blanket "grant execute on all functions in schema app" at the end of 0100 reaches the
+-- guard too; on the hosted demo it runs after them (db:hosted applies what is not recorded
+-- yet, in name order) and nothing would. Granted here so both orders end in the same
+-- schema. Harmless: a trigger function cannot be called directly, only fired.
+grant execute on function app.ascend_records_guard() to authenticated, service_role;
