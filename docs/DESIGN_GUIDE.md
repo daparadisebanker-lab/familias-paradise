@@ -631,7 +631,7 @@ The owner's five references ask for an interface that feels alive: colour as the
 | 4 | Day rail with the selected day and a now line | `WeekRail` (`railEvent` builds its entries as instants) | `/docente`, `/calendario` |
 | 5 | Stacked colour layers | The stage doors on a phone: three colour panels stacked with their stepped corners | Inicio |
 | 6 | Segmented ring with an icon per segment | `SpaceRing`: the child's eight spaces clockwise, each segment's shape the space's state (filled nuevo, half en curso, calm al día, heavy outline pendiente, dotted por venir, dashed sin registros), the name in the centre, never a number. Each world inflects it (Early Years pebbles, Global Primary square modules, Global Secondary fine yellow on night) | The child's world |
-| 7 | Message card: tinted ground, one action | `MessageCard` | Gallery only so far |
+| 7 | Message card: tinted ground, one action | `MessageCard`: each child's dinner question (or Early Years home task) on the child's stage tint, inside the night block, with one action: the Momento | Inicio («Para la cena», once a Momento arrives) |
 | 8 | Dark dock with a centre action | The staff dock, Captura in the centre | Staff phone |
 | 9 | Dark side rail | The staff rail | Staff from 1280 px |
 | 10 | Segmented pill switch | `PillSwitch`; the family child switch and the teacher's section switch as one track | Space pages, docente |
