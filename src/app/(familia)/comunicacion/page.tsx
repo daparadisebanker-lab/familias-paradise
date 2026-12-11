@@ -1,0 +1,232 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { DateBlock } from "@/components/calendar/DateBlock";
+import { SpaceFrame, SpaceSection } from "@/components/espacios";
+import { ReachBlock } from "@/components/espacios/Reach";
+import { Record } from "@/components/ui";
+import { eventSourceLine } from "@/lib/calendar/events";
+import type { CalendarEvent } from "@/lib/calendar/types";
+import { requireConsentedGuardian } from "@/lib/consent/guard";
+import { capitalise, tutorRoleLine } from "@/lib/family/addressing";
+import { loadSpaceChildren } from "@/lib/family/spaces";
+import { dayMonth, loadConversation, type ThreadTurn } from "@/lib/family/spaces/comunicacion";
+import { formatSection, formatShortDate, limaDateKey } from "@/lib/format";
+import { clockOffsetMs } from "@/lib/live/offset";
+import { requestClock } from "@/lib/request-clock";
+
+export const metadata = { title: "Comunicación" };
+
+const SHOWN = 6;
+
+/**
+ * Comunicación (owner's brief §3): the family's conversation with the tutor, one thread per
+ * child, not a feed. Each Momento the school sent, the family's reply and whether the tutor
+ * read it, a request to talk and whether it was attended; then the notices that reach the
+ * child's section, and how the school reaches the family (WhatsApp and phone). Everything is
+ * read as the guardian: a family sees its own replies only.
+ */
+export default async function ComunicacionRoute({
+  searchParams,
+}: {
+  searchParams: Promise<{ hijo?: string | string[] }>;
+}) {
+  const actor = await requireConsentedGuardian();
+  const now = (await requestClock()).now();
+  const hijo = (await searchParams).hijo;
+  const siblings = await loadSpaceChildren(actor);
+  const chosen = siblings.find((c) => c.id === hijo) ?? siblings[0];
+  if (!chosen) notFound();
+  const c = await loadConversation(actor, chosen.id, now);
+  if (!c) notFound();
+  const { child } = c;
+  const name = child.firstName;
+  const tutor = tutorRoleLine(child.tutorTitle);
+  const latest = c.turns[0] ?? null;
+  const today = limaDateKey(now);
+  const ahead = c.notices.filter((e) => (e.end ?? e.date) >= today);
+  const before = c.notices
+    .filter((e) => (e.end ?? e.date) < today)
+    .reverse()
+    .slice(0, 4);
+
+  return (
+    <SpaceFrame
+      space="comunicacion"
+      child={child}
+      siblings={siblings}
+      hrefFor={(sid) => `/comunicacion?hijo=${sid}`}
+      eyebrow={`Comunicación · ${formatSection(child.sectionName)}`}
+      title={`Su conversación sobre ${name}`}
+      lede={
+        <p className="m-0">
+          Cada viernes llega un Momento de {name}. Lo que ustedes responden le llega a {tutor}, y
+          aquí ven cuándo lo leyó.
+        </p>
+      }
+      records={[
+        child.tutorName
+          ? `${capitalise(tutor)}: ${child.tutorName}`
+          : `${capitalise(tutor)} de ${formatSection(child.sectionName)}`,
+        "Datos de ejemplo: estudiantes y registros ficticios",
+      ]}
+      bar={`${child.schoolYear} · ${formatSection(child.sectionName)}`}
+      live={["respuesta", "ventana_entregada", "evento"]}
+      offsetMs={clockOffsetMs(now)}
+    >
+      <SpaceSection
+        id="hilo"
+        title="Los Momentos y sus respuestas"
+        lede={
+          <p className="m-0">
+            Del más reciente al primero del año. Solo ustedes y el colegio ven sus respuestas.
+          </p>
+        }
+      >
+        {c.turns.length === 0 ? (
+          <p className="m-0 font-voice text-30 leading-[1.15] font-semibold">
+            Todavía no llega el primer Momento de {name}.
+          </p>
+        ) : (
+          <ol className="m-0 flex list-none flex-col p-0" data-thread>
+            {c.turns.slice(0, SHOWN).map((t, i) => (
+              <Turn key={t.id} turn={t} tutor={tutor} first={i === 0} />
+            ))}
+          </ol>
+        )}
+        {c.turns.length > SHOWN ? (
+          <Link
+            href={`/hilo/${child.id}`}
+            prefetch={false}
+            className="inline-flex min-h-[44px] items-center self-start font-medium underline underline-offset-4 transition-state hover:text-stage-deep"
+          >
+            Ver los {c.turns.length} Momentos del año
+          </Link>
+        ) : null}
+      </SpaceSection>
+
+      <SpaceSection
+        id="avisos"
+        title="Avisos del colegio"
+        lede={<p className="m-0">Los que llegan a la sección de {name}, con quién los registró.</p>}
+      >
+        {ahead.length + before.length === 0 ? (
+          <p className="m-0 text-muted">Todavía no hay avisos para la sección.</p>
+        ) : (
+          <div className="flex flex-col gap-8">
+            {ahead.length ? <Notices heading="Lo que viene" events={ahead} /> : null}
+            {before.length ? <Notices heading="Anteriores" events={before} /> : null}
+          </div>
+        )}
+      </SpaceSection>
+
+      <ReachBlock
+        eyebrow="Cómo hablar con el colegio"
+        title={`Escriba a ${tutor} desde el Momento, o al colegio por WhatsApp`}
+        action={
+          latest
+            ? { href: `/ventana/${latest.id}/responder`, label: "Responder el último Momento" }
+            : null
+        }
+      >
+        <p className="m-0">
+          Por el Momento, su mensaje queda junto a lo que {name} vivió esa semana. Para algo
+          urgente, el colegio atiende por WhatsApp y por teléfono.
+        </p>
+      </ReachBlock>
+    </SpaceFrame>
+  );
+}
+
+function Turn({ turn, tutor, first }: { turn: ThreadTurn; tutor: string; first: boolean }) {
+  const replied = turn.replies.length > 0;
+  return (
+    <li
+      data-turn={turn.id}
+      className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-line py-6 tablet:gap-x-6"
+    >
+      <DateBlock date={turn.day} size="sm" surface="paper" />
+      <div className="flex min-w-0 flex-col gap-2">
+        <Record>Momento · {turn.label}</Record>
+        <Link
+          href={`/ventana/${turn.id}`}
+          prefetch={false}
+          className="font-voice text-24 leading-[1.2] font-semibold underline decoration-line decoration-1 underline-offset-[6px] transition-state hover:decoration-current"
+        >
+          {turn.moment}
+        </Link>
+        <p className="hang-quote m-0 font-voice text-20 leading-[1.3] italic">«{turn.question}»</p>
+      </div>
+      <div className="col-start-2 flex min-w-0 flex-col gap-3">
+        {turn.replies.map((r) => (
+          <div key={r.id} className="flex flex-col gap-1 rounded-sm bg-paper p-4" data-reply>
+            <Record>Su respuesta · {formatShortDate(r.at)}</Record>
+            <p className="m-0">
+              {r.text ??
+                r.transcript ??
+                (r.audioSeconds
+                  ? `Mensaje de voz · ${Math.round(r.audioSeconds)} s`
+                  : "Mensaje de voz")}
+            </p>
+            <Record className="text-night">
+              {r.readAt
+                ? `Leída${r.readBy ? ` por ${r.readBy}` : ""} el ${dayMonth(r.readAt)}`
+                : `${capitalise(tutor)} todavía no la lee`}
+            </Record>
+          </div>
+        ))}
+        {turn.requests.map((q, i) => (
+          <div key={i} className="flex flex-col gap-1 border-l-2 border-night pl-4" data-request>
+            <Record>
+              {q.kind === "conversacion" ? "Usted pidió conversar" : "Usted aceptó la propuesta"} ·{" "}
+              {formatShortDate(q.at)}
+            </Record>
+            <p className="m-0 text-14">
+              {q.attendedAt
+                ? `Atendido${q.attendedBy ? ` por ${q.attendedBy}` : ""} el ${dayMonth(q.attendedAt)}.`
+                : "Todavía sin atender."}
+            </p>
+          </div>
+        ))}
+        {!replied ? (
+          first ? (
+            <Link
+              href={`/ventana/${turn.id}/responder`}
+              prefetch={false}
+              className="inline-flex min-h-[48px] items-center self-start rounded-sm border border-night px-6 text-[15px] font-medium no-underline transition-state hover:bg-paper"
+            >
+              Responder este Momento
+            </Link>
+          ) : (
+            <Record>Sin respuesta</Record>
+          )
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+function Notices({ heading, events }: { heading: string; events: readonly CalendarEvent[] }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <h3 className="m-0 font-mono text-11 leading-[1.5] font-medium tracking-[0.1em] text-muted uppercase">
+        {heading}
+      </h3>
+      <ul className="m-0 flex list-none flex-col p-0" data-notices>
+        {events.map((e) => (
+          <li
+            key={e.id}
+            className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 border-t border-line py-4"
+          >
+            <DateBlock date={e.date} end={e.end} size="sm" surface="paper" even />
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="m-0 font-semibold">{e.title}</p>
+              {e.body ? <p className="m-0 text-14 text-muted">{e.body}</p> : null}
+              <Record>{eventSourceLine(e, "familia")}</Record>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

@@ -130,3 +130,26 @@ not shown in Aprendizajes.
 2. The 2027 bimester dates, once the calendar is approved.
 3. Who records attendance each morning, and until what time a late arrival is «tardanza».
 4. Early Years English hours per week.
+
+## Espacios (owner's brief §2–§3)
+
+The eight espacios are built from rows that exist. What each still needs from the school,
+and what the screens do until it arrives:
+
+| Missing | Needed for | Expected from | Until then |
+|---|---|---|---|
+| The school's Ruta de familias programme 2027 (its practices, modules or sessions, and their dates) | `/ruta`, the Ruta panel | F08 wireframe asks for «the six home practices as content» (BACKLOG E11-07); no document in the repo | The ten monthly practices of the seed (`ruta_practices`, March–December), labelled «Prácticas de ejemplo, pendientes de confirmar con el colegio»; no parents' programme, sessions or dates are invented |
+| Escuela de Padres or any meetings for families beyond section notices | `/ruta`, «Fechas para la familia» | School calendar 2027 | Only the section's notices in `school_events` (demo notices, «Fecha de ejemplo») |
+| «Mark as tried» for a practice (DESIGN_GUIDE §8 pattern map) | `/ruta` primary action | A product decision and a table (none exists) | Not built; the primary action is replying to the Momento that carries the practice |
+| Paradise Social Club 2027: schedules, places, fees, sign-up | `/comunidad` | The school (only the offer is public: website, Vida Paradise) | The offer, intro and note exactly as on the website (`src/content/social-club.ts`); «Horarios e inscripciones: pregunte a la tutoría» |
+| Dates of the 2027 school activities by stage | `/comunidad`, the Comunidad panel when no notice is ahead | Plan de actividades 2027 (undated in `src/lib/calendar/activities.ts`) | Listed without dates, «todavía sin fecha» |
+| Tutor's written answers to a family reply | `/comunicacion` | A messaging model (BACKLOG E11-05, «24 h promise») | The tutor's answer is the record that exists: «Leída por … el …» (`replies.acknowledged_at`) and «Atendido» for a request to talk |
+| Bienestar beyond attendance (tutor notes, D-01 in SIEWEB) | `/bienestar` | SIEWEB integration | Attendance and the Momentos about Ser and Carácter only; no health data, diagnoses or scores |
+| Conference booking and its date (IV bimester) | `/resumen` | School calendar 2027 | Not shown; the next dates come from `school_events` and the weekly Momento calendar |
+
+### Questions for Muaaz
+
+1. Does the school have a Ruta de familias programme for 2027 (monthly practices, sessions,
+   dates)? If so, who owns its text?
+2. Should Comunicación ever carry a written answer from the tutor, or is «leída» the promise?
+3. Paradise Social Club: when do schedules and sign-up open, and may families sign up here?

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { LearningPage } from "@/components/academico/LearningPage";
+import { SpacesNav } from "@/components/espacios";
 import { BackArrow, Page } from "@/components/ui";
 import { loadAttendanceMonth } from "@/lib/academics/attendance";
 import { loadLearning } from "@/lib/academics/learning";
@@ -48,7 +49,7 @@ export default async function LearningRoute({
     <Page stage={STAGE_ATTR[view.student.stage]} width="page">
       <header className="flex h-[56px] items-center justify-between gap-4">
         <Link
-          href="/"
+          href={`/?hijo=${view.student.id}#espacios`}
           prefetch={false}
           className="flex min-h-[44px] items-center gap-2 text-[15px] font-medium no-underline transition-state hover:text-stage-deep active:text-stage-deep"
         >
@@ -67,6 +68,12 @@ export default async function LearningRoute({
           title={`Lo que ${name} está aprendiendo`}
           monthHref={(m) => `${base}?mes=${m}#bienestar`}
           offsetMs={clockOffsetMs(now)}
+          bienestarHref={`/bienestar/${view.student.id}`}
+        />
+        <SpacesNav
+          child={{ id: view.student.id, firstName: name, stage: view.student.stage }}
+          current="aprendizajes"
+          className="mt-16 lg:mt-24"
         />
       </main>
     </Page>

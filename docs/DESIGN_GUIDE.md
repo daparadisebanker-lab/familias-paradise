@@ -265,6 +265,53 @@ Two names considered and not used:
 
 A family never reads «herramientas». Each part of the family layer is named by what it gives: **Bienestar, Aprendizajes, Mapa Personal, Futuro, Comunicación, Resumen del bimestre, Ruta de familias, Comunidad** (and the «Momento de la semana»). When a collective word is needed it is **«espacios»** («los espacios de Valentina»). Staff and developer screens may say «herramientas» only for software tools, never for these spaces.
 
+
+### Espacios y paneles
+
+On a family's Inicio, below the week's Momento and the next Momento's date, the eight espacios of one child stand as **panels**: blocks with height and width, never a list of hairline rows. The same eight panels are the way into eight pages. Built with `SpacePanel` (`src/components/espacios`), one loader per space in `src/lib/family/spaces/` (each reads through `withActor`, so row-level security decides), all of them in `/dev/galeria/espacios`.
+
+**Anatomy, top to bottom.** The whole panel is one link (≥ 44 px, the global 2 px night focus ring outside it; hover underlines the name).
+
+| Part | Voice | Size |
+|---|---|---|
+| The space's name | Interface, 600 | 20 px |
+| The state: a 12 px mark and its words | Record | 11 px, uppercase |
+| One lead figure, decorative (`aria-hidden`) | Hand-built marks (`SpaceFigure`) | 64 px tall; 96 px from 1024 |
+| One live sentence about this child | Voice, 500 | 24 px; 30 px from 1024 |
+| Where the sentence comes from, and when | Record | 11 px, uppercase |
+
+**Surfaces.** Paper, night or the child's stage tint, in a three-step rhythm (stage · paper · night: Bienestar, Aprendizajes, Mapa Personal, Futuro, Comunicación, Resumen del bimestre, Ruta de familias, Comunidad), so no two panels that touch share a surface, in one column or in two. No shadow, no border, no gradient; 2 px radius; 8 px between panels (12 px from 1024). The stage tint carries night text only: muted is under 4.5:1 on a tint. The stage colour itself appears only as a background (a knot's fill, the bimester in course, this month).
+
+**Grid.** One column on a phone (each panel full width, at least 160 px tall), two from 768 px, two within the 1200 px page at 1440. With two or three children, a switch above the panels (`ChildSwitch`, 44 px segments, `aria-current`) moves them to another child (`/?hijo=<id>#espacios`); with one child there is no switch.
+
+**States.** Told by a shape and a word, never by colour alone:
+
+| Kind | Mark | Words, for example |
+|---|---|---|
+| `nuevo` | Filled square | «Nuevo desde el lunes» |
+| `pendiente` | Outlined square, 2 px | «Pendiente de su respuesta» (only for something the family owes) |
+| `por_venir` | Dotted square | «Por venir en junio», «Llega en Global Secondary» |
+| `en_curso` | Half-filled square | «Semana 3 de 10», «Respuesta enviada», «Un día sin registro» |
+| `al_dia` | Short rule | «Al día», «Lo decide Valentina» |
+| `sin_registros` | Dashed rule, softer ink | «Todavía sin registros», «No disponible ahora» |
+
+**The live-sentence rule.** Every panel says one thing about this child, written from rows read as the guardian, with the date and the source of those rows under it («Asistió dieciocho días de mayo, sin faltas.» · «Registro de asistencia · Mié 26 may»). No sentence is invented, averaged or predicted; a count is said in words; when there is nothing yet the sentence says so plainly («Valentina todavía no comparte metas con ustedes.»). A loader that fails gives its panel «No disponible ahora» and the panel stays a way in.
+
+**Pages.** Each space page opens with the child's stage tint behind an eyebrow and a serif title, keeps «Inicio» one tap away, refreshes itself where rows can change (`LiveRefresh`), and ends with the spaces nav (`SpacesNav`: the eight spaces of the child, the current one marked) so a family moves between spaces without going back. Loading skeletons follow each layout (`SpacePanelSkeleton`, `SpacePageSkeleton`).
+
+**Do**
+
+- One figure per panel, from the same family of marks as the hilo, the attendance month and the date block.
+- One sentence, about this child, from records; its source and date in mono.
+- Name a space by what it gives; «espacios» when a collective word is needed.
+
+**Don't**
+
+- No hairline-row list of the spaces, no icons in a grid, no cards with borders or shadows.
+- No private goal of the Mapa Personal anywhere on a family surface: not drawn, not counted, not dashed. The dashed line is the student's own map.
+- No health data, diagnoses or scores in Bienestar; no invented dates, programmes or figures in Ruta de familias or Comunidad.
+- Never «herramientas».
+
 ---
 
 ## 7. Accessibility and responsiveness
@@ -285,7 +332,7 @@ The wireframes for all modules are on page 1 of the design canvas (F01–F10, A0
 1. Decide who is speaking in each block and set the typeface accordingly.
 2. Find the one thing the family should understand and make it the largest element, usually in serif.
 3. Find the one action. Demote everything else to a link or remove it.
-4. Replace cards with rows; replace borders with spacing and surface contrast.
+4. Inside a page, use rows, not cards; replace borders with spacing and surface contrast. The one exception is a family's espacios on Inicio: they are panels with real area (§6, «Espacios y paneles»), not hairline rows.
 5. Put the source and date on every fact in mono.
 6. Give the screen one inverted night block if, and only if, there is a natural hand-off to the family or to a person.
 7. Use the child's stage colour once, as a field or a tag.
@@ -297,7 +344,7 @@ Pattern map:
 |---|---|---|---|
 | Inicio | This week's Momento, per child | The dinner question | See the Momento |
 | Bienestar | One sentence on how the child is, signed by the tutor | When to talk to a person | Write to the tutor |
-| Aprendizajes | What the child can now do, per area, as rows | What comes next | See the evidence |
+| Aprendizajes | What the child can now do, per area, as rows; the month's attendance in words, linking to Bienestar | What comes next | See the evidence |
 | Mapa Personal | The child's four goals in their own words (serif italic) | The goal for this bimester | Respond to the goal |
 | Futuro (Ascend) | Where the student is in Explora / Compara / Decide | The next decision and its date | Open the plan |
 | Comunicación | The open thread and its 24 h promise | None | Reply |

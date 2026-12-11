@@ -34,6 +34,7 @@ import { requestClock } from "@/lib/request-clock";
 import { weekAxis } from "@/lib/viz";
 
 import { StateScreen } from "../_components/StateScreen";
+import { Espacios } from "./Espacios";
 
 export const metadata = { title: "Inicio" };
 
@@ -46,10 +47,16 @@ export const metadata = { title: "Inicio" };
  * night block. One primary action: open the first window of this week that has not been
  * opened yet (or, failing that, the first one this week). When the next Momento arrives is
  * said once, at the end, as its date block (NextMomento); under it, small, the school's
- * activities of the year for each child's stage (no dates: ActivityStrip).
+ * activities of the year for each child's stage (no dates: ActivityStrip). Between the two,
+ * the eight espacios of one child as panels (Espacios; `?hijo=` picks the child).
  */
-export default async function FamilyHome() {
+export default async function FamilyHome({
+  searchParams,
+}: {
+  searchParams: Promise<{ hijo?: string | string[] }>;
+}) {
   const actor = await requireConsentedGuardian();
+  const hijo = (await searchParams).hijo;
   const now = (await requestClock()).now();
   const home = await loadHome(actor, now);
   if (!home) return null;
@@ -188,7 +195,14 @@ export default async function FamilyHome() {
             Ver el calendario de la familia
           </TextLink>
 
-          <ActivityStrip groups={activityGroups} className="pt-12" />
+          <Espacios
+            actor={actor}
+            now={now}
+            items={children.map((c) => c.student)}
+            selectedId={typeof hijo === "string" ? hijo : null}
+          />
+
+          <ActivityStrip groups={activityGroups} className="pt-16 lg:pt-24" />
         </main>
       )}
       <div className="-mx-6">

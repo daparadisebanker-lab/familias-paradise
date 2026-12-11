@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { AscendNext, AscendQuestions, AscendRoutes } from "@/components/ascend/AscendBlocks";
+import { SpacesNav } from "@/components/espacios";
 import { BackArrow, Eyebrow, Page, Record } from "@/components/ui";
 import { SchoolPhoto } from "@/components/ui/SchoolPhoto";
 import { Figure } from "@/components/viz";
@@ -118,6 +119,10 @@ export default async function FamilyAscendPage({
             </section>
           </div>
         </div>
+        <SpacesNav
+          child={{ id: student.id, firstName: name, stage: student.stage }}
+          current="futuro"
+        />
       </main>
     </Page>
   );

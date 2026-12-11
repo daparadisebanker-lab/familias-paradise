@@ -130,6 +130,30 @@ await step("family pages pass (Inicio, a window, the reply, the thread, the acco
   ]),
 );
 
+await step("the family's espacios pass (each space page, and Futuro before Global Secondary)", () =>
+  checkAreas("Rosa Torres", [
+    firstLink("/bienestar/"),
+    firstLink("/mapa/"),
+    firstLink("/resumen/"),
+    "/comunicacion",
+    "/ruta",
+    "/comunidad",
+    async (page) => {
+      // The Futuro of a child before Global Secondary (Valentina or Thiago).
+      await page.goto(`${BASE}/`);
+      const ids = await page
+        .locator("[data-child-switch] a[data-child]")
+        .evaluateAll((as) => as.map((a) => a.dataset.child));
+      for (const id of ids) {
+        await page.goto(`${BASE}/?hijo=${id}`);
+        const href = await page.locator('[data-space="futuro"]').getAttribute("href");
+        if (href?.startsWith("/futuro/")) return href;
+      }
+      throw new Error("no child before Global Secondary");
+    },
+  ]),
+);
+
 await step("a hard week passes", () => checkAreas("Carmen Paredes", ["/", firstLink("/ventana/")]));
 
 await step("teacher pages pass, with a skip link first", () =>
