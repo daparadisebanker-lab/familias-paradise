@@ -12,8 +12,11 @@ export { ChildSwitch, SpacesNav } from "./SpaceNav";
 export { SpaceFrame, SpacePageSkeleton, SpaceSection, type SpaceChildRef } from "./SpaceFrame";
 export {
   ChildWorldShell,
+  WorldBlock,
+  WorldBody,
   WorldHeading,
   WorldIntro,
+  WorldSection,
   WorldSheet,
   WorldSpaceSkeleton,
   type WorldChild,

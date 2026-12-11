@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { WorldBlock } from "@/components/espacios";
 import { Eyebrow } from "@/components/ui";
 import { Steps } from "@/components/viz";
 import { ascendSummary } from "@/lib/ascend/copy";
@@ -29,9 +30,10 @@ export async function AscendTeaser({ actor, studentId }: { actor: Actor; student
       : `Más adelante, en ${gradeWord(ahead.step.grade)}: ${ahead.step.familyLine}`
     : null;
   return (
-    <section
+    <WorldBlock
+      as="section"
       aria-labelledby="ascend-hilo"
-      className="mt-12 flex flex-col gap-6 border-t border-night pt-4 lg:mt-16 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
+      className="gap-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
     >
       <div className="flex flex-col gap-3">
         <Eyebrow as="h2" className="m-0">
@@ -62,6 +64,6 @@ export async function AscendTeaser({ actor, studentId }: { actor: Actor; student
         tone="stage"
         label={`Las cuatro etapas de Paradise Ascend para ${name}`}
       />
-    </section>
+    </WorldBlock>
   );
 }

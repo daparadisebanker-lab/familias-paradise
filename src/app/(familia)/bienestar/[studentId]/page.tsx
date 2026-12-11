@@ -130,6 +130,7 @@ export default async function BienestarRoute({
       </SpaceSection>
 
       <ReachBlock
+        bleed={false}
         eyebrow="Si algo cambia en casa"
         title={`¿Hay algo que ${tutor} deba saber?`}
         action={

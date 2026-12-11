@@ -27,11 +27,14 @@ export function LiveRefresh({
   studentId,
   offsetMs = 0,
   className,
+  tone = "muted",
 }: {
   kinds?: readonly ChangeKind[];
   studentId?: string;
   offsetMs?: number;
   className?: string;
+  /** `inherit` inside a stage world: the line takes the world's own muted ink. */
+  tone?: "muted" | "inherit";
 }) {
   const router = useRouter();
   const live = useLive();
@@ -69,7 +72,7 @@ export function LiveRefresh({
   return (
     <div role="status" aria-live="polite" className={className} data-live-refresh>
       {landed ? (
-        <Record>Recién actualizado · {formatTime(new Date(landed + offsetMs))}</Record>
+        <Record tone={tone}>Recién actualizado · {formatTime(new Date(landed + offsetMs))}</Record>
       ) : null}
     </div>
   );

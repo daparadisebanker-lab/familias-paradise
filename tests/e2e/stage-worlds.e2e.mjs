@@ -12,8 +12,9 @@
 //    the world → Inicio by the wordmark (client navigation all the way). Nothing is ever set
 //    on <html> or <body> or :root while a world is open; Inicio's screenshot after the three
 //    walks equals the one before, pixel for pixel, on a phone and on a desktop.
-// 5. Print inside a world (Resumen del bimestre): the world's ground and the stage field go
-//    white, the ink is night, and the band, the step and the spaces nav do not print.
+// 5. Print inside a world (Resumen del bimestre): the world's ground, the stage field, the
+//    body's section heads and its small sheets go white, the ink is night, the sheets' leads
+//    are gone, and the band, the step and the spaces nav do not print.
 // 6. The teacher portal: the staff shell's bar and navigation are host chrome. Before, during
 //    and after a section's frame (a StageScope variant="personal"), they compute the same,
 //    and after the visit they are the same pixel for pixel, on a phone and on a desktop.
@@ -463,13 +464,25 @@ await step("Resumen prints from inside a world: white ground, night ink, no chro
       const visible = (el) => !!el && getComputedStyle(el).display !== "none";
       const world = document.querySelector("[data-world-root]");
       const intro = document.querySelector("[data-space-intro]");
-      const sheet = document.querySelector('[data-sheet="page"]');
+      // The body is the world's own (WorldBody): its section heads and small sheets print
+      // white with night ink too, without the world's leads.
+      const body = document.querySelector("[data-world-body]");
+      const parts = [
+        ...document.querySelectorAll('[data-world-body] [data-sheet="block"], .fp-wsection-head'),
+      ];
       const bg = (el) => getComputedStyle(el).backgroundColor;
       const white = (c) => c === "rgb(255, 255, 255)" || c === "rgba(0, 0, 0, 0)";
+      const night = (el) => getComputedStyle(el).color === "rgb(40, 40, 43)";
       return {
         world: white(bg(world)),
         intro: white(bg(intro)),
-        sheet: white(bg(sheet)),
+        sheet: !!body && white(bg(body)) && parts.length > 0 && parts.every((el) => white(bg(el))),
+        ink: parts.every(night),
+        leads: parts.some(
+          (el) =>
+            getComputedStyle(el, "::before").display !== "none" &&
+            getComputedStyle(el, "::before").content !== "none",
+        ),
         h1: getComputedStyle(document.querySelector("h1")).color,
         band: visible(document.querySelector("[data-world-band]")),
         nav: visible(document.querySelector("[data-spaces-nav]")?.closest('[data-print="hide"]')),
@@ -482,6 +495,8 @@ await step("Resumen prints from inside a world: white ground, night ink, no chro
         world: true,
         intro: true,
         sheet: true,
+        ink: true,
+        leads: false,
         h1: "rgb(40, 40, 43)",
         band: false,
         nav: false,

@@ -270,6 +270,21 @@ describe("world contrast (WCAG 2.1 AA)", () => {
     ["paper", "night"],
     // Icon plates in the field: Early Years paper, Global Primary red (24 px marks below).
     ["night", "paper"],
+    // The body of a page in a world (WorldBody): headings and ledes on the world's ground
+    // (jade-deep on jade-tint, night on Global Primary's tint module, light on night), each
+    // figure or long text on a small sheet in the host's ink: paper (Early Years, Global
+    // Secondary) or the host's ground (Global Primary's module on the paper board).
+    ["ey-deep", "ey-tint"],
+    ["night", "gp-tint"],
+    ["on-night", "night"],
+    ["on-night-muted", "night"],
+    ["night", "paper"],
+    ["muted", "paper"],
+    ["night", "ground"],
+    ["muted", "ground"],
+    // The night block that reaches a person: night, or night-soft when the world is night.
+    ["on-night", "night-soft"],
+    ["on-night-muted", "night-soft"],
   ];
   it.each(TEXT)("%s on %s ≥ 4.5", (fg, bg) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
@@ -293,6 +308,26 @@ describe("world contrast (WCAG 2.1 AA)", () => {
     );
   });
 
+  it("a sheet in a world resets the ink to the host's, as the CSS says", () => {
+    const css = read("src/components/stage/stage-worlds.css");
+    expect(css).toMatch(
+      /\[data-stage-world\] \[data-sheet="block"\] \{\s*--world-focus: var\(--night\);\s*--world-muted: var\(--muted\);[^}]*color: var\(--night\);[^}]*background: var\(--world-block\)/,
+    );
+    // Global Primary's heading module is tinted: its lede reads in night, not muted.
+    expect(css).toMatch(
+      /\[data-stage-world="global-primary"\] \.fp-wsection-head \{\s*--world-muted: var\(--night\);[^}]*color: var\(--night\)/,
+    );
+    // The sheets are paper, except Global Primary's modules (the host's ground on paper).
+    expect(css).toMatch(/--world-block: var\(--paper\);/);
+    expect(css).toMatch(
+      /\[data-stage-world="global-primary"\] \{[^}]*--world-block: var\(--ground\);[^}]*--world-head: var\(--gp-tint\);/,
+    );
+    // Global Secondary's reaching block is night-soft, so it shows on the night.
+    expect(css).toMatch(
+      /\[data-stage-world="global-secondary"\] \.fp-reach \{\s*background: var\(--night-soft\)/,
+    );
+  });
+
   it("text on Global Primary red is 24 px and up only (3.8:1)", () => {
     expect(ratio("night", "gp")).toBeGreaterThanOrEqual(3);
   });
@@ -311,6 +346,11 @@ describe("world contrast (WCAG 2.1 AA)", () => {
     // Focus rings: night on the light worlds and sheets, light on night.
     ["night", "ground"],
     ["night", "paper"],
+    // A sheet's lead: Global Primary's red tile on its module (ground) and on the paper
+    // board; Global Secondary's yellow hairline on night.
+    ["gp", "ground"],
+    ["gp", "paper"],
+    ["gs", "night"],
   ];
   it.each(MARKS)("mark %s on %s ≥ 3", (fg, bg) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(3);

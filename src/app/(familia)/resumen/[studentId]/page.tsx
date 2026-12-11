@@ -6,6 +6,7 @@ import { Agenda } from "@/components/calendar/Agenda";
 import { NextMomento } from "@/components/calendar/NextMomento";
 import { SpaceFrame, SpaceSection } from "@/components/espacios";
 import { PrintButton } from "@/components/espacios/PrintButton";
+import { HostIsland } from "@/components/stage";
 import { Record } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { QuestionTally } from "@/components/viz/QuestionTally";
@@ -87,8 +88,9 @@ export default async function ResumenRoute({
       live={["asistencia", "evidencia", "resultado", "evento", "ventana_entregada"]}
       offsetMs={clockOffsetMs(now)}
     >
-      <div
-        className="flex flex-col gap-6 tablet:flex-row tablet:items-center tablet:justify-between"
+      {/* The page's tools: a neutral island on the world's ground (host ink and ground). */}
+      <HostIsland
+        className="flex flex-col gap-6 rounded-sm p-3 tablet:flex-row tablet:items-center tablet:justify-between"
         data-print="hide"
       >
         {s.available.length > 1 ? (
@@ -112,7 +114,7 @@ export default async function ResumenRoute({
           <span />
         )}
         <PrintButton />
-      </div>
+      </HostIsland>
 
       <SpaceSection
         id="momentos"

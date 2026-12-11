@@ -12,7 +12,7 @@ import { Eyebrow, Record } from "../ui/Eyebrow";
 import { BackArrow } from "../ui/Icons";
 import { Page } from "../ui/Layout";
 import { ChildSwitch, SpacesNav } from "./SpaceNav";
-import { WorldHeading, WorldIntro, WorldSheet } from "./World";
+import { WorldBody, WorldIntro, WorldSection } from "./World";
 
 /**
  * The frame of every space page, phone first: an eyebrow and a title, the records that say
@@ -86,6 +86,16 @@ export function SpaceFrame({
       className="min-h-[20px] pt-2"
     />
   ) : null;
+  // In a world the line reads in the world's own muted ink (AA on every ground).
+  const worldRefresh = live ? (
+    <LiveRefresh
+      kinds={live}
+      studentId={child.id}
+      offsetMs={offsetMs}
+      tone="inherit"
+      className="fp-muted min-h-[20px]"
+    />
+  ) : null;
   if (world) {
     return (
       <main className="flex flex-1 flex-col" data-space-page={space}>
@@ -104,10 +114,10 @@ export function SpaceFrame({
             </HostIsland>
           ) : null}
         </WorldIntro>
-        <WorldSheet>
-          {refresh ? <div className="-mt-6 lg:-mt-8">{refresh}</div> : null}
-          <div className="flex flex-col gap-16 pt-2 lg:gap-24">{children}</div>
-        </WorldSheet>
+        <WorldBody>
+          {worldRefresh ? <div className="-my-6 lg:-my-8">{worldRefresh}</div> : null}
+          {children}
+        </WorldBody>
       </main>
     );
   }
@@ -185,30 +195,42 @@ export function SpaceSection({
   children: ReactNode;
   className?: string;
 }) {
+  const live = {
+    "data-live-kinds": liveKinds,
+    "data-live-student": liveKinds ? liveStudent : undefined,
+  };
+  // Inside a child's world: the heading on the world's ground, the body on a small sheet.
+  if (icon) {
+    return (
+      <WorldSection
+        id={id}
+        stage={icon.stage}
+        icon={icon.name}
+        title={title}
+        lede={lede}
+        className={className}
+        {...live}
+      >
+        {children}
+      </WorldSection>
+    );
+  }
   return (
     <section
       aria-labelledby={id}
-      data-live-kinds={liveKinds}
-      data-live-student={liveKinds ? liveStudent : undefined}
+      {...live}
       className={
-        "grid grid-cols-1 gap-6 border-t pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:pt-12" +
-        (icon ? " border-(--world-rule)" : " border-line") +
+        "grid grid-cols-1 gap-6 border-t border-line pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:pt-12" +
         (className ? ` ${className}` : "")
       }
     >
       <div className="flex flex-col gap-3">
-        {icon ? (
-          <WorldHeading id={id} stage={icon.stage} icon={icon.name}>
-            {title}
-          </WorldHeading>
-        ) : (
-          <h2
-            id={id}
-            className="m-0 font-voice text-30 leading-[1.1] font-semibold tracking-[-0.01em] lg:text-38 lg:leading-[1.08]"
-          >
-            {title}
-          </h2>
-        )}
+        <h2
+          id={id}
+          className="m-0 font-voice text-30 leading-[1.1] font-semibold tracking-[-0.01em] lg:text-38 lg:leading-[1.08]"
+        >
+          {title}
+        </h2>
         {lede ? <div className="m-0 max-w-[44ch] text-muted">{lede}</div> : null}
       </div>
       <div className="flex min-w-0 flex-col gap-6">{children}</div>

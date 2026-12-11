@@ -261,7 +261,8 @@ await step(
       assert.match(loaded.src, /\/_next\/image\?url=%2Fphotos%2Fweb%2F/, `${path}: optimised`);
     }
     await ctx.close();
-    // The hilo: the stage photo beside the title from 600 px; a phone never downloads it.
+    // The hilo: the stage photo heads the figures' column from 600 px; a phone never
+    // downloads it.
     const fam = await persona(browser, "Rosa Torres", { viewport: PHONE });
     const requested = [];
     fam.page.on("request", (r) => {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { WorldSection } from "@/components/espacios";
 import { Eyebrow, Record } from "@/components/ui";
 import { LiveRefresh } from "@/components/live/LiveRefresh";
 import type { AttendanceMonth } from "@/lib/academics/attendance";
@@ -8,6 +9,7 @@ import { attendanceSentences } from "@/lib/academics/figures";
 import type { LearningView } from "@/lib/academics/learning";
 import { GRADING_SCALE } from "@/lib/academics/scale";
 import { formatDateTime, formatSection } from "@/lib/format";
+import type { Stage } from "@/lib/domain/enums";
 
 import { AttendanceSection } from "./AttendanceSection";
 import { LearningSubjects } from "./LearningSubjects";
@@ -28,6 +30,7 @@ export function LearningPage({
   offsetMs,
   bienestarHref,
   headless = false,
+  world,
 }: {
   view: LearningView;
   month: AttendanceMonth | null;
@@ -46,6 +49,12 @@ export function LearningPage({
    * the records (`learningRecords`), so the body starts with the live refresh.
    */
   headless?: boolean;
+  /**
+   * The family page inside the child's world (with `headless`): the body is the world's
+   * own (`WorldBody` around it): headings on the world's ground, each subject's reading
+   * and figure on small sheets (`WorldBlock`).
+   */
+  world?: Stage;
 }) {
   const { student, now } = view;
   const refresh = (
@@ -53,9 +62,48 @@ export function LearningPage({
       kinds={["asistencia", "evidencia", "resultado"]}
       studentId={student.id}
       offsetMs={offsetMs}
-      className="min-h-[20px]"
+      tone={world ? "inherit" : "muted"}
+      className={world ? "fp-muted min-h-[20px]" : "min-h-[20px]"}
     />
   );
+  if (world) {
+    return (
+      <>
+        <div className="-my-6 lg:-my-8">{refresh}</div>
+        {month && bienestarHref ? (
+          <WorldSection
+            id="bienestar"
+            stage={world}
+            icon="bienestar"
+            title="Bienestar"
+            lede="La asistencia de este mes, en palabras. El detalle de cada día está en su espacio."
+            data-bienestar-compact=""
+            blockClassName="gap-3"
+          >
+            {attendanceSentences(month.counts).map((s) => (
+              <p key={s} className="m-0 font-voice text-24 leading-[1.2] font-semibold">
+                {s}
+              </p>
+            ))}
+            <Link
+              href={bienestarHref}
+              prefetch={false}
+              className="inline-flex min-h-[44px] items-center self-start font-medium underline underline-offset-4 transition-state hover:text-stage-deep"
+            >
+              Ver la asistencia día por día en Bienestar
+            </Link>
+          </WorldSection>
+        ) : null}
+        <div
+          className="flex flex-col gap-(--world-body-gap)"
+          data-live-kinds="evidencia resultado"
+          data-live-student={student.id}
+        >
+          <LearningSubjects view={view} name={who} world={world} />
+        </div>
+      </>
+    );
+  }
   return (
     <div className="flex flex-col">
       {headless ? (

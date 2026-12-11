@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
-import { WorldIntro, WorldSheet } from "@/components/espacios";
-import { Eyebrow, NightBlock, Panes, Record, Stack } from "@/components/ui";
+import { WorldBlock, WorldBody, WorldIntro } from "@/components/espacios";
+import { Eyebrow, NightBlock, Record, Stack } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { SchoolPhoto } from "@/components/ui/SchoolPhoto";
 import {
@@ -99,87 +99,85 @@ export default async function ThreadPage({
           </Link>
         ) : null}
       </WorldIntro>
-      <WorldSheet>
-        {/* From 600 px a school photo of the stage stands beside the question filter: context,
-            a group at school, captioned as the school's, and a line under it says the child's
-            own photos arrive with their Momento. Never a photo of this child. */}
-        <div className="grid grid-cols-1 tablet:grid-cols-[minmax(0,1fr)_minmax(0,280px)] tablet:gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,384px)] lg:gap-x-12">
-          {total > 0 ? (
-            <div className="flex min-w-0 flex-col gap-4">
-              <nav aria-label="Filtrar por pregunta" className="flex flex-wrap gap-2">
-                <FilterChip href={base} selected={!filter}>
-                  Todas
-                </FilterChip>
-                {PDP_QUESTIONS.map((q) => (
-                  <FilterChip key={q} href={`${base}?pregunta=${q}`} selected={filter === q}>
-                    {PDP_LABEL[q]}
-                  </FilterChip>
-                ))}
-              </nav>
-              <div role="status" aria-live="polite" className="flex flex-col gap-2">
-                <Record>{countLine(filter, shown, total)}</Record>
-                {filter && shown === 0 ? (
-                  <p className="m-0 text-muted">
-                    {tieShortWords(
-                      `Todavía ningún Momento de ${name} habla de ${PDP_LABEL[filter]}. Las demás siguen en el hilo, más tenues.`,
-                    )}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          ) : (
-            <div />
-          )}
-          <div className="hidden min-w-0 tablet:block">
-            <SchoolPhoto
-              photo={stagePhoto(student.stage)}
-              ratio="3/2"
-              remark={`Una imagen de la etapa, para acompañar el hilo. Las fotos de ${name} le llegan en su Momento de la semana.`}
-              sizes="(min-width: 1024px) 384px, 280px"
-            />
-          </div>
-        </div>
-
+      <WorldBody>
         {total === 0 ? (
           <EmptyYear name={name} thread={thread} year={year} axis={axis} now={now} />
         ) : (
           <>
-            {/* From 600 px: the year across the page. On a phone the list below is the hilo.
-                Its knots are not links: each window is one link, in the list right below, so
-                the keyboard meets it once and the page's first window link is always visible. */}
-            <div className="hidden pt-8 tablet:block">
-              <Figure
-                eyebrow={`El año de ${name}`}
-                caption="Cada Momento es un punto en la pregunta de la que habló; la casa, una respuesta suya. No es una calificación."
-                legend={threadLegend(axis, knots, year.today)}
-                source={`Momentos entregados a su familia · al ${formatShortDate(now)}`}
-              >
-                <YearThread
-                  weeks={axis}
-                  knots={overview}
-                  today={year.today}
-                  orientation="horizontal"
-                  highlight={filter}
-                  label={`Momentos de ${name} en ${student.schoolYear}`}
-                />
-              </Figure>
-            </div>
+            {/* The question filter and, from 600 px, the year across the page: one sheet. Its
+                knots are not links: each window is one link, in the list below, so the
+                keyboard meets it once. On a phone the list below is the hilo itself. */}
+            <WorldBlock className="gap-8" data-hilo-year="">
+              <div className="flex min-w-0 flex-col gap-4">
+                <nav aria-label="Filtrar por pregunta" className="flex flex-wrap gap-2">
+                  <FilterChip href={base} selected={!filter}>
+                    Todas
+                  </FilterChip>
+                  {PDP_QUESTIONS.map((q) => (
+                    <FilterChip key={q} href={`${base}?pregunta=${q}`} selected={filter === q}>
+                      {PDP_LABEL[q]}
+                    </FilterChip>
+                  ))}
+                </nav>
+                <div role="status" aria-live="polite" className="flex flex-col gap-2">
+                  <Record>{countLine(filter, shown, total)}</Record>
+                  {filter && shown === 0 ? (
+                    <p className="m-0 text-muted">
+                      {tieShortWords(
+                        `Todavía ningún Momento de ${name} habla de ${PDP_LABEL[filter]}. Las demás siguen en el hilo, más tenues.`,
+                      )}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+              <div className="hidden tablet:block">
+                <Figure
+                  eyebrow={`El año de ${name}`}
+                  caption="Cada Momento es un punto en la pregunta de la que habló; la casa, una respuesta suya. No es una calificación."
+                  legend={threadLegend(axis, knots, year.today)}
+                  source={`Momentos entregados a su familia · al ${formatShortDate(now)}`}
+                >
+                  <YearThread
+                    weeks={axis}
+                    knots={overview}
+                    today={year.today}
+                    orientation="horizontal"
+                    highlight={filter}
+                    label={`Momentos de ${name} en ${student.schoolYear}`}
+                  />
+                </Figure>
+              </div>
+            </WorldBlock>
 
-            <div className="pt-12 lg:pt-16">
-              <Panes
-                ratio="figure"
-                sticky={false}
-                figure={
-                  <WindowList name={name} year={year} axis={axis} filter={filter} total={total} />
-                }
-              >
-                <SmallFigures
-                  thread={thread}
-                  year={year}
-                  filter={filter}
-                  tutor={tutorRoleLine(student.tutorTitle)}
-                />
-              </Panes>
+            {/* The list beside the smaller figures. From 600 px a school photo of the stage
+                heads the figures' column, so the column is never empty: context, a group at
+                school, captioned as the school's; the child's own photos arrive with their
+                Momento. Never a photo of this child. One column under 768 px. */}
+            <div
+              className="grid grid-cols-1 items-start gap-(--world-body-gap) md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+              data-hilo-columns=""
+            >
+              <WorldBlock>
+                <WindowList name={name} year={year} axis={axis} filter={filter} total={total} />
+              </WorldBlock>
+              <div className="flex min-w-0 flex-col gap-(--world-body-gap)">
+                <WorldBlock className="hidden tablet:flex" data-hilo-photo="">
+                  <SchoolPhoto
+                    photo={stagePhoto(student.stage)}
+                    ratio="3/2"
+                    remark={`Una imagen de la etapa, para acompañar el hilo. Las fotos de ${name} le llegan en su Momento de la semana.`}
+                    sizes="(min-width: 1024px) 400px, (min-width: 768px) 280px, 560px"
+                  />
+                </WorldBlock>
+                <WorldBlock>
+                  <SmallFigures
+                    thread={thread}
+                    year={year}
+                    filter={filter}
+                    tutor={tutorRoleLine(student.tutorTitle)}
+                  />
+                </WorldBlock>
+              </div>
             </div>
           </>
         )}
@@ -187,7 +185,11 @@ export default async function ThreadPage({
         <AscendTeaser actor={actor} studentId={student.id} />
 
         {pattern ? (
-          <div className="-mx-4 pt-4 tablet:mx-0 tablet:pt-8 lg:[&>section]:px-12">
+          // On the night of Global Secondary the night block sits on its own sheet.
+          <div
+            className={student.stage === "global_secondary" ? "fp-block" : undefined}
+            data-sheet={student.stage === "global_secondary" ? "block" : undefined}
+          >
             <NightBlock
               eyebrow="Lo que se repite"
               question={pattern.statement}
@@ -198,12 +200,12 @@ export default async function ThreadPage({
           </div>
         ) : null}
 
-        <footer className="mt-auto pt-12">
-          <Record className="border-t border-line pt-4">
+        <footer className="mt-auto">
+          <Record tone="inherit" className="fp-muted border-t border-(--world-rule) pt-4">
             Al cierre del año, el hilo se convierte en «Mi año en Paradise»
           </Record>
         </footer>
-      </WorldSheet>
+      </WorldBody>
     </main>
   );
 }
@@ -369,12 +371,12 @@ function EmptyYear({
   now: Date;
 }) {
   return (
-    <div className="flex flex-col gap-12 pt-12 lg:pt-16">
+    <>
       <section className="flex max-w-[40rem] flex-col gap-3">
         <p className="m-0 font-voice text-30 leading-[1.15] font-semibold lg:text-38">
           Todavía no hay Momentos de {name} este año.
         </p>
-        <p className="m-0 text-muted">
+        <p className="fp-muted m-0">
           {tieShortWords(
             thread.nextArrival
               ? `El primero llega ${formatArrival(thread.nextArrival, now)} Cada viernes se suma un punto a este hilo.`
@@ -382,19 +384,21 @@ function EmptyYear({
           )}
         </p>
       </section>
-      <Figure
-        eyebrow={`El año de ${name}`}
-        caption="Aquí aparecerá cada Momento, en la pregunta de la que hable. No es una calificación."
-        legend={threadLegend(axis, [], year.today)}
-      >
-        <YearThread
-          weeks={axis}
-          knots={[]}
-          today={year.today}
-          label={`Momentos de ${name} en ${thread.student.schoolYear}`}
-        />
-      </Figure>
-    </div>
+      <WorldBlock>
+        <Figure
+          eyebrow={`El año de ${name}`}
+          caption="Aquí aparecerá cada Momento, en la pregunta de la que hable. No es una calificación."
+          legend={threadLegend(axis, [], year.today)}
+        >
+          <YearThread
+            weeks={axis}
+            knots={[]}
+            today={year.today}
+            label={`Momentos de ${name} en ${thread.student.schoolYear}`}
+          />
+        </Figure>
+      </WorldBlock>
+    </>
   );
 }
 

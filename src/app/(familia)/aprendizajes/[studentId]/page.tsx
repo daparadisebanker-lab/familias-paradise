@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { LearningPage, learningRecords } from "@/components/academico/LearningPage";
-import { WorldIntro, WorldSheet } from "@/components/espacios";
+import { WorldBody, WorldIntro } from "@/components/espacios";
 import { bimesterName } from "@/lib/academics/bimesters";
 import { loadAttendanceMonth } from "@/lib/academics/attendance";
 import { loadLearning } from "@/lib/academics/learning";
@@ -53,7 +53,7 @@ export default async function LearningRoute({
         lede="Por curso: en qué se trabaja ahora, lo que ya puede hacer y quién lo observó. No hay promedios ni comparaciones con otros estudiantes."
         records={learningRecords(view)}
       />
-      <WorldSheet>
+      <WorldBody>
         <LearningPage
           view={view}
           month={month}
@@ -63,8 +63,9 @@ export default async function LearningRoute({
           offsetMs={clockOffsetMs(now)}
           bienestarHref={`/bienestar/${view.student.id}`}
           headless
+          world={view.student.stage}
         />
-      </WorldSheet>
+      </WorldBody>
     </main>
   );
 }

@@ -17,6 +17,7 @@ export function ReachBlock({
   title,
   children,
   action,
+  bleed = true,
   className,
 }: {
   eyebrow: string;
@@ -24,6 +25,8 @@ export function ReachBlock({
   children?: ReactNode;
   /** The one primary action: a link and its words. */
   action?: { href: string; label: string } | null;
+  /** Under 600 px the block runs to the screen's edges (default); not inside a world's body. */
+  bleed?: boolean;
   className?: string;
 }) {
   return (
@@ -31,7 +34,9 @@ export function ReachBlock({
       aria-labelledby="escribir"
       data-print="hide"
       className={cn(
-        "-mx-6 flex flex-col gap-6 bg-night px-6 py-12 text-on-night tablet:mx-0 tablet:rounded-sm tablet:px-8 lg:px-12",
+        "flex flex-col gap-6 px-6 py-12 text-on-night tablet:rounded-sm tablet:px-8 lg:px-12",
+        // In a world the night block is the world's (night-soft on the night world).
+        bleed ? "-mx-6 bg-night tablet:mx-0" : "fp-reach rounded-sm",
         className,
       )}
     >

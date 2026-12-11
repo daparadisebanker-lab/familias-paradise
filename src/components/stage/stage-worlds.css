@@ -32,6 +32,10 @@
     --world-step-h: var(--s-16);
     --world-name: var(--t-48);
     --world-plate: var(--paper);
+    --world-block: var(--paper);
+    --world-block-pad: var(--s-16);
+    --world-body-gap: var(--s-48);
+    --world-head: transparent;
     color: var(--world-ink);
     background: var(--world-ground);
   }
@@ -51,6 +55,7 @@
     --world-step-w: 40%;
     --world-step-h: var(--s-48);
     --world-name: var(--t-60);
+    --world-body-gap: var(--s-64);
   }
 
   /* Global Primary: «Hacer y leer». Paper with tinted modules on an 8 px grid. */
@@ -68,6 +73,9 @@
     --world-step-w: 33%;
     --world-step-h: var(--s-24);
     --world-name: var(--t-48);
+    --world-block: var(--ground);
+    --world-body-gap: var(--s-8);
+    --world-head: var(--gp-tint);
   }
 
   /* Global Secondary: «Escribir y decidir». Night, light sheets, yellow hairlines. */
@@ -374,13 +382,116 @@
   }
 
   /* ── A child's world in the family area (src/components/espacios/World.tsx) ────────── */
-  /* The reading sheet of a space: the host's ground and ink, laid on the world's ground. */
+  /* The reading sheet of the student area (WorldSheet): the host's ground and ink, on night. */
   [data-stage-world] [data-sheet="page"] {
     --world-focus: var(--night);
     --world-muted: var(--muted);
     color: var(--night);
     background: var(--ground);
   }
+  /* The body of a world's page (World.tsx WorldBody): the world's ground carries through.
+     Each section is a heading on the ground (a tinted module in Global Primary) beside a
+     small light sheet that holds its figure or long text (WorldBlock). */
+  [data-stage-world] [data-sheet="block"] {
+    --world-focus: var(--night);
+    --world-muted: var(--muted);
+    position: relative;
+    color: var(--night);
+    padding: var(--world-block-pad);
+    border-radius: var(--radius);
+    background: var(--world-block);
+  }
+  /* Global Primary: a module on the board, opened by a short red lead (the work's tile). */
+  [data-stage-world="global-primary"] [data-sheet="block"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--s-24);
+    height: 4px;
+    background: var(--gp);
+  }
+  /* Global Secondary: a light sheet laid on night under a yellow hairline and its lead. */
+  [data-stage-world="global-secondary"] [data-sheet="block"] {
+    border-top: 1px solid var(--gs);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  [data-stage-world="global-secondary"] [data-sheet="block"]::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: var(--s-24);
+    height: 3px;
+    background: var(--gs);
+  }
+  /* The night block that reaches a person (Reach.tsx): night, or night-soft on night. */
+  [data-stage-world] .fp-reach {
+    background: var(--night);
+  }
+  [data-stage-world="global-secondary"] .fp-reach {
+    background: var(--night-soft);
+  }
+  [data-stage-world] .fp-wsection {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-16);
+  }
+  [data-stage-world="early-years"] .fp-wsection {
+    gap: var(--s-24);
+  }
+  [data-stage-world="global-primary"] .fp-wsection {
+    gap: var(--s-8);
+  }
+  [data-stage-world] .fp-wsection-head {
+    background: var(--world-head);
+    border-radius: var(--radius);
+  }
+  /* Global Primary's heading is a tinted module: its lede reads in night (AA on the tint). */
+  [data-stage-world="global-primary"] .fp-wsection-head {
+    --world-muted: var(--night);
+    padding: var(--world-block-pad);
+    color: var(--night);
+  }
+  /* Early Years' heading sits on the jade ground with a jade rule above it, large. */
+  [data-stage-world="early-years"] .fp-wsection-head {
+    padding-top: var(--s-24);
+    border-top: 1px solid var(--ey);
+    border-radius: 0;
+  }
+  [data-stage-world="global-secondary"] .fp-wsection-head {
+    padding-top: var(--s-16);
+  }
+  @media (min-width: 600px) {
+    [data-stage-world] {
+      --world-block-pad: var(--s-24);
+    }
+    [data-stage-world="early-years"] {
+      --world-block-pad: var(--s-32);
+    }
+  }
+  @media (min-width: 1024px) {
+    [data-stage-world="early-years"] {
+      --world-block-pad: var(--s-48);
+      --world-body-gap: var(--s-96);
+    }
+    [data-stage-world="global-secondary"] {
+      --world-block-pad: var(--s-32);
+      --world-body-gap: var(--s-64);
+    }
+    [data-stage-world="global-primary"] .fp-wsection,
+    [data-stage-world="global-secondary"] .fp-wsection {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
+    [data-stage-world="global-primary"] .fp-wsection {
+      align-items: stretch;
+    }
+    [data-stage-world="global-secondary"] .fp-wsection {
+      column-gap: var(--s-48);
+    }
+  }
+
   /* A space's title, in the world's voice: the serif large in Early Years, the interface
      firm in Global Primary, the serif on night in Global Secondary. */
   [data-stage-world] .fp-space-title {
@@ -565,8 +676,17 @@
       background: none !important;
     }
     [data-stage-world] .fp-threshold::after,
-    [data-stage-world] .fp-step {
+    [data-stage-world] .fp-step,
+    [data-stage-world] [data-sheet="block"]::before {
       display: none !important;
+    }
+    [data-stage-world] .fp-wsection-head,
+    [data-stage-world] [data-sheet="block"] {
+      border: 0 !important;
+      background: none !important;
+    }
+    [data-stage-world] .fp-muted {
+      color: var(--muted) !important;
     }
     [data-stage-world] [data-print-sheet],
     [data-stage-world] [data-sheet],

@@ -30,8 +30,10 @@ import { SpacesNav } from "./SpaceNav";
  *                        week's Momento, the eight spaces as the stage's panels, the year.
  *   /bienestar/[id] …    a space: a band of the world's field (the way back to the world,
  *                        the space's icon and name), the page's own intro in the field
- *                        (WorldIntro), its body on a reading sheet (WorldSheet), and the
- *                        spaces as the world's tiles at the foot.
+ *                        (WorldIntro), its body on the world's own ground (WorldBody):
+ *                        each section's heading in the world's voice, its figure or long
+ *                        text on a small sheet in the world's form (WorldSection,
+ *                        WorldBlock), and the spaces as the world's tiles at the foot.
  *
  * Rendered by each route's layout, above the loading boundary, so a loading skeleton
  * already stands inside the world (no flash of the host's cream before a night world).
@@ -194,10 +196,100 @@ export function WorldIntro({
 }
 
 /**
- * The reading sheet of a space: the host's ground and ink, so every figure, table and
- * sentence reads exactly as it was designed (AA in every world), laid on the world's ground
- * like a page on a table. On a phone it nearly fills the width; from 600 px the world shows
- * around it.
+ * The body of a page inside a child's world: the world's own ground and ink, in the world's
+ * rhythm (`--world-body-gap`: Early Years few and far apart, Global Primary modules 8 px
+ * apart on the board, Global Secondary sheets on night). Its children are world-aware:
+ * `WorldSection`, `WorldBlock`, `WorldHeading`, `.fp-muted` text, a `HostIsland`. Anything
+ * drawn in the host's own colours (figures, tables, chips) goes inside a `WorldBlock`.
+ */
+export function WorldBody({
+  children,
+  className,
+  ...rest
+}: {
+  children: ReactNode;
+  className?: string;
+} & Record<`data-${string}`, string | undefined>) {
+  return (
+    <div
+      data-world-body
+      className={cn(
+        "mx-auto flex w-full max-w-(--container-page) flex-col gap-(--world-body-gap) px-4 pt-8 tablet:px-8 lg:px-12 lg:pt-12",
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A small light sheet inside a world, only where a figure or long text needs one: the host's
+ * ink on the world's sheet colour, in the world's form (Early Years: paper, generous; Global
+ * Primary: a module with a red lead; Global Secondary: paper under a yellow hairline). Every
+ * host component keeps its designed contrast inside it.
+ */
+export function WorldBlock({
+  as: Tag = "div",
+  children,
+  className,
+  ...rest
+}: {
+  as?: "div" | "section" | "article" | "aside" | "li";
+  children: ReactNode;
+  className?: string;
+} & Record<`data-${string}`, string | undefined> & { "aria-labelledby"?: string }) {
+  return (
+    <Tag data-sheet="block" className={cn("fp-block flex min-w-0 flex-col", className)} {...rest}>
+      {children}
+    </Tag>
+  );
+}
+
+/**
+ * A section of a page inside a world: its heading (the stage icon, the world's voice) and a
+ * lede on the world's ground, or on a tinted module in Global Primary; its body on a
+ * `WorldBlock`. Early Years stacks them (few, large); the others set them side by side
+ * from 1024 px.
+ */
+export function WorldSection({
+  id,
+  stage,
+  icon,
+  title,
+  lede,
+  children,
+  className,
+  blockClassName,
+  ...rest
+}: {
+  id: string;
+  stage: Stage;
+  icon?: StageIconName;
+  title: ReactNode;
+  lede?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  blockClassName?: string;
+} & Record<`data-${string}`, string | undefined>) {
+  return (
+    <section aria-labelledby={id} className={cn("fp-wsection", className)} {...rest}>
+      <div className="fp-wsection-head flex min-w-0 flex-col gap-3">
+        <WorldHeading id={id} stage={stage} icon={icon}>
+          {title}
+        </WorldHeading>
+        {lede ? <div className="fp-muted m-0 max-w-[44ch]">{lede}</div> : null}
+      </div>
+      <WorldBlock className={cn("gap-6", blockClassName)}>{children}</WorldBlock>
+    </section>
+  );
+}
+
+/**
+ * The reading sheet of the student area (`/estudiante`): the host's ground and ink, laid on
+ * the Global Secondary night like a page on a table. The family's per-child pages use
+ * `WorldBody` instead: the world carries through their body.
  */
 export function WorldSheet({
   children,
@@ -255,7 +347,7 @@ export function WorldHeading({
   );
 }
 
-/** The skeleton of a space page inside its world: the field's intro and the sheet, no words. */
+/** The skeleton of a space page inside its world: the field's intro and the body, no words. */
 export function WorldSpaceSkeleton() {
   return (
     <div role="status" aria-label="Cargando" className="fp-delayed flex flex-col" data-skeleton>
@@ -269,19 +361,18 @@ export function WorldSpaceSkeleton() {
           <StageStep />
         </div>
       </div>
-      <WorldSheet>
-        <div className="flex flex-col gap-16">
-          {[0, 1].map((i) => (
-            <div
-              key={i}
-              className="grid grid-cols-1 gap-6 border-t border-line pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
-            >
-              <span className="block h-8 w-1/2 rounded-sm bg-line" />
-              <span className="block h-24 w-full rounded-sm bg-paper lg:h-[192px]" />
+      <WorldBody>
+        {[0, 1].map((i) => (
+          <div key={i} className="fp-wsection">
+            <div className="fp-wsection-head">
+              <span className="block h-8 w-1/2 rounded-sm bg-current opacity-15" />
             </div>
-          ))}
-        </div>
-      </WorldSheet>
+            <div data-sheet="block" className="fp-block">
+              <span className="block h-24 w-full lg:h-[192px]" />
+            </div>
+          </div>
+        ))}
+      </WorldBody>
     </div>
   );
 }

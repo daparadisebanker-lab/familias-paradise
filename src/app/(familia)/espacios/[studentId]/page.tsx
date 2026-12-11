@@ -55,7 +55,8 @@ export default async function ChildWorldPage({
         kinds={["asistencia", "evidencia", "resultado", "evento", "ventana_entregada", "respuesta"]}
         studentId={student.id}
         offsetMs={clockOffsetMs(now)}
-        className="-mb-8 min-h-[20px] lg:-mb-12"
+        tone="inherit"
+        className="fp-muted -mb-8 min-h-[20px] lg:-mb-12"
       />
       <MomentoBlock view={view} />
 
