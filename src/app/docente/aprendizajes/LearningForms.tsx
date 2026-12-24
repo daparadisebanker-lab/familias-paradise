@@ -7,7 +7,7 @@ import { Button, Record, cn } from "@/components/ui";
 import { addEvidenceAction, setResultAction, type LearningFormState } from "./actions";
 
 const field =
-  "min-h-[44px] w-full rounded-block border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+  "min-h-[44px] w-full rounded-block border border-edge bg-paper surface-well px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
 const labelText = "text-14 font-medium";
 
 export interface ScaleOption {
@@ -70,7 +70,7 @@ function ScaleChoice({
               defaultChecked={(defaultValue ?? "") === o.value && (optional || !!o.value)}
               className="sr-only"
             />
-            {o.value ? <span className="font-mono">{o.value}</span> : null}
+            {o.value ? <span className="type-record">{o.value}</span> : null}
             <span className={o.value ? "text-12" : undefined}>{o.name}</span>
           </label>
         ))}

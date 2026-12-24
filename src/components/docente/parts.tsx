@@ -50,7 +50,7 @@ export function WorkState({
     <span
       data-work-state={kind}
       className={cn(
-        "inline-flex items-center gap-2 font-mono text-11 leading-[1.5] font-medium tracking-[0.06em] uppercase",
+        "inline-flex items-center gap-2 type-record text-12 leading-[1.5] font-medium",
         className,
       )}
     >
@@ -182,7 +182,7 @@ export function JobPanel({
   people?: readonly string[];
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
-  const size = stage === "early_years" ? (lead ? 48 : 32) : stage === "global_primary" ? 24 : 24;
+  const size = stage === "early_years" ? (lead ? 32 : 24) : stage === "global_primary" ? 24 : 24;
   return (
     <li
       className="fp-job"
@@ -219,9 +219,4 @@ export function JobPanel({
       ) : null}
     </li>
   );
-}
-
-/** The close of a section's frame: a 2 px band of the stage under the work. */
-export function FrameFoot() {
-  return <span aria-hidden="true" className="fp-frame-foot" />;
 }

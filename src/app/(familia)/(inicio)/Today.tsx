@@ -22,13 +22,13 @@ export function Today({ lines, className }: { lines: readonly TodayLine[]; class
       {lines.length ? (
         <>
           <Eyebrow as="h2">Hoy</Eyebrow>
-          <ul className="m-0 grid list-none gap-x-8 p-0 lg:grid-cols-2">
+          <ul className="m-0 grid list-none gap-2 p-0 lg:grid-cols-2">
             {lines.map((l) => (
               <li
                 key={`${l.kind}-${l.id}`}
                 data-line={l.kind}
                 data-live-kinds={LIVE[l.kind]}
-                className="border-t border-line"
+                className="rounded-block surface-paper px-4"
               >
                 <Link
                   href={l.href}

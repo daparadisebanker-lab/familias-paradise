@@ -75,9 +75,9 @@ export default async function RutaRoute({
         <section
           aria-labelledby="practica"
           data-ruta-practice={practice.month}
-          className="-mx-6 flex flex-col gap-4 bg-night px-6 py-12 text-on-night tablet:mx-0 tablet:rounded-panel tablet:px-8 lg:px-12 lg:py-16"
+          className="-mx-6 flex flex-col gap-4 surface-night px-6 py-12 text-on-night tablet:mx-0 tablet:rounded-panel tablet:px-8 lg:px-12 lg:py-16"
         >
-          <div className="flex items-center gap-2 font-mono text-11 leading-[1.5] font-medium tracking-[0.1em] text-on-night-muted uppercase">
+          <div className="flex items-center gap-2 type-record text-12 leading-[1.5] font-medium text-on-night-muted">
             <span aria-hidden="true" className="block h-px w-[20px] shrink-0 bg-current" />
             Práctica de {practiceMonth}
           </div>

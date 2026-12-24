@@ -56,7 +56,7 @@ export function BlockForm({
   return (
     <form
       action={dispatch}
-      className="flex flex-col gap-4 rounded-panel bg-paper p-6"
+      className="flex flex-col gap-4 rounded-panel surface-paper p-6"
       data-block-form
     >
       <div className="flex items-start justify-between gap-4">

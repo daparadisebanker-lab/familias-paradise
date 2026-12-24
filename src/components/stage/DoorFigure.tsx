@@ -91,15 +91,11 @@ function Days({
                 <path d="M6 14H22" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
               )}
             </svg>
-            <span className="font-mono text-11 leading-none tracking-[0.06em] uppercase">
-              {d.label}
-            </span>
+            <span className="type-record text-12 leading-none">{d.label}</span>
           </li>
         ))}
       </ol>
-      <figcaption className="font-mono text-11 leading-[1.4] tracking-[0.06em] uppercase">
-        {figure.caption}
-      </figcaption>
+      <figcaption className="type-record text-12 leading-[1.4]">{figure.caption}</figcaption>
     </figure>
   );
 }
@@ -118,7 +114,7 @@ function Weeks({
         className={cn(
           primary
             ? "font-voice text-24 leading-[1.1] font-semibold"
-            : "font-mono text-11 leading-[1.4] tracking-[0.06em] uppercase",
+            : "type-record text-12 leading-[1.4]",
         )}
       >
         {figure.caption}
@@ -154,7 +150,7 @@ function Weeks({
 function Ascend({ figure }: { figure: Extract<DoorFigureData, { kind: "ascend" }> }) {
   return (
     <figure className="m-0 flex flex-col gap-3" data-door-figure="ascend">
-      <figcaption className="fp-muted font-mono text-11 leading-[1.4] tracking-[0.06em] uppercase">
+      <figcaption className="fp-muted type-record text-12 leading-[1.4]">
         {figure.caption}
       </figcaption>
       <div className="relative" aria-hidden="true">
@@ -189,7 +185,7 @@ function Ascend({ figure }: { figure: Extract<DoorFigureData, { kind: "ascend" }
           <li
             key={label}
             className={cn(
-              "font-mono text-11 leading-[1.3] tracking-[0.06em] uppercase",
+              "type-record text-12 leading-[1.3]",
               i === 1 && "text-center",
               i === 2 && "text-right",
               i === figure.step ? "font-medium" : "fp-muted",

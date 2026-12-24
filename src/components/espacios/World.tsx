@@ -126,7 +126,7 @@ function WorldBand({ child, place }: { child: WorldChild; place: WorldPlace }) {
             <BackArrow />
             Los espacios de {child.firstName}
           </Link>
-          <p className="m-0 min-w-0 font-mono text-12 leading-[1.4] font-medium tracking-[0.08em] uppercase">
+          <p className="m-0 min-w-0 type-record text-12 leading-[1.4] font-medium">
             {child.firstName} · {world.label} · {formatSection(child.sectionName)}
           </p>
         </div>
@@ -167,9 +167,7 @@ export function WorldIntro({
           <span className="fp-intro-icon flex shrink-0 items-center justify-center">
             <StageIcon name={icon} stage={stage} size={stage === "early_years" ? 48 : 32} />
           </span>
-          <p className="m-0 self-center font-mono text-12 leading-[1.4] font-medium tracking-[0.08em] uppercase">
-            {eyebrow}
-          </p>
+          <p className="m-0 self-center type-record text-12 leading-[1.4] font-medium">{eyebrow}</p>
         </div>
         <h1 className="fp-space-title max-w-[20ch] text-balance [overflow-wrap:anywhere]">
           {title}

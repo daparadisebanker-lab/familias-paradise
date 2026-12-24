@@ -45,7 +45,7 @@ export function AscendStepCounts({
         if (mine.length === 0) return null;
         return (
           <div key={stage} className="@container flex min-w-0 flex-col gap-2">
-            <h3 className="m-0 font-mono text-11 leading-[16px] font-medium tracking-[0.1em] text-muted uppercase">
+            <h3 className="m-0 type-record text-12 leading-[16px] font-medium text-muted">
               {ASCEND_STAGE_GRADES[stage]} · {ASCEND_STAGE_LABEL[stage]}
             </h3>
             <Steps

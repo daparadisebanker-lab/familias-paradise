@@ -110,7 +110,7 @@ export function ScopeProof() {
       <p
         role="status"
         data-proof-result={same === null ? "pending" : same ? "same" : "different"}
-        className="m-0 font-mono text-12 tracking-[0.06em] uppercase"
+        className="m-0 type-record text-12"
       >
         {same === null
           ? stage

@@ -45,7 +45,7 @@ export default async function ReplyPage({ params }: { params: Promise<{ id: stri
             <BackArrow />
             El Momento
           </Link>
-          <div className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
+          <div className="type-record text-12 font-medium text-muted">
             {s.firstName} · {`sem\u00a0${ctx.weekNumber}`}
           </div>
         </header>

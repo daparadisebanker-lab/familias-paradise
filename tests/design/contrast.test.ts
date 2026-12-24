@@ -154,3 +154,43 @@ describe("source rules", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("materials (DESIGN_GUIDE §2, Depth and material)", () => {
+  // A sheen lays white over a surface: on night it brings the ground closer to the text.
+  // Read the strongest white of each night material and check the text at that point.
+  const css = read("design/tokens.css");
+  const strongest = (token: string) => {
+    const body = css.slice(css.indexOf(`--${token}:`)).split(";\n")[0]!;
+    const whites = [...body.matchAll(/rgb\(255 255 255 \/ (\.?\d*\.?\d+)\)/g)];
+    return Math.max(...whites.map((m) => Number(m[1])));
+  };
+  const lit = (hex: string, white: number) =>
+    "#" +
+    [1, 3, 5]
+      .map((i) => {
+        const v = parseInt(hex.slice(i, i + 2), 16);
+        return Math.round(v + (255 - v) * white)
+          .toString(16)
+          .padStart(2, "0");
+      })
+      .join("");
+
+  it.each(["material-night", "material-control", "light-soft"])("%s keeps night text", (m) => {
+    const white = strongest(m);
+    expect(white).toBeGreaterThan(0);
+    // The pattern adds at most its own cream (6%) under the sheen.
+    const ground = lit(tokens["night-soft"]!, white + (m === "material-night" ? 0.06 : 0));
+    expect(contrast(tokens["on-night"]!, ground)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens["on-night-muted"]!, ground)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the edge of a field is visible on ground and paper (1.4.11)", () => {
+    expect(c("edge", "ground")).toBeGreaterThanOrEqual(3);
+    expect(c("edge", "paper")).toBeGreaterThanOrEqual(3);
+  });
+
+  it("no monospace anywhere", () => {
+    const offenders = sources("src").filter((f) => /font-mono|DM Mono/.test(read(f)));
+    expect(offenders).toEqual([]);
+  });
+});

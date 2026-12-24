@@ -63,7 +63,7 @@ function BarMark({ area, decorative }: { area?: string; decorative?: boolean }) 
   );
 }
 
-/** 56 px bar: the wordmark left, the week in mono right. */
+/** 56 px bar: the wordmark left, the week in small record type right. */
 export function TopBar({
   right,
   left,
@@ -103,11 +103,7 @@ export function TopBar({
       ) : (
         <div className="flex min-w-0 items-center">{left ?? <BarMark area={area} />}</div>
       )}
-      {right ? (
-        <div className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
-          {right}
-        </div>
-      ) : null}
+      {right ? <div className="type-record text-12 font-medium text-muted">{right}</div> : null}
     </header>
   );
 }

@@ -33,7 +33,7 @@ export interface DoorMomento {
   actionFor?: string;
 }
 
-/** One live line about the child, from a real row, with its source and date (mono). */
+/** One live line about the child, from a real row, with its source and date (record). */
 export interface DoorLine {
   text: string;
   /** «Asistencia · Jue 20 may» */
@@ -145,12 +145,10 @@ function StageLine({ stage, section }: { stage: Stage; section: string }) {
   const world = STAGE_WORLDS[stage];
   return (
     <div className="flex min-w-0 flex-col gap-1 pt-1">
-      <p className="m-0 font-mono text-12 leading-[1.4] font-medium tracking-[0.08em] uppercase">
+      <p className="m-0 type-record text-12 leading-[1.4] font-medium">
         {world.label} · {section}
       </p>
-      <p className="fp-muted m-0 font-mono text-11 leading-[1.4] tracking-[0.08em] uppercase">
-        {world.nature}
-      </p>
+      <p className="fp-muted m-0 type-record text-12 leading-[1.4]">{world.nature}</p>
     </div>
   );
 }
@@ -160,9 +158,7 @@ function LiveLine({ line, className }: { line: DoorLine | null; className?: stri
   return (
     <div className={cn("flex max-w-[46ch] flex-col gap-1", className)}>
       <p className="fp-door-line m-0">{line.text}</p>
-      <p className="fp-muted m-0 font-mono text-11 leading-[1.4] tracking-[0.06em] uppercase">
-        {line.source}
-      </p>
+      <p className="fp-muted m-0 type-record text-12 leading-[1.4]">{line.source}</p>
     </div>
   );
 }

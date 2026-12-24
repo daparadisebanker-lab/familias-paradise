@@ -23,7 +23,7 @@ export interface Step {
   of?: number;
   /** State mode: done, where the person is now, or still to come. */
   state?: StepState;
-  /** A mono note under the label ("antes del lunes", "hasta junio"). */
+  /** A record note under the label ("antes del lunes", "hasta junio"). */
   note?: string;
   /** Where the step leads. */
   href?: string;
@@ -107,19 +107,17 @@ function Counted({
             >
               <span className="flex items-baseline justify-between gap-4">
                 <span className="flex min-w-0 items-baseline gap-3">
-                  <span aria-hidden="true" className="font-mono text-11 text-muted">
+                  <span aria-hidden="true" className="type-record text-12 text-muted">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="text-14 leading-[1.4] font-medium">{s.label}</span>
                     {s.note ? (
-                      <span className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
-                        {s.note}
-                      </span>
+                      <span className="type-record text-12 leading-[1.5] text-muted">{s.note}</span>
                     ) : null}
                   </span>
                 </span>
-                <span className="shrink-0 text-16 font-semibold tabular-nums">
+                <span className="shrink-0 text-16 font-semibold">
                   <span aria-hidden="true">{n}</span>
                   {whole}
                   <span className="sr-only">{words}</span>
@@ -157,9 +155,7 @@ function Counted({
               </span>
               <span className="pr-2 text-14 leading-[1.3] font-medium">{s.label}</span>
               {s.note ? (
-                <span className="pr-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
-                  {s.note}
-                </span>
+                <span className="pr-2 type-record text-12 leading-[1.5] text-muted">{s.note}</span>
               ) : null}
             </Wrap>
           </li>
@@ -235,9 +231,7 @@ function Staged({ steps, vertical }: { steps: Step[]; vertical: boolean }) {
                     <span className="sr-only"> · {STATE_WORD[state]}</span>
                   </span>
                   {s.note ? (
-                    <span className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
-                      {s.note}
-                    </span>
+                    <span className="type-record text-12 leading-[1.5] text-muted">{s.note}</span>
                   ) : null}
                 </span>
               </Wrap>
@@ -279,7 +273,7 @@ function Staged({ steps, vertical }: { steps: Step[]; vertical: boolean }) {
                 {state === "actual" || s.note ? (
                   <span
                     className={cn(
-                      "mt-1 block font-mono text-11 leading-[1.5] tracking-[0.06em] uppercase",
+                      "mt-1 block type-record text-12 leading-[1.5]",
                       state === "actual" ? "text-night" : "text-muted",
                     )}
                   >

@@ -94,7 +94,7 @@ export async function AnnouncementsPage({
         meet={{ icon: "comunicacion", words: "Llega a Inicio y queda en Comunicación" }}
       />
       {ok ? (
-        <p role="status" className="m-0 rounded-block bg-paper p-4">
+        <p role="status" className="m-0 rounded-block surface-paper p-4">
           {ok}
         </p>
       ) : null}

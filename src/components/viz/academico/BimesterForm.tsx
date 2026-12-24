@@ -10,7 +10,7 @@ import { cn } from "../../ui/cn";
  * with a 2 px night top edge; neighbouring blocks join into one stepped form with body.
  * The bimester in progress has no block yet: its evidence so far stands at the base as
  * small night squares. Later bimesters are a dotted outline. The scale's names run up the
- * left in mono; the value of each block is written under it, so nothing rests on colour.
+ * left in small record type; the value of each block is written under it, so nothing rests on colour.
  *
  * Decorative (aria-hidden): the Figure around it carries the caption, the scale's label
  * and the hidden table built by `bimesterForm()`. Server component, HTML and CSS only.
@@ -45,7 +45,7 @@ export function BimesterForm({
         {data.levels.map((l) => (
           <div
             key={l.value}
-            className="flex items-start justify-end border-t border-line font-mono text-11 leading-4 tracking-[0.06em] whitespace-nowrap text-muted uppercase"
+            className="flex items-start justify-end border-t border-line type-record text-12 leading-4 whitespace-nowrap text-muted"
             style={{ height: ROW }}
           >
             {compact ? l.value : l.name}
@@ -114,7 +114,7 @@ export function BimesterForm({
         {data.columns.map((c) => (
           <div
             key={c.bimester}
-            className="flex min-w-0 flex-col items-center gap-1 text-center font-mono text-11 leading-4 tracking-[0.06em] uppercase"
+            className="flex min-w-0 flex-col items-center gap-1 text-center type-record text-12 leading-4"
           >
             <span className="text-night">{c.roman}</span>
             <span className="text-muted">
@@ -160,7 +160,7 @@ export function BimesterFormLegend({ className }: { className?: string }) {
       {items.map((it) => (
         <li
           key={it.key}
-          className="flex min-h-[16px] items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase"
+          className="flex min-h-[16px] items-center gap-2 type-record text-12 leading-[1.5] text-muted"
         >
           <span aria-hidden="true" className="flex w-6 shrink-0 items-center justify-center">
             {it.mark}

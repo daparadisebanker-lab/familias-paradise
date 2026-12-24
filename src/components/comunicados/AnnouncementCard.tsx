@@ -25,21 +25,22 @@ export function AnnouncementCard({
   children?: React.ReactNode;
 }) {
   const invites = a.kind === "invitacion";
+  const photo = a.stage ? stagePhoto(a.stage) : PHOTOS["campus-05-cancha-a"];
   return (
     <div
       data-announcement-card
       className={cn(
         "flex flex-col overflow-hidden rounded-panel",
-        invites ? "bg-night text-on-night" : "bg-paper text-night",
+        invites ? "surface-night text-on-night" : "surface-paper text-night",
       )}
     >
       {invites ? (
         <SchoolPhoto
-          photo={a.stage ? stagePhoto(a.stage) : PHOTOS["campus-05-cancha-a"]}
+          photo={photo}
           ratio="fill"
+          caption={false}
           sizes="(min-width: 600px) 560px, 100vw"
-          frameClassName="h-[160px]! rounded-none! tablet:h-[200px]!"
-          className="[&_figcaption]:px-6 [&_figcaption_span]:text-on-night-muted"
+          frameClassName="h-[232px]! rounded-none! bg-transparent! [mask-image:linear-gradient(#000_55%,transparent)] tablet:h-[320px]!"
         >
           {opens ? (
             <>
@@ -55,7 +56,7 @@ export function AnnouncementCard({
           ) : null}
         </SchoolPhoto>
       ) : null}
-      <div className="flex flex-col gap-4 p-6 tablet:p-8">
+      <div className={cn("relative flex flex-col gap-4 p-6 tablet:p-8", invites && "-mt-8 pt-0!")}>
         <Eyebrow tone={invites ? "on-night" : undefined}>{KIND_LABEL[a.kind]} del colegio</Eyebrow>
         <Title
           id={titleId}
@@ -67,6 +68,9 @@ export function AnnouncementCard({
           {a.body || "Aquí se lee el texto, como lo verá cada familia."}
         </p>
         {children}
+        {invites ? (
+          <p className="m-0 text-12 text-on-night-muted">Foto del colegio: {photo.caption}</p>
+        ) : null}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { Eyebrow, Record } from "./Eyebrow";
 
-/** Divider on top, mono label, one sans sentence ("Lo que hay detrás"). */
+/** Divider on top, record label, one sans sentence ("Lo que hay detrás"). */
 export function DataRow({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 border-t border-line pt-3">

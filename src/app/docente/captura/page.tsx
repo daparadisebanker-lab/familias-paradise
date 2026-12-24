@@ -51,10 +51,7 @@ export default async function Page({
 
   // V07: the section and the day sit on the room's threshold, beside the door out.
   const bar = (
-    <p
-      data-capture-bar
-      className="m-0 font-mono text-11 font-medium tracking-[0.1em] text-on-night-muted uppercase"
-    >
+    <p data-capture-bar className="m-0 type-record text-12 font-medium text-on-night-muted">
       {formatSection(data.section.name)}
       {/* Under 360 px the bar holds only the section; the close day stays in the footer. */}
       <span className="max-[359px]:sr-only">&nbsp;· {formatShortDate(now)}</span>
@@ -111,7 +108,7 @@ function CaptureRoom({
     >
       <div
         data-capture-room
-        className="mx-auto flex w-full max-w-[640px] flex-col bg-night text-on-night max-tablet:min-h-[calc(100dvh-116px-env(safe-area-inset-bottom))] tablet:min-h-[720px] tablet:rounded-panel [&_:focus-visible]:outline-on-night"
+        className="mx-auto flex w-full max-w-[640px] flex-col surface-night text-on-night max-tablet:min-h-[calc(100dvh-116px-env(safe-area-inset-bottom))] tablet:min-h-[720px] tablet:rounded-panel [&_:focus-visible]:outline-on-night"
       >
         <div
           data-capture-door
@@ -120,9 +117,7 @@ function CaptureRoom({
           <div className="flex min-w-0 items-center gap-3">
             <StageIcon name="captura" stage="host" size={20} />
             {bar ?? (
-              <p className="m-0 font-mono text-11 font-medium tracking-[0.1em] text-on-night-muted uppercase">
-                Captura
-              </p>
+              <p className="m-0 type-record text-12 font-medium text-on-night-muted">Captura</p>
             )}
           </div>
           <Link

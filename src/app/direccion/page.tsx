@@ -361,9 +361,7 @@ function SectionHead({ r }: { r: SectionRow }) {
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <StageTag stage={stageAttr(r.stage)} />
       {formatSection(r.section_name)}
-      <span className="font-mono text-11 tracking-[0.06em] text-muted uppercase">
-        {STAGE_LABEL[r.stage]}
-      </span>
+      <span className="type-record text-12 text-muted">{STAGE_LABEL[r.stage]}</span>
     </span>
   );
 }
@@ -395,7 +393,7 @@ function SectionList({ d }: { d: Dashboard }) {
     <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4 tablet:grid-cols-4">
       {cols.map((col) => (
         <div key={col.key} className="flex min-w-0 flex-col justify-between gap-1">
-          <dt className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+          <dt className="type-record text-12 leading-[1.5] text-muted">
             {col.title}
             <span className="block normal-case">{col.whole}</span>
           </dt>
@@ -448,7 +446,7 @@ function SectionTable({ d }: { d: Dashboard }) {
           Cada sección en la {formatWeekLabel(d.week)}: cuántos y de cuántos, en números enteros.
         </caption>
         <thead>
-          <tr className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+          <tr className="type-record text-12 leading-[1.5] text-muted">
             <th scope="col" className="py-3 pr-6 align-bottom font-medium">
               Sección
             </th>
@@ -573,7 +571,7 @@ function TrendTable({ d }: { d: Dashboard }) {
           Las últimas semanas, de la más reciente a la más antigua, en números enteros.
         </caption>
         <thead>
-          <tr className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+          <tr className="type-record text-12 leading-[1.5] text-muted">
             <th scope="col" className="py-3 pr-6 align-bottom font-medium">
               Semana
             </th>

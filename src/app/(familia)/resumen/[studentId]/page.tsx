@@ -102,7 +102,7 @@ export default async function ResumenRoute({
                 prefetch={false}
                 aria-current={b === s.bimester ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-pill px-4 font-mono text-12 font-medium tracking-[0.06em] no-underline transition-state",
+                  "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-pill px-4 type-record text-12 font-medium no-underline transition-state",
                   b === s.bimester ? "bg-night text-on-night" : "bg-paper text-night hover:bg-line",
                 )}
               >

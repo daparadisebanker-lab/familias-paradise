@@ -29,12 +29,13 @@ Use `design/tokens.css` (CSS variables) or `design/tailwind-theme.ts` (Tailwind 
 | Token | Hex | Use |
 |---|---|---|
 | `--ground` | `#F1ECE0` | Page background (cream) |
-| `--paper` | `#FAF7EF` | Raised surface: quote block, preview panel |
+| `--paper` | `#FDFBF6` | Raised surface: quote block, preview panel |
 | `--night` | `#28282B` | Text, primary button, the inverted "night" block |
 | `--night-soft` | `#3A3A3E` | Surface on night (teacher capture viewfinder) |
 | `--muted` | `#5A5D61` | Secondary text, metadata |
 | `--on-night-muted` | `#DAD6CB` | Secondary text on night |
-| `--line` | `#D8D3C5` | Hairline dividers only |
+| `--line` | `#DFD9CB` | Hairline dividers only |
+| `--edge` | `#8A8475` | The edge of a field (3:1) |
 | `--alert-bg` / `--alert-ink` | `#FBE9C8` / `#4A2F00` | Needs-attention blocks |
 | `--danger` | `#A82A2F` | Flag text ("Por revisar"), hover on links |
 
@@ -48,7 +49,24 @@ Stage colours. One stage colour per screen, chosen by the child's stage:
 
 Rules:
 
-- Surfaces are separated by contrast (ground / paper / night). No borders around cards, no shadows, no gradients.
+- Surfaces are separated by contrast (ground / paper / night) and lifted by light. No borders around cards. Shadows, sheens and the pattern come only from the tokens below; never write one by hand.
+
+### Depth and material (24 Dec 2026, the owner's direction)
+
+One warm light from above. An object takes one level and nothing else:
+
+| Level | Token | Utility | Use |
+|---|---|---|---|
+| Well | `--shadow-well` | `surface-well` | Inside a field (with the `edge` border, 3:1) |
+| Control | `--shadow-control` | `surface-control` (night), `surface-button` (paper) | Buttons, chips, segments, timetable cells, calendar leaves |
+| Raised | `--shadow-raised` | `surface-paper`, `surface-night` | Panels resting on the page |
+| Float | `--shadow-float` | in the kits | The side rail, the dock, the lesson running now |
+| Sheet | `--shadow-sheet` | `surface-sheet` | A dialog over the page, with the page blurred behind |
+
+- **On night** raised objects use `--shadow-on-night`; a top light edge (`--light-edge`) keeps their outline.
+- **Sheens** (`--material-*`) are white fading out from the top. They only lighten a tint, so dark text on it gains contrast.
+- **Pattern** (`--pattern-night`, `--pattern-ink`): the stepped square of the school's own pattern (`public/brand/patrones`) as a faint tone, always faded towards the lower left, where the words are. Night panels, stage thresholds, the first job, the shutters. Never on paper or on the ground.
+- **Lists** of records sit together in one paper panel with a line between rows (attendance, conversations, the day's timetable), never as loose lines on the ground.
 - Stage colour says who is being talked about. It is never decoration, never a status colour.
 - Body text on red fails contrast. On red use text of 24 px or larger, or use the tint with `--night` text.
 - Jade also means "passes / done" in staff tools (check squares, approved banner). Red-deep means "needs review".
@@ -62,7 +80,7 @@ Three families, three jobs. This is the typographic signature of the product.
 |---|---|---|---|
 | The human voice | Cormorant Garamond | 500, 600; roman and italic | Names, what the tutor observed, what the child said, the dinner question, page headlines |
 | The interface | Hanken Grotesk | 400, 500, 600 | Buttons, explanations, navigation, body text |
-| The record | DM Mono | 400, 500 | Dates, sources, eyebrows, labels, statuses. Always 11–12 px, uppercase, letter-spacing 0.06–0.1em |
+| The record | Uncut Sans (the interface face) | 500 | Dates, sources, labels, statuses. 12 px, sentence case, tabular figures (`type-record`). No monospace anywhere, no uppercase (owner, 24 Dec 2026) |
 
 - Roman serif = something asserted ("Explicó el gráfico…"). Italic serif = something said or asked («¿Qué descubriste?»).
 - Serif never appears on buttons, inputs, table data or numbers in a data table. Large figures in a summary (for example "15") may be serif.
@@ -74,24 +92,24 @@ Three families, three jobs. This is the typographic signature of the product.
 Font loading:
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 ```
 
-In Next.js use `next/font/google` with `display: 'swap'` and expose the three families as CSS variables.
+In Next.js use `next/font/google` with `display: 'swap'` and expose the two families as CSS variables.
 
 ### Space and shape
 
 - Spacing values: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96. No other values.
 - Phone: 24 px side margin, 48 px between sections, 56 px top bar.
 - Desktop: 48 px page padding, 48–64 px between sections, 32–48 px column gaps.
-- Shape comes from four tokens in `design/tokens.css` («Shape»), never a literal: `--shape-panel` 24 px (panels, doors, thresholds, sheets, the dock, the rail; `rounded-panel`), `--shape-block` 14 px (blocks inside a panel: tiles, plates, inputs, notes, date blocks; `rounded-block`), `--shape-pill` (controls: buttons, chips, switches, state pills, nav items; `rounded-pill`) and `--shape-mark` 2 px (the record's marks: knots, state squares, shares, bars; `rounded-mark`). Circles only for the record button, initials and the ring's bubbles. Setting panel, block and pill back to 2px restores the earlier square look in one place.
+- Shape comes from four tokens in `design/tokens.css` («Shape»), never a literal: `--shape-panel` 28 px (panels, doors, thresholds, sheets, the dock, the rail; `rounded-panel`), `--shape-block` 18 px (blocks inside a panel: tiles, plates, inputs, notes, date blocks; `rounded-block`), `--shape-pill` (controls: buttons, chips, switches, state pills, nav items; `rounded-pill`) and `--shape-mark` 2 px (the record's marks: knots, state squares, shares, bars; `rounded-mark`). Circles only for the record button, initials and the ring's bubbles. Setting panel, block and pill back to 2px restores the earlier square look in one place.
 - Display sizes 96 and 128 exist for one thing per screen (the greeting's name, a giant day numeral).
 - Touch targets at least 44 px high. Primary action 56 px. Secondary 48 px.
 - Lines: 1 px `--line`, only as dividers above a row. Never a full box.
 
 ### Wordmark
 
-«Familias Paradise» is the product's name set as a logo. It replaces the typed «Paradise» in every top bar. The doors (`/entrar`, `/e/[token]`, the 404) keep the school's imagotype (DESIGN_DECISIONS 15).
+«Familias Paradise» is the product's name set as a logo. It replaces the typed «Paradise» in every top bar. The sign-in pages show it in the bar and the school's imagotype on their panel (`LogoPanel`); `/e/[token]` and the 404 keep the imagotype (DESIGN_DECISIONS 15).
 
 - **Typeface: Montserrat, as in the logotype.** The logotype inside the official imagotype is Montserrat: Bold for «Paradise», Regular for «International College». We checked this by laying Montserrat's outlines over the imagotype's paths: they match letter for letter, and the x-height is 0.769 of the cap height, as in Montserrat Bold (Uncut Sans is 0.714). The wordmark uses the same faces with the same spacing. «Familias» is Regular, untracked, like «International». «Paradise» is Bold, tracked +7/1000 em, the value fitted to the imagotype's own letters. The font files and their licence are in `scripts/brand/fonts/` (SIL OFL 1.1, no Reserved Font Name, from github.com/JulietaUla/Montserrat). The OFL allows a font in a logo, and outlines in an SVG are artwork, not the font. Only the generator reads these files. Montserrat is never loaded as a web font, and the interface stays Uncut Sans.
 - **Files** (`public/brand/familias/`, text in outlines, tight `viewBox`, `<title>`): `familias-apilado-*` (stacked, the top bar's form), `familias-horizontal-*` (one line), `familias-con-imagotipo-*` (the official imagotype, a hairline, then the stacked wordmark) and `familias-icono-*` (app icon). Each comes as `-crema` (night `#28282B` ink for ground and paper) and `-noche` (`--on-night` `#F1ECE0` ink for night). The exception is `familias-con-imagotipo-noche`: it is white `#FFFFFF`, see below. All of them come from `scripts/brand/wordmark.py`; the PNG icons come from `scripts/brand/icons.mjs`. Never edit a file by hand.
@@ -108,13 +126,13 @@ In Next.js use `next/font/google` with `display: 'swap'` and expose the three fa
 All of these exist in the reference screens. Build each once as a component and reuse it.
 
 ### Eyebrow
-A 20 px hairline, then a mono label. Opens every section.
+A quiet label in the interface face, 14 px, weight 600, muted. Opens every section.
 
 ```html
 <div class="eyebrow">El momento</div>
 ```
 ```css
-.eyebrow{display:flex;align-items:center;gap:8px;font:500 11px/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{font:600 14px/1.4 var(--font-ui);color:var(--muted)}
 .eyebrow::before{content:"";width:20px;height:1px;background:currentColor}
 ```
 
@@ -122,37 +140,37 @@ A 20 px hairline, then a mono label. Opens every section.
 A visual signature only: no copy calls the product a «ventana» or explains the shutters. A 400 px-high block (phone) in the stage tint holding the photo, with a cream mullion cross (2 px vertical and horizontal lines through the centre) and two night-coloured shutters that slide apart on load. See section 4 for motion. If there is no photo, the hero is omitted and the screen opens with type (see the Secondary and hard-week variants). Never show a stock or placeholder image.
 
 ### Name block
-Eyebrow "Momento de la semana", then the child's first name in serif 600 at 76 px (line-height 0.95, −0.03em), then a stage tag: the school's stage mark (a square with its lower-right quarter stepped, `public/brand/etapas/marca-*.svg`) at 10 px in the stage accent, followed by mono 12 px "4.º B · Global Primary". The stepped mark says which child; plain squares stay the pass/fail marks of staff tools.
+Eyebrow "Momento de la semana", then the child's first name in serif 600 at 76 px (line-height 0.95, −0.03em), then a stage tag: the school's stage mark (a square with its lower-right quarter stepped, `public/brand/etapas/marca-*.svg`) at 10 px in the stage accent, followed by record 12 px "4.º B · Global Primary". The stepped mark says which child; plain squares stay the pass/fail marks of staff tools.
 
 ### Moment
-Serif 600, 30 px, line-height 1.15. One or two sentences. Followed by a signature row: divider, tutor name in sans 14/500 on the left, date in mono on the right.
+Serif 600, 30 px, line-height 1.15. One or two sentences. Followed by a signature row: divider, tutor name in sans 14/500 on the left, date as a record on the right.
 
 ### Child's words
-A paper-coloured block (24 px padding) with eyebrow "En sus palabras" and the quote in serif italic 24–30 px, in «comillas». Mono caption: who and consent ("Valentina, 9 años · ella eligió compartirlo"). In Early Years the block is jade, the quote is 38 px, and there is a play button for the recording.
+A paper-coloured block (24 px padding) with eyebrow "En sus palabras" and the quote in serif italic 24–30 px, in «comillas». Record caption: who and consent ("Valentina, 9 años · ella eligió compartirlo"). In Early Years the block is jade, the quote is 38 px, and there is a play button for the recording.
 
 ### Data row
-Divider on top, mono 11 px label, then one sans sentence. Used for "Lo que hay detrás": the learning, the Mapa Personal goal, the value.
+Divider on top, small record label, then one sans sentence. Used for "Lo que hay detrás": the learning, the Mapa Personal goal, the value.
 
 ### Night block
 Full-bleed `--night` with 48 px vertical padding. Eyebrow in `--on-night-muted`, the question in serif italic 38 px, one line of guidance in sans. One per screen. It is where reading ends and the conversation at home begins.
 
 ### Buttons
 - Primary: night background, cream text, sans 600 16 px, 56 px high, full width on phone, pill shape (`--shape-pill`).
-- Secondary: 1 px night border, transparent, sans 500 15 px, 48 px high, pill shape.
+- Secondary: paper with the control shadow, sans 500 15 px, 48 px high, pill shape.
 - Text link: underlined, sans 500 15 px. Hover goes to the stage deep colour.
-- Chip (filter / pick a student): 44 px high, 1 px border, pill shape; selected = filled. A set of chips that switches one view is a segmented switch (§15, component 10).
+- Chip (filter / pick a student): 44 px high, paper with the control shadow, pill shape; selected = night. A set of chips that switches one view is a segmented switch (§15, component 10).
 
 ### Staff components
 - Check square: 12 px. Filled jade = passes, 2 px red-deep outline = fails, empty = not applicable.
-- Status in mono: "Lista" (jade deep), "Por revisar" (red deep), "La escribe usted" (night).
+- Status as a record: "Lista" (jade deep), "Por revisar" (red deep), "La escribe usted" (night).
 - Flag block: `--alert-bg`, bold statement of the problem, one sentence of help, one action.
-- Big figure: serif 600, 60 px, with a mono label under it.
+- Big figure: serif 600, 60 px, with a record label under it.
 - List row (desktop): grid row with a top divider, 16 px vertical padding; hover and selected use paper.
 
 ### Picture slots
-Photos are real or absent. A slot is a block in the stage tint with a mono caption at the bottom left. Drawings use `object-fit: contain` on paper; photos use `cover`.
+Photos are real or absent. A slot is a block in the stage tint with a record caption at the bottom left. Drawings use `object-fit: contain` on paper; photos use `cover`.
 
-School photos (`SchoolPhoto`, registered in `src/content/photos.ts`) are the school website's own authorised photos, used as context only: a place, an activity, a stage. Never a named student's portrait or avatar, never the Momento's photo of a child, never on a Momento or the hard week. Each carries the mono caption «Foto del colegio · …» under it (never text on the photo), a fixed ratio, and lazy loading. One per screen at most; next to a child's name only a group or a place. Today: the doors `/entrar` and `/clase` (a campus place in the shuttered hero), the hilo header from 600 px (`stagePhoto`), the Paradise Ascend pages (`/ascend/[studentId]`: the website's Ascend photo, cropped clear of its overlay; `/estudiante/ascend`: a university laboratory, captioned with where it was taken), and `/dev`.
+School photos (`SchoolPhoto`, registered in `src/content/photos.ts`) are the school website's own authorised photos, used as context only: a place, an activity, a stage. Never a named student's portrait or avatar, never the Momento's photo of a child, never on a Momento or the hard week. Each carries the record caption «Foto del colegio · …» under it (never text on the photo), a fixed ratio, and lazy loading. One per screen at most; next to a child's name only a group or a place. Never on a sign-in page (owner, 24 Dec 2026). Today: the hilo header from 600 px (`stagePhoto`), the Paradise Ascend pages (`/ascend/[studentId]`: the website's Ascend photo, cropped clear of its overlay; `/estudiante/ascend`: a university laboratory, captioned with where it was taken), and `/dev`.
 
 ---
 
@@ -182,7 +200,7 @@ One animation: the shutters open over the photo. Nothing else moves except state
 ## 5. Screen anatomy
 
 ### A weekly Momento (family, phone-first)
-1. Top bar: the «Familias Paradise» wordmark left (§2, Wordmark), week in mono right ("Sem 12 · 17–21 may").
+1. Top bar: the «Familias Paradise» wordmark left (§2, Wordmark), week as a record right ("Sem 12 · 17–21 may").
 2. The shuttered photo or a type-led hero.
 3. Name block.
 4. El momento, signed and dated.
@@ -190,7 +208,7 @@ One animation: the shutters open over the photo. Nothing else moves except state
 6. Lo que hay detrás: learning, Mapa Personal, value. Three rows at most.
 7. Night block: the dinner question.
 8. One primary action ("Responder con mi voz"), one quiet link ("Ver los 11 Momentos de este año").
-9. Footer in mono: when the next one arrives; who can see this page.
+9. Footer as a record: when the next one arrives; who can see this page.
 
 ### Variants by stage
 | | Early Years | Global Primary | Global Secondary |
@@ -276,10 +294,10 @@ In a child's world (`/espacios/[id]`, §13), under this week's Momento, the eigh
 | Part | Voice | Size |
 |---|---|---|
 | The space's name | Interface, 600 | 20 px |
-| The state: a 12 px mark and its words | Record | 11 px, uppercase |
+| The state: a 12 px mark and its words | Record | 12 px |
 | One lead figure, decorative (`aria-hidden`) | Hand-built marks (`SpaceFigure`) | 64 px tall; 96 px from 1024 |
 | One live sentence about this child | Voice, 500 | 24 px; 30 px from 1024 |
-| Where the sentence comes from, and when | Record | 11 px, uppercase |
+| Where the sentence comes from, and when | Record | 12 px |
 
 **Surfaces.** Paper, night or the child's stage tint, in a three-step rhythm (stage · paper · night: Bienestar, Aprendizajes, Mapa Personal, Futuro, Comunicación, Resumen del bimestre, Ruta de familias, Comunidad), so no two panels that touch share a surface, in one column or in two. No shadow, no border, no gradient; panel shape (`--shape-panel`); 8 px between panels (12 px from 1024). The stage tint carries night text only: muted is under 4.5:1 on a tint. The stage colour itself appears only as a background (a knot's fill, the bimester in course, this month).
 
@@ -303,12 +321,12 @@ In a child's world (`/espacios/[id]`, §13), under this week's Momento, the eigh
 **Do**
 
 - One figure per panel, from the same family of marks as the hilo, the attendance month and the date block.
-- One sentence, about this child, from records; its source and date in mono.
+- One sentence, about this child, from records; its source and date as a record.
 - Name a space by what it gives; «espacios» when a collective word is needed.
 
 **Don't**
 
-- No hairline-row list of the spaces, no cards with borders or shadows. Icons only from the stage kit (§13), never a grid of icons on their own.
+- No hairline-row list of the spaces, no cards with borders. Icons only from the stage kit (§13), never a grid of icons on their own.
 - No private goal of the Mapa Personal anywhere on a family surface: not drawn, not counted, not dashed. The dashed line is the student's own map.
 - No health data, diagnoses or scores in Bienestar; no invented dates, programmes or figures in Ruta de familias or Comunidad.
 - Never «herramientas».
@@ -334,7 +352,7 @@ The wireframes for all modules are on page 1 of the design canvas (F01–F10, A0
 2. Find the one thing the family should understand and make it the largest element, usually in serif.
 3. Find the one action. Demote everything else to a link or remove it.
 4. Inside a page, use rows, not cards; replace borders with spacing and surface contrast. The one exception is a family's espacios in a child's world: they are panels with real area (§6, «Espacios y paneles»), not hairline rows.
-5. Put the source and date on every fact in mono.
+5. Put the source and date on every fact as a record.
 6. Give the screen one inverted night block if, and only if, there is a natural hand-off to the family or to a person.
 7. Use the child's stage colour once, as a field or a tag.
 8. Write the copy to the rules in section 6 before styling anything.
@@ -361,9 +379,9 @@ Pattern map:
 Before any screen is called done:
 
 - [ ] Passes the five tests in section 1.
-- [ ] Only token values; spacing on the scale; shape from the four shape tokens (panel, block, pill, mark), never a literal radius; no shadows, no gradients.
+- [ ] Only token values; spacing on the scale; shape from the four shape tokens (panel, block, pill, mark), never a literal radius; shadow, sheen and pattern only through the depth tokens and utilities (§2), one level per object.
 - [ ] A «vivo» figure (ring, meter, gauge, bubbles, bars) carries no score, percentage, rank or comparison of children; its count is said in words beside it (§15).
-- [ ] Serif only for human voice and headlines; mono only for the record.
+- [ ] Serif only for human voice and headlines; everything else in the interface face. No monospace, no uppercase labels.
 - [ ] One stage colour; contrast checked.
 - [ ] One primary action, 56 px, verb-first label.
 - [ ] Every fact has a source and date; no other student is named.
@@ -378,7 +396,7 @@ Before any screen is called done:
 
 Paste this, then name the module:
 
-> You are designing a screen for Familias Paradise, the family layer of Paradise International College (Tacna, Peru). Read `docs/DESIGN_GUIDE.md` and open `design/reference/` first. Match the weekly Momento screen exactly in tokens, type roles (Cormorant Garamond for the human voice, Hanken Grotesk for the interface, DM Mono for the record), spacing scale, the shape tokens (24 px panels, 14 px blocks, pill controls, 2 px marks), surfaces by contrast, one stage colour and one primary action. Interface in Spanish with "usted". Start from the wireframe of the module, apply the eight steps in section 8, write the copy to section 6 before styling, and run the checklist in section 9. Use sample data only and label it as such. Deliver the phone layout first, then desktop, plus empty, loading, error and no-data states.
+> You are designing a screen for Familias Paradise, the family layer of Paradise International College (Tacna, Peru). Read `docs/DESIGN_GUIDE.md` and open `design/reference/` first. Match the weekly Momento screen exactly in tokens, type roles (Cormorant Garamond for the human voice, Uncut Sans for the interface and the record), spacing scale, the shape tokens (28 px panels, 18 px blocks, pill controls, 2 px marks), surfaces by contrast, one stage colour and one primary action. Interface in Spanish with "usted". Start from the wireframe of the module, apply the eight steps in section 8, write the copy to section 6 before styling, and run the checklist in section 9. Use sample data only and label it as such. Deliver the phone layout first, then desktop, plus empty, loading, error and no-data states.
 
 ---
 
@@ -407,9 +425,9 @@ only says whose stage it is.
 | Lane | 1 px `--line` hairline | One of the four questions (ser · oficio · carácter · contribución); a knot without a question sits on the centre line |
 | Thread | 2 px night between knots with no school week missing | Weeks in a row |
 | Gap | 1 px muted hairline | School weeks without a Momento, and the way to today |
-| Feriado | A break in every line, mono «Feriado» (vertical) | A week without a cycle |
+| Feriado | A break in every line, record «Feriado» (vertical) | A week without a cycle |
 | Por venir | 1 px muted dotted line | Weeks after today. Never knots |
-| Hoy | 1 px night rule, mono «Hoy» | Today's week |
+| Hoy | 1 px night rule, record «Hoy» | Today's week |
 | Casa | 8 px night house under (or beside) the knot, joined by a muted hairline | The family replied |
 | State | 12 px square: dashed muted (sin momento), night outline (capturado), half night (borrador), full night (aprobado), 2 px red-deep box with a centre (por revisar) | Where this week's Momento stands (telar) |
 | Share | 16 px square of `--line` that fills with night from the bottom, n of a whole | How much of a section received a Momento (tela). Neutral, never stage colour |
@@ -476,10 +494,10 @@ Each world follows from what the stage is. They differ in surface, shape, rhythm
 | | Early Years · «Jugar y descubrir» (3–5) | Global Primary · «Hacer y leer» (6–11) | Global Secondary · «Escribir y decidir» (12–16) |
 |---|---|---|---|
 | What it is | Play, the senses, routines, Little Researchers. The child's voice is carried by the teacher (recorded, drawn). | Making, reading, projects. The tutor writes; the child adds their own sentence. | Authorship and decisions, Paradise Ascend. The student writes; the tutor adds one line. |
-| Surface | A jade-tint field; full jade and paper masses. | Paper with red-tint modules; red only in blocks and marks. | Night, with light sheets where the student writes; yellow only as hairlines and marks. |
+| Surface | A jade-tint field; full jade and paper masses. | Paper with red-tint modules; red only in blocks and marks. | Night, with light sheets where the student writes; yellow only as the threshold's line, icon tiles and marks. |
 | Shape | The mark's step, large and filled (40 % × 48 px). | Modules that fit an 8 px gutter; the step is a missing module (33 % × 24 px). | The step traced with a 1 px yellow line, never cut (50 % × 16 px). |
 | Rhythm | Few things, large, with air. Wide first panel; 24 px gaps; 192 px panels. | Pieces in rows of two and three, like a work board; 8 px gaps. | Columns and record, denser, like a notebook; four columns on desktop. |
-| Type | The voice (serif) large: name 60 → 76 px, panel titles in serif 30. | Interface firm: panel titles in sans 20; the child's sentence in italic. | The record (mono) more present: panel titles in mono; the student's words in the serif. |
+| Type | The voice (serif) large: name 60 → 76 px, panel titles in serif 30. | Interface firm: panel titles in sans 20; the child's sentence in italic. | The record more present; the student's words in the serif. |
 | Motion | Settles: fades in from 98 % scale, 420 ms, 60 ms apart. | Stacks: rises 8 px, 300 ms, 40 ms apart. | Traces: a hairline draws under the threshold (360 ms), then the text appears (240 ms). |
 | Lead figure on its door | The week as five pebbles (attendance). | The year's Momentos as red-tile modules. | Paradise Ascend's three steps as a fine line (from 3.º, only when the data holds it). |
 
@@ -518,7 +536,7 @@ Motion plays once, on entering, with `transform` and `opacity` only, and not at 
 
 ### In the family area (what is built)
 
-- **Inicio is the doors.** A greeting and one line that says what is new («Llegaron 2 de 3 Momentos…»), then one `StageDoor` per child, eldest first (`[data-doors]`): one child gets one wide door; two children two doors side by side from 768 px; three children a row of two and one across; two children in one stage get two doors of the same world, each with its own name and line. Each door carries the child's live line (today's late arrival or absence first, the day it happens; else the newest evidence or Paradise Ascend record; else the newest attendance; read as the guardian through `withActor` in `src/lib/family/doors.ts`, with its date and source in mono), this week's Momento in words (and «Ver el Momento de [nombre]» when there is one), and the stage's lead figure. Under the doors stay host: pending links, «Para la cena» (the week's questions, night block), the next Momento's date with «Ver el calendario de la familia», the school's activities by stage, and the footer. Inicio has no child switch.
+- **Inicio is the doors.** A greeting and one line that says what is new («Llegaron 2 de 3 Momentos…»), then one `StageDoor` per child, eldest first (`[data-doors]`): one child gets one wide door; two children two doors side by side from 768 px; three children a row of two and one across; two children in one stage get two doors of the same world, each with its own name and line. Each door carries the child's live line (today's late arrival or absence first, the day it happens; else the newest evidence or Paradise Ascend record; else the newest attendance; read as the guardian through `withActor` in `src/lib/family/doors.ts`, with its date and source as a record), this week's Momento in words (and «Ver el Momento de [nombre]» when there is one), and the stage's lead figure. Under the doors stay host: pending links, «Para la cena» (the week's questions, night block), the next Momento's date with «Ver el calendario de la familia», the school's activities by stage, and the footer. Inicio has no child switch.
 - **Each child's world** is `/espacios/[id]`: the route's layout (`WorldLayout` → `ChildWorldShell`) guards the child, puts the host bar (wordmark to Inicio, year · section) outside the world, and opens one `StageScope variant="familia"` for everything below it. The world page shows the threshold (the door's other side: name, section, logo, «Volver a Inicio»), this week's Momento in the stage's own form (Early Years: a big jade panel with «En su voz» and «Para la casa»; Global Primary: a red module with «Su frase» and «Para la cena»; Global Secondary: a sheet with the student's own words in quotes, the tutor's line and the question under a yellow hairline), the eight spaces as that stage's panels, and the year (the hilo strip, the next Momento, the section's next dates).
 - **Every page of one child** (Bienestar, Aprendizajes, Mapa Personal, Futuro, Paradise Ascend, Resumen del bimestre, the hilo) has the same layout with its place, so its skeleton is inside the world and the band leads back to the world. A page of one child never brings its own stage frame or second spaces nav (a unit test reads the routes: `tests/family/worlds-routes.test.ts`).
 - **The student** (Global Secondary only) lives in the Global Secondary world: the host bar with «Estudiante», the night field with the five places as tiles with their icons (Esta semana, Mi hilo, Mi Mapa, Aprendizajes, Ascend), and each page on the reading sheet.
@@ -562,13 +580,13 @@ The teacher portal is where the school's work becomes what a family receives. It
 - Beside the headline, from 1024 px, the week rail (§15 component 4): Monday to Friday, today in night, the week's capture close and send with their times, the next notice of the section, and the now line.
 - The most urgent job comes first, by day and hour (`planWeek`, pure; it reads the demo clock). A school morning starts with attendance; the afternoon before the close, the missing moments; once capture closes on Friday, the review; an overdue reply jumps ahead of everything but the morning's attendance. Ties keep the week's order. The first panel is the lead: full jade (Early Years), red tint with a red icon tile (Global Primary), night (Global Secondary).
 - Grid: one column on a phone; two from 768 px with the lead across; Global Primary three columns from 1024 px (lead spans two), Global Secondary four (lead spans 2×2). Early Years stays two: larger, calmer.
-- No shadows, gradients or boxed borders; shape tokens only (panels 24 px, pills for states); tokens only. Entry motion per stage (settle, stack, appear) only under `prefers-reduced-motion: no-preference`.
+- No boxed borders; depth from the tokens (§2); shape tokens only (panels 28 px, pills for states); tokens only. Entry motion per stage (settle, stack, appear) only under `prefers-reduced-motion: no-preference`.
 
 ### The frame: the section's stage
 
 - Every screen that works on one section puts that work inside `SectionFrame` (a `StaffFrame`, one `StageScope variant="personal"`): the 8 px band, the header field with the section, the small stage logo on its plate, the role («Su tutoría», «Por delegación esta semana», «Usted enseña aquí»), the week's counts with the stage's icons, the stepped corner, and a 2 px foot band. The work inside stays on the host's ground.
-- The page's own head (`StaffPageHead`) stays host: a 24 px icon in the **host inflection**, the mono eyebrow, the serif h1, a muted lead, the meeting line, then the section switch.
-- **Section switch** (`SectionSwitch`, `nav "Secciones"`): one entry per section, each with its stage mark, name and the stage and role in mono. The current one is night. A teacher with sections in two stages (Prof. Andrés T.: 4.º B Global Primary and 3.º A Global Secondary) changes frame by section; the page around it does not change.
+- The page's own head (`StaffPageHead`) stays host: a 24 px icon in the **host inflection**, the record eyebrow, the serif h1, a muted lead, the meeting line, then the section switch.
+- **Section switch** (`SectionSwitch`, `nav "Secciones"`): one entry per section, each with its stage mark, name and the stage and role as a record. The current one is night. A teacher with sections in two stages (Prof. Andrés T.: 4.º B Global Primary and 3.º A Global Secondary) changes frame by section; the page around it does not change.
 - Screens: La semana, Asistencia, Captura (a room, below), Revisión del viernes, Respuestas (framed for a tutor of one section), Aprendizajes, Avisos, Mi sección (the telar), the year of one student, Paradise Ascend and Estudiantes que escriben (Global Secondary). Dirección and the office keep the host and the same head system with their own host icons («la tela» for Dirección); their «n de N» figures do not change.
 - The review's preview («Así lo recibe la familia») is the family's own world: `StageScope variant="familia"` around the article, the top bar a `HostIsland`, the Momento on the world's light sheet so the library components keep their AA ink. A hard week stays neutral, as the family receives it.
 
@@ -621,7 +639,7 @@ Loading: a neutral skeleton in the shape every docente screen now has (head, ban
 
 The owner's five references ask for an interface that feels alive: colour as the surface, one huge thing per screen, data drawn inside each card, soft shapes, night beside cream, time you can see. The kit takes that and leaves out what this product must not carry. Code: `src/components/vivo/*` (styles in `vivo.css`, imported only by the kit's components, so a route loads it only when a page on it uses the kit; the family layout and the Momento page never do). Gallery: `/dev/galeria/vivo`, in the three worlds.
 
-**Not copied, ever:** a score or a health number in a ring, a percentage, a rank or a comparison of children, face photos as avatars (initials only), drop shadows, gradients, invented dates or figures.
+**Not copied, ever:** a score or a health number in a ring, a percentage, a rank or a comparison of children, face photos as avatars (initials only), invented dates or figures.
 
 | # | Reference piece | What it became | Where |
 | --- | --- | --- | --- |
@@ -647,7 +665,7 @@ The owner's five references ask for an interface that feels alive: colour as the
 
 ## 16. Administration modules (batch 1, SW-01 to SW-07)
 
-- **Two doors (`/entrar`).** «¿Quién entra?» is answered with two school photos, each a window whose shutters open on hover or focus. The browser remembers the door, not the person.
+- **Two doors (`/entrar`).** «¿Quién entra?» is answered with two plain panels: the school's logo white on night (families and students) and night on white (the team). No photos on any sign-in page (owner, 24 Dec 2026). The browser remembers the door, not the person.
 - **The staff rail** is grouped by kind of work and folds to 68 px. Folded, every item keeps its name for a screen reader, and the rail opens over the page on hover or keyboard focus. The choice is kept in a cookie so the page never jumps. The first four teacher items are the phone's dock: do not reorder them.
 - **The home has one first thing.** The headline names it and one 56 px button does it. Only jobs that ask for something now are panels; the rest of the week is one line each. On the family's Inicio, «Hoy» shows a line only when a record says it: no zeros.
 - **The pop-up** is a native dialog, one per visit, never again once closed, and always findable later in Comunicación. What leadership approves is the same component the family sees.

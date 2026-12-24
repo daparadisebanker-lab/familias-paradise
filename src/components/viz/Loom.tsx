@@ -85,7 +85,7 @@ export interface LoomRow {
   label: string;
   /** Where the row header leads (the student, the section). */
   href?: string;
-  /** A mono note under the label ("18 estudiantes"). */
+  /** A record note under the label ("18 estudiantes"). */
   note?: string;
   /** Stage square before the label (the tela lists every stage). */
   stage?: StageAttr;
@@ -172,8 +172,8 @@ function Aside({ cell, column }: { cell: LoomAsideCell | undefined; column: Loom
       </span>
     );
   if (cell.kind === "count")
-    return <span className="fp-loom-cell text-14 font-medium tabular-nums">{cell.n}</span>;
-  return <span className="fp-loom-cell font-mono text-11 text-muted uppercase">{cell.text}</span>;
+    return <span className="fp-loom-cell text-14 font-medium">{cell.n}</span>;
+  return <span className="fp-loom-cell type-record text-12 text-muted">{cell.text}</span>;
 }
 
 /**
@@ -252,7 +252,7 @@ export function Loom({
                           {r.label}
                         </span>
                         {r.note ? (
-                          <span className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+                          <span className="type-record text-12 leading-[1.5] text-muted">
                             {r.note}
                           </span>
                         ) : null}

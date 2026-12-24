@@ -102,7 +102,10 @@ export default async function ComunicacionRoute({
           Escribir al colegio
         </ButtonLink>
         {talks.length ? (
-          <ul className="m-0 list-none border-b border-line p-0" data-conversations>
+          <ul
+            className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6"
+            data-conversations
+          >
             {talks.map((t) => (
               <li key={t.id} className="border-t border-line">
                 <Link
@@ -251,7 +254,11 @@ function Turn({ turn, tutor, first }: { turn: ThreadTurn; tutor: string; first: 
       </div>
       <div className="col-start-2 flex min-w-0 flex-col gap-3">
         {turn.replies.map((r) => (
-          <div key={r.id} className="flex flex-col gap-1 rounded-block bg-paper p-4" data-reply>
+          <div
+            key={r.id}
+            className="flex flex-col gap-1 rounded-block surface-paper p-4"
+            data-reply
+          >
             <Record>Su respuesta · {formatShortDate(r.at)}</Record>
             <p className="m-0">
               {r.text ??
@@ -285,7 +292,7 @@ function Turn({ turn, tutor, first }: { turn: ThreadTurn; tutor: string; first: 
             <Link
               href={`/ventana/${turn.id}/responder`}
               prefetch={false}
-              className="inline-flex min-h-[48px] items-center self-start rounded-pill border border-night px-6 text-[15px] font-medium no-underline transition-state hover:bg-paper"
+              className="inline-flex min-h-[48px] items-center self-start rounded-pill surface-button px-6 text-[15px] font-medium no-underline transition-state hover:bg-paper"
             >
               Responder este Momento
             </Link>
@@ -301,9 +308,7 @@ function Turn({ turn, tutor, first }: { turn: ThreadTurn; tutor: string; first: 
 function Notices({ heading, events }: { heading: string; events: readonly CalendarEvent[] }) {
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="m-0 font-mono text-11 leading-[1.5] font-medium tracking-[0.1em] text-muted uppercase">
-        {heading}
-      </h3>
+      <h3 className="m-0 type-record text-12 leading-[1.5] font-medium text-muted">{heading}</h3>
       <ul className="m-0 flex list-none flex-col p-0" data-notices>
         {events.map((e) => (
           <li

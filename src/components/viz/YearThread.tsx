@@ -410,7 +410,7 @@ function VerticalRow({
         ) : null}
       </Gutter>
       <span className="fp-tv-text">
-        <span className="font-mono text-11 leading-[16px] tracking-[0.06em] text-muted uppercase">
+        <span className="type-record text-12 leading-[16px] text-muted">
           {k.axis.label}
           {lane ? ` · ${lane}` : null}
           {reply ? <span className="sr-only"> · Su familia respondió</span> : null}
@@ -539,10 +539,7 @@ function Vertical({
                 </Gutter>
                 <span className="fp-tv-notes">
                   {it.notes.map((n) => (
-                    <span
-                      key={n}
-                      className="font-mono text-11 leading-[16px] tracking-[0.06em] text-muted uppercase"
-                    >
+                    <span key={n} className="type-record text-12 leading-[16px] text-muted">
                       {n}
                     </span>
                   ))}
@@ -572,7 +569,7 @@ function Vertical({
                     strokeWidth={1}
                   />
                 </Gutter>
-                <span className="flex items-center font-mono text-11 leading-[16px] font-medium tracking-[0.06em] text-night uppercase">
+                <span className="flex items-center type-record text-12 leading-[16px] font-medium text-night">
                   {it.note}
                 </span>
               </li>
@@ -583,9 +580,7 @@ function Vertical({
                 <VLine a={CENTRE} b={CENTRE} y1={0} y2="100%" style="future" d={it.delayMs} t={0} />
               </Gutter>
               <span className="fp-tv-notes">
-                <span className="font-mono text-11 leading-[16px] tracking-[0.06em] text-muted uppercase">
-                  {it.note}
-                </span>
+                <span className="type-record text-12 leading-[16px] text-muted">{it.note}</span>
               </span>
             </li>
           );

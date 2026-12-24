@@ -44,7 +44,7 @@ export function AnnouncementPopUp({
       aria-labelledby="comunicado-titulo"
       data-announcement={announcement.id}
       onClose={done}
-      className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[560px] overflow-y-auto rounded-panel border-0 bg-transparent p-0 backdrop:bg-night/60"
+      className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[480px] overflow-y-auto rounded-panel border-0 bg-transparent p-0 surface-sheet backdrop:bg-night/40 backdrop:backdrop-blur-lg"
     >
       <AnnouncementCard a={announcement} titleId="comunicado-titulo" as="h2" opens>
         <div className="flex flex-col gap-2 pt-2">

@@ -36,7 +36,7 @@ import {
 
 export const metadata = { title: "Galería del calendario" };
 
-/** One specimen: the component's name in mono, what it shows, the component. */
+/** One specimen: the component's name in small record type, what it shows, the component. */
 function Specimen({
   id,
   name,
@@ -51,9 +51,7 @@ function Specimen({
   return (
     <section id={id} className="flex min-w-0 flex-col gap-6 border-t border-night pt-4">
       <div className="flex flex-col gap-1">
-        <h2 className="m-0 font-mono text-11 leading-[1.5] font-medium tracking-[0.06em] uppercase">
-          {name}
-        </h2>
+        <h2 className="m-0 type-record text-12 leading-[1.5] font-medium">{name}</h2>
         <p className="m-0 max-w-[68ch] text-14 text-muted">{use}</p>
       </div>
       {children}
@@ -152,7 +150,7 @@ export default function CalendarGallery() {
         <Specimen
           id="bloque"
           name="DateBlock · tamaños y superficies"
-          use="El día en la serif grande, el mes en mono. Pequeño (listas), mediano (Lo que viene, Inicio), grande (una sola fecha que importa). Sobre papel, noche y el tinte de la etapa."
+          use="El día en la serif grande, el mes en la banda. Pequeño (listas), mediano (Lo que viene, Inicio), grande (una sola fecha que importa). Sobre papel, noche y el tinte de la etapa."
         >
           <div className="flex flex-col gap-8" data-stage="global-primary">
             {(["paper", "night", "stage"] as const).map((surface) => (
@@ -285,7 +283,7 @@ export default function CalendarGallery() {
           name="MonthView · solo fuentes reales, sobre papel"
           use="Marzo de 2027 con lo que existe hoy: los Momentos y la semana sin Momento del calendario semanal. El mes no tiene fechas del colegio, y la nota bajo la lista lo dice."
         >
-          <div data-stage="global-primary" className="rounded-panel bg-paper p-6">
+          <div data-stage="global-primary" className="rounded-panel surface-paper p-6">
             <MonthView
               audience="familia"
               events={real}

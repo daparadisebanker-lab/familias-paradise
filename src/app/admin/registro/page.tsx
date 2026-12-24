@@ -124,7 +124,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
                 <span className="text-muted"> · {WHO[r.actorKind] ?? r.actorKind}</span>
               ) : null}
             </span>
-            <span className="font-mono text-12 break-all">
+            <span className="type-record text-12 break-all">
               <CellLabel>Acción</CellLabel>
               {r.action}
             </span>

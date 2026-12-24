@@ -105,7 +105,7 @@ export const STAGE_WORLDS: Record<Stage, StageIdentity> = {
       surface: "Noche, con hojas claras donde escribe; el amarillo, en líneas y marcas.",
       shape: "El escalón trazado con una línea fina. Íconos lineales y precisos.",
       rhythm: "Columnas, registro y texto. Más denso, como un cuaderno.",
-      type: "El registro (mono) más presente; su texto entero, en la voz.",
+      type: "El registro más presente; su texto entero, en la voz.",
       motion: "Se traza: una línea fina recorre el umbral y el texto aparece.",
     },
   },

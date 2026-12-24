@@ -86,7 +86,7 @@ export function BigDay({
   );
 }
 
-/** A pill: a state, a time, a count (mono, uppercase). */
+/** A pill: a state, a time, a count. */
 export function Pill({
   children,
   tone = "night",
@@ -268,7 +268,7 @@ export function InitialsCluster({
   );
 }
 
-/** 14. A list row that opens into its detail: initials, a name, a mono line, a pill. */
+/** 14. A list row that opens into its detail: initials, a name, a record line, a pill. */
 export function ListRow({
   href,
   name,

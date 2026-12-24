@@ -272,7 +272,7 @@ async function runScript(n) {
       await eventually(
         async () => {
           await doc.reload();
-          return /listo/i.test(await row.locator("span.font-mono").last().innerText());
+          return /listo/i.test(await row.locator("span.type-record").last().innerText());
         },
         { timeout: 30_000, what: "the draft to pass the checks" },
       );
@@ -280,7 +280,7 @@ async function runScript(n) {
       if (shots) await sideBySide("2-revision");
       await doc.getByRole("button", { name: "Aprobar este Momento" }).click();
       await eventually(
-        async () => /aprobado/i.test(await row.locator("span.font-mono").last().innerText()),
+        async () => /aprobado/i.test(await row.locator("span.type-record").last().innerText()),
         { timeout: 10_000, what: "approved" },
       );
       await fam.waitForTimeout(VISIBLE_MS);

@@ -252,19 +252,14 @@ await step("/entrar points Global Secondary students to /clase", async () => {
 await step(
   "school photos: «Foto del colegio», optimised, never loaded on a phone hilo",
   async () => {
-    // Doors: a campus photo in the window from 600 px, served by the image optimizer.
+    // The sign-in pages carry the school's logo, never a photo.
     const ctx = await browser.newContext({ viewport: DESKTOP });
     const page = await ctx.newPage();
-    for (const path of ["/entrar/familias", "/entrar/colegio", "/clase"]) {
+    for (const path of ["/entrar", "/entrar/familias", "/entrar/colegio", "/clase"]) {
       await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
-      const photo = page.locator("figure[data-school-photo]");
-      assert.equal(await photo.count(), 1, `${path}: one school photo`);
-      assert.match(await photo.locator("figcaption").innerText(), /^Foto del colegio · /i, path);
-      const img = photo.locator("img");
-      assert.ok((await img.getAttribute("alt"))?.length, `${path}: alt text`);
-      const loaded = await img.evaluate((el) => ({ w: el.naturalWidth, src: el.currentSrc }));
-      assert.ok(loaded.w > 0, `${path}: the photo loaded`);
-      assert.match(loaded.src, /\/_next\/image\?url=%2Fphotos%2Fweb%2F/, `${path}: optimised`);
+      assert.equal(await page.locator("figure[data-school-photo]").count(), 0, path);
+      const logo = page.locator("[data-logo-panel] img").first();
+      assert.ok(await logo.evaluate((el) => el.naturalWidth > 0), `${path}: the logo loaded`);
     }
     await ctx.close();
     // The hilo: the stage photo heads the figures' column from 600 px; a phone never

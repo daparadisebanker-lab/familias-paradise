@@ -10,13 +10,14 @@
 @theme {
   --color-*: initial;
   --color-ground: #f1ece0;
-  --color-paper: #faf7ef;
+  --color-paper: #fdfbf6;
   --color-night: #28282b;
   --color-night-soft: #3a3a3e;
   --color-muted: #5a5d61;
   --color-on-night: #f1ece0;
   --color-on-night-muted: #dad6cb;
-  --color-line: #d8d3c5;
+  --color-line: #dfd9cb;
+  --color-edge: #8a8475;
   --color-alert-bg: #fbe9c8;
   --color-alert-ink: #4a2f00;
   --color-danger: #a82a2f;
@@ -89,7 +90,6 @@
   --radius-mark: var(--shape-mark);
   --font-voice: var(--font-cormorant), Georgia, serif;
   --font-ui: var(--font-interface), system-ui, sans-serif;
-  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
   --font-sans: var(--font-interface), system-ui, sans-serif;
 }
 
@@ -108,13 +108,21 @@
   :root {
     --font-voice: var(--font-cormorant), Georgia, serif;
     --font-ui: var(--font-interface), system-ui, sans-serif;
-    --font-mono: var(--font-dm-mono), ui-monospace, monospace;
   }
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     /* Pressed states are drawn by each control (active:), not by the browser's grey flash. */
     -webkit-tap-highlight-color: transparent;
+  }
+  /* A choice list draws its own chevron: the browser's arrow is a different one on each device. */
+  select:not([multiple]) {
+    appearance: none;
+    padding-right: 40px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235A5D61' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    text-overflow: ellipsis;
   }
   /* Line breaking: running text avoids a lone last word; the serif voice is balanced. */
   p,
@@ -145,6 +153,40 @@
   transition-property: color, background-color, border-color, text-decoration-color, opacity, scale;
   transition-duration: 150ms;
   transition-timing-function: var(--ease-paradise);
+}
+
+/*
+ * Depth and material (DESIGN_GUIDE §2 «Depth and material», design/tokens.css). One utility per
+ * kind of object, so a surface never mixes its own shadow with another's light.
+ */
+@utility type-record {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+@utility surface-paper {
+  background-color: var(--paper);
+  box-shadow: var(--light-edge-paper), var(--shadow-raised);
+}
+@utility surface-night {
+  background-color: var(--night);
+  background-image: var(--material-night);
+  box-shadow: var(--light-edge), var(--shadow-raised);
+}
+@utility surface-control {
+  background-image: var(--material-control);
+  box-shadow: var(--light-edge), var(--shadow-control);
+}
+@utility surface-well {
+  box-shadow: var(--shadow-well);
+}
+@utility surface-button {
+  background-color: var(--paper);
+  box-shadow: var(--shadow-control);
+}
+@utility surface-sheet {
+  box-shadow: var(--light-edge), var(--shadow-sheet);
 }
 
 /* The window: once opened in this session it stays open (WindowHero sets data-open). */
@@ -361,9 +403,9 @@
     right: var(--s-8);
     top: var(--y);
     translate: 0 -50%;
-    font: 400 var(--t-11) / 1 var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 var(--t-12) / 1 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     white-space: nowrap;
     color: var(--muted);
   }
@@ -468,9 +510,9 @@
     top: 0;
     left: 50%;
     translate: -50% 0;
-    font: 500 var(--t-11) / 1 var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 var(--t-12) / 1 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     white-space: nowrap;
     color: var(--night);
   }
@@ -485,9 +527,9 @@
   .fp-th-feriado > span {
     writing-mode: vertical-rl;
     rotate: 180deg;
-    font: 400 var(--t-11) / 1 var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 var(--t-12) / 1 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     white-space: nowrap;
     color: var(--muted);
   }
@@ -499,9 +541,9 @@
     border-left: 1px solid var(--line);
     display: flex;
     align-items: flex-end;
-    font: 400 var(--t-11) / 1 var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 var(--t-12) / 1 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     white-space: nowrap;
     color: var(--muted);
   }
@@ -550,9 +592,9 @@
     translate: -50% 0;
     writing-mode: vertical-rl;
     rotate: 180deg;
-    font: 400 var(--t-11) / 1 var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 var(--t-12) / 1 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     white-space: nowrap;
     color: var(--muted);
   }
@@ -645,9 +687,9 @@
     text-align: left;
     white-space: nowrap;
     overflow: visible;
-    font: 400 var(--t-11) / 1.5 var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 var(--t-12) / 1.5 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     color: var(--muted);
   }
   .fp-loom thead th[data-today] {
@@ -733,9 +775,9 @@
     display: inline-block;
     writing-mode: vertical-rl;
     rotate: 180deg;
-    font: 400 var(--t-11) / 1 var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 var(--t-12) / 1 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     white-space: nowrap;
     color: var(--muted);
   }

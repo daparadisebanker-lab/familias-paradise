@@ -120,7 +120,7 @@ function Message({ row }: { row: Row }) {
       ) : rendered.kind === "email" ? (
         <EmailPreview e={rendered.e} />
       ) : (
-        <code className="font-mono text-14 break-all">{JSON.stringify(row.payload)}</code>
+        <code className="type-record text-14 break-all">{JSON.stringify(row.payload)}</code>
       )}
       {path ? (
         <Link href={path} className="self-start text-14 underline underline-offset-4">
@@ -164,7 +164,7 @@ function EmailPreview({ e }: { e: RenderedEmail }) {
       />
       <details>
         <summary className="cursor-pointer text-14">Versión de texto plano</summary>
-        <pre className="m-0 mt-2 font-mono text-12 whitespace-pre-wrap">{e.text}</pre>
+        <pre className="m-0 mt-2 type-record text-12 whitespace-pre-wrap">{e.text}</pre>
       </details>
     </div>
   );

@@ -229,7 +229,12 @@ await step("the two doors lead to their own sign-in, and the browser remembers",
   const ctx = await browser.newContext({ viewport: DESKTOP });
   const page = await ctx.newPage();
   await page.goto(`${BASE}/entrar`);
-  assert.equal(await page.locator("figure[data-school-photo]").count(), 2);
+  // The logo alone tells the two apart: white on night, night on white. No photos.
+  assert.deepEqual(
+    await page.locator("[data-logo-panel]").evaluateAll((e) => e.map((x) => x.dataset.logoPanel)),
+    ["night", "paper"],
+  );
+  assert.equal(await page.locator("figure[data-school-photo]").count(), 0);
   await shot(page, "entrar");
   await page.goto(`${BASE}/entrar/familias`);
   await page.getByRole("textbox").first().waitFor();

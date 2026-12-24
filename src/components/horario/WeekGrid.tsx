@@ -103,7 +103,7 @@ export function WeekGrid({
                     data-break={p.kind === "clase" ? undefined : ""}
                     data-now={running(d, p) ? "" : undefined}
                   >
-                    <span className="font-mono text-12">{hour(p.start)}</span>
+                    <span className="type-record text-12">{hour(p.start)}</span>
                     {p.kind === "clase" ? (
                       <div className="min-w-0">
                         {draw(block, { weekday: d, position: p.position })}

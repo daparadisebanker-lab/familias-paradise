@@ -34,14 +34,14 @@ export function ChildSwitch({
     <nav aria-label={label} data-child-switch className={cn("flex flex-col gap-2", className)}>
       <span
         className={cn(
-          "font-mono text-11 leading-[1.5] font-medium tracking-[0.1em] uppercase",
+          "type-record text-12 leading-[1.5] font-medium",
           tone === "muted" && "text-muted",
         )}
       >
         {label}
       </span>
       {/* The «vivo» segmented switch (component 10): one track, the current child in night. */}
-      <ul className="m-0 inline-flex max-w-full list-none flex-wrap gap-1 self-start rounded-panel border border-line bg-paper p-1">
+      <ul className="m-0 inline-flex max-w-full list-none flex-wrap gap-1 self-start rounded-panel surface-paper p-1">
         {items.map((c) => {
           const on = c.id === selectedId;
           return (
@@ -106,7 +106,7 @@ export function SpacesNav({
       <h2
         id="otros-espacios"
         className={cn(
-          "m-0 flex items-center gap-2 font-mono text-11 leading-[1.5] font-medium tracking-[0.1em] uppercase",
+          "m-0 flex items-center gap-2 type-record text-12 leading-[1.5] font-medium",
           world ? "fp-muted" : "text-muted",
         )}
       >

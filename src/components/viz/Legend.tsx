@@ -113,7 +113,7 @@ export function Legend({
       {items.map((it) => (
         <li
           key={`${it.mark}-${it.label}`}
-          className="flex min-h-[16px] items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase"
+          className="flex min-h-[16px] items-center gap-2 type-record text-12 leading-[1.5] text-muted"
         >
           <span className="flex w-6 shrink-0 items-center justify-center">
             <Specimen mark={it.mark} />

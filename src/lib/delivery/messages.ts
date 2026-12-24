@@ -165,15 +165,14 @@ export interface RenderedEmail {
 
 const C = {
   ground: "#F1ECE0",
-  paper: "#FAF7EF",
+  paper: "#FDFBF6",
   night: "#28282B",
   muted: "#5A5D61",
-  line: "#D8D3C5",
+  line: "#DFD9CB",
   onNightMuted: "#DAD6CB",
 };
 const VOICE = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
 const UI = emailInterfaceStack;
-const MONO = "'DM Mono', 'Courier New', Courier, monospace";
 
 export function escapeHtml(s: string): string {
   return s
@@ -206,7 +205,7 @@ interface EmailParts {
 
 /**
  * Letter-like e-mail: cream ground, the headline in the serif voice, one night button, the
- * record in mono. Tables and inline styles for e-mail clients; no images (it reads the same
+ * record small. Tables and inline styles for e-mail clients; no images (it reads the same
  * with images off); a dark-mode block for clients that honour prefers-color-scheme.
  */
 function layout(p: EmailParts): RenderedEmail {
@@ -214,14 +213,14 @@ function layout(p: EmailParts): RenderedEmail {
   const button = p.action
     ? `<tr><td style="padding:32px 0 0 0;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td class="fpm-btn" bgcolor="${C.night}" style="border-radius:2px;background:${C.night};">
-<a class="fpm-btn-a" href="${e(p.action.url)}" style="display:inline-block;padding:20px 32px;font:600 16px/16px ${UI};color:${C.ground};text-decoration:none;border-radius:2px;">${e(p.action.label)}</a>
+<td class="fpm-btn" bgcolor="${C.night}" style="border-radius:28px;background:${C.night};">
+<a class="fpm-btn-a" href="${e(p.action.url)}" style="display:inline-block;padding:20px 32px;font:600 16px/16px ${UI};color:${C.ground};text-decoration:none;border-radius:28px;">${e(p.action.label)}</a>
 </td></tr></table>
 </td></tr>
 <tr><td class="fpm-muted" style="padding:16px 0 0 0;font:400 14px/21px ${UI};color:${C.muted};">Si el botón no funciona, copie esta dirección en su navegador:<br><a class="fpm-ink" href="${e(p.action.url)}" style="color:${C.night};word-break:break-all;">${e(p.action.url)}</a></td></tr>`
     : "";
   const code = p.code
-    ? `<tr><td style="padding:32px 0 0 0;"><div class="fpm-paper" style="background:${C.paper};padding:24px;font:600 38px/44px ${UI};letter-spacing:0.2em;color:${C.night};">${e(p.code)}</div></td></tr>`
+    ? `<tr><td style="padding:32px 0 0 0;"><div class="fpm-paper" style="background:${C.paper};border-radius:18px;padding:24px;font:600 38px/44px ${UI};letter-spacing:0.2em;color:${C.night};">${e(p.code)}</div></td></tr>`
     : "";
   const lines = p.lines
     .map(
@@ -262,7 +261,7 @@ function layout(p: EmailParts): RenderedEmail {
 <tr><td align="center" style="padding:32px 24px 48px 24px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
 <tr><td class="fpm-ink" style="padding:0 0 48px 0;font:600 16px/24px ${UI};color:${C.night};">Paradise</td></tr>
-<tr><td class="fpm-muted" style="font:500 11px/16px ${MONO};letter-spacing:0.1em;text-transform:uppercase;color:${C.muted};">&#8212;&nbsp;${e(p.eyebrow)}</td></tr>
+<tr><td class="fpm-muted" style="font:600 14px/20px ${UI};color:${C.muted};">${e(p.eyebrow)}</td></tr>
 <tr><td class="fpm-ink" style="padding:16px 0 0 0;font:400 16px/24px ${UI};color:${C.night};">${e(p.greeting)}</td></tr>
 <tr><td class="fpm-ink" style="padding:8px 0 0 0;font:600 30px/35px ${VOICE};letter-spacing:-0.01em;color:${C.night};">${e(p.headline)}</td></tr>
 ${lines}
@@ -270,7 +269,7 @@ ${code}
 ${button}
 <tr><td style="padding:48px 0 0 0;"><div class="fpm-rule" style="border-top:1px solid ${C.line};font-size:0;line-height:0;">&nbsp;</div></td></tr>
 ${notes}
-<tr><td class="fpm-muted" style="padding:16px 0 0 0;font:400 11px/16px ${MONO};letter-spacing:0.06em;text-transform:uppercase;color:${C.muted};">${e(SCHOOL_LINE)}</td></tr>
+<tr><td class="fpm-muted" style="padding:16px 0 0 0;font:400 12px/18px ${UI};color:${C.muted};">${e(SCHOOL_LINE)}</td></tr>
 </table>
 </td></tr>
 </table>

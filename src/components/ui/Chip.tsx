@@ -13,10 +13,10 @@ export function Chip({
       type="button"
       aria-pressed={selected}
       className={cn(
-        "inline-flex min-h-[44px] items-center rounded-pill border border-night px-4 text-14 font-medium transition-state not-disabled:active:scale-[.98]",
+        "inline-flex min-h-[44px] items-center rounded-pill px-4 text-14 font-medium transition-state not-disabled:active:scale-[.98]",
         selected
-          ? "bg-night text-on-night active:bg-night-soft"
-          : "bg-transparent text-night hover:bg-paper active:bg-paper",
+          ? "bg-night surface-control text-on-night active:bg-night-soft"
+          : "surface-button text-night hover:bg-ground active:bg-ground",
         className,
       )}
       {...props}

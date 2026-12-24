@@ -225,7 +225,7 @@ function Lane({
     <>
       <span
         className={cn(
-          "font-mono text-11 leading-none tracking-[0.06em] uppercase",
+          "type-record text-12 leading-none",
           lane.shared ? "font-medium" : SOFT_INK[surface],
         )}
         style={{ gridColumn: 1 }}
@@ -279,7 +279,7 @@ function Ascend({
             <span
               className={cn(
                 // Wraps rather than cuts: «Decide y postula» takes two lines on a phone.
-                "block font-mono text-11 leading-[1.15] tracking-[0.06em] break-words uppercase",
+                "block type-record text-12 leading-[1.15] break-words",
                 s.state === "actual" && "font-medium",
               )}
             >
@@ -336,12 +336,7 @@ function Conversacion({
               )
             ) : null}
           </span>
-          <span
-            className={cn(
-              "font-mono text-11 leading-none tracking-[0.06em] tabular-nums",
-              SOFT_INK[surface],
-            )}
-          >
+          <span className={cn("type-record text-12 leading-none", SOFT_INK[surface])}>
             {w.week}
           </span>
         </div>
@@ -379,7 +374,7 @@ function Bimestres({
           </span>
           <span
             className={cn(
-              "font-mono text-11 leading-none tracking-[0.06em]",
+              "type-record text-12 leading-none",
               b.state === "en_curso" && "font-medium",
             )}
           >
@@ -414,10 +409,7 @@ function Meses({
             />
           </span>
           <span
-            className={cn(
-              "font-mono text-11 leading-none tracking-[0.06em] uppercase",
-              m.state === "ahora" && "font-medium",
-            )}
+            className={cn("type-record text-12 leading-none", m.state === "ahora" && "font-medium")}
           >
             {/* By the panel's width (a container query), not the screen's: a narrow panel
                 of a four-column world reads one letter a month. */}

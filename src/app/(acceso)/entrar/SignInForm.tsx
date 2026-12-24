@@ -9,7 +9,7 @@ import type { DoorKey } from "@/lib/auth/door";
 import { confirmCode, requestCode, resendCode, type SignInState } from "./actions";
 
 const input =
-  "min-h-[56px] w-full rounded-block border border-night bg-paper px-4 text-20 text-night placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 aria-[invalid=true]:border-danger";
+  "min-h-[56px] w-full rounded-block border border-edge bg-paper surface-well px-4 text-20 text-night placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 aria-[invalid=true]:border-danger";
 
 const OFFLINE = "No hay conexión en este momento. Revise su señal e intente otra vez.";
 
@@ -48,10 +48,8 @@ export function SignInForm({ door }: { door: DoorKey }) {
           title={state.channel === "whatsapp" ? "Revise su WhatsApp." : "Revise su correo."}
         >
           Le enviamos un código de seis dígitos a{" "}
-          <span className="font-mono text-14 tracking-[0.06em] whitespace-nowrap">
-            {state.hint}
-          </span>
-          . Vence en diez minutos.
+          <span className="type-record text-14 whitespace-nowrap">{state.hint}</span>. Vence en diez
+          minutos.
         </Heading>
         <form action={dispatch} className="flex flex-col gap-4" noValidate>
           {state.spent ? null : (
@@ -70,7 +68,7 @@ export function SignInForm({ door }: { door: DoorKey }) {
                 autoFocus
                 aria-invalid={Boolean(state.error)}
                 aria-describedby={state.error ? "code-error" : "code-help"}
-                className={`${input} font-mono tracking-[0.3em]`}
+                className={`${input} type-record`}
               />
             </>
           )}

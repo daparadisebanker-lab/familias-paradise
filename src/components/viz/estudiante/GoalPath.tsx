@@ -84,7 +84,7 @@ export function GoalPath({ weeks, runs, marked, today, shared, className }: Goal
             w.tick ? (
               <span
                 key={w.number}
-                className="absolute top-0 font-mono text-11 leading-4 tracking-[0.06em] text-muted uppercase"
+                className="absolute top-0 type-record text-12 leading-4 text-muted"
                 style={{ left: pct(i, cols) }}
               >
                 {w.tick}
@@ -93,7 +93,7 @@ export function GoalPath({ weeks, runs, marked, today, shared, className }: Goal
           )}
           {todayIndex >= 0 ? (
             <span
-              className="absolute top-0 -translate-x-full pr-1 font-mono text-11 leading-4 font-medium tracking-[0.06em] text-night uppercase"
+              className="absolute top-0 -translate-x-full pr-1 type-record text-12 leading-4 font-medium text-night"
               style={{ left: pct(todayIndex + 0.5, cols) } as CSSProperties}
             >
               Hoy
@@ -126,7 +126,7 @@ export function GoalWeeks({
           <Link
             href={href(m.week)}
             prefetch={false}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-pill border border-line px-3 font-mono text-11 tracking-[0.06em] text-night uppercase no-underline transition-state hover:border-night hover:bg-paper"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-pill border border-line px-3 type-record text-12 text-night no-underline transition-state hover:border-night hover:bg-paper"
           >
             <Knot size={8} />
             {m.weekLabel}
@@ -140,8 +140,7 @@ export function GoalWeeks({
 
 /** The marks of Mi Mapa, explained. Only what the figure draws. */
 export function GoalLegend({ today, holiday }: { today: boolean; holiday: boolean }) {
-  const item =
-    "flex min-h-[16px] items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase";
+  const item = "flex min-h-[16px] items-center gap-2 type-record text-12 leading-[1.5] text-muted";
   const line = (dash?: string, cls = "stroke-night", w = 2) => (
     <svg aria-hidden="true" focusable="false" width="24" height="12" className="block shrink-0">
       <line x1="0" y1="6" x2="24" y2="6" className={cls} strokeWidth={w} strokeDasharray={dash} />

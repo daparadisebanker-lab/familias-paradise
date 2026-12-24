@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 
 import { Eyebrow } from "@/components/ui";
-import { PHOTOS } from "@/content/photos";
 import { getActor, homeFor } from "@/lib/auth/guards";
 
 import { Door } from "../(acceso)/Door";
@@ -21,7 +20,7 @@ export default async function ClassCodePage() {
     <Door
       stage="global-secondary"
       right="Estudiantes"
-      photo={PHOTOS["campus-05-cancha-a"]}
+      logo="night"
       note="La sesión dura tres horas. En una computadora compartida, cierre la sesión al terminar."
     >
       <div className="flex flex-col gap-4">

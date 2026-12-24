@@ -20,10 +20,7 @@ export function AttendanceMonth({ grid, className }: { grid: MonthGrid; classNam
     <div aria-hidden="true" className={cn("flex min-w-0 flex-col gap-1", className)}>
       <div className="grid grid-cols-5 gap-1">
         {["Lun", "Mar", "Mié", "Jue", "Vie"].map((d) => (
-          <div
-            key={d}
-            className="text-center font-mono text-11 leading-4 tracking-[0.06em] text-muted uppercase"
-          >
+          <div key={d} className="text-center type-record text-12 leading-4 text-muted">
             {d}
           </div>
         ))}
@@ -34,7 +31,7 @@ export function AttendanceMonth({ grid, className }: { grid: MonthGrid; classNam
             <div key={j} className="flex min-h-[44px] flex-col items-center gap-1">
               {d ? (
                 <>
-                  <span className="font-mono text-11 leading-4 text-muted tabular-nums">
+                  <span className="type-record text-12 leading-4 text-muted">
                     {Number(d.day.slice(8))}
                   </span>
                   <DayMark mark={d.mark} />
@@ -141,7 +138,7 @@ export function AttendanceLegend({
         .map((m) => (
           <li
             key={m}
-            className="flex min-h-[20px] items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase"
+            className="flex min-h-[20px] items-center gap-2 type-record text-12 leading-[1.5] text-muted"
           >
             <span aria-hidden="true" className="flex w-6 shrink-0 items-center justify-center">
               <DayMark mark={m} />

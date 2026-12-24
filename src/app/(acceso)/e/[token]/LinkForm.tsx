@@ -84,10 +84,8 @@ export function Reissue({ token }: { token: string }) {
         </p>
         <p className="m-0 text-muted">
           Revise {where}:{" "}
-          <span className="font-mono text-14 tracking-[0.06em] whitespace-nowrap">
-            {state.hint}
-          </span>
-          . Vence el {formatLongDate(state.expiresAt)}. Ya puede cerrar esta página.
+          <span className="type-record text-14 whitespace-nowrap">{state.hint}</span>. Vence el{" "}
+          {formatLongDate(state.expiresAt)}. Ya puede cerrar esta página.
         </p>
       </div>
     );

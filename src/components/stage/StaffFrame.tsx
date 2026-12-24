@@ -6,7 +6,7 @@ import { cn } from "../ui/cn";
 import { StageIcon, type StageIconName } from "./icons/StageIcon";
 import { STAGE_WORLDS } from "./identity";
 import { StageLogo } from "./StageLogo";
-import { StageScope, StageStep } from "./StageScope";
+import { StageScope } from "./StageScope";
 
 /**
  * The staff side of a stage world (DESIGN_GUIDE §13, «Docentes»): the section a teacher is
@@ -37,20 +37,17 @@ export function StaffFrame({
   const world = STAGE_WORLDS[stage];
   return (
     <StageScope stage={stage} variant="personal" className={cn("flex flex-col", className)}>
-      <div className="fp-band" aria-hidden="true" />
       <header className="fp-threshold flex flex-col">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-4 lg:px-8">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-6 lg:px-8">
           <span className="fp-plate flex shrink-0 items-center justify-center rounded-block p-1">
             <StageLogo stage={stage} height={44} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className="m-0 font-mono text-11 leading-[1.4] font-medium tracking-[0.08em] uppercase">
+            <p className="m-0 type-record text-12 leading-[1.4] font-medium">
               {world.label} · {world.nature}
             </p>
             <h2 className="fp-world-name">{section}</h2>
-            <p className="m-0 font-mono text-11 leading-[1.4] tracking-[0.06em] uppercase">
-              {role}
-            </p>
+            <p className="m-0 type-record text-12 leading-[1.4]">{role}</p>
           </div>
           {counts?.length ? (
             <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
@@ -62,9 +59,6 @@ export function StaffFrame({
               ))}
             </ul>
           ) : null}
-        </div>
-        <div className="relative h-(--world-step-h)">
-          <StageStep />
         </div>
       </header>
       {children ? <div className="flex flex-col">{children}</div> : null}
@@ -97,14 +91,12 @@ export function StaffRow({
   return (
     <div
       data-selected={selected || undefined}
-      className="grid grid-cols-[24px_minmax(0,1fr)] items-start gap-x-4 gap-y-2 border-t border-line px-6 py-4 data-selected:bg-paper lg:grid-cols-[24px_160px_minmax(0,1fr)_auto_auto] lg:items-center lg:px-8"
+      className="grid grid-cols-[24px_minmax(0,1fr)] items-start gap-x-4 gap-y-2 border-t border-line px-6 py-4 data-selected:rounded-block data-selected:bg-paper lg:grid-cols-[24px_160px_minmax(0,1fr)_auto_auto] lg:items-center lg:px-8"
     >
       <StageIcon name={icon} stage={stage} size={24} />
       <p className="m-0 text-16 font-semibold">{who}</p>
       <div className="col-start-2 m-0 text-14 leading-[1.45] lg:col-start-auto">{what}</div>
-      <p className="col-start-2 m-0 font-mono text-11 tracking-[0.08em] text-muted uppercase lg:col-start-auto">
-        {state}
-      </p>
+      <p className="col-start-2 m-0 type-record text-12 text-muted lg:col-start-auto">{state}</p>
       {action ? <div className="col-start-2 lg:col-start-auto">{action}</div> : null}
     </div>
   );

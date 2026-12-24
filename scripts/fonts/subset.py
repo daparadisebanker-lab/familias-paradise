@@ -24,7 +24,6 @@ FONTSOURCE = ROOT / "node_modules/@fontsource"
 FACES = {
     "cormorant-garamond": ["500-normal", "600-normal", "500-italic", "600-italic"],
     "hanken-grotesk": ["400-normal", "500-normal", "600-normal"],
-    "dm-mono": ["400-normal", "500-normal"],
 }
 UNICODES = [*range(0x20, 0x7F), *range(0xA0, 0x100), *range(0x2000, 0x2070), 0x20AC, 0x2122, 0x2191, 0x2193, 0x2212]
 FEATURES = ["kern", "liga", "calt", "lnum", "tnum", "pnum", "frac", "case", "locl", "ccmp"]

@@ -172,8 +172,7 @@ const capital = (n: number) => numberWord(n, true);
 
 /** The family's legend: a Momento, a shared goal (solid), today and the weeks to come. */
 function FamilyGoalLegend({ today }: { today: boolean }) {
-  const item =
-    "flex min-h-[16px] items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase";
+  const item = "flex min-h-[16px] items-center gap-2 type-record text-12 leading-[1.5] text-muted";
   return (
     <ul aria-label="Leyenda" className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
       <li className={item}>

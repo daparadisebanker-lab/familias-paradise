@@ -61,7 +61,7 @@ export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0
 
 /**
  * Console page: the staff header system (DESIGN_GUIDE «Portal docente»): the area's host icon
- * beside the mono eyebrow, then the page headline in serif like every other staff page.
+ * beside the record eyebrow, then the page headline in serif like every other staff page.
  */
 export function AdminPage({
   icon,
@@ -191,26 +191,16 @@ export function Heads({
  */
 export function CellLabel({ children, from = "md" }: { children: ReactNode; from?: RowsFrom }) {
   return (
-    <span
-      className={cn(
-        "block font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase",
-        LABEL[from],
-      )}
-    >
+    <span className={cn("block type-record text-12 leading-[1.5] text-muted", LABEL[from])}>
       {children}
     </span>
   );
 }
 
-/** Inline mono record (a span, so it can sit inside labels and summaries). */
+/** Inline record (a span, so it can sit inside labels and summaries). */
 export function Mono({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span
-      className={cn(
-        "font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase",
-        className,
-      )}
-    >
+    <span className={cn("type-record text-12 leading-[1.5] text-muted", className)}>
       {children}
     </span>
   );
@@ -221,9 +211,9 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 export const input =
-  "min-h-[44px] w-full rounded-block border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+  "min-h-[44px] w-full rounded-block border border-edge bg-paper surface-well px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
 export const smallButton =
-  "inline-flex min-h-[44px] items-center justify-center rounded-pill border border-night px-4 text-[15px] font-medium text-night transition-colors hover:bg-paper";
+  "inline-flex min-h-[44px] items-center justify-center rounded-pill surface-button px-4 text-[15px] font-medium text-night transition-colors hover:bg-ground";
 export const darkButton =
   "inline-flex min-h-[44px] items-center justify-center rounded-pill bg-night px-4 text-[15px] font-semibold text-on-night transition-colors hover:bg-night-soft";
 

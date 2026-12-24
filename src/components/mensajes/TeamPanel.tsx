@@ -39,7 +39,7 @@ export function TeamPanel({
       id="equipo"
       aria-labelledby="equipo-titulo"
       data-team
-      className="flex min-w-0 flex-col gap-8 rounded-panel bg-night p-6 text-on-night tablet:p-8"
+      className="flex min-w-0 flex-col gap-8 rounded-panel surface-night p-6 text-on-night tablet:p-8"
     >
       <div className="flex flex-col gap-2">
         <Eyebrow tone="on-night">Solo el equipo</Eyebrow>

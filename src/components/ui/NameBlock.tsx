@@ -3,7 +3,7 @@ import { cn } from "./cn";
 
 /**
  * The stage tag, the same everywhere: an 8 px square (no radius) in the stage accent, then
- * "4.º B · Global Primary" as a record (mono, uppercase, .06em).
+ * "4.º B · Global Primary" as a record.
  */
 export function StageTag({
   children,
@@ -13,12 +13,7 @@ export function StageTag({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex items-center gap-2 font-mono text-12 tracking-[0.06em] text-muted uppercase",
-        className,
-      )}
-    >
+    <div className={cn("flex items-center gap-2 type-record text-12 text-muted", className)}>
       {/* The school's stage mark: a square with its lower-right quarter stepped
           (public/brand/etapas/marca-*.svg), drawn inline in the stage accent. 10 px: at
           8 px the step is under 2 px and disappears. */}

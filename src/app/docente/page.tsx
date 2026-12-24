@@ -180,7 +180,7 @@ export default async function TeacherHome({
               <h2 className="m-0 text-16 font-semibold">
                 {active.length ? "También esta semana" : "Esta semana"}
               </h2>
-              <ul className="m-0 list-none border-b border-line p-0">
+              <ul className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6">
                 {rest.map((it) => (
                   <WorkRow key={it.key} item={it} />
                 ))}
@@ -206,7 +206,11 @@ function FirstAction({ item }: { item: WorkItem | undefined }) {
 /** A job in one line: its name, what it says and its state. */
 function WorkRow({ item }: { item: WorkItem }) {
   return (
-    <li data-job={item.key} data-live-kinds={JOB_LIVE[item.key]} className="border-t border-line">
+    <li
+      data-job={item.key}
+      data-live-kinds={JOB_LIVE[item.key]}
+      className="border-t border-line first:border-0"
+    >
       <Link
         href={item.href}
         prefetch={false}

@@ -39,7 +39,7 @@ export function ApprovalForm({
               name="note"
               rows={2}
               maxLength={300}
-              className="w-full rounded-block border border-night bg-paper px-3 py-3 text-16"
+              className="w-full rounded-block border border-edge bg-paper px-3 py-3 text-16 surface-well"
             />
           </label>
           <Button

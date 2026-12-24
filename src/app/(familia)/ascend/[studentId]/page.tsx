@@ -109,7 +109,7 @@ export default async function FamilyAscendPage({
               <ul className="m-0 flex list-none flex-col gap-4 p-0">
                 {familySteps.map((s) => (
                   <li key={s.key} className="flex flex-col gap-1">
-                    <span className="font-mono text-11 leading-[16px] tracking-[0.06em] text-muted uppercase">
+                    <span className="type-record text-12 leading-[16px] text-muted">
                       {gradeWord(s.grade)} · {s.title}
                     </span>
                     <span>{s.familyLine}</span>

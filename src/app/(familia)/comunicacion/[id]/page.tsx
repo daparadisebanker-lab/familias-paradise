@@ -48,7 +48,7 @@ export default async function ConversationRoute({ params }: { params: Promise<{ 
         </div>
         <section
           aria-labelledby="quienes"
-          className="flex flex-col gap-4 border-t border-line pt-6 lg:rounded-panel lg:border-0 lg:bg-paper lg:p-6"
+          className="flex flex-col gap-4 border-t border-line pt-6 lg:rounded-panel lg:border-0 lg:surface-paper lg:p-6"
         >
           <h2 id="quienes" className="m-0 text-16 font-semibold">
             Quién lee esta conversación

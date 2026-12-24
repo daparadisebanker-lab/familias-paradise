@@ -31,8 +31,8 @@ Next.js 16 (App Router) + TypeScript + Tailwind v4 from `design/tokens.css` · P
 - **Demo mode never in production.** `FAMILIAS_DEMO` must be unset in production; `/dev` is a hard 404 without it.
 
 ## Design rules in short
-- Tokens only. Spacing 4·8·12·16·24·32·48·64·96. Shape from the shape tokens: panels 24 px, blocks 14 px, pills for controls, 2 px marks (`rounded-panel/block/pill/mark`). No shadows, no gradients, no card borders. The «vivo» kit (`src/components/vivo`, DESIGN_GUIDE §15) carries no score or percentage.
-- Cormorant Garamond = the human voice. Hanken Grotesk = the interface. DM Mono = the record (11–12 px, uppercase).
+- Tokens only. Spacing 4·8·12·16·24·32·48·64·96. Shape from the shape tokens: panels 28 px, blocks 18 px, pills for controls, 2 px marks (`rounded-panel/block/pill/mark`). No card borders. Depth, sheen and the brand pattern only through the tokens and `surface-*` utilities (DESIGN_GUIDE §2), one level per object. The «vivo» kit (`src/components/vivo`, DESIGN_GUIDE §15) carries no score or percentage.
+- Cormorant Garamond = the human voice. Uncut Sans = the interface and the record (`type-record`: 12 px, sentence case, tabular figures). No monospace, no uppercase labels.
 - One stage colour per screen (`data-stage`), as background only. One primary action per screen (56 px).
 - One animation: the window opens. Respect `prefers-reduced-motion`.
 - Interface copy in Spanish (es-PE), "usted", no exclamation marks, no emoji. Dates like "Vie 21 may · 4:00 p. m." through `src/lib/format`. Time zone America/Lima. Code, comments and docs in English.

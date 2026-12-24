@@ -33,7 +33,7 @@ function Specimen({ title, use, children }: { title: string; use: string; childr
   return (
     <section className="flex flex-col gap-6 border-t border-night pt-4">
       <div className="flex flex-col gap-1">
-        <h2 className="m-0 font-mono text-12 font-medium tracking-[0.06em] uppercase">{title}</h2>
+        <h2 className="m-0 type-record text-12 font-medium">{title}</h2>
         <p className="m-0 max-w-[64ch] text-muted">{use}</p>
       </div>
       {children}

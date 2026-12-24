@@ -96,7 +96,7 @@ export function WritingSurface({
           <p
             id="moment-count"
             className={cn(
-              "m-0 font-mono text-12 [font-variant-numeric:tabular-nums]",
+              "m-0 type-record text-12 [font-variant-numeric:tabular-nums]",
               over ? "text-danger" : "text-muted",
             )}
           >
@@ -105,7 +105,7 @@ export function WritingSurface({
               : `${momentLength} de ${limits.moment}`}
           </p>
           {autosave ? (
-            <p className="m-0 font-mono text-12 text-muted">
+            <p className="m-0 type-record text-12 text-muted">
               {saveError ? (
                 <span className="text-danger">{saveError}</span>
               ) : saved ? (
@@ -180,7 +180,7 @@ export function WritingSurface({
         <p
           id="question-count"
           className={cn(
-            "m-0 font-mono text-12 [font-variant-numeric:tabular-nums]",
+            "m-0 type-record text-12 [font-variant-numeric:tabular-nums]",
             questionOver ? "text-danger" : "text-muted",
           )}
         >

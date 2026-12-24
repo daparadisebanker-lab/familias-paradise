@@ -63,7 +63,10 @@ function List({ title, items, now }: { title: string; items: StaffConversation[]
   return (
     <section className="flex flex-col gap-2">
       <Eyebrow as="h2">{title}</Eyebrow>
-      <ul className="m-0 list-none border-b border-line p-0" data-conversations>
+      <ul
+        className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6"
+        data-conversations
+      >
         {items.map((c) => {
           const w = waitingWords(c, now);
           return (

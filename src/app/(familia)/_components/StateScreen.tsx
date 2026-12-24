@@ -4,7 +4,7 @@ import { Eyebrow } from "@/components/ui";
 import { tieShortWords } from "@/lib/format";
 
 /**
- * A family-screen state in the product voice (E6-09): mono eyebrow, one serif sentence at
+ * A family-screen state in the product voice (E6-09): record eyebrow, one serif sentence at
  * 38 px, one line of help, at most one action. The page's h1.
  */
 export function StateScreen({

@@ -78,9 +78,9 @@ One per screen, copied from this template.
 - **Enhancement (proposed):**
   - `/entrar` opens with two doors: «Familias y estudiantes» and «Equipo del colegio».
   - The first door offers «Soy madre, padre o apoderado» and «Soy estudiante». The second is one staff page; the account's role decides whether it opens Dirección, Coordinación, Docentes or Oficina.
-  - The display uses Paradise's own campus photos and stage colours, and changes with the door chosen.
+  - No photos (owner, 24 Dec 2026): the families' door is the white logo on black, the team's the black logo on white. That inversion is the main difference.
   - The device remembers the last door, never the person.
-- **Parameters:** photos per door · help contact · which student grades may sign in · how long a session lasts, by type of user
+- **Parameters:** help contact · which student grades may sign in · how long a session lasts, by type of user
 - **Who may read and change it:** public page. The chosen door never grants access: the role comes from the account, checked on the server, and a wrong door answers the same way for everyone (SECURITY_MODEL §5).
 - **Do not carry over:** the promotional claims and partner logos in the image. They conflict with `SCHOOL_CONTENT_RULES.md` (Cambridge claims), and the photo is not shown to be Paradise's campus.
 - **Questions for the school:** see Open questions, SW-01

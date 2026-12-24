@@ -343,7 +343,7 @@ export default async function DevHome({
                 <input
                   type="datetime-local"
                   name="at"
-                  className="min-h-[48px] rounded-block border border-night bg-paper px-3"
+                  className="min-h-[48px] rounded-block border border-edge bg-paper px-3 surface-well"
                 />
               </label>
               <Button type="submit" variant="secondary">

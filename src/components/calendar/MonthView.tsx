@@ -36,9 +36,9 @@ import { KindLegend, KindMark } from "./KindMark";
  * main read on a phone). Monday first, es-PE, every day a Lima calendar day.
  *
  * Built by hand like the figures (DESIGN_GUIDE §12): hairlines above each week, a 2 px night
- * rule over today with mono «Hoy», a hatched field on a holiday, and one mark per kind of
+ * rule over today with record «Hoy», a hatched field on a holiday, and one mark per kind of
  * date, each its own shape (KindMark), so nothing depends on colour. Tokens only, 2 px
- * radius, no shadow, no gradient.
+ * radius, no shadow.
  *
  * Keyboard (WAI-ARIA grid / date picker): one Tab stop in the grid; arrows move a day or a
  * week, Home and End go to the week's ends, Page Up and Page Down change month. Selection
@@ -200,7 +200,7 @@ export function MonthView({
                     scope="col"
                     abbr={d.long}
                     className={cn(
-                      "px-1 pt-2 pb-2 text-left font-mono text-11 leading-[1.5] font-medium tracking-[0.1em] uppercase",
+                      "px-1 pt-2 pb-2 text-left type-record text-12 leading-[1.5] font-medium",
                       d.long === "sábado" || d.long === "domingo" ? "text-muted" : "text-night",
                     )}
                   >
@@ -216,7 +216,7 @@ export function MonthView({
                   {weekNumbers ? (
                     <th
                       scope="row"
-                      className="hidden border-t border-line px-1 pt-2 text-left align-top font-mono text-11 leading-[1.5] font-normal tracking-[0.06em] text-muted @min-[600px]:table-cell"
+                      className="hidden border-t border-line px-1 pt-2 text-left align-top type-record text-12 leading-[1.5] font-normal text-muted @min-[600px]:table-cell"
                     >
                       {weekNumbers[week[0]!.date] ? (
                         <>
@@ -337,7 +337,7 @@ function DayCellView({
         <span className="flex items-baseline justify-between gap-1">
           <span
             className={cn(
-              "font-mono text-12 leading-[1.5] [font-variant-numeric:tabular-nums]",
+              "type-record text-12 leading-[1.5] [font-variant-numeric:tabular-nums]",
               cell.isWeekend && !selected ? "text-muted" : "text-night",
               selected && "font-medium underline decoration-2 underline-offset-4",
             )}
@@ -345,7 +345,7 @@ function DayCellView({
             {cell.day}
           </span>
           {cell.isToday ? (
-            <span className="hidden font-mono text-11 leading-[1.5] tracking-[0.06em] uppercase @min-[600px]:inline">
+            <span className="hidden type-record text-12 leading-[1.5] @min-[600px]:inline">
               Hoy
             </span>
           ) : null}
@@ -356,7 +356,7 @@ function DayCellView({
               <KindMark key={k} kind={k} size={10} className="@min-[600px]:size-3" />
             ))}
             {more > 0 ? (
-              <span className="font-mono text-11 leading-none text-muted">+{more}</span>
+              <span className="type-record text-12 leading-none text-muted">+{more}</span>
             ) : null}
           </span>
         ) : null}
@@ -365,13 +365,13 @@ function DayCellView({
             {shown.map((k) => (
               <span key={k} className="flex min-w-0 items-center gap-1">
                 <KindMark kind={k} />
-                <span className="truncate text-11 leading-[1.5] text-night">
+                <span className="truncate text-12 leading-[1.5] text-night">
                   {EVENT_KIND_SHORT[k]}
                 </span>
               </span>
             ))}
             {more > 0 ? (
-              <span className="font-mono text-11 leading-[1.5] text-muted">+{more}</span>
+              <span className="type-record text-12 leading-[1.5] text-muted">+{more}</span>
             ) : null}
           </span>
         ) : null}
@@ -426,7 +426,7 @@ function EventRow({
         />
       ) : null}
       <div className="flex min-w-0 flex-col gap-1">
-        <div className="flex items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+        <div className="flex items-center gap-2 type-record text-12 leading-[1.5] text-muted">
           <KindMark kind={event.kind} />
           {EVENT_KIND_LABEL[event.kind]}
           {time ? ` · ${time}` : null}

@@ -4,7 +4,7 @@
   width: 100%;
   table-layout: fixed;
   border-collapse: separate;
-  border-spacing: 4px;
+  border-spacing: 6px;
 }
 .fp-week-table th {
   padding: var(--s-8);
@@ -32,6 +32,7 @@
   border-radius: var(--shape-block);
   vertical-align: top;
   background: var(--paper);
+  box-shadow: var(--shadow-control);
   overflow-wrap: anywhere;
 }
 .fp-week-table [data-break] th,
@@ -40,13 +41,15 @@
   padding-block: var(--s-4);
   color: var(--muted);
   background: transparent;
+  box-shadow: none;
 }
 .fp-week-detail {
   color: var(--muted);
 }
 [data-week-grid] [data-now] {
   color: var(--on-night);
-  background: var(--night);
+  background: var(--material-control), var(--night);
+  box-shadow: var(--light-edge), var(--shadow-float);
 }
 [data-week-grid] [data-now] :is(.fp-week-detail, .text-muted) {
   color: var(--on-night-muted);
@@ -55,6 +58,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-32);
+}
+.fp-week-days ol {
+  padding: var(--s-4) var(--s-16);
+  border-radius: var(--shape-panel);
+  background: var(--paper);
+  box-shadow: var(--light-edge-paper), var(--shadow-raised);
 }
 .fp-week-days li {
   display: grid;
@@ -67,6 +76,10 @@
 .fp-week-days li[data-break] {
   padding-block: var(--s-8);
   color: var(--muted);
+}
+.fp-week-days li:first-child,
+.fp-week-days li[data-now] + li {
+  border-color: transparent;
 }
 .fp-week-days li[data-now] {
   color: var(--on-night);

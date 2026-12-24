@@ -36,12 +36,12 @@ export function ReachBlock({
       className={cn(
         "flex flex-col gap-6 px-6 py-12 text-on-night tablet:rounded-panel tablet:px-8 lg:px-12",
         // In a world the night block is the world's (night-soft on the night world).
-        bleed ? "-mx-6 bg-night tablet:mx-0" : "fp-reach rounded-panel",
+        bleed ? "-mx-6 surface-night tablet:mx-0" : "fp-reach rounded-panel",
         className,
       )}
     >
       <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-2 font-mono text-11 leading-[1.5] font-medium tracking-[0.1em] text-on-night-muted uppercase">
+        <div className="flex items-center gap-2 type-record text-12 leading-[1.5] font-medium text-on-night-muted">
           <span aria-hidden="true" className="block h-px w-[20px] shrink-0 bg-current" />
           {eyebrow}
         </div>
@@ -65,7 +65,7 @@ export function ReachBlock({
         ) : null}
         <a
           href={SCHOOL_WHATSAPP}
-          className="inline-flex min-h-[48px] items-center justify-center rounded-pill border border-on-night px-6 text-[15px] font-medium text-on-night no-underline transition-state hover:bg-night-soft"
+          className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-ground px-6 text-[15px] font-medium text-night no-underline transition-state hover:bg-paper"
         >
           WhatsApp del colegio · {SCHOOL_PHONE}
         </a>

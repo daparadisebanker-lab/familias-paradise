@@ -106,11 +106,11 @@ export function WindowHero({
       <div aria-hidden="true" className="absolute inset-0" />
       <div
         aria-hidden="true"
-        className="shutter-l pointer-events-none absolute top-0 bottom-0 left-0 w-1/2 bg-night"
+        className="shutter-l pointer-events-none absolute top-0 bottom-0 left-0 w-1/2 bg-night bg-(image:--pattern-night)"
       />
       <div
         aria-hidden="true"
-        className="shutter-r pointer-events-none absolute top-0 right-0 bottom-0 w-1/2 bg-night"
+        className="shutter-r pointer-events-none absolute top-0 right-0 bottom-0 w-1/2 bg-night bg-(image:--pattern-night)"
       />
       {/* The mullion cross sits above the shutters: a closed window still reads as a window
           (as the closed window on /e/[token] does). */}

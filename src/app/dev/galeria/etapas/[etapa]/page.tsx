@@ -80,10 +80,7 @@ export default async function StageWorldSample({
           <div className="mx-auto flex w-full max-w-page flex-col gap-12 px-6 pt-8 pb-16 tablet:px-8 lg:px-12 lg:pt-12">
             <MomentoBlock stage={stage} sample={sample} />
             <section aria-labelledby="espacios" className="flex flex-col gap-4">
-              <h2
-                id="espacios"
-                className="fp-muted m-0 font-mono text-12 tracking-[0.1em] uppercase"
-              >
+              <h2 id="espacios" className="fp-muted m-0 type-record text-12">
                 Los espacios de {sample.name}
               </h2>
               <div
@@ -194,7 +191,7 @@ export default async function StageWorldSample({
 function MomentoBlock({ stage, sample }: { stage: Stage; sample: WorldSample }) {
   const { momento } = sample;
   const eyebrow = (
-    <p className="m-0 flex items-center gap-2 font-mono text-11 tracking-[0.1em] uppercase">
+    <p className="m-0 flex items-center gap-2 type-record text-12">
       <StageIcon name="momento" stage={stage} size={20} />
       Momento de esta semana · Sem 12
     </p>
@@ -211,25 +208,21 @@ function MomentoBlock({ stage, sample }: { stage: Stage; sample: WorldSample }) 
           <p className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em] lg:text-48 lg:leading-none">
             {momento.moment}
           </p>
-          <p className="m-0 font-mono text-11 tracking-[0.06em] uppercase">{momento.signature}</p>
+          <p className="m-0 type-record text-12">{momento.signature}</p>
         </div>
         <div
           className="fp-panel fp-enter flex flex-col justify-between gap-6 p-(--world-pad)"
           style={enterIndex(2)}
         >
           <div className="flex flex-col gap-3">
-            <p className="fp-muted m-0 font-mono text-11 tracking-[0.1em] uppercase">En su voz</p>
+            <p className="fp-muted m-0 type-record text-12">En su voz</p>
             <p className="hang-quote m-0 font-voice text-30 leading-[1.15] font-medium italic">
               «{momento.words}»
             </p>
-            <p className="fp-muted m-0 font-mono text-11 tracking-[0.06em] uppercase">
-              {momento.wordsBy}
-            </p>
+            <p className="fp-muted m-0 type-record text-12">{momento.wordsBy}</p>
           </div>
           <div className="flex flex-col gap-2 border-t border-(--world-rule) pt-4">
-            <p className="fp-muted m-0 font-mono text-11 tracking-[0.1em] uppercase">
-              Para la casa
-            </p>
+            <p className="fp-muted m-0 type-record text-12">Para la casa</p>
             <p className="m-0 font-voice text-24 leading-[1.2] font-semibold">{momento.question}</p>
           </div>
         </div>
@@ -247,20 +240,18 @@ function MomentoBlock({ stage, sample }: { stage: Stage; sample: WorldSample }) 
           <p className="m-0 font-voice text-38 leading-[1.08] font-semibold tracking-[-0.01em]">
             {momento.moment}
           </p>
-          <p className="m-0 font-mono text-11 tracking-[0.06em] uppercase">{momento.signature}</p>
+          <p className="m-0 type-record text-12">{momento.signature}</p>
         </div>
         <div
           className="fp-panel fp-enter flex flex-col gap-3 p-(--world-pad)"
           data-tone="alt"
           style={enterIndex(2)}
         >
-          <p className="fp-muted m-0 font-mono text-11 tracking-[0.1em] uppercase">Su frase</p>
+          <p className="fp-muted m-0 type-record text-12">Su frase</p>
           <p className="hang-quote m-0 font-voice text-24 leading-[1.2] font-medium italic">
             «{momento.words}»
           </p>
-          <p className="fp-muted m-0 font-mono text-11 tracking-[0.06em] uppercase">
-            {momento.wordsBy}
-          </p>
+          <p className="fp-muted m-0 type-record text-12">{momento.wordsBy}</p>
         </div>
         <div
           className="fp-enter relative flex flex-col gap-3 rounded-panel bg-gp p-(--world-pad) text-night"
@@ -281,7 +272,7 @@ function MomentoBlock({ stage, sample }: { stage: Stage; sample: WorldSample }) 
         className="fp-enter relative flex flex-col gap-6 rounded-panel p-(--world-pad) lg:p-8"
         style={enterIndex(1)}
       >
-        <p className="m-0 flex items-center gap-2 font-mono text-11 tracking-[0.1em] uppercase">
+        <p className="m-0 flex items-center gap-2 type-record text-12">
           <StageIcon name="momento" stage={stage} size={20} />
           Momento de esta semana · Sem 12 · {momento.wordsBy}
         </p>
@@ -291,9 +282,7 @@ function MomentoBlock({ stage, sample }: { stage: Stage; sample: WorldSample }) 
         <p className="m-0 border-t border-night pt-4 text-14">{momento.signature}</p>
       </div>
       <div className="fp-enter flex flex-col gap-3 border-t border-gs pt-6" style={enterIndex(2)}>
-        <p className="fp-muted m-0 font-mono text-11 tracking-[0.1em] uppercase">
-          Una pregunta, no un interrogatorio
-        </p>
+        <p className="fp-muted m-0 type-record text-12">Una pregunta, no un interrogatorio</p>
         <p className="hang-quote m-0 font-voice text-30 leading-[1.15] font-medium italic">
           «{momento.question}»
         </p>
@@ -311,7 +300,7 @@ function YearAndCalendar({ stage, sample }: { stage: Stage; sample: WorldSample 
       style={enterIndex(10)}
     >
       <div className="flex min-w-0 flex-col gap-4">
-        <p className="m-0 flex items-center gap-2 font-mono text-11 tracking-[0.1em] text-muted uppercase">
+        <p className="m-0 flex items-center gap-2 type-record text-12 text-muted">
           <StageIcon name="hilo" stage={stage} size={20} className="text-night" />
           El hilo de {sample.name}
         </p>
@@ -326,7 +315,7 @@ function YearAndCalendar({ stage, sample }: { stage: Stage; sample: WorldSample 
         />
       </div>
       <div className="flex min-w-0 flex-col gap-4">
-        <p className="m-0 flex items-center gap-2 font-mono text-11 tracking-[0.1em] text-muted uppercase">
+        <p className="m-0 flex items-center gap-2 type-record text-12 text-muted">
           <StageIcon name="calendario" stage={stage} size={20} className="text-night" />
           Calendario
         </p>

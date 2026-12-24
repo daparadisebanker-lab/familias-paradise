@@ -36,6 +36,12 @@
     --world-block-pad: var(--s-16);
     --world-body-gap: var(--s-48);
     --world-head: transparent;
+    /* Light and depth: a sheen over the world's own colour, and how a panel rests on it. */
+    --world-light: var(--material-tint);
+    --world-field-light:
+      var(--material-tint), linear-gradient(to bottom left, transparent, var(--world-field) 52%),
+      var(--pattern-ink);
+    --world-shadow: var(--light-edge-paper), var(--shadow-raised);
     color: var(--world-ink);
     background: var(--world-ground);
   }
@@ -99,6 +105,9 @@
     --world-step-h: var(--s-16);
     --world-name: var(--t-48);
     --world-plate: var(--night-soft);
+    --world-light: var(--light-soft);
+    --world-field-light: var(--material-night);
+    --world-shadow: var(--light-edge), var(--shadow-on-night);
   }
 
   /* From 1024 px the name steps up one size on the scale. */
@@ -186,7 +195,7 @@
   [data-stage-world] .fp-threshold {
     position: relative;
     color: var(--world-field-ink);
-    background: var(--world-field);
+    background: var(--world-field-light), var(--world-field);
   }
   /* The hairline runs to the step, then the step's own trace turns up and across. */
   [data-stage-world="global-secondary"] .fp-threshold::after {
@@ -213,11 +222,12 @@
     position: relative;
     min-height: var(--world-panel-min);
     color: var(--world-surface-ink);
-    background: var(--world-surface);
+    background: var(--world-light), var(--world-surface);
     border-radius: var(--shape-panel);
+    box-shadow: var(--world-shadow);
   }
   [data-stage-world] .fp-panel[data-tone="alt"] {
-    background: var(--world-alt);
+    background: var(--world-light), var(--world-alt);
   }
   [data-stage-world] .fp-panel .fp-muted {
     color: var(--world-surface-muted);
@@ -229,26 +239,20 @@
   [data-stage-world="early-years"] .fp-panel[data-tone="alt"] .fp-muted {
     color: var(--night);
   }
-  /* Global Primary: the icon sits in a red module, the work's tile. */
-  [data-stage-world="global-primary"] .fp-tile {
-    background: var(--gp);
+  /* The icon sits on a tile of the stage's own colour. */
+  [data-stage-world] .fp-tile {
+    background: var(--stage);
     color: var(--night);
   }
   [data-stage-world="global-primary"] .fp-panel[data-tone="alt"] .fp-tile {
     background: var(--gp-tint);
   }
-  /* Global Secondary: each panel opens under a yellow hairline with a short heavy lead. */
-  [data-stage-world="global-secondary"] .fp-panel {
-    border-top: 1px solid var(--gs);
+  [data-stage-world="early-years"] .fp-panel[data-tone="alt"] .fp-tile {
+    background: var(--ey-tint);
   }
-  [data-stage-world="global-secondary"] .fp-panel::before {
-    content: "";
-    position: absolute;
-    top: -2px;
-    left: var(--shape-panel);
-    width: var(--s-24);
-    height: 3px;
-    background: var(--gs);
+  /* A raised panel keeps its whole outline: the step belongs to thresholds and doors. */
+  [data-stage-world] .fp-panel > .fp-step {
+    display: none;
   }
   /* A panel's title takes the world's voice: the serif in Early Years, the interface in
      Global Primary, the record in Global Secondary (the student's words carry the serif). */
@@ -262,9 +266,9 @@
     letter-spacing: -0.01em;
   }
   [data-stage-world="global-secondary"] .fp-panel-title {
-    font: 500 var(--t-12) / 1.4 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font: 500 var(--t-12) / 1.4 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
   }
   [data-stage-world][data-world-variant="personal"] .fp-panel-title {
     font: 600 var(--t-16) / 1.3 var(--font-ui);
@@ -318,7 +322,7 @@
   }
   [data-stage-world][data-world-variant="puerta"] .fp-door-field,
   [data-stage-world][data-world-variant="puerta"] .fp-door-tile {
-    background: var(--world-field);
+    background: var(--world-field-light), var(--world-field);
     border-radius: var(--shape-panel);
   }
   [data-stage-world][data-world-variant="puerta"] .fp-door-tile {
@@ -403,6 +407,7 @@
     padding: var(--world-block-pad);
     border-radius: var(--shape-panel);
     background: var(--world-block);
+    box-shadow: var(--light-edge-paper), var(--shadow-raised);
   }
   /* Global Primary: a module on the board, opened by a short red lead (the work's tile). */
   [data-stage-world="global-primary"] [data-sheet="block"]::before {
@@ -429,7 +434,8 @@
   }
   /* The night block that reaches a person (Reach.tsx): night, or night-soft on night. */
   [data-stage-world] .fp-reach {
-    background: var(--night);
+    background: var(--material-night), var(--night);
+    box-shadow: var(--light-edge), var(--shadow-raised);
   }
   [data-stage-world="global-secondary"] .fp-reach {
     background: var(--night-soft);
@@ -586,6 +592,7 @@
   [data-stage-world] .fp-navtile {
     color: var(--world-surface-ink);
     background: var(--world-surface);
+    box-shadow: var(--shadow-control);
   }
   [data-stage-world="global-primary"] .fp-navtile {
     background: var(--gp-tint);
@@ -701,9 +708,12 @@
   }
 
   /* ── Staff frame: a band of the stage over a work surface ────────────────────────── */
-  [data-stage-world][data-world-variant="personal"] .fp-band {
-    height: var(--s-8);
-    background: var(--stage);
+  [data-stage-world][data-world-variant="personal"] .fp-threshold {
+    border-radius: var(--shape-panel);
+    box-shadow: var(--shadow-raised);
+  }
+  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-threshold::after {
+    content: none;
   }
 
   /* ── Entering a world: each stage moves in its own way, once, then is still ──────── */

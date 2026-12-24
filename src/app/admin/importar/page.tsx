@@ -100,15 +100,15 @@ export default async function ImportPage({ searchParams }: { searchParams: Searc
             <table className="mb-4 w-full border-collapse text-left text-14">
               <thead>
                 <tr>
-                  <th scope="col" className="py-2 pr-4 font-mono text-11 font-medium uppercase">
+                  <th scope="col" className="py-2 pr-4 type-record text-12 font-medium">
                     Columna
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-mono text-11 font-medium uppercase">
+                  <th scope="col" className="py-2 pr-4 type-record text-12 font-medium">
                     Uso
                   </th>
                   <th
                     scope="col"
-                    className="hidden py-2 font-mono text-11 font-medium uppercase md:table-cell"
+                    className="hidden py-2 type-record text-12 font-medium md:table-cell"
                   >
                     Ejemplo
                   </th>
@@ -117,7 +117,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Searc
               <tbody>
                 {ROSTER_COLUMNS[f].columns.map((c) => (
                   <tr key={c.name} className="border-t border-line align-top">
-                    <th scope="row" className="py-2 pr-4 font-mono text-12 font-medium">
+                    <th scope="row" className="py-2 pr-4 type-record text-12 font-medium">
                       {c.name}
                       {c.required ? "" : " (opcional)"}
                     </th>

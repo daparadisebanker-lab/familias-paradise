@@ -7,8 +7,8 @@
  *
  * The three worlds keep their nature at the staff distance (law 4: the world may be more
  * expressive than the host): Early Years few and large, Global Primary modules on an 8 px
- * gutter with the icon on a red tile, Global Secondary a notebook of four columns under yellow
- * hairlines, with the record (mono) for titles. The work keeps the host's ground; the
+ * gutter, Global Secondary a notebook of four columns with its first page in night. The icon
+ * always sits on a tile of the stage's colour. The work keeps the host's ground; the
  * stage colour is a surface or a mark, never text.
  */
 
@@ -53,6 +53,10 @@
     }
     [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-work > [data-lead] {
       grid-column: span 2;
+    }
+    [data-stage-world="global-secondary"][data-world-variant="personal"]
+      .fp-work:has(> :nth-child(4))
+      > [data-lead] {
       grid-row: span 2;
     }
   }
@@ -68,7 +72,8 @@
     color: var(--night);
     background: var(--paper);
     border-radius: var(--shape-panel);
-    transition: background-color 150ms var(--ease);
+    box-shadow: var(--light-edge-paper), var(--shadow-raised);
+    transition: box-shadow 150ms var(--ease);
   }
   [data-stage-world][data-world-variant="personal"] .fp-job[data-lead] {
     min-height: 200px;
@@ -78,11 +83,15 @@
   }
   /* Early Years: the first job on full jade; small text stays night there. */
   [data-stage-world="early-years"][data-world-variant="personal"] .fp-job[data-lead] {
-    background: var(--ey);
+    background:
+      var(--material-tint), linear-gradient(to bottom left, transparent, var(--ey) 52%),
+      var(--pattern-ink), var(--ey);
   }
   /* Global Primary: the first job is a red-tint module; muted ink fails on a tint. */
   [data-stage-world="global-primary"][data-world-variant="personal"] .fp-job[data-lead] {
-    background: var(--gp-tint);
+    background:
+      var(--material-tint), linear-gradient(to bottom left, transparent, var(--gp-tint) 52%),
+      var(--pattern-ink), var(--gp-tint);
   }
   [data-stage-world="early-years"][data-world-variant="personal"] .fp-job[data-lead] .fp-job-muted,
   [data-stage-world="global-primary"][data-world-variant="personal"]
@@ -90,23 +99,11 @@
     .fp-job-muted {
     color: var(--night);
   }
-  /* Global Secondary: every job opens under a yellow hairline with a short heavy lead; the
-     first job is night, the stage's own ground. */
-  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job {
-    border-top: 1px solid var(--gs);
-  }
-  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job::before {
-    content: "";
-    position: absolute;
-    top: -2px;
-    left: var(--shape-panel);
-    width: var(--s-24);
-    height: 3px;
-    background: var(--gs);
-  }
+  /* Global Secondary: the first job is night, the stage's own ground. */
   [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job[data-lead] {
     color: var(--on-night);
-    background: var(--night);
+    background: var(--material-night), var(--night);
+    box-shadow: var(--light-edge), var(--shadow-raised);
   }
   [data-stage-world="global-secondary"][data-world-variant="personal"]
     .fp-job[data-lead]
@@ -119,24 +116,22 @@
     outline-color: var(--on-night);
   }
 
-  /* The icon: plain in Early Years (large) and Global Secondary (small); on a module in
-     Global Primary (red tint; red on the first job). */
+  /* The icon: on a tile of the stage's tint; the full stage colour on the first job. */
   [data-stage-world][data-world-variant="personal"] .fp-job-icon {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  [data-stage-world="global-primary"][data-world-variant="personal"] .fp-job-icon {
+  [data-stage-world][data-world-variant="personal"] .fp-job-icon {
+    color: var(--night);
     width: var(--s-48);
     height: var(--s-48);
-    background: var(--gp-tint);
+    background: var(--stage-tint);
     border-radius: var(--shape-block);
   }
-  [data-stage-world="global-primary"][data-world-variant="personal"]
-    .fp-job[data-lead]
-    .fp-job-icon {
-    background: var(--gp);
+  [data-stage-world][data-world-variant="personal"] .fp-job[data-lead] .fp-job-icon {
+    background: var(--stage);
   }
 
   /* The state as a pill (the panel's ground lifted: ground on paper, paper on a field). */
@@ -174,7 +169,7 @@
     --fp-v-cluster-ground: var(--night);
   }
 
-  /* Titles: the interface, a step larger in Early Years; the record in Global Secondary. */
+  /* Titles: the interface, a step larger in Early Years. */
   [data-stage-world][data-world-variant="personal"] .fp-job-title {
     margin: 0;
     font: 600 var(--t-16) / 1.3 var(--font-ui);
@@ -182,11 +177,6 @@
   [data-stage-world="early-years"][data-world-variant="personal"] .fp-job-title {
     font-size: var(--t-20);
     line-height: 1.25;
-  }
-  [data-stage-world="global-secondary"][data-world-variant="personal"] .fp-job-title {
-    font: 500 var(--t-12) / 1.4 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
   }
   /* The live line: the interface; on the first job, the summary voice, large. */
   [data-stage-world][data-world-variant="personal"] .fp-job-line {
@@ -242,18 +232,14 @@
     outline-offset: 2px;
   }
   @media (hover: hover) {
+    [data-stage-world][data-world-variant="personal"] .fp-job:hover {
+      box-shadow: var(--light-edge-paper), var(--shadow-float);
+    }
     [data-stage-world][data-world-variant="personal"] .fp-job:hover .fp-job-title {
       text-decoration: underline;
       text-decoration-thickness: 1px;
       text-underline-offset: 4px;
     }
-  }
-
-  /* The frame closes with a 2 px band of the stage under the work. */
-  [data-stage-world][data-world-variant="personal"] .fp-frame-foot {
-    display: block;
-    height: 2px;
-    background: var(--stage);
   }
 
   /* Entering a section's world: the work settles in once, in the stage's way. */

@@ -35,14 +35,10 @@ const STATUS = {
   la_escribe_usted: { text: "Lo escribe usted", className: "text-night" },
 } as const;
 
-/** Review status in mono. */
+/** Review status in small record type. */
 export function StatusLabel({ status }: { status: keyof typeof STATUS }) {
   const s = STATUS[status];
-  return (
-    <span className={cn("font-mono text-11 font-medium tracking-[0.06em] uppercase", s.className)}>
-      {s.text}
-    </span>
-  );
+  return <span className={cn("type-record text-12 font-medium", s.className)}>{s.text}</span>;
 }
 
 /** Needs-attention block: the problem in bold, one sentence of help, one action. */
@@ -64,7 +60,7 @@ export function FlagBlock({
   );
 }
 
-/** Serif 60 px figure with a mono label under it. */
+/** Serif 60 px figure with a record label under it. */
 export function BigFigure({ value, label }: { value: ReactNode; label: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">

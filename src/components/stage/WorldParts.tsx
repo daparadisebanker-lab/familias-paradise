@@ -50,7 +50,7 @@ export function WorldThreshold({
           </Link>
           <div className="flex items-start justify-between gap-6">
             <div className="fp-enter flex min-w-0 flex-col gap-3" style={enterIndex(0)}>
-              <p className="m-0 font-mono text-12 leading-[1.4] font-medium tracking-[0.08em] uppercase">
+              <p className="m-0 type-record text-12 leading-[1.4] font-medium">
                 {world.label} · {section}
               </p>
               <h1 className="fp-world-name [overflow-wrap:anywhere]">{name}</h1>
@@ -104,7 +104,7 @@ export function StagePanel({
   icon: StageIconName;
   title: string;
   line?: ReactNode;
-  /** A visible state, in words (mono): «Al día», «Nueva evidencia», «Sin datos todavía». */
+  /** A visible state, in words (record): «Al día», «Nueva evidencia», «Sin datos todavía». */
   state?: string;
   href?: string;
   tone?: "alt";
@@ -141,9 +141,7 @@ export function StagePanel({
       <div className="flex items-start justify-between gap-4">
         {iconEl}
         {state ? (
-          <p className="fp-muted m-0 pt-1 text-right font-mono text-11 leading-[1.4] tracking-[0.08em] uppercase">
-            {state}
-          </p>
+          <p className="fp-muted m-0 pt-1 text-right type-record text-12 leading-[1.4]">{state}</p>
         ) : null}
       </div>
       <div className="flex flex-col gap-4 @xl:flex-row @xl:items-end @xl:justify-between @xl:gap-8">

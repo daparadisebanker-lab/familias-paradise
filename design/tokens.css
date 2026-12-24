@@ -2,13 +2,14 @@
 :root {
   /* Surfaces and ink */
   --ground: #F1ECE0;
-  --paper: #FAF7EF;
+  --paper: #FDFBF6;
   --night: #28282B;
   --night-soft: #3A3A3E;
   --muted: #5A5D61;
   --on-night: #F1ECE0;
   --on-night-muted: #DAD6CB;
-  --line: #D8D3C5;
+  --line: #DFD9CB;
+  --edge: #8A8475;       /* the edge of a field: 3:1 on ground and paper */
   --alert-bg: #FBE9C8;
   --alert-ink: #4A2F00;
   --danger: #A82A2F;
@@ -22,7 +23,6 @@
   /* Type */
   --font-voice: 'Cormorant Garamond', Georgia, serif;      /* the human voice */
   --font-ui: 'Hanken Grotesk', system-ui, sans-serif;      /* the interface (stands in for Uncut Sans) */
-  --font-mono: 'DM Mono', ui-monospace, monospace;         /* the record */
   --t-11: 11px; --t-12: 12px; --t-14: 14px; --t-16: 16px; --t-20: 20px; --t-24: 24px;
   --t-30: 30px; --t-38: 38px; --t-48: 48px; --t-60: 60px; --t-76: 76px;
   /* Display: the one huge thing on a screen (a greeting, a day, a count). Never body text. */
@@ -34,11 +34,35 @@
 
   /* Shape («vivo», 11 Dec 2026): soft panels and pills. The owner can return to the 2 px
      rule here alone: set panel, block and pill to 2px. Marks in figures stay exact (2 px). */
-  --shape-panel: 24px;   /* panels, doors, thresholds, sheets, the dock, the rail */
-  --shape-block: 14px;   /* blocks inside a panel: tiles, plates, inputs, notes, date blocks */
+  --shape-panel: 28px;   /* panels, doors, thresholds, sheets, the dock, the rail */
+  --shape-block: 18px;   /* blocks inside a panel: tiles, plates, inputs, notes, date blocks */
   --shape-pill: 999px;   /* controls: buttons, chips, switches, state pills, nav items */
   --shape-mark: 2px;     /* the record's marks: knots, state squares, shares, bars */
   --radius: var(--shape-mark); /* older name for a mark's corner */
+
+  /* Depth: one warm light from above. Resting on the page, floating over it, and a sheet over
+     everything. Soft and wide, never a hard line; the first layer is the object's own edge. */
+  --shadow-control: 0 0 0 .5px rgb(74 60 32 / .14), 0 1px 2px rgb(74 60 32 / .10), 0 3px 8px -3px rgb(74 60 32 / .14);
+  --shadow-raised: 0 0 0 .5px rgb(74 60 32 / .08), 0 1px 2px rgb(74 60 32 / .04), 0 12px 32px -12px rgb(74 60 32 / .16);
+  --shadow-float: 0 0 0 .5px rgb(30 26 18 / .18), 0 4px 12px -4px rgb(40 32 18 / .20), 0 24px 56px -16px rgb(40 32 18 / .36);
+  --shadow-sheet: 0 0 0 .5px rgb(30 26 18 / .24), 0 8px 24px -8px rgb(20 16 8 / .32), 0 48px 96px -24px rgb(20 16 8 / .60);
+  --shadow-on-night: 0 1px 2px rgb(0 0 0 / .30), 0 12px 32px -16px rgb(0 0 0 / .66);  /* anything raised over night */
+  --shadow-well: inset 0 1px 3px rgb(74 60 32 / .10);
+  --light-edge: inset 0 1px 0 rgb(255 255 255 / .12);   /* light on the top edge of night */
+  --light-edge-paper: inset 0 1px 0 rgb(255 255 255 / .7);
+
+  /* Pattern: the stage mark's stepped square, from the school's own pattern
+     (public/brand/patrones), as a tone on its surface. Never at full strength under text. */
+  --pattern-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' fill='%23F1ECE0' fill-opacity='.06'%3E%3Cpath d='M4 4h22v15h-11v8H4zM50 4h22v23H61v-8H50zM27 50h22v23H38v-8H27zM73 50h19v15h-8v8H73zM0 50h3v15H0z'/%3E%3C/svg%3E");
+  --pattern-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' fill='%2328282B' fill-opacity='.045'%3E%3Cpath d='M4 4h22v15h-11v8H4zM50 4h22v23H61v-8H50zM27 50h22v23H38v-8H27zM73 50h19v15h-8v8H73zM0 50h3v15H0z'/%3E%3C/svg%3E");
+
+  --light-soft: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / 0));
+
+  /* Materials: image layers laid over a surface's own colour (background-image). */
+  --material-night: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / 0) 96px),
+    linear-gradient(to bottom left, rgb(40 40 43 / 0), rgb(40 40 43 / 1) 58%), var(--pattern-night);
+  --material-tint: linear-gradient(180deg, rgb(255 255 255 / .26), rgb(255 255 255 / 0) 70%);
+  --material-control: linear-gradient(180deg, rgb(255 255 255 / .13), rgb(255 255 255 / 0));
 
   /* Motion */
   --ease: cubic-bezier(.2, 0, 0, 1);          /* state changes and the rise */
@@ -75,14 +99,13 @@
 
 body { margin: 0; background: var(--ground); color: var(--night); font: 400 var(--t-16)/1.5 var(--font-ui); }
 
-.eyebrow { display: flex; align-items: center; gap: var(--s-8); font: 500 var(--t-11)/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.eyebrow::before { content: ""; width: 20px; height: 1px; background: currentColor; }
-.record { font: 400 var(--t-11)/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.eyebrow { font: 600 var(--t-14)/1.4 var(--font-ui); color: var(--muted); }
+.record { font: 500 var(--t-12)/1.4 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--muted); }
 .voice-name { font: 600 var(--t-76)/.95 var(--font-voice); letter-spacing: -.03em; margin: 0; }
 .voice-moment { font: 600 var(--t-30)/1.15 var(--font-voice); letter-spacing: -.01em; margin: 0; }
 .voice-question { font: italic 500 var(--t-38)/1.08 var(--font-voice); letter-spacing: -.01em; margin: 0; }
-.btn-primary { font: 600 var(--t-16)/1 var(--font-ui); min-height: 56px; padding: 0 var(--s-32); border: 0; border-radius: var(--shape-pill); background: var(--night); color: var(--on-night); }
-.btn-secondary { font: 500 15px/1 var(--font-ui); min-height: 48px; padding: 0 var(--s-24); border: 1px solid var(--night); border-radius: var(--shape-pill); background: transparent; color: var(--night); }
+.btn-primary { font: 600 var(--t-16)/1 var(--font-ui); min-height: 56px; padding: 0 var(--s-32); border: 0; border-radius: var(--shape-pill); background: var(--material-control), var(--night); box-shadow: var(--light-edge), var(--shadow-control); color: var(--on-night); }
+.btn-secondary { font: 500 15px/1 var(--font-ui); min-height: 48px; padding: 0 var(--s-24); border: 0; border-radius: var(--shape-pill); background: var(--paper); box-shadow: var(--shadow-control); color: var(--night); }
 :focus-visible { outline: 2px solid var(--night); outline-offset: 2px; }
 
 @keyframes openL { to { transform: translateX(-101%); } }

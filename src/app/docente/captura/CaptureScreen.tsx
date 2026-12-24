@@ -418,7 +418,7 @@ export function CaptureScreen(props: CaptureScreenProps) {
                 href={`/docente/captura?seccion=${s.id}`}
                 aria-current={s.id === section.id ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[44px] items-center font-mono text-12 tracking-[0.06em] uppercase underline-offset-4",
+                  "flex min-h-[44px] items-center type-record text-12 underline-offset-4",
                   s.id === section.id ? "text-on-night underline" : "text-on-night-muted",
                 )}
               >
@@ -938,10 +938,7 @@ function DictationBox({
   const ok = length >= DICTATION_LIMITS.min && length <= DICTATION_LIMITS.max;
   return (
     <div className="mt-4 flex flex-col gap-2 bg-night-soft p-4">
-      <label
-        htmlFor="dictado"
-        className="font-mono text-11 tracking-[0.1em] text-on-night-muted uppercase"
-      >
+      <label htmlFor="dictado" className="type-record text-12 text-on-night-muted">
         Lo que vio, escrito · solo demo
       </label>
       <textarea

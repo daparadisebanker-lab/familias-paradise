@@ -15,7 +15,7 @@ import { saveAnnouncementAction, type AnnouncementFormState } from "./actions";
 import { AnnouncementCard } from "./AnnouncementCard";
 
 const field =
-  "min-h-[48px] w-full rounded-block border border-night bg-paper px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+  "min-h-[48px] w-full rounded-block border border-edge bg-paper surface-well px-3 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
 const labelText = "text-14 font-medium";
 
 /** Writes an announcement beside its preview: the same card the family will read. */

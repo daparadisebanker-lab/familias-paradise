@@ -1,5 +1,8 @@
 # Familias Paradise — Visual vision: «Un hilo, un telar, una tela»
 
+> 24 Dec 2026: the owner asked for depth, pattern and no monospace. Where this page says «no
+> shadows, no gradients» or names DM Mono, `DESIGN_GUIDE.md` §2 wins.
+
 Status: direction set by Muaaz on 11 Dec 2026 for the leadership presentation. Where this
 document and `docs/DESIGN_GUIDE.md` disagree about figures, motion or wide screens, this
 document wins. Everything else in the guide still holds (tokens, three voices, radius 2 px, no
@@ -63,7 +66,7 @@ depends on colour alone.
 7. **Built by hand in SVG and CSS.** No chart library, no canvas. Server components unless
    interaction needs the client. The family Momento page keeps its weight budget (see the
    tests that measure it).
-8. **Tokens only.** Lines are `--line` or `--night` at 1–2 px. Text in figures is DM Mono
+8. **Tokens only.** Lines are `--line` or `--night` at 1–2 px. Text in figures is the record type (Uncut Sans)
    11–12 px for labels and the serif only for a large summary figure.
 
 ## 4. Motion

@@ -294,7 +294,7 @@ function Worked({
   return (
     <ul className="m-0 flex list-none flex-col gap-3 p-0">
       {items.map((w) => (
-        <li key={w.id} className="flex flex-col gap-1 bg-paper p-4">
+        <li key={w.id} className="flex flex-col gap-1 rounded-block surface-paper p-4">
           <span className="font-medium">{w.title}</span>
           {w.why ? <span className="text-14 text-muted">{w.why}</span> : null}
           <Record>Trabajado en 2026{w.when ? ` · ${w.when}` : ""}</Record>

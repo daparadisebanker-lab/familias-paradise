@@ -86,8 +86,7 @@ export function Composer({
         className={cn(
           "self-start max-tablet:w-full",
           variant === "primary" && "tablet:w-auto",
-          night &&
-            "border-ground! text-on-night! hover:bg-night-soft! focus-visible:outline-on-night active:bg-night-soft!",
+          night && "focus-visible:outline-on-night",
         )}
       >
         {pending ? pendingLabel : submit}

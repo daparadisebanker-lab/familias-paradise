@@ -58,7 +58,7 @@ function Missing({ children }: { children: string }) {
   return <Record className="text-gp-deep">{children}</Record>;
 }
 
-/** No question yet: a mono line where the night block goes, never an empty night block. */
+/** No question yet: a record line where the night block goes, never an empty night block. */
 function NoQuestion() {
   return (
     <div className="mt-12 border-t border-line px-6 pt-4">
@@ -92,7 +92,10 @@ export function FamilyPreview({
     const context = draft?.contextLine !== undefined ? draft.contextLine : row.contextLine;
     const guidance = draft?.guidance !== undefined ? draft.guidance : row.guidance;
     return (
-      <article aria-label="Vista previa del Momento" className="flex flex-col bg-ground text-night">
+      <article
+        aria-label="Vista previa del Momento"
+        className="flex flex-col overflow-hidden rounded-block bg-ground text-night"
+      >
         <TopBar right={weekLabel} />
         <section className="flex flex-col gap-4 px-6 pt-12">
           <Eyebrow>
@@ -167,7 +170,7 @@ export function FamilyPreview({
       <div data-sheet="" className="flex flex-col">
         {gs ? (
           // V05: the stage field carries the name, as on the family page.
-          <header className="flex flex-col gap-4 bg-stage px-6 pt-12 pb-8 text-night">
+          <header className="flex flex-col gap-4 bg-stage bg-(image:--material-tint) px-6 pt-12 pb-8 text-night">
             <Eyebrow tone="inherit">
               {studentWrote ? writesThisWeek(a) : "Momento de la semana"}
             </Eyebrow>
@@ -175,7 +178,7 @@ export function FamilyPreview({
               <h4 className="m-0 font-voice text-76 leading-[0.95] font-semibold tracking-[-0.03em] break-words">
                 {row.firstName}
               </h4>
-              <div className="font-mono text-12 tracking-[0.06em] uppercase">
+              <div className="type-record text-12">
                 {stageLabel}
                 {row.age ? ` · ${row.age}` : ""}
               </div>
@@ -224,7 +227,7 @@ export function FamilyPreview({
           </Moment>
         )}
         {gs && tutorLine ? (
-          <section className="mx-6 mt-12 flex flex-col gap-3 bg-paper p-6">
+          <section className="mx-6 mt-12 flex flex-col gap-3 rounded-panel surface-paper p-6">
             <Eyebrow as="h5">Una línea de {tutorRoleLine(tutorTitle)}</Eyebrow>
             <p className="m-0 font-voice text-24 leading-[1.2] font-semibold">{tutorLine}</p>
             <SignatureRow who={signedBy} when={date} />

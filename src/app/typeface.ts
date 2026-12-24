@@ -1,7 +1,7 @@
 /**
  * Interface typeface: the one setting that chooses the face for buttons, explanations,
  * navigation and body text (DESIGN_GUIDE §2, "the interface"). The human voice (Cormorant
- * Garamond) and the record (DM Mono) are fixed.
+ * Garamond) is fixed; the record (dates, sources, states) is the interface face, smaller.
  *
  * Change a value here, run the gates, and look at a preview: every page follows.
  *

@@ -65,7 +65,7 @@ export function PhotoSlot({
         role="img"
       >
         {cross}
-        <span className="absolute bottom-0 left-0 p-3 font-mono text-12 text-on-night-muted">
+        <span className="absolute bottom-0 left-0 p-3 type-record text-12 text-on-night-muted">
           {disabledReason}
         </span>
       </div>
@@ -84,7 +84,7 @@ export function PhotoSlot({
           type="button"
           onClick={() => input.current?.click()}
           disabled={busy}
-          className="absolute inset-0 flex items-end justify-between p-3 text-left font-mono text-12 text-on-night-muted transition-colors hover:bg-night/20 focus-visible:-outline-offset-4"
+          className="absolute inset-0 flex items-end justify-between p-3 text-left type-record text-12 text-on-night-muted transition-colors hover:bg-night/20 focus-visible:-outline-offset-4"
         >
           <span className={cn(picked && "rounded-pill bg-night px-2 py-1 text-on-night")}>
             {picked ? "Cambiar foto" : label}

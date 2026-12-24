@@ -223,9 +223,7 @@ export function StaffNav({
           className="fixed inset-x-0 top-auto bottom-[calc(60px+env(safe-area-inset-bottom))] m-0 max-h-[70dvh] w-full max-w-none overflow-y-auto border-0 border-t border-line bg-ground p-0 text-night backdrop:bg-night/40 tablet:hidden"
         >
           <div className="flex items-center justify-between gap-4 px-6 pt-4">
-            <p className="m-0 font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
-              Más
-            </p>
+            <p className="m-0 type-record text-12 font-medium text-muted">Más</p>
             <button
               type="button"
               popoverTarget="staff-mas"
@@ -239,9 +237,7 @@ export function StaffNav({
             {rest.map((n, i) => (
               <li key={n.href} className="border-t border-line first:border-t-0">
                 {n.group && n.group !== rest[i - 1]?.group ? (
-                  <p className="m-0 pt-4 font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
-                    {n.group}
-                  </p>
+                  <p className="m-0 pt-4 type-record text-12 font-medium text-muted">{n.group}</p>
                 ) : null}
                 <Link
                   href={n.href}

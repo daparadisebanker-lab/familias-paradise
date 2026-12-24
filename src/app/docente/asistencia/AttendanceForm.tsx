@@ -43,23 +43,23 @@ export function AttendanceForm({
   return (
     <form action={dispatch} className="flex flex-col gap-6" data-attendance-form>
       <input type="hidden" name="sectionId" value={sectionId} />
-      <ol className="m-0 list-none border-b border-line p-0">
+      <ol className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6">
         {rows.map((r) => (
-          <li key={r.id} className="border-t border-line py-3">
+          <li key={r.id} className="border-t border-line py-3 first:border-0">
             <div className="flex flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-center lg:gap-6">
               <span aria-hidden="true" className="text-16 font-semibold">
                 {r.name}
               </span>
-              <fieldset className="m-0 grid min-w-0 grid-cols-4 gap-1 border-0 p-0">
+              <fieldset className="m-0 grid min-w-0 grid-cols-4 gap-1 rounded-pill border-0 bg-ground p-1">
                 <legend className="sr-only">{r.name}</legend>
                 {OPTIONS.map((o) => (
                   <label
                     key={o.value}
                     className={cn(
-                      "flex min-h-[44px] cursor-pointer items-center justify-center rounded-pill border border-line px-1 text-center text-14 leading-[1.1] font-medium transition-state has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
+                      "flex min-h-[44px] cursor-pointer items-center justify-center rounded-pill px-1 text-center text-14 leading-[1.1] font-medium transition-state has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
                       o.value === "presente"
-                        ? "text-muted has-[:checked]:border-night has-[:checked]:bg-paper has-[:checked]:text-night"
-                        : "has-[:checked]:border-night has-[:checked]:bg-night has-[:checked]:text-on-night",
+                        ? "text-muted has-[:checked]:surface-button has-[:checked]:text-night"
+                        : "has-[:checked]:bg-night has-[:checked]:surface-control has-[:checked]:text-on-night",
                     )}
                   >
                     <input
