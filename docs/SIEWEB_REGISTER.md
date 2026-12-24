@@ -1,6 +1,6 @@
 # SIEWEB screen register
 
-The inventory of the school's current administration system, screen by screen, as the owner shares it. It feeds the implementation plan for Paradise's own system. Started 24 December 2026. Status: collecting screens (3 so far).
+The inventory of the school's current administration system, screen by screen, as the owner shares it. It feeds the implementation plan for Paradise's own system. Started 24 December 2026. Status: collecting screens (4 so far).
 
 SIEWEB stays the official record until the school decides otherwise, module by module (BACKLOG D-01).
 
@@ -23,6 +23,7 @@ IDs are `SW-01`, `SW-02`… in order of arrival and never reused.
 | SW-01 | Access | Login | Everyone with an account | Enter the system | partial | improve |
 | SW-02 | Intranet | Main frame and Cursos (first page after signing in) | Staff (roles to confirm) | Reach every module; choose a classroom and see its courses | partial | open |
 | SW-03 | Communication | Announcement pop-up | Shown on signing in; who sees it to confirm | Promote or announce something to the community | partial | improve |
+| SW-04 | Intranet | Home (Dashboard) | Staff (roles to confirm) | See what is pending and the week's activity | partial | improve |
 
 ## Screen sheets
 
@@ -78,7 +79,7 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **Rules and calculations:** none visible
 - **Prints or exports:** «Reportes de instrumentos» (assessment instruments, to confirm)
 - **In Paradise:** each role has its own menu and home; the teacher's home opens on the week's work and the section is already chosen. Missing: choosing a past school year, and a page of courses per classroom.
-- **Enhancement (proposed):** menu entries always show their name; each role sees only its own; the page opens on the person's own sections instead of an empty list; the year is chosen in one place, and a past year is clearly marked and read-only.
+- **Enhancement (proposed):** a collapsible side menu (owner's request, SW-04): open it shows icon and name, grouped by kind of work; collapsed it leaves icons whose name appears on hover or keyboard focus, and it remembers the person's choice; each role sees only its own entries; the page opens on the person's own sections instead of an empty list; the year is chosen in one place, and a past year is clearly marked and read-only.
 - **Parameters:** school years and which are closed · modules per role
 - **Questions for the school:** see Open questions, SW-02
 
@@ -107,6 +108,34 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **Design note:** DESIGN_GUIDE has no pop-up pattern today; one needs to be added.
 - **Questions for the school:** see Open questions, SW-03
 
+### SW-04 · Home (Dashboard)
+
+- **Path in SIEWEB:** Intranet › home icon. Signing in opened Cursos (SW-02), not this page.
+- **Used by:** seen from the owner's account; whether each role gets a different one is to confirm
+- **Purpose:** show what is pending and the activity of the week
+- **Fields:** period (IV Bimestre, list) · a date for each chart
+- **Cards (count and link):** Citas, pendientes · Mensajes, no leídos · Boletín, no leídos · Actividades, por revisar · Encuestas, pendientes · Comentarios, no leídos
+- **Charts:** «Actividades de la semana» and «Resumen de actividades de la semana», both by realizados, no leídos and pendientes, with zoom and menu controls
+- **Further down (cut off):** «10 últimas entregas», grouped by classroom · «Eventos del mes»
+- **Right side:** an image carousel that this account can edit
+- **Rules and calculations:** what each count includes, and whether the period filters the cards, to confirm
+- **Owner's notes:** too much noise; the information is not clear; look and use feel outdated. The side bar does not feel premium and should be collapsible. The colour cards communicate little. The right side adds no value. Not a good home page overall.
+- **Seen on the screen:** six cards of equal weight in six strong colours, four of them at zero; the one large figure (185 activities to review) does not stand out · «Citas» says 0 pending beside a label saying 1 to confirm · two empty charts of the same data take most of the page · nothing says what to do first
+- **In Paradise:** the teacher's home («La semana») already orders the work by urgency, and `/direccion` shows the school's week. Missing: appointments, surveys, homework to review, a home for the office, a collapsible menu.
+- **Enhancement (proposed):** one home per role, built in the same order:
+  1. One sentence with the first thing to do, and its button.
+  2. Up to four tiles that matter to that role. A tile at zero moves to a quiet «Al día» line.
+  3. Today and the next dates.
+  4. A short list of what else is waiting, oldest first.
+  - Colour marks the stage or something that needs attention, never decoration.
+  - A chart appears only when it answers a question and has data.
+  - The carousel goes; its use is covered by announcements (SW-03).
+- **What each role sees first (proposed):** leadership: announcements to approve, sections that need attention, the week's Momentos · coordinator: the stage's pending approvals and sections · teacher: today's attendance, work to review, replies from families · office: requests, family verification, delivery problems
+- **Parameters:** tiles per role · when something counts as late
+- **Who may read and change it:** each person sees only their own work and their role's counts
+- **Do not carry over:** the carousel, duplicated charts, one colour per card
+- **Questions for the school:** see Open questions, SW-04
+
 ## Open questions
 
 - **SW-01** What does the gear icon open?
@@ -117,6 +146,11 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **SW-03** Who approves school-wide announcements when leadership is away? Proposed: one named delegate.
 - **SW-03** Do announcements to a single stage need approval too? Proposed: yes, by that stage's coordinator or leadership.
 - **SW-03** Who publishes them today, and who sees them (families, students, staff)?
+- **SW-04** Do teachers and students really use SIEWEB for homework (activities and submissions)? `BENCHMARK.md` recommends not building it; this screen shows 185 to review.
+- **SW-04** Who books «Citas», with whom, and who confirms them?
+- **SW-04** What is «Boletín» here: a newsletter or the report card?
+- **SW-04** Who uses «Encuestas», and for what?
+- **SW-04** Are classrooms officially named «Stage 8 "U"»? Familias Paradise uses names such as «4.º B».
 
 ## Implementation plan
 
