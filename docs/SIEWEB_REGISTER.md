@@ -27,6 +27,7 @@ IDs are `SW-01`, `SW-02`… in order of arrival and never reused.
 | SW-05 | Intranet | Agenda (calendar) | Staff (roles to confirm) | See dates, bulletins and course contents by month | built (batch 1) | improve |
 | SW-06 | Communication | Mensajería (messages) | Staff, students and families (to confirm) | Send and read messages inside the school | built (batch 1) | improve |
 | SW-07 | Aula | Horario (timetable) | Staff (others to confirm) | See the weekly timetable of a classroom | built (batch 1) | improve |
+| SW-08 | Aula | Silabus (syllabus) | Teachers and coordination (to confirm) | Keep each course's syllabus, by classroom and bimester | registered; not built | improve |
 
 ## Menu map
 
@@ -38,7 +39,7 @@ The module «Intranet», as read from its side menu. «▸» has a submenu not o
 | Inicio | none visible | SW-04 |
 | Agenda | none visible | SW-05 |
 | Mensajería | none visible | SW-06 |
-| Aula | Horario · Silabus · Estudiantes · Informes · Clase Grabada · Reportes · Portafolio | SW-07 (Horario) |
+| Aula | Horario · Silabus · Estudiantes · Informes · Clase Grabada · Reportes · Portafolio | SW-07 (Horario), SW-08 (Silabus) |
 | Recuperación Pedagógica ▸ | pending | |
 | Publicación ▸ | pending | |
 | Estudiante ▸ | pending | |
@@ -241,6 +242,32 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 - **Do not carry over:** images as timetables, a colour code per teacher
 - **Questions for the school:** see Open questions, SW-07
 
+### SW-08 · Silabus (syllabus)
+
+- **Path in SIEWEB:** Intranet › Aula › Silabus
+- **Used by:** teachers upload; who else reads it is to confirm
+- **Purpose:** keep the syllabus files of each course of a classroom
+- **Fields:** classroom (list) · year (top bar)
+- **Seen on the screen:** one row per course with the teacher's name and a count of files. The example, Nursery 3 años, shows Matemática, Express Myself, Hands On, Plan Lector, Psicomotriz, Exploring, Personal Social and Global Perspectives. Opening a course shows a window with its files, one per bimester.
+- **Actions:** open a course · «⋮» on each course and each file (contents to confirm) · «Imprimir reporte»
+- **Rules and calculations:** none visible. File names are free text, so the same course reads «silabo», «SILABO 2DO BIMESTRE», «silabo del 3er bimestres», «SILABO IV BIMESTRE»; course names mix capitals and lower case.
+- **Owner's notes (24 Dec 2026):** it reads as an inventory of raw material. Each subject needs a personality. Instead of every teacher uploading their own PDF, a place to develop and write the syllabus. A teacher who prepared it elsewhere, with artificial intelligence or not, brings it in as text and the system gives it a good format by itself.
+- **Connects to:** Horario (SW-07) · «Contenidos» in the Agenda (SW-05, to confirm) · homework · grades
+- **In Paradise:** the base exists. `curriculum_subjects` holds each course by stage and grade with its summary; `curriculum_units` holds units by bimester and is empty, waiting for the 2027 syllabi (BACKLOG E3-03); `/aprendizajes` shows a child's evidence by course.
+- **Enhancement (proposed):** the syllabus becomes structured text, written once per course and grade.
+  - **A cover for each subject:** its own icon and pattern, and one sentence in the teacher's voice about what the course is for. The stage keeps the colour, so no colour codes to learn.
+  - **One shape for all:** four bimesters; in each, its units, what the student will be able to do, how it is assessed and the materials.
+  - **Write it here or paste it:** pasted text is sorted into that shape and shown beside the original. The teacher corrects and confirms; nothing is saved as final on its own. What was not found stays empty and marked, never invented.
+  - **A state instead of a file count:** each bimester is empty, draft, in review or published, with who and when.
+  - **A new year starts from the last one:** copy and adjust; the previous year stays read-only.
+  - **It feeds the rest:** the current unit on the teacher's week and in Captura, the link from a Momento to what the course is working on, and «Qué trabajan ahora» for the family, in plain language.
+  - **Printable** page per course, in the school's format.
+- **Parameters:** required sections by stage · deadline per bimester · who reviews
+- **Who may read and change it (proposed):** the course's teacher writes; the stage's coordinator reviews and publishes; other teachers read the published ones; families read only the published ones of their children's courses.
+- **Sorting the text (proposed):** fixed rules first (bimester, unit and heading words). An AI step for text the rules cannot sort comes later, once a provider, a budget and the notice to staff exist (BACKLOG D-12, L-03, L-06), with a versioned prompt and its evaluation set. A syllabus holds no student data; the page says not to paste any.
+- **Do not carry over:** PDFs as the syllabus, free file names, a count of files as progress. `SCHOOL_CONTENT_RULES.md` applies to what families read.
+- **Questions for the school:** see Open questions, SW-08
+
 ## Open questions
 
 - **SW-01** What does the gear icon open?
@@ -267,6 +294,11 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 - **SW-07** Who should own the timetable of each stage: its coordinator, or the office?
 - **SW-07** Do all classrooms of a stage share the same hours and breaks?
 - **SW-07** Do families and students see the timetable in SIEWEB today?
+- **SW-08** Is there an official syllabus format? One real example per stage, without personal data, would set the sections.
+- **SW-08** Is a syllabus shared by every section of a grade, or does each teacher write their own? Proposed: shared by the grade.
+- **SW-08** Who reviews it before it counts? Proposed: the stage's coordinator.
+- **SW-08** Do families see it today? Proposed: yes, the published version, in a shorter reading.
+- **SW-08** What does «Imprimir reporte» print?
 
 ## Implementation plan
 
@@ -305,6 +337,10 @@ A record is written once, by one person, in one place. Everyone else reads that 
 - Leadership is not in a conversation unless a later rule adds it.
 - The coordinator of each stage owns its timetables.
 - Teachers see the whole school's dates in the agenda.
+
+### Batch 2 · in registration
+
+SW-08 Syllabus is registered and not built. The other screens of the batch are still to come.
 
 ### Next
 
