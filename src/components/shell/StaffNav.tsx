@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { StageIcon } from "@/components/stage/icons/StageIcon";
 import { cn } from "@/components/ui";
 
-import { PHONE_BAR_ITEMS, hasPhoneBar, type NavItem } from "./staff-nav";
+import { PHONE_BAR_ITEMS, RAIL_COOKIE, hasPhoneBar, type NavItem } from "./staff-nav";
 
 import "./staff-nav.css";
 
-const ACCOUNT: NavItem = { href: "/cuenta", label: "Cuenta" };
+const ACCOUNT: NavItem = { href: "/cuenta", label: "Cuenta", icon: "estudiante" };
 
 /** The dock's centre cell (the third of five): «Captura» when it stands there. */
 const CENTRE = 2;
@@ -40,15 +40,19 @@ const CENTRE = 2;
 export function StaffNav({
   area,
   items,
+  slim = false,
   className,
 }: {
   /** The nav's accessible name: the area («Docentes»). */
   area: string;
   items: NavItem[];
+  /** The rail starts folded (the cookie, read on the server). */
+  slim?: boolean;
   /** The row's width and gutters (the shell's). */
   className?: string;
 }) {
   const path = usePathname();
+  const [folded, setFolded] = useState(slim);
   const sheet = useRef<HTMLDivElement>(null);
   const bar = hasPhoneBar(items);
   const all = [...items, ACCOUNT];
@@ -68,10 +72,28 @@ export function StaffNav({
   }, [path]);
 
   return (
-    <nav aria-label={area} data-staff-nav className="tablet:border-t tablet:border-line">
-      <p data-rail-head aria-hidden="true">
-        {area}
-      </p>
+    <nav
+      aria-label={area}
+      data-staff-nav
+      data-folded={folded ? "" : undefined}
+      className="tablet:border-t tablet:border-line"
+    >
+      <div data-rail-head>
+        <p aria-hidden="true">{area}</p>
+        <button
+          type="button"
+          aria-expanded={!folded}
+          aria-label={folded ? "Dejar el menú abierto" : "Plegar el menú"}
+          title={folded ? "Dejar el menú abierto" : "Plegar el menú"}
+          onClick={() => {
+            const next = !folded;
+            setFolded(next);
+            document.cookie = `${RAIL_COOKIE}=${next ? "corta" : "larga"}; path=/; max-age=31536000; samesite=lax`;
+          }}
+        >
+          <FoldMark folded={folded} />
+        </button>
+      </div>
       <ul
         data-staff-bar={bar ? "" : undefined}
         className={cn(
@@ -89,71 +111,82 @@ export function StaffNav({
         {all.map((n, i) => {
           const here = n.href === current;
           const account = n.href === ACCOUNT.href;
+          const heading = n.group && n.group !== all[i - 1]?.group ? n.group : null;
           return (
-            <li
-              key={n.href}
-              className={cn(
-                "flex min-w-0",
-                account && "tablet:ml-auto",
-                // Phone: only the first jobs stand in the bar; the rest are under «Más».
-                bar && i >= PHONE_BAR_ITEMS && "max-tablet:hidden",
-              )}
-            >
-              <Link
-                href={n.href}
-                aria-current={here ? "page" : undefined}
-                data-nav-item={n.href}
+            <Fragment key={n.href}>
+              {heading ? (
+                <li data-nav-group>
+                  <span>{heading}</span>
+                </li>
+              ) : null}
+              <li
                 className={cn(
-                  "group relative flex min-h-[44px] items-center gap-2 text-14 font-medium transition-state focus-visible:outline-offset-[-2px]",
-                  bar &&
-                    "max-tablet:min-h-[60px] max-tablet:w-full max-tablet:flex-col max-tablet:justify-center max-tablet:gap-1 max-tablet:px-1 max-tablet:text-11 max-tablet:leading-[1.2]",
-                  here ? "text-night" : "text-night tablet:hover:underline",
-                  bar && !here && "max-tablet:text-muted",
+                  "flex min-w-0",
+                  account && "tablet:ml-auto",
+                  // Phone: only the first jobs stand in the bar; the rest are under «Más».
+                  bar && i >= PHONE_BAR_ITEMS && "max-tablet:hidden",
                 )}
               >
-                {/* The current job: a 2 px rule, on top of the bar's cell on a phone and under the label from 600 px. */}
-                {here ? (
-                  <span
-                    aria-hidden="true"
-                    data-nav-rule
-                    className={cn(
-                      "absolute inset-x-0 bottom-0 h-[2px] bg-night",
-                      bar && "max-tablet:top-0 max-tablet:bottom-auto max-tablet:mx-3",
-                    )}
-                  />
-                ) : null}
-                {n.icon ? (
-                  <>
-                    {bar && i === CENTRE && n.href.endsWith("/captura") ? (
-                      <span data-dock-centre className="tablet:hidden">
-                        <StageIcon name={n.icon} stage="host" size={24} />
-                      </span>
-                    ) : (
+                <Link
+                  href={n.href}
+                  aria-current={here ? "page" : undefined}
+                  data-nav-item={n.href}
+                  className={cn(
+                    "group relative flex min-h-[44px] items-center gap-2 text-14 font-medium transition-state focus-visible:outline-offset-[-2px]",
+                    bar &&
+                      "max-tablet:min-h-[60px] max-tablet:w-full max-tablet:flex-col max-tablet:justify-center max-tablet:gap-1 max-tablet:px-1 max-tablet:text-11 max-tablet:leading-[1.2]",
+                    here ? "text-night" : "text-night tablet:hover:underline",
+                    bar && !here && "max-tablet:text-muted",
+                  )}
+                >
+                  {/* The current job: a 2 px rule, on top of the bar's cell on a phone and under the label from 600 px. */}
+                  {here ? (
+                    <span
+                      aria-hidden="true"
+                      data-nav-rule
+                      className={cn(
+                        "absolute inset-x-0 bottom-0 h-[2px] bg-night",
+                        bar && "max-tablet:top-0 max-tablet:bottom-auto max-tablet:mx-3",
+                      )}
+                    />
+                  ) : null}
+                  {n.icon ? (
+                    <>
+                      {bar && i === CENTRE && n.href.endsWith("/captura") ? (
+                        <span data-dock-centre className="tablet:hidden">
+                          <StageIcon name={n.icon} stage="host" size={24} />
+                        </span>
+                      ) : (
+                        <StageIcon
+                          name={n.icon}
+                          stage="host"
+                          size={24}
+                          className={cn("tablet:hidden", !bar && "hidden")}
+                        />
+                      )}
                       <StageIcon
                         name={n.icon}
                         stage="host"
-                        size={24}
-                        className={cn("tablet:hidden", !bar && "hidden")}
+                        size={20}
+                        className="hidden tablet:block"
                       />
-                    )}
-                    <StageIcon
-                      name={n.icon}
-                      stage="host"
-                      size={20}
-                      className="hidden tablet:block"
-                    />
-                  </>
-                ) : null}
-                {bar && n.short ? (
-                  <>
-                    <span className="max-w-full truncate tablet:hidden">{n.short}</span>
-                    <span className="max-tablet:hidden">{n.label}</span>
-                  </>
-                ) : (
-                  <span className={cn(bar && "max-w-full max-tablet:truncate")}>{n.label}</span>
-                )}
-              </Link>
-            </li>
+                    </>
+                  ) : null}
+                  {bar && n.short ? (
+                    <>
+                      <span className="max-w-full truncate tablet:hidden">{n.short}</span>
+                      <span data-nav-label className="max-tablet:hidden">
+                        {n.label}
+                      </span>
+                    </>
+                  ) : (
+                    <span data-nav-label className={cn(bar && "max-w-full max-tablet:truncate")}>
+                      {n.label}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            </Fragment>
           );
         })}
         {bar ? (
@@ -203,8 +236,13 @@ export function StaffNav({
             </button>
           </div>
           <ul className="m-0 list-none px-6 pt-2 pb-4">
-            {rest.map((n) => (
+            {rest.map((n, i) => (
               <li key={n.href} className="border-t border-line first:border-t-0">
+                {n.group && n.group !== rest[i - 1]?.group ? (
+                  <p className="m-0 pt-4 font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
+                    {n.group}
+                  </p>
+                ) : null}
                 <Link
                   href={n.href}
                   aria-current={n.href === current ? "page" : undefined}
@@ -243,6 +281,20 @@ function MoreMark() {
       <rect x="4" y="10.5" width="3" height="3" fill="currentColor" />
       <rect x="10.5" y="10.5" width="3" height="3" fill="currentColor" />
       <rect x="17" y="10.5" width="3" height="3" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** The rail's edge and the way it moves. */
+function FoldMark({ folded }: { folded: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" width={20} height={20} aria-hidden="true" focusable="false">
+      <path
+        d={folded ? "M4 4v12M9 6l4 4-4 4" : "M4 4v12M14 6l-4 4 4 4"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.75}
+      />
     </svg>
   );
 }

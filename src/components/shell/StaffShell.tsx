@@ -1,10 +1,11 @@
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { LiveArea } from "@/components/live/LiveArea";
 import { SkipLink, TopBar, cn } from "@/components/ui";
 import type { Actor } from "@/lib/db";
 
-import { hasPhoneBar, type NavItem } from "./staff-nav";
+import { RAIL_COOKIE, hasPhoneBar, type NavItem } from "./staff-nav";
 import { STAFF_GUTTER, STAFF_ROW } from "./staff-row";
 import { StaffNav } from "./StaffNav";
 
@@ -19,7 +20,7 @@ export type StaffNavItem = NavItem;
  * keeps room for it at its foot), from 600 px a row under the bar that wraps, so no link
  * hides off screen (the office has eleven). Host chrome: no stage world ever wraps it.
  */
-export function StaffShell({
+export async function StaffShell({
   area,
   nav,
   who,
@@ -39,6 +40,8 @@ export function StaffShell({
 }) {
   const row = width === "page" ? STAFF_ROW : "mx-auto w-full max-w-[1440px]";
   const bar = hasPhoneBar(nav);
+  // The rail as this person left it on this device (SW-02): read here, so nothing jumps.
+  const slim = (await cookies()).get(RAIL_COOKIE)?.value === "corta";
   return (
     <div
       data-staff-shell
@@ -56,6 +59,7 @@ export function StaffShell({
       <StaffNav
         area={area}
         items={nav}
+        slim={slim}
         className={cn(row, bar ? "tablet:px-6 lg:px-12" : STAFF_GUTTER)}
       />
       <div id="contenido" tabIndex={-1} className={cn(row, "flex-1 outline-none")}>

@@ -1,13 +1,16 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { identifierSchema, issueSignInCode, verifySignInCode } from "@/lib/auth/codes";
 import { setSessionCookie } from "@/lib/auth/cookies";
+import { DOOR_COOKIE, DOOR_COOKIE_MAX_AGE, parseDoor } from "@/lib/auth/door";
 import { AuthError, type AuthErrorCode } from "@/lib/auth/errors";
 import { homeFor } from "@/lib/auth/guards";
 import { createSession } from "@/lib/auth/sessions";
+import { isProductionRuntime } from "@/lib/env";
 import { errorCode, log } from "@/lib/log";
 import { getMessenger } from "@/lib/ports";
 import { requestClock } from "@/lib/request-clock";
@@ -60,8 +63,19 @@ async function issue(raw: string) {
 
 export async function requestCode(_prev: SignInState, form: FormData): Promise<SignInState> {
   const raw = String(form.get("identifier") ?? "").slice(0, 200);
+  const door = parseDoor(form.get("puerta"));
   try {
-    return { step: "code", value: raw, ...(await issue(raw)) };
+    const issued = await issue(raw);
+    // The door, not the person: set for any address, so it tells nothing about who exists.
+    if (door)
+      (await cookies()).set(DOOR_COOKIE, door, {
+        httpOnly: true,
+        secure: isProductionRuntime(),
+        sameSite: "lax",
+        path: "/entrar",
+        maxAge: DOOR_COOKIE_MAX_AGE,
+      });
+    return { step: "code", value: raw, ...issued };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { step: "identify", value: raw, error: error.issues[0]?.message ?? "Revise el dato." };

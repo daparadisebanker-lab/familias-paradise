@@ -1,0 +1,54 @@
+/*
+ * /entrar's two windows (SW-01). The whole tile is the link's target; the shutters stand
+ * ajar and open on hover or keyboard focus. Touch screens get them open: nothing hides
+ * behind a gesture that does not exist there.
+ */
+.fp-door {
+  position: relative;
+}
+.fp-door-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--shape-panel);
+}
+.fp-door-link:focus-visible {
+  outline: none;
+}
+.fp-door-link:focus-visible::after {
+  outline: 2px solid var(--night);
+  outline-offset: 4px;
+}
+.fp-door:hover .font-voice {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.fp-door-shutter {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  background: var(--night);
+  scale: 0 1;
+}
+.fp-door-shutter[data-side="l"] {
+  left: 0;
+  transform-origin: left;
+}
+.fp-door-shutter[data-side="r"] {
+  right: 0;
+  transform-origin: right;
+}
+@media (hover: hover) and (min-width: 600px) {
+  .fp-door-shutter {
+    scale: 0.4 1;
+  }
+  .fp-door:hover .fp-door-shutter,
+  .fp-door:focus-within .fp-door-shutter {
+    scale: 0 1;
+  }
+}
+@media (hover: hover) and (min-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .fp-door-shutter {
+    transition: scale 600ms var(--ease-shutter);
+  }
+}
