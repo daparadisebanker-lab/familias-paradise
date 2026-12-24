@@ -28,6 +28,14 @@ IDs are `SW-01`, `SW-02`… in order of arrival and never reused.
 | SW-06 | Communication | Mensajería (messages) | Staff, students and families (to confirm) | Send and read messages inside the school | built (batch 1) | improve |
 | SW-07 | Aula | Horario (timetable) | Staff (others to confirm) | See the weekly timetable of a classroom | built (batch 1) | improve |
 | SW-08 | Aula | Silabus (syllabus) | Teachers and coordination (to confirm) | Keep each course's syllabus, by classroom and bimester | registered; not built | improve |
+| SW-09 | Aula | Estudiantes (class list) | Tutors and teachers (to confirm) | See a classroom's students and write to them | registered; not built | improve |
+| SW-10 | Aula | Portafolio (portfolio) | Teachers and coordination (to confirm) | Open a student's work by course | registered; not built | improve |
+| SW-11 | Publicación | Boletín | Staff who publish | Publish the pop-up of SW-03, with dates | built (batch 1, with SW-03) | merge into SW-03 |
+| SW-12 | Estudiante | Datos (student record) | Office (others to confirm) | Keep a student's personal and medical data | partial (name, birth date, section, guardians) | improve |
+| SW-13 | Estudiante | Datos Familia (family record) | Office (others to confirm) | Keep a family's home, phones and adults | partial (guardians, contacts, households) | merge into the profile (SW-12) |
+| SW-14 | Estudiante | Contactos (contacts) | Students (to confirm) | Find a classmate or a teacher and write to them | partial (families write to teachers, SW-06) | open |
+| SW-15 | Estudiante | Calificaciones (grades) | Staff, students and families (to confirm) | See a student's grades by course and bimester | partial (results by course and bimester, evidence) | improve |
+| SW-16 | Estudiante | Estado de cuenta (payments) | Families and office (to confirm) | See what a family paid and open each receipt | missing | improve |
 
 ## Menu map
 
@@ -39,10 +47,10 @@ The module «Intranet», as read from its side menu. «▸» has a submenu not o
 | Inicio | none visible | SW-04 |
 | Agenda | none visible | SW-05 |
 | Mensajería | none visible | SW-06 |
-| Aula | Horario · Silabus · Estudiantes · Informes · Clase Grabada · Reportes · Portafolio | SW-07 (Horario), SW-08 (Silabus) |
+| Aula | Horario · Silabus · Estudiantes · Informes · Clase Grabada · Reportes · Portafolio | SW-07 (Horario), SW-08 (Silabus), SW-09 (Estudiantes), SW-10 (Portafolio) |
 | Recuperación Pedagógica ▸ | pending | |
-| Publicación ▸ | pending | |
-| Estudiante ▸ | pending | |
+| Publicación | Boletín · Eventos · Galería | SW-11 (Boletín) |
+| Estudiante | Datos · Datos Familia · Contactos · Calificaciones · Estado cuenta · Silabus · Horario · Asistencia · Atención médica · Registro Peso talla · D. L. N.° 1476 · Becas | SW-12 (Datos), SW-13 (Datos Familia), SW-14 (Contactos), SW-15 (Calificaciones), SW-16 (Estado de cuenta) |
 | Matrícula ▸ | pending | |
 
 ## Screen sheets
@@ -268,6 +276,119 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 - **Do not carry over:** PDFs as the syllabus, free file names, a count of files as progress. `SCHOOL_CONTENT_RULES.md` applies to what families read.
 - **Questions for the school:** see Open questions, SW-08
 
+### SW-09 · Estudiantes (class list)
+
+- **Path in SIEWEB:** Intranet › Aula › Estudiantes
+- **Purpose:** list a classroom's students
+- **Seen on the screen:** classroom selector, search, select all, a count, and per student a photo or initial, the name and a mail icon. A student cannot be opened.
+- **Owner's notes (24 Dec 2026):** what is needed is a more complete profile of each student.
+- **In Paradise:** «Mi sección» opens `/docente/estudiante/[studentId]`, the student's year.
+- **Enhancement (proposed):** the list opens each child's profile, described in SW-12.
+- **Questions for the school:** see Open questions, SW-12
+
+### SW-10 · Portafolio
+
+- **Path in SIEWEB:** Intranet › Aula › Portafolio
+- **Purpose:** open a student's work, course by course
+- **Fields:** year · classroom · student (three lists)
+- **Seen on the screen:** one card per course with a stock illustration, the course and its teacher, an edit icon on each; «Reportes». The inside of a course has not been seen.
+- **In Paradise:** `/aprendizajes` data (evidence by course, with who and when) and the subject art of SW-08.
+- **Enhancement (proposed):** the portfolio is a part of the student's profile: the evidence of each course, with the course's own mark in place of clip art.
+- **Questions for the school:** see Open questions, SW-10
+
+### SW-11 · Boletín
+
+- **Path in SIEWEB:** Intranet › Publicación › Boletín
+- **Purpose:** publish the announcement that opens as a pop-up (SW-03)
+- **Actions:** «Agregar» · filter · print · «⋮» on each entry (contents to confirm)
+- **In Paradise:** `/direccion/comunicados` and `/admin/comunicados` do this, with a preview, an audience, dates and leadership's approval.
+- **Not seen yet:** Eventos and Galería, in the same group.
+
+### SW-12 · Datos (student record)
+
+- **Path in SIEWEB:** Intranet › Estudiante › Datos, tabs «Alumno» and «Médico» (Médico not seen)
+- **Purpose:** keep a student's personal data
+- **Fields:** photo · surnames, names and full name (read only) · birth date\* · sex\* · place of birth\* · document type\* and number\* · religion\* · e-mail (several) · payment responsible\* · lives with\* · enrolment responsible\*. (\* marked required; several stand empty all the same.)
+- **Compared with admission** (`paradise-tacna`, `src/content/portal/`):
+
+| Data | SIEWEB | Admission portal |
+|---|---|---|
+| Names, birth date, document number | yes | Ficha de datos |
+| Place of birth | yes | Ficha de datos (optional) |
+| Sex | yes | Ficha socioeconómica |
+| Payment responsible | a name in a list | Ficha de datos, with document, address and phone |
+| Parents: document, birth, address, phones, e-mail | not here (Datos Familia, not seen) | Ficha de datos |
+| Previous school | not here | Ficha de datos |
+| Home address and reference | not here | Declaración de domicilio, Ficha socioeconómica |
+| Siblings at the school | not here | Ficha socioeconómica |
+| Image-use authorisation | not here | its own document |
+| Lives with · enrolment responsible | yes | not asked in those words |
+| Student photo · medical data | yes | not collected |
+| Religion | yes, required | not collected |
+
+- **Enhancement (proposed):** the family writes it once, in admission. When the child is admitted, the office reviews and confirms it into the student's record; each year the family confirms or corrects it, and the office accepts the change. Every value shows who gave it and when.
+- **Profile (proposed), for SW-09 and SW-12:** who the child is and their section first; then family and contacts, school life (attendance, courses, Momentos, timetable) and, only for those allowed, health and administration.
+- **Who may read it (proposed):** the tutor and teachers, no document numbers, addresses or payment data; the office, identity, family and administration; health needs its own rule; the family, their own child. Nobody learns from this page that a Bienestar case exists.
+- **Do not carry over:** religion; the socioeconomic answers and score, which belong to admission; the derived full name; one long form with a single save button; a list of students as the way in.
+- **Blocked by:** BACKLOG L-01 to L-05 for any real data. Fictional data until then.
+- **Questions for the school:** see Open questions, SW-12
+
+### SW-13 · Datos Familia (family record)
+
+- **Path in SIEWEB:** Intranet › Estudiante › Datos Familia, tabs «Familia», «Madre», «Padre» and «Apoderado» (only «Familia» seen)
+- **Purpose:** keep the home and phones of a family
+- **Fields («Familia»):** family (a list named by surnames; read only) · address (required) · reference · phone (required) · emergency phone (optional, empty in the example)
+- **Compared with admission:** address and reference are in the Declaración de domicilio and the Ficha socioeconómica; each adult's phones, in the Ficha de datos. An emergency contact is not asked for in admission either.
+- **In Paradise:** `guardians`, `guardian_contacts` and `guardian_students` (relationship, and a household number for a child with two homes). No address and no emergency contact yet.
+- **Enhancement (proposed):** the «Familia» part of the student's profile.
+  - The family is its people and homes, not a surname. One home is shared by its siblings; a child may have two.
+  - An emergency contact is a person (name, relationship, phone, order of calling), required, and marked when missing.
+  - It is asked in admission and confirmed by the family each year.
+- **Who may read it (proposed):** the tutor sees whom to call in an emergency; the address stays with the office.
+- **Do not carry over:** a family found only by surname; one fixed tab per parent, which leaves empty tabs in many homes.
+- **Questions for the school:** see Open questions, SW-13
+
+### SW-14 · Contactos (contacts)
+
+- **Path in SIEWEB:** Intranet › Estudiante › Contactos
+- **Purpose:** the people around one student, to write to them
+- **Seen on the screen:** student selector, search, tabs «Todos», «Compañeros» and «Profesores», select all with a count, and per person a photo or initial, the name and a mail icon
+- **In Paradise:** a family or a teacher opens a conversation in SW-06. Nobody has a list of other people's children.
+- **Enhancement (proposed):** in the profile, «Quiénes le acompañan»: the tutor and each course's teacher, each with one button that opens a conversation. No family sees classmates: a page about one child never names another. Staff find classmates in the class list (SW-09).
+- **Do not carry over:** a list of every classmate with a photo; writing to everyone at once from a student's page.
+- **Questions for the school:** see Open questions, SW-14
+
+### SW-15 · Calificaciones (grades)
+
+- **Path in SIEWEB:** Intranet › Estudiante › Calificaciones
+- **Purpose:** a student's grades by course and bimester
+- **Fields:** student · classroom (read only) · year
+- **Seen on the screen:** a list of official areas with their courses under them (Matemáticas: Aritmética/Álgebra and Geometría/Trigonometría; Ciencias Sociales: Business; Ciencia y Tecnología: Física, Química, Biología), a «+» on each; a chart with three views; «Conducta / Inasistencias» with observations, unjustified absences and lateness; «Imprimir» and «Configuración» (contents to confirm).
+- **Scale:** AD · A · B · C, and «Sin nota»
+- **Problems:** the chart joins one course to the next with a curve, so its shape means nothing and it dips between levels nobody gave. The four bimesters cover each other. The list shows no grade until «+» is opened. The chart's course names are codes that do not match the list.
+- **In Paradise:** `learning_results` (one level per student, course and bimester, with a sentence for the family and who recorded it) and `learning_evidence`. The scale is a placeholder, not confirmed (`src/lib/academics/scale.ts`).
+- **Enhancement (proposed):** the «Cursos» part of the profile. One row per course with its four bimesters side by side, so progress reads along the row. Each level comes with its meaning in words, the teacher's sentence and the evidence behind it. A bimester without a grade says so. Attendance keeps its own part.
+- **Who may read it (proposed):** the family, their own child, once published; the teacher, their courses; the tutor, the whole section; coordination and leadership, their stages.
+- **Do not carry over:** curves between courses, averages, comparison with other students, percentages.
+- **Questions for the school:** see Open questions, SW-15
+
+### SW-16 · Estado de cuenta (payments)
+
+- **Path in SIEWEB:** Intranet › Estudiante › Estado cuenta, tabs «Reporte por número de pago» and «Reporte por saldo» (only the first seen)
+- **Purpose:** what a student's family has been charged and paid, with its receipts
+- **Fields:** student · from and to dates · search
+- **Seen on the screen:** one row per receipt with document number, date, concept (enrolment, then one monthly fee per month), currency, amount, discount, late charge and total; two icons open the electronic receipt as PDF and as its data file. The receipt names the payer with their document and address, and the student. «Imprimir» and a «⋮» button (contents to confirm).
+- **Problems:** the first question of a family, «¿debo algo?», is in the second tab. Eight columns, two of them usually zero, do not fit a phone.
+- **In Paradise:** nothing. Receipts are issued elsewhere and must stay valid with the tax authority.
+- **Enhancement (proposed):** read only at first.
+  - The family's page opens with one sentence: up to date, or what is due and when. Then the year, one line per month, with its receipt. Discount and late charge show only when there is one.
+  - The billing system stays the source; the app reads it and never issues or changes a receipt.
+  - Reminders in plain words, to the person who pays, never through the child.
+- **Who may read it (proposed):** the payment responsible and the office. Not teachers, tutors or students; whether the other parent may is a question for the school.
+- **Do not carry over:** the payer's document and address on screen.
+- **Blocked by:** legal L-01 to L-05, and a way to read the billing data.
+- **Questions for the school:** see Open questions, SW-16
+
 ## Open questions
 
 - **SW-01** What does the gear icon open?
@@ -299,6 +420,21 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 - **SW-08** Who reviews it before it counts? Proposed: the stage's coordinator.
 - **SW-08** Do families see it today? Proposed: yes, the published version, in a shorter reading.
 - **SW-08** What does «Imprimir reporte» print?
+- **SW-10** What is inside a course, and do families see it?
+- **SW-12** What does the «Médico» tab hold, who fills it in and who reads it? Counsel must confirm the rule for health data.
+- **SW-12** Does anything official require the religion field?
+- **SW-12** Is «Responsable de matrícula» ever a different person from the payment responsible?
+- **SW-12** Is the D. L. N.° 1476 entry still used?
+- **SW-13** How are two homes of one child kept today, and who counts as «Apoderado»?
+- **SW-13** Who is called first in an emergency today, and where is that written?
+- **SW-14** Do students write to each other through SIEWEB today, and should the school offer that at all?
+- **SW-15** Is AD · A · B · C the official scale in every grade for 2027? It would confirm the scale in the app.
+- **SW-15** How is an area's grade obtained from its courses (Física, Química and Biología into Ciencia y Tecnología)?
+- **SW-15** What opens with «+», what do «Configuración» and «Imprimir» do, and when do families see a grade?
+- **SW-16** Which system issues the receipts: SIEWEB itself or a provider behind it? Can it export or be read by another system?
+- **SW-16** Do families pay online today, or at Caja and the bank? How does a payment reach SIEWEB?
+- **SW-16** Which parent may see the account when they live apart?
+- **SW-12** Who may correct a student's data today, and does the family ever review it?
 
 ## Implementation plan
 
@@ -340,7 +476,7 @@ A record is written once, by one person, in one place. Everyone else reads that 
 
 ### Batch 2 · in registration
 
-SW-08 Syllabus is registered and not built. The other screens of the batch are still to come.
+SW-08 Syllabus is being built. SW-09, SW-10 and SW-12 to SW-15 are one piece of work, the student's profile, proposed as the next one. SW-11 is covered by SW-03. SW-16 comes after it, once the billing source is known.
 
 ### Next
 
