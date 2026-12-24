@@ -79,10 +79,10 @@ export default async function CoursePage({
           ),
         }))}
       />
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr]">
         <article
           aria-labelledby="bimestre"
-          className="flex min-w-0 flex-col gap-8 rounded-panel surface-paper p-4 tablet:p-8 print:p-0"
+          className="flex min-w-0 flex-col gap-8 rounded-panel surface-paper p-4 tablet:p-8 lg:row-span-2 print:p-0"
           data-syllabus={shown?.state ?? "vacio"}
         >
           <header className="flex flex-col gap-2">
@@ -115,7 +115,7 @@ export default async function CoursePage({
         </article>
         <aside
           aria-label="Qué sigue"
-          className="flex flex-col gap-6 max-lg:order-first lg:sticky lg:top-6"
+          className="flex flex-col gap-6 empty:hidden max-lg:order-first"
           data-print="hide"
         >
           {making?.returnNote && making.state === "borrador" ? (
@@ -176,9 +176,11 @@ export default async function CoursePage({
               {shown === making ? "Ver la versión publicada" : "Volver a la versión en curso"}
             </TextLink>
           ) : null}
+        </aside>
+        <div className="flex flex-col gap-6 empty:hidden" data-print="hide">
           {shown?.units.length ? <PrintButton label="Imprimir este bimestre" /> : null}
           {writes ? <VoiceForm course={slug} voice={course.voice} /> : null}
-        </aside>
+        </div>
       </div>
     </main>
   );

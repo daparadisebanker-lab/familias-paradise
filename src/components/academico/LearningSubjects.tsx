@@ -123,17 +123,13 @@ function SubjectSection({
         ) : (
           <p className="m-0 text-muted">
             {tieShortWords(
-              "La unidad de este bimestre aparecerá cuando el colegio publique el sílabo. Mientras tanto, esto es lo que el curso trabajó en este bimestre el año pasado:",
+              s.workedNow.length
+                ? "La unidad de este bimestre aparecerá cuando el colegio publique el sílabo. Mientras tanto, esto es lo que el curso trabajó en este bimestre el año pasado:"
+                : "La unidad de este bimestre aparecerá cuando el colegio publique el sílabo.",
             )}
           </p>
         )}
-        {s.unitsNow.length ? null : s.workedNow.length ? (
-          <Worked items={s.workedNow} />
-        ) : (
-          <p className="m-0 text-14 text-muted">
-            El sitio del colegio no indica un ejemplo de este bimestre.
-          </p>
-        )}
+        {!s.unitsNow.length && s.workedNow.length ? <Worked items={s.workedNow} /> : null}
       </Block>
 
       <Block label="Lo que ya puede hacer">

@@ -71,6 +71,7 @@ const COORDINACION: NavItem[] = [
   {
     href: "/coordinacion",
     label: "Por revisar",
+    short: "Inicio",
     icon: "controles",
     group: "Coordinación",
   },
@@ -95,7 +96,7 @@ const COORDINACION: NavItem[] = [
 
 /** Psychology has its own space: its cases, and the conversations it was invited to. */
 const BIENESTAR: NavItem[] = [
-  { href: "/bienestar", label: "Bienestar", icon: "bienestar", group: "Bienestar" },
+  { href: "/bienestar", label: "Casos", icon: "bienestar", group: "Bienestar" },
   ...under("Las familias", ["/docente/mensajes", "/docente/respuestas"]),
   ...under("El colegio", ["/docente/agenda", "/docente/horario", "/silabos"]),
 ];

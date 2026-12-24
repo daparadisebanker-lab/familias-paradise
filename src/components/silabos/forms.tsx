@@ -4,6 +4,7 @@ import { useActionState, useDeferredValue, useEffect, useMemo, useState } from "
 
 import { field, labelText } from "@/components/mensajes/fields";
 import { Button, cn } from "@/components/ui";
+import { KeptTextarea } from "@/components/ui/KeptField";
 import { bimesterName, BIMESTERS, type Bimester } from "@/lib/academics/bimesters";
 import {
   emptyUnit,
@@ -51,12 +52,12 @@ export function VoiceForm({ course, voice }: { course: string; voice: string | n
       <input type="hidden" name="course" value={course} />
       <label className="flex flex-col gap-2">
         <span className={labelText}>La frase que presenta su curso</span>
-        <textarea
+        <KeptTextarea
+          key={voice}
+          initial={voice ?? ""}
           name="voice"
           rows={2}
           maxLength={160}
-          defaultValue={voice ?? ""}
-          key={voice}
           className={area}
         />
       </label>
@@ -125,7 +126,7 @@ export function DecideForm({
           </Button>
           <label className="flex flex-col gap-2">
             <span className={labelText}>Qué falta o qué cambiaría</span>
-            <textarea name="note" rows={3} maxLength={600} className={area} />
+            <KeptTextarea name="note" rows={3} maxLength={600} className={area} />
           </label>
           <Button
             type="submit"
@@ -248,7 +249,7 @@ export function EditorForm({
           return (
             <li key={t.key} className="rounded-panel surface-paper p-4 tablet:p-6">
               <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-                <legend className="float-left p-0 pb-2 font-voice text-24 leading-[1.1] font-semibold">
+                <legend className="float-left p-0 pb-2 font-voice text-24 leading-[1.1] font-semibold [font-variant-numeric:lining-nums]">
                   Unidad {i + 1}
                 </legend>
                 <div className="grid grid-cols-2 gap-4 tablet:grid-cols-[minmax(0,1fr)_136px_136px]">

@@ -14,7 +14,7 @@ import { loadStaffConversations } from "@/lib/conversations/store";
 import { formatDateTime, formatLongDate, limaDateKey, numberWord } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 import { dueOf } from "@/lib/wellbeing/model";
-import { loadWellbeingHome } from "@/lib/wellbeing/store";
+import { loadWellbeingHome, type Referral } from "@/lib/wellbeing/store";
 
 export const metadata = { title: staffTitle("Bienestar") };
 
@@ -40,6 +40,7 @@ export default async function WellbeingHome() {
   const due = home.followups.filter((f) => dueOf(f, today) !== "por_venir");
   const later = home.followups.filter((f) => dueOf(f, today) === "por_venir");
   const unread = home.referrals.filter((r) => !r.acknowledged);
+  const read = home.referrals.filter((r) => r.acknowledged);
   const n = reviews.length + due.length + unread.length;
   const caseOf = (studentId: string) => open.find((c) => c.studentId === studentId);
   return (
@@ -105,41 +106,12 @@ export default async function WellbeingHome() {
               </ul>
             </Block>
           ) : null}
-          {home.referrals.length ? (
+          {unread.length ? (
             <Block
-              title="Derivaciones"
-              lead="De los tutores, según el protocolo de semana difícil. Los últimos treinta días."
+              title="Derivaciones por leer"
+              lead="De los tutores, según el protocolo de semana difícil."
             >
-              <ul className={ROWS} data-referrals>
-                {home.referrals.map((r) => (
-                  <li key={r.id} className={cn(ROW, "flex flex-wrap items-center gap-4")}>
-                    <Initials name={r.student} />
-                    <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1">
-                      <p className="m-0 font-voice text-24 leading-[1.15] font-semibold">
-                        {r.student}
-                      </p>
-                      <p className="m-0 text-14">{r.reason}</p>
-                      <Record>
-                        {r.section} · {r.by} · {formatDateTime(r.at)}
-                        {r.acknowledged ? " · Leída" : ""}
-                      </Record>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      {r.acknowledged ? null : (
-                        <RecordButton
-                          id={r.id}
-                          does="leida"
-                          label={`Marcar leída la derivación de ${r.student}`}
-                        />
-                      )}
-                      <OpenCaseForm
-                        label={`Abrir seguimiento de ${r.student}`}
-                        origin={{ studentId: r.studentId, origin: "derivacion", originId: r.id }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <Referrals items={unread} />
             </Block>
           ) : null}
           <Block title="Casos que acompaña">
@@ -180,6 +152,14 @@ export default async function WellbeingHome() {
               </EmptyState>
             )}
           </Block>
+          {read.length ? (
+            <details data-read-referrals>
+              <summary className="flex min-h-[44px] cursor-pointer items-center font-medium underline underline-offset-4">
+                Derivaciones leídas, últimos treinta días
+              </summary>
+              <Referrals items={read} />
+            </details>
+          ) : null}
           {closed.length ? (
             <details>
               <summary className="flex min-h-[44px] cursor-pointer items-center font-medium underline underline-offset-4">
@@ -247,5 +227,37 @@ function Block({ title, lead, children }: { title: string; lead?: string; childr
       {lead ? <p className="m-0 text-14 text-muted">{lead}</p> : null}
       {children}
     </section>
+  );
+}
+
+function Referrals({ items }: { items: Referral[] }) {
+  return (
+    <ul className={ROWS} data-referrals>
+      {items.map((r) => (
+        <li key={r.id} className={cn(ROW, "flex flex-wrap items-center gap-4")}>
+          <Initials name={r.student} />
+          <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1">
+            <p className="m-0 font-voice text-24 leading-[1.15] font-semibold">{r.student}</p>
+            <p className="m-0 text-14">{r.reason}</p>
+            <Record>
+              {r.section} · {r.by} · {formatDateTime(r.at)}
+            </Record>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {r.acknowledged ? null : (
+              <RecordButton
+                id={r.id}
+                does="leida"
+                label={`Marcar leída la derivación de ${r.student}`}
+              />
+            )}
+            <OpenCaseForm
+              label={`Abrir seguimiento de ${r.student}`}
+              origin={{ studentId: r.studentId, origin: "derivacion", originId: r.id }}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

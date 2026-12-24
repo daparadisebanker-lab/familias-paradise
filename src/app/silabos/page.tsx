@@ -42,7 +42,8 @@ export default async function SyllabiPage({
     grades.find((g) => gradeKey(g) === asked) ??
     grades.find((g) => gradeKey(g) === (mine[0] && gradeKey(mine[0]))) ??
     grades[0];
-  const shown = courses.filter((c) => grade && gradeKey(c) === gradeKey(grade));
+  // The person's own courses are already above.
+  const shown = courses.filter((c) => !c.writes && grade && gradeKey(c) === gradeKey(grade));
   const toWrite = mine.filter((c) => {
     const s = stateOf(c.bimesters[now.bimester - 1]!);
     return s === "vacio" || s === "borrador";
@@ -100,7 +101,9 @@ export default async function SyllabiPage({
       ) : null}
       {grade ? (
         <section className="flex flex-col gap-4">
-          <h2 className="m-0 font-voice text-30 leading-[1.1] font-semibold">Todo el colegio</h2>
+          <h2 className="m-0 font-voice text-30 leading-[1.1] font-semibold">
+            {mine.length ? "Los cursos de sus colegas" : "Todo el colegio"}
+          </h2>
           <PillSwitch
             label="Grado"
             items={grades.map((g) => ({
@@ -109,11 +112,17 @@ export default async function SyllabiPage({
               current: gradeKey(g) === gradeKey(grade),
             }))}
           />
-          <Tiles
-            id="colegio"
-            title={`${gradeWords(grade.stage, grade.grade)} · ${STAGE_LABEL[grade.stage]}`}
-            courses={shown}
-          />
+          {shown.length ? (
+            <Tiles
+              id="colegio"
+              title={`${gradeWords(grade.stage, grade.grade)} · ${STAGE_LABEL[grade.stage]}`}
+              courses={shown}
+            />
+          ) : (
+            <p id="colegio" className="m-0 text-muted">
+              Usted escribe todos los cursos de este grado.
+            </p>
+          )}
         </section>
       ) : (
         <EmptyState title="Todavía no hay cursos.">

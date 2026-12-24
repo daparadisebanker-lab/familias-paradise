@@ -27,7 +27,7 @@ IDs are `SW-01`, `SW-02`… in order of arrival and never reused.
 | SW-05 | Intranet | Agenda (calendar) | Staff (roles to confirm) | See dates, bulletins and course contents by month | built (batch 1) | improve |
 | SW-06 | Communication | Mensajería (messages) | Staff, students and families (to confirm) | Send and read messages inside the school | built (batch 1) | improve |
 | SW-07 | Aula | Horario (timetable) | Staff (others to confirm) | See the weekly timetable of a classroom | built (batch 1) | improve |
-| SW-08 | Aula | Silabus (syllabus) | Teachers and coordination (to confirm) | Keep each course's syllabus, by classroom and bimester | registered; not built | improve |
+| SW-08 | Aula | Silabus (syllabus) | Teachers and coordination (to confirm) | Keep each course's syllabus, by classroom and bimester | built (24 Dec 2026) | improve |
 | SW-09 | Aula | Estudiantes (class list) | Tutors and teachers (to confirm) | See a classroom's students and write to them | registered; not built | improve |
 | SW-10 | Aula | Portafolio (portfolio) | Teachers and coordination (to confirm) | Open a student's work by course | registered; not built | improve |
 | SW-11 | Publicación | Boletín | Staff who publish | Publish the pop-up of SW-03, with dates | built (batch 1, with SW-03) | merge into SW-03 |
@@ -366,7 +366,7 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 - **Seen on the screen:** a list of official areas with their courses under them (Matemáticas: Aritmética/Álgebra and Geometría/Trigonometría; Ciencias Sociales: Business; Ciencia y Tecnología: Física, Química, Biología), a «+» on each; a chart with three views; «Conducta / Inasistencias» with observations, unjustified absences and lateness; «Imprimir» and «Configuración» (contents to confirm).
 - **Scale:** AD · A · B · C, and «Sin nota»
 - **Problems:** the chart joins one course to the next with a curve, so its shape means nothing and it dips between levels nobody gave. The four bimesters cover each other. The list shows no grade until «+» is opened. The chart's course names are codes that do not match the list.
-- **In Paradise:** `learning_results` (one level per student, course and bimester, with a sentence for the family and who recorded it) and `learning_evidence`. The scale is a placeholder, not confirmed (`src/lib/academics/scale.ts`).
+- **In Paradise:** `learning_results` (one level per student, course and bimester, with a sentence for the family and who recorded it) and `learning_evidence`. The scale, AD · A · B · C in every grade for 2027, is confirmed by the owner (`src/lib/academics/scale.ts`).
 - **Enhancement (proposed):** the «Cursos» part of the profile. One row per course with its four bimesters side by side, so progress reads along the row. Each level comes with its meaning in words, the teacher's sentence and the evidence behind it. A bimester without a grade says so. Attendance keeps its own part.
 - **Who may read it (proposed):** the family, their own child, once published; the teacher, their courses; the tutor, the whole section; coordination and leadership, their stages.
 - **Do not carry over:** curves between courses, averages, comparison with other students, percentages.
@@ -391,7 +391,7 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 
 ### Not carried over (owner, 24 Dec 2026)
 
-These entries of «Estudiante» will not be built: the «Médico» tab of Datos (SW-12), Atención médica, Registro Peso talla and Becas. The student's profile has no health part and stores no medical data. The emergency contact (SW-13) stays: it is a person to call, not health data.
+These entries of «Estudiante» will not be built: the «Médico» tab of Datos (SW-12), Atención médica, Registro Peso talla, D. L. N.° 1476 and Becas. The student's profile has no health part and stores no medical data. The emergency contact (SW-13) stays: it is a person to call, not health data.
 
 ## Open questions
 
@@ -427,11 +427,9 @@ These entries of «Estudiante» will not be built: the «Médico» tab of Datos 
 - **SW-10** What is inside a course, and do families see it?
 - **SW-12** Does anything official require the religion field?
 - **SW-12** Is «Responsable de matrícula» ever a different person from the payment responsible?
-- **SW-12** Is the D. L. N.° 1476 entry still used?
 - **SW-13** How are two homes of one child kept today, and who counts as «Apoderado»?
 - **SW-13** Who is called first in an emergency today, and where is that written?
 - **SW-14** Do students write to each other through SIEWEB today, and should the school offer that at all?
-- **SW-15** Is AD · A · B · C the official scale in every grade for 2027? It would confirm the scale in the app.
 - **SW-15** How is an area's grade obtained from its courses (Física, Química and Biología into Ciencia y Tecnología)?
 - **SW-15** What opens with «+», what do «Configuración» and «Imprimir» do, and when do families see a grade?
 - **SW-16** Which system issues the receipts: SIEWEB itself or a provider behind it? Can it export or be read by another system?
@@ -479,7 +477,7 @@ A record is written once, by one person, in one place. Everyone else reads that 
 
 ### Batch 2 · in registration
 
-SW-08 Syllabus is being built. SW-09, SW-10 and SW-12 to SW-15 are one piece of work, the student's profile, proposed as the next one. SW-11 is covered by SW-03. SW-16 comes after it, once the billing source is known.
+SW-08 Syllabus is built, with the Coordinación and Bienestar homes (24 Dec 2026); its open questions run on the proposed defaults until the school confirms them. SW-09, SW-10 and SW-12 to SW-15 are one piece of work, the student's profile, approved by the owner as the next one. SW-11 is covered by SW-03. SW-16 comes after it, once the billing source is known.
 
 ### Next
 

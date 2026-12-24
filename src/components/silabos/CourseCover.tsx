@@ -35,8 +35,10 @@ export function StateSquare({ state, className }: { state: BimesterState; classN
 export function CourseTile({ course: c }: { course: CourseCard }) {
   return (
     <li className="relative flex min-w-0 flex-col overflow-hidden rounded-panel surface-paper focus-within:outline-2 focus-within:outline-offset-2">
-      <div className="relative h-[96px] overflow-hidden bg-ground text-night">
-        <SubjectPattern area={c.key} className="opacity-25" />
+      <div className="relative h-[96px] bg-ground text-night">
+        <div className="absolute inset-0 overflow-hidden">
+          <SubjectPattern area={c.key} className="opacity-25" />
+        </div>
         <span className="absolute bottom-0 left-4 flex size-[56px] translate-y-1/2 items-center justify-center rounded-block surface-night text-on-night">
           <SubjectIcon area={c.key} size={28} />
         </span>
@@ -84,7 +86,7 @@ export function CourseCover({ course: c, children }: { course: CourseCard; child
       <header className="fp-threshold relative overflow-hidden" data-course-cover={c.id}>
         <SubjectPattern
           area={c.key}
-          className="[mask-image:linear-gradient(to_left,black_20%,transparent_80%)] opacity-20"
+          className="[mask-image:linear-gradient(to_left,black_20%,transparent_80%)] opacity-10 tablet:opacity-20"
         />
         <div className="relative flex max-w-[760px] flex-col gap-4 px-4 py-8 tablet:px-8 lg:py-12">
           <div className="flex items-center gap-3">

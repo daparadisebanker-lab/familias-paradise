@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import { field, labelText } from "@/components/mensajes/fields";
 import { Button, cn } from "@/components/ui";
+import { KeptInput, KeptTextarea } from "@/components/ui/KeptField";
 import type { OpenInput } from "@/lib/wellbeing/model";
 
 import {
@@ -76,7 +77,7 @@ export function NoteForm({ caseId }: { caseId: string }) {
       <input type="hidden" name="caseId" value={caseId} />
       <label className="flex flex-col gap-2">
         <span className={labelText}>Nota privada</span>
-        <textarea
+        <KeptTextarea
           key={state.saved}
           name="body"
           rows={4}
@@ -99,11 +100,11 @@ export function FollowupForm({ caseId, today }: { caseId: string; today: string 
       <input type="hidden" name="caseId" value={caseId} />
       <label className="flex flex-col gap-2">
         <span className={labelText}>Qué hará</span>
-        <input key={state.saved} name="what" maxLength={160} className={field} />
+        <KeptInput key={state.saved} name="what" maxLength={160} className={field} />
       </label>
       <label className="flex flex-col gap-2">
         <span className={labelText}>Qué día</span>
-        <input type="date" name="dueOn" min={today} defaultValue={today} className={field} />
+        <KeptInput type="date" name="dueOn" min={today} initial={today} className={field} />
       </label>
       <Button type="submit" variant="secondary" disabled={pending} className="self-start">
         Agregar

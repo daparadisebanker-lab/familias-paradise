@@ -74,7 +74,7 @@ await step(
     const page = family.page;
     await page.locator("h1", { hasText: "Lo que Valentina está aprendiendo" }).waitFor();
     const text = await page.locator("main").innerText();
-    assert.match(text, /Escala de ejemplo, pendiente de confirmar con el colegio/i);
+    assert.match(text, /Escala del colegio/i);
     assert.doesNotMatch(text, /Reglamento Interno|Plan Anual de Trabajo|\bPEI\b/);
     assert.match(text, /Datos de ejemplo/i);
     assert.match(text, /Bienestar/);

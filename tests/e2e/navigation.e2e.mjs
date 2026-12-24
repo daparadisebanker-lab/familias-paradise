@@ -233,7 +233,7 @@ await step("no teacher screen scrolls sideways, from 320 to 1440 px", async () =
 
 await step("a coordinator's nav joins the review area and the leadership area", async () => {
   const { ctx, page } = await persona(browser, "Prof. Rosa C.", { viewport: DESKTOP });
-  await page.goto(`${BASE}/direccion`);
+  await page.goto(`${BASE}/coordinacion`);
   await page.getByRole("link", { name: "Revisión del viernes" }).first().waitFor();
   await page.goto(`${BASE}/docente/revision`);
   await page.getByRole("link", { name: "Dirección" }).first().waitFor();

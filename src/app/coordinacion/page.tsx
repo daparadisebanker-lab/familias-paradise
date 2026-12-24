@@ -12,6 +12,7 @@ import { ArrowCircle } from "@/components/vivo";
 import { bimesterName } from "@/lib/academics/bimesters";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { staffTitle } from "@/lib/brand";
+import { STAGE_LABEL } from "@/lib/domain/enums";
 import { loadCoordinationHome } from "@/lib/coordination/home";
 import { formatDateTime, formatSection, numberWord } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
@@ -47,7 +48,7 @@ export default async function CoordinationHome() {
         titleClassName="tablet:text-60 lg:text-76 lg:leading-[0.95]"
         lead="Lo que otros no pueden terminar sin usted, en sus etapas."
       />
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:gap-12">
+      <div className="flex min-w-0 flex-col gap-12">
         <div className="flex min-w-0 flex-col gap-8" data-queue>
           {n === 0 ? (
             <p className="m-0 text-muted">
@@ -105,22 +106,30 @@ export default async function CoordinationHome() {
             ))}
           </Queue>
         </div>
-        <aside className="flex min-w-0 flex-col gap-8" aria-label="Lo que falta en sus etapas">
+        <aside
+          className="grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]"
+          aria-label="Lo que falta en sus etapas"
+        >
           {h.missing.length ? (
-            <section className="flex flex-col gap-3" data-missing-syllabi>
+            <section className="flex min-w-0 flex-col gap-3" data-missing-syllabi>
               <h2 className="m-0 text-20 font-semibold">
                 Sin sílabo del {bimesterName(h.bimester)}
               </h2>
-              <ul className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6">
+              <ul className="m-0 grid list-none grid-cols-1 gap-x-12 rounded-panel surface-paper px-4 py-1 tablet:grid-cols-2 tablet:px-6 tablet:py-3">
                 {h.missing.map((g) => (
-                  <li key={g.key} className="border-t border-line py-3 first:border-0">
+                  <li
+                    key={g.key}
+                    className="border-t border-line py-3 first:border-0 max-tablet:py-1 tablet:border-0"
+                  >
                     <TextLink
                       href={`/silabos?grado=${g.key}#colegio`}
                       className="inline-flex min-h-[44px] items-center font-semibold"
                     >
                       {gradeWords(g.stage, g.grade)}
                     </TextLink>
-                    <p className="m-0 text-14 leading-[1.45]">{g.names.join(", ")}</p>
+                    <p className="m-0 text-14 leading-[1.45] max-tablet:hidden">
+                      {g.names.join(", ")}
+                    </p>
                   </li>
                 ))}
               </ul>
@@ -131,13 +140,17 @@ export default async function CoordinationHome() {
               <h2 className="m-0 text-20 font-semibold">Sin horario publicado</h2>
               <ul className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6">
                 {h.without.map((s) => (
-                  <li key={s.id} className="border-t border-line first:border-0">
+                  <li
+                    key={s.id}
+                    className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line first:border-0"
+                  >
                     <TextLink
                       href={`/docente/horario/${s.id}`}
                       className="inline-flex min-h-[48px] items-center"
                     >
                       {formatSection(s.name)}
-                    </TextLink>
+                    </TextLink>{" "}
+                    <Record>{STAGE_LABEL[s.stage]}</Record>
                   </li>
                 ))}
               </ul>

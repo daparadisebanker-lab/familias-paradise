@@ -676,3 +676,12 @@ The owner's five references ask for an interface that feels alive: colour as the
 - **The phone is the same management space** (owner, 24 Dec 2026), not a long column. A home opens on tiles, two by two: the first job across the full width, the others with icon, count and state. `ModuleGrid` shows every module as an icon on the staff homes, read from the same list as the navigation; «Más» opens the same tiles.
 - **The family dock** (`FamilyDock`): Inicio, Horario, Calendario, Mensajes, Cuenta, on every family page and every width. It steps aside for the Momento (`/ventana/*`), which stays a letter.
 - **Initials in dense rows.** Attendance shows P · T · FJ · F with the key once above the list; each control keeps its whole name for a screen reader and on hover.
+
+## 17. Syllabus and the two team homes (SW-08)
+
+- **Each subject has its own hand.** `SubjectArt` gives every area one mark and one pattern built from it; the colour stays the stage's. The teacher adds the subject's voice: one sentence, in the human font. No stock images.
+- **Paste, sort, check.** A pasted text is sorted by rules while it is typed. The sorter never adds or changes a word; what it cannot place is shown as «Líneas sin lugar», and what is missing is said on its unit. Nothing is sent until those are resolved.
+- **State is a mark and a word** (sin empezar, borrador, en revisión, publicado), never a count of progress.
+- **The school reads the syllabus; the family reads its short version**: the unit in course and what the child will be able to do. How it is assessed stays with the school.
+- **Coordinación** opens on what waits for one person's decision; what is missing comes after it. **Bienestar** opens on what nobody has read, then the open cases; what is already read is folded.
+- **Typed text survives a refused save.** Use `KeptInput` and `KeptTextarea` (`src/components/ui/KeptField.tsx`) in every form with a server action that can answer with an error.

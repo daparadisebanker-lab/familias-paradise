@@ -291,12 +291,37 @@ await step("coordination passes in both areas", () =>
 );
 
 await step("empty staff states have their h1 and readable text on night", () =>
-  checkAreas(
-    "Ps. Mariela G.",
-    ["/docente", "/docente/captura", "/docente/revision", "/docente/panel"],
-    { skipLink: true },
-  ),
+  checkAreas("Ps. Mariela G.", ["/docente/captura", "/docente/revision", "/docente/panel"], {
+    skipLink: true,
+  }),
 );
+
+await step("the syllabus and the two homes pass", async () => {
+  await checkAreas(
+    "Prof. Lucía M.",
+    [
+      "/silabos",
+      "/silabos/global_primary-4-mat",
+      "/silabos/global_primary-4-mat/editar?b=3",
+      "/silabos/global_primary-4-mat/pegar?b=4",
+    ],
+    { at: "Jueves 10:00" },
+  );
+  await checkAreas("Prof. Rosa C.", ["/coordinacion", "/silabos/global_primary-4-cie?b=2"], {
+    at: "Jueves 10:00",
+  });
+  await checkAreas(
+    "Ps. Mariela G.",
+    [
+      "/bienestar",
+      async (page) => {
+        await page.goto(`${BASE}/bienestar`);
+        return page.locator("[data-cases] a").first().getAttribute("href");
+      },
+    ],
+    { at: "Jueves 10:00" },
+  );
+});
 
 await step("leadership and office pages pass", async () => {
   await checkAreas("Prof. Teresa N.", ["/direccion"], { skipLink: true });
