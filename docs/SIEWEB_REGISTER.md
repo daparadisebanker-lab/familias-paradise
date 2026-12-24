@@ -165,6 +165,8 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
   - Coordination and leadership also see clashes, for example several evaluations of one classroom on the same day.
 - **Parameters:** types of date · public holidays of the year · who may publish each type (same approval as SW-03 for the whole school) · how far back families can see
 - **Who may read and change it:** as `school_events` today: families see only their children's dates; tutors add to their own sections; coordination, leadership and office to any audience
+- **Decided by the owner (24 Dec 2026):** families see the photos of past activities in the calendar.
+- **Photo rules (proposed):** only families the activity was addressed to see its photos · every student who can be recognised has image consent, otherwise the photo is not published · no names or tags · approved by a person before publishing · no download button · if a family withdraws consent, the photo is removed. Preferred photos show the work, the place or the group from a distance. This is separate from the Momento, which never shows another student.
 - **Rules to respect:** photos follow each family's image consent, and no activity record names a student to other families. Holidays with a religious name appear as «Feriado nacional» (`SCHOOL_CONTENT_RULES.md`); SIEWEB shows them by name.
 - **Questions for the school:** see Open questions, SW-05
 
@@ -186,7 +188,8 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **SW-04** Who uses «Encuestas», and for what?
 - **SW-04** Are classrooms officially named «Stage 8 "U"»? Familias Paradise uses names such as «4.º B».
 - **SW-05** What are «Contenidos» in the Agenda: the topics of each course, by date?
-- **SW-05** Should families see photos of past activities in the calendar, or only staff?
+- **SW-05** Who approves an activity's photos before families see them? Proposed: the section's tutor for a section, leadership for the whole school.
+- **SW-05** Does the image consent families sign today cover group photos shown to other families? To settle in the legal review (BACKLOG L-02, D-04).
 
 ## Implementation plan
 
