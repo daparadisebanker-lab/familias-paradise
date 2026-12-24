@@ -68,6 +68,7 @@ One owner per area; touching another area's files means a heads-up to its owner.
 | Account and admin | E1-03, E1-07…E1-10, E12 | `/cuenta`, `/admin` | `src/lib/admin/`, `src/lib/consent/` | `consents`, roster tables, `weeks`, `week_markers` |
 | Paradise Ascend | Global Secondary path | `/estudiante/ascend`, `/ascend/[studentId]` (family; linked from a section on `/hilo/[studentId]`), `/docente/ascend` (+ a section on `/docente/estudiante/[studentId]`), a section on `/direccion` | `src/lib/ascend/`, `src/components/ascend/`, `src/components/viz/ascend/` | schema 0010: `ascend_steps` (the path, reference data), `ascend_records` (append-only), `app.ascend_counts`, `app.ascend_tutored_student_ids` |
 | Leadership | E12, E14 | `/direccion` | `src/lib/insights/` | none (reads via the 0800 functions, `app.review_late_sections` and `app.delivery_issue_counts`) |
+| Administration modules | SIEWEB_REGISTER SW-01…SW-07 | `/direccion/comunicados`, `/admin/comunicados`, `/docente/mensajes`, `/docente/horario`, `/docente/agenda`, `/horario`, `/comunicacion/{nueva,[id]}` | `src/lib/{announcements,conversations,timetable}/` | `announcements`, `announcement_views`, `conversations`, `conversation_members`, `conversation_messages`, `bell_periods`, `timetables`, `timetable_blocks` |
 | Assistant | E10 | later | later | later |
 
 ### 3.1 Seams between areas (closed in the integration branch)
@@ -108,6 +109,7 @@ Files are `NNNN_area_description.sql`. The local runner (`src/lib/db/internal/mi
 | 0700–0799 | Student (E9) |
 | 0800–0899 | Leadership and insights (E12, E14) |
 | 0900–0999 | Assistant (E10) |
+| 1000–1099 | Administration modules that replace SIEWEB screens (`docs/SIEWEB_REGISTER.md`): 1000 announcements, 1001 conversations, 1002 timetables, 1003 their change kinds |
 
 Within your range, number sequentially. **Ordering caveat:** ranges keep branches from colliding, but `supabase db push` applies files in name order and, once a higher number has been applied to an environment, refuses an older unapplied one unless run with `--include-all`. So: a migration must never depend on another area's *unmerged* migration; if yours does depend on a later range, take the next free number in the higher range or ask the owner. When a deploy reports out-of-order files, `supabase db push --include-all` is the expected fix, after review.
 

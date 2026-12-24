@@ -14,6 +14,12 @@ export const CHANGE_KINDS = [
   "ascend",
   "hilo",
   "demo",
+  // 1003 (administration modules, SIEWEB_REGISTER batch 1):
+  "comunicado",
+  "comunicado_interno",
+  "mensaje",
+  "caso",
+  "horario",
 ] as const;
 export type ChangeKind = (typeof CHANGE_KINDS)[number];
 
@@ -23,7 +29,9 @@ export interface Change {
   kind: ChangeKind;
   /** The changed record: attendance, learning_evidence, learning_results, school_events,
    *  windows (ventana_estado, ventana_entregada, ventana_retirada), approvals, replies,
-   *  conversation_requests, ascend_records, thread_patterns, or (demo) the demo student. */
+   *  conversation_requests, ascend_records, thread_patterns, announcements (comunicado,
+   *  comunicado_interno), conversation_messages (mensaje), conversations (caso),
+   *  timetables (horario), or (demo) the demo student. */
   entityId: string;
   studentId: string | null;
   sectionId: string | null;

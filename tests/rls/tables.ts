@@ -63,4 +63,12 @@ export const RLS_TEST_FILES: Record<string, string> = {
   learning_evidence: "tests/rls/academics.test.ts",
   learning_results: "tests/rls/academics.test.ts",
   school_events: "tests/rls/academics.test.ts",
+  announcements: "tests/rls/administration.test.ts",
+  announcement_views: "tests/rls/administration.test.ts",
+  conversations: "tests/rls/administration.test.ts",
+  conversation_members: "tests/rls/administration.test.ts",
+  conversation_messages: "tests/rls/administration.test.ts",
+  bell_periods: "tests/rls/administration.test.ts",
+  timetables: "tests/rls/administration.test.ts",
+  timetable_blocks: "tests/rls/administration.test.ts",
 };
