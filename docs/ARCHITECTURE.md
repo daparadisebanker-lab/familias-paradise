@@ -109,7 +109,7 @@ Files are `NNNN_area_description.sql`. The local runner (`src/lib/db/internal/mi
 | 0700–0799 | Student (E9) |
 | 0800–0899 | Leadership and insights (E12, E14) |
 | 0900–0999 | Assistant (E10) |
-| 1000–1099 | Administration modules that replace SIEWEB screens (`docs/SIEWEB_REGISTER.md`): 1000 announcements, 1001 conversations, 1002 timetables, 1003 their change kinds |
+| 1000–1099 | Administration modules that replace SIEWEB screens (`docs/SIEWEB_REGISTER.md`): 1000 announcements, 1001 conversations, 1002 timetables, 1003 their change kinds, 1004 the names on a case (`app.conversation_heads`) |
 
 Within your range, number sequentially. **Ordering caveat:** ranges keep branches from colliding, but `supabase db push` applies files in name order and, once a higher number has been applied to an environment, refuses an older unapplied one unless run with `--include-all`. So: a migration must never depend on another area's *unmerged* migration; if yours does depend on a later range, take the next free number in the higher range or ask the owner. When a deploy reports out-of-order files, `supabase db push --include-all` is the expected fix, after review.
 

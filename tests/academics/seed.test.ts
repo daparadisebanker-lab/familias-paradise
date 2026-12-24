@@ -56,7 +56,7 @@ describe("academic seed", () => {
     expect(missing).toEqual([]);
   });
 
-  it("has the totals of seed revision 2027.4", async () => {
+  it("has the totals of seed revision 2027.6", async () => {
     const totals = await db.system((tx) =>
       tx.one(
         `select (select count(*)::int from public.students where active) as students,
@@ -73,7 +73,7 @@ describe("academic seed", () => {
       attendance: 9659,
       evidence: 3619,
       results: 1344,
-      events: 3,
+      events: 8,
       subjects: 112,
       statements: 463,
     });

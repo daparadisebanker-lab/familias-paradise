@@ -550,7 +550,7 @@ if (process.env.EN_VIVO_SKIP_NODEMO !== "1")
       const work = mkdtempSync(join(process.cwd(), ".data", "e2e-nodemo-"));
       const env = { ...process.env };
       for (const k of ["FAMILIAS_DEMO", "FAMILIAS_DEMO_NOW", "FAMILIAS_DEMO_ALLOW_REAL_DATABASE"])
-        delete env[k];
+        env[k] = ""; // Empty, not deleted: `next start` would read a deleted one from .env.local.
       Object.assign(env, {
         NODE_ENV: "production",
         NEXT_TELEMETRY_DISABLED: "1",

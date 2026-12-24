@@ -1,6 +1,6 @@
 # SIEWEB screen register
 
-The inventory of the school's current administration system, screen by screen, as the owner shares it. It feeds the implementation plan for Paradise's own system. Started 24 December 2026. Status: collecting screens (7 so far).
+The inventory of the school's current administration system, screen by screen, as the owner shares it. It feeds the implementation plan for Paradise's own system. Started 24 December 2026. Status: batch 1 (SW-01 to SW-07) built on fictional data for the owner to review; collecting the next screens.
 
 SIEWEB stays the official record until the school decides otherwise, module by module (BACKLOG D-01).
 
@@ -20,13 +20,13 @@ IDs are `SW-01`, `SW-02`… in order of arrival and never reused.
 
 | ID | Module | Screen | Used by | What it is for | Today | Verdict |
 |---|---|---|---|---|---|---|
-| SW-01 | Access | Login | Everyone with an account | Enter the system | partial | improve |
-| SW-02 | Intranet | Main frame and Cursos (first page after signing in) | Staff (roles to confirm) | Reach every module; choose a classroom and see its courses | partial | open |
-| SW-03 | Communication | Announcement pop-up | Shown on signing in; who sees it to confirm | Promote or announce something to the community | partial | improve |
-| SW-04 | Intranet | Home (Dashboard) | Staff (roles to confirm) | See what is pending and the week's activity | partial | improve |
-| SW-05 | Intranet | Agenda (calendar) | Staff (roles to confirm) | See dates, bulletins and course contents by month | partial | improve |
-| SW-06 | Communication | Mensajería (messages) | Staff, students and families (to confirm) | Send and read messages inside the school | partial | improve |
-| SW-07 | Aula | Horario (timetable) | Staff (others to confirm) | See the weekly timetable of a classroom | missing | improve |
+| SW-01 | Access | Login | Everyone with an account | Enter the system | built (batch 1) | improve |
+| SW-02 | Intranet | Main frame and Cursos (first page after signing in) | Staff (roles to confirm) | Reach every module; choose a classroom and see its courses | built (menu); courses partial | improve |
+| SW-03 | Communication | Announcement pop-up | Shown on signing in; who sees it to confirm | Promote or announce something to the community | built (batch 1) | improve |
+| SW-04 | Intranet | Home (Dashboard) | Staff (roles to confirm) | See what is pending and the week's activity | built (batch 1) | improve |
+| SW-05 | Intranet | Agenda (calendar) | Staff (roles to confirm) | See dates, bulletins and course contents by month | built (batch 1) | improve |
+| SW-06 | Communication | Mensajería (messages) | Staff, students and families (to confirm) | Send and read messages inside the school | built (batch 1) | improve |
+| SW-07 | Aula | Horario (timetable) | Staff (others to confirm) | See the weekly timetable of a classroom | built (batch 1) | improve |
 
 ## Menu map
 
@@ -270,4 +270,42 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 
 ## Implementation plan
 
-Written once a module's screens are complete: its scope, data, permissions, screens, enhancements, order and the parallel run against SIEWEB.
+Written by batch. Each batch is built on fictional data, reviewed by the owner on screen, and only then compared with SIEWEB in parallel. Nothing here replaces SIEWEB until the school decides it (BACKLOG D-01) and the legal review closes (L-01 to L-05).
+
+### Batch 1 · SW-01 to SW-07
+
+| Screen | What changes against SIEWEB | Where it lives | Left for later |
+|---|---|---|---|
+| SW-01 Login | Two doors, one for families and students and one for the school's team; no passwords; the browser remembers the door | `/entrar`, `/entrar/familias`, `/entrar/colegio` | Someone who is both staff and parent switching sides |
+| SW-02 Frame | Menu grouped by kind of work, folds to icons, the choice is remembered | Every staff page | Courses by classroom; entries of modules not seen yet |
+| SW-03 Pop-up | Written with a live preview, approved by leadership word for word, for the school, a stage or a grade, with dates; seen once, then kept | `/direccion/comunicados`, `/admin/comunicados` → Inicio, `/comunicacion` | A named delegate; approval by stage |
+| SW-04 Home | The first job and its button; panels only for what is pending; one line for the rest. Families get «Hoy». Birthdays, enrolled candidates and the carousel are gone | `/docente`, `/` | Homework to review, once its screens arrive |
+| SW-05 Agenda | What comes, the days with more than one thing, and what happened month by month, with the child's own Momentos | `/docente/agenda`, `/calendario` | Photos of an event (consent and approval to decide) |
+| SW-06 Messages | One conversation per matter with a 24-hour promise; colleagues invited with or without the history; internal notes to the team or to one person; reviews asked and answered | `/docente/mensajes`, `/comunicacion` | Attached records, WhatsApp or e-mail notice, leadership in a case, the notice to the tutor of a course at risk |
+| SW-07 Timetable | One format; a draft per section, clashes with other sections marked and impossible to publish, hours against the curriculum | `/docente/horario`, `/horario` | Changes for one day; the student's page; loading the current Excel files |
+
+### How the data is synchronised
+
+A record is written once, by one person, in one place. Everyone else reads that same row, filtered by the database for who they are; nothing is copied between portals. When it changes, the database adds a line to the change feed (what kind, never the content) and every open page that shows that kind refreshes itself and marks what is new.
+
+| Written once | By | Read by the family | Read by the school | Change kind |
+|---|---|---|---|---|
+| Announcement | Coordination, leadership or office; approved by leadership | Pop-up on Inicio, Comunicación, «Lo que pasó» | Comunicados, agenda | `comunicado`; `comunicado_interno` before approval |
+| Message | A family or a teacher | Comunicación, «Hoy» when it waits for them | Mensajes, first job of the week when it waits for the school | `mensaje` |
+| Internal note or review | Whoever is in the case | Nothing: not the note, nor that it exists | The team's panel; a review reaches the person's home | `mensaje` for a note, which the family cannot read; `caso` when someone joins or leaves |
+| Timetable | The stage's coordinator | Horario, «Hoy» (now and next, per child) | The teacher's own week, across sections and stages | `horario` |
+| Date or notice | The tutor or teacher | Calendario, Comunicación, «Hoy» | Agenda, avisos, the week | `evento` |
+| Momento | The tutor, approved | Inicio, the child's thread, «Lo que pasó» | The week, the telar | `ventana_entregada` |
+
+### Rules set as defaults, for the owner to confirm
+
+- Leadership approves every announcement, also one for a single stage.
+- A family's message goes to the tutor first; the tutor decides whom to invite.
+- The family sees the names of everyone in the conversation, including Psychology.
+- Leadership is not in a conversation unless a later rule adds it.
+- The coordinator of each stage owns its timetables.
+- Teachers see the whole school's dates in the agenda.
+
+### Next
+
+The rest of the side menu below Matrícula, then homework, grades and report cards, in the order the owner shares them. Homework is in use, so it is the first candidate for batch 2: it completes the home (SW-04), the timetable (SW-07) and the conversation about a course (SW-06).

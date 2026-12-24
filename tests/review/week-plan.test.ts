@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { WeekHomeData } from "@/lib/review/week-home";
-import { headline, planWeek, type WorkKey } from "@/lib/review/week-plan";
+import { headline, planWeek, splitWork, type WorkKey } from "@/lib/review/week-plan";
 
 const SECTION = { id: "s-4b", name: "4.º B", stage: "global_primary", role: "tutor" } as const;
 
@@ -34,6 +34,7 @@ function home(over: Partial<WeekHomeData> = {}, now = "2027-05-27T10:00:00-05:00
     delivered: 190,
     attendance: { kind: "clase", total: 18, recorded: 0, late: 0, absent: 0, lastAt: null },
     replies: { waiting: 0, overdue: 0, dueSoon: 0, talks: 0 },
+    messages: { waiting: 0, overdue: 0, dueSoon: 0, reviews: 0 },
     gaps: [],
     learning: { bimester: 2, evidence: 40, lastEvidenceOn: "2027-05-26", withResult: 0 },
     next: null,
@@ -122,8 +123,22 @@ describe("planWeek: who sees which job", () => {
     expect(keys(home({ section: gsTeacher }))).not.toContain("ascend");
   });
 
-  it("without a section only the replies remain", () => {
-    expect(keys(home({ section: null, sections: [] }))).toEqual(["respuestas"]);
+  it("without a section the messages and the replies remain", () => {
+    expect(keys(home({ section: null, sections: [] }))).toEqual(["mensajes", "respuestas"]);
+  });
+});
+
+describe("splitWork: a panel for what asks for something now, a line for the rest", () => {
+  it("keeps the first job first and loses none", () => {
+    const items = planWeek(home({ messages: { waiting: 1, overdue: 1, dueSoon: 0, reviews: 1 } }));
+    const { active, rest } = splitWork(items);
+    expect(active[0]).toBe(items[0]);
+    expect(active.map((i) => i.key)).toContain("mensajes");
+    expect(active.every((i) => i.state.kind === "pendiente")).toBe(true);
+    expect(active.length + rest.length).toBe(items.length);
+    expect(items.find((i) => i.key === "mensajes")!.line).toBe(
+      "Una familia espera su respuesta; le piden una revisión.",
+    );
   });
 });
 

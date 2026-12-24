@@ -149,6 +149,9 @@ await step(
       "/docente/respuestas",
       "/docente/aprendizajes",
       "/docente/avisos",
+      "/docente/mensajes",
+      "/docente/agenda",
+      "/docente/horario",
       "/docente/panel",
       "/docente/estudiantes",
       "/cuenta",
@@ -186,6 +189,9 @@ await step("no teacher screen scrolls sideways, from 320 to 1440 px", async () =
       "/docente/captura",
       "/docente/aprendizajes",
       "/docente/avisos",
+      "/docente/mensajes",
+      "/docente/agenda",
+      "/docente/horario",
       "/docente/panel",
     ]) {
       await page.goto(`${BASE}${path}`);
@@ -249,7 +255,7 @@ await step(
     // Doors: a campus photo in the window from 600 px, served by the image optimizer.
     const ctx = await browser.newContext({ viewport: DESKTOP });
     const page = await ctx.newPage();
-    for (const path of ["/entrar", "/clase"]) {
+    for (const path of ["/entrar/familias", "/entrar/colegio", "/clase"]) {
       await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
       const photo = page.locator("figure[data-school-photo]");
       assert.equal(await photo.count(), 1, `${path}: one school photo`);

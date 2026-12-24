@@ -256,6 +256,6 @@ describe("school dates and notices", () => {
     });
     const milagros = await loadEvents(db.actors.guardian("milagros_huaman"), { from: TODAY });
     expect(milagros.some((e) => e.id === id)).toBe(false);
-    expect(rosa.filter((e) => e.example).length).toBe(3);
+    expect(rosa.filter((e) => e.example).length).toBe(4);
   });
 });

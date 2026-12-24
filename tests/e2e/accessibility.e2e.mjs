@@ -214,6 +214,33 @@ await step("teacher pages pass, with a skip link first", () =>
   ),
 );
 
+/** The first link `sel` finds on `from`. */
+const linkOn = (from, sel) => async (page) => {
+  await page.goto(`${BASE}${from}`);
+  return page.locator(sel).first().getAttribute("href");
+};
+
+await step("the administration pages pass: family, teacher, coordinator, leadership", async () => {
+  await checkAreas("Rosa Torres", [
+    "/horario",
+    "/comunicacion/nueva",
+    linkOn("/", "[data-line=mensaje] a"),
+  ]);
+  await checkAreas(
+    "Prof. Lucía M.",
+    [
+      "/docente/mensajes",
+      "/docente/mensajes/nuevo",
+      linkOn("/docente/mensajes", "[data-conversation]"),
+      "/docente/agenda",
+      "/docente/horario",
+      linkOn("/docente/horario", "[data-timetable-sections] a"),
+    ],
+    { skipLink: true },
+  );
+  await checkAreas("Prof. Teresa N.", ["/direccion/comunicados"], { skipLink: true });
+});
+
 /** The first student of the section's telar: the year of one student, opened. */
 const firstStudent = async (page) => {
   await page.goto(`${BASE}/docente/panel`);
@@ -294,7 +321,7 @@ await step("sign-in pages pass", async () => {
   const ctx = await browser.newContext({ viewport: PHONE, ...MOTION });
   const page = await ctx.newPage();
   const problems = [];
-  for (const path of ["/entrar", "/clase"]) {
+  for (const path of ["/entrar", "/entrar/familias", "/entrar/colegio", "/clase"]) {
     await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
     for (const p of await audit(page)) problems.push(`${path}: ${p}`);
     problems.push(...(await reflows({}, path)));

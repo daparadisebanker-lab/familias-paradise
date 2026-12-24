@@ -645,3 +645,12 @@ The owner's five references ask for an interface that feels alive: colour as the
 
 **Contrast.** Night text on paper, ground and every stage tint; cream on night and night-soft; on-night-muted on night (tests/design/contrast.test.ts). A figure is never the only carrier of its meaning: the count, the state or the date is in text beside it.
 
+## 16. Administration modules (batch 1, SW-01 to SW-07)
+
+- **Two doors (`/entrar`).** «¿Quién entra?» is answered with two school photos, each a window whose shutters open on hover or focus. The browser remembers the door, not the person.
+- **The staff rail** is grouped by kind of work and folds to 68 px. Folded, every item keeps its name for a screen reader, and the rail opens over the page on hover or keyboard focus. The choice is kept in a cookie so the page never jumps. The first four teacher items are the phone's dock: do not reorder them.
+- **The home has one first thing.** The headline names it and one 56 px button does it. Only jobs that ask for something now are panels; the rest of the week is one line each. On the family's Inicio, «Hoy» shows a line only when a record says it: no zeros.
+- **The pop-up** is a native dialog, one per visit, never again once closed, and always findable later in Comunicación. What leadership approves is the same component the family sees.
+- **Family and team never share a surface.** In a case, what the family reads is on ground and paper with its own form; «Solo el equipo» is a separate night panel with its own form. Never a visibility switch inside one composer: a wrong click must not be able to send a note home.
+- **One timetable drawing** (`WeekGrid`) for the family, the teacher and the coordinator: a table from 700 px of its container, a list per day under that with today first. Night means today or the hour that is running, nothing else.
+- **«Lo que pasó»** (`Chronicle`) is a scroll by month built from records that already exist; the newest month is open. What a child did is in the human voice; what the school did, in the interface's.

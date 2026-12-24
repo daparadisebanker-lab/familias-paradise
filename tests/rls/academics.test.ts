@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { DENIED, expectRefused, freshDb, SEED, type TestDb } from "../helpers/db";
+import { DENIED, expectRefused, freshDb, SEED, type Session, type TestDb } from "../helpers/db";
 import { describeTable } from "../helpers/rls";
 
 /**
@@ -345,20 +345,26 @@ describeTable("school_events", () => {
     returning id`;
 
   it("families read what reaches their children's sections; staff read the school's", async () => {
-    const rosa = await db.as
-      .guardian("rosa_torres")
-      .query<{ title: string }>("select title from public.school_events");
-    expect(rosa.length).toBe(3);
-    const milagros = await db.as
-      .guardian("milagros_huaman")
-      .query<{ title: string }>("select title from public.school_events");
-    expect(milagros.length).toBe(1);
-    expect((await db.as.student("mateo").query("select id from public.school_events")).length).toBe(
-      1,
-    );
-    expect((await db.as.staff("teresa").query("select id from public.school_events")).length).toBe(
-      3,
-    );
+    const titles = async (who: Session) =>
+      (await who.query<{ title: string }>("select title from public.school_events"))
+        .map((r) => r.title)
+        .sort();
+    const cuartoB = [
+      "Exposición de Personal Social",
+      "Reunión de aula con las familias",
+      "Tarde de lectura en la biblioteca",
+    ];
+    const terceroA = [
+      "Exposiciones de Comunicación",
+      "Muestra de proyectos de Ciencia y Tecnología",
+      "Salida de estudio a la quinta escolar",
+    ];
+    const sala = ["Día de los juguetes de casa", "Mañana de juegos con las familias"];
+    const all = [...cuartoB, ...terceroA, ...sala].sort();
+    expect(await titles(db.as.guardian("rosa_torres"))).toEqual(all);
+    expect(await titles(db.as.guardian("milagros_huaman"))).toEqual(cuartoB);
+    expect(await titles(db.as.student("mateo"))).toEqual(terceroA);
+    expect(await titles(db.as.staff("teresa"))).toEqual(all);
     await expectRefused(db.as.anon().query("select id from public.school_events"), DENIED);
   });
 
@@ -383,14 +389,19 @@ describeTable("school_events", () => {
   });
 
   it("leadership adds a date for the whole school", async () => {
+    const milagros = () =>
+      db.as
+        .guardian("milagros_huaman")
+        .query<{ title: string }>("select title from public.school_events");
+    const before = (await milagros()).length;
     await db.as
       .staff("teresa")
       .query(
         "insert into public.school_events (kind, title, starts_on, audience, created_by, source) values ('actividad', 'Jornada', '2027-06-04', 'todos', auth.uid(), 'Dirección')",
       );
-    expect(
-      (await db.as.guardian("milagros_huaman").query("select id from public.school_events")).length,
-    ).toBe(3);
+    const after = (await milagros()).map((r) => r.title);
+    expect(after).toHaveLength(before + 1);
+    expect(after).toContain("Jornada");
   });
 
   it("only withdrawal changes a row, by its author or the school; a withdrawn notice leaves the family's view", async () => {
