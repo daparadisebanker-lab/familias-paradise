@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { ActivityStrip } from "@/components/calendar";
+import { ActivityYear } from "@/components/calendar";
 import { markAnnouncementSeenAction } from "@/components/comunicados/actions";
 import { AnnouncementPopUp } from "@/components/comunicados/AnnouncementPopUp";
 import { DoorPage, StageDoors } from "@/components/stage";
@@ -10,8 +10,6 @@ import { cn } from "@/components/ui/cn";
 import { STAGE_ATTR } from "@/lib/domain/enums";
 import { Greeting, MessageCard, NextMomentoDay } from "@/components/vivo";
 import { loadPopUp } from "@/lib/announcements/store";
-import { gradeOfSection } from "@/lib/calendar";
-import { activitiesFor } from "@/lib/calendar/activities";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { buildDoors, loadDoorFacts } from "@/lib/family/doors";
 import { loadFamilyYears } from "@/lib/family/figures";
@@ -34,7 +32,7 @@ export const metadata = { title: "Inicio" };
  * week's Momento (and a second, smaller target that opens it) and the stage's own lead figure.
  * Above them only «Hoy» (what waits for this family, each child's hour, the next date) and the greeting (the «vivo» kit's oversized one, with one status line); below them, quietly, the dinner questions of the week, when
  * the next Momento arrives (a giant day numeral), the family calendar and the school's activities
- * of the year for each child's stage (no dates). With one child the door is one wide panel.
+ * of the year, each named once (no dates). With one child the door is one wide panel.
  * Nothing on this page is styled by a world except inside each door's own scope.
  */
 export default async function FamilyHome({
@@ -61,18 +59,6 @@ export default async function FamilyHome({
   const doors = buildDoors(children, facts, years, now);
 
   const thisWeek = children.filter((c) => c.thisWeek.kind === "entregada" && c.window);
-  // The school's activities of the year (no dates), once per stage the children are in.
-  const activityGroups = [...new Set(children.map((c) => c.student.stage))].map((stage) => ({
-    stage,
-    names: children.filter((c) => c.student.stage === stage).map((c) => c.student.firstName),
-    activities: activitiesFor(
-      stage,
-      children
-        .filter((c) => c.student.stage === stage)
-        .flatMap((c) => gradeOfSection(c.student.sectionName) ?? []),
-    ),
-  }));
-
   return (
     <DoorPage>
       <Page width={children.length === 0 ? "column" : "page"}>
@@ -183,7 +169,11 @@ export default async function FamilyHome({
               </TextLink>
             </div>
 
-            <ActivityStrip groups={activityGroups} className="pt-16 lg:pt-24" />
+            <ActivityYear
+              title="Actividades de 2027"
+              kids={children.map((c) => c.student)}
+              className="pt-16 lg:pt-24"
+            />
             <div data-live-kinds="comunicado">
               <AnnouncementPopUp announcement={popUp} seen={markAnnouncementSeenAction} />
             </div>

@@ -8,11 +8,13 @@ import { describe, expect, it } from "vitest";
 import {
   activitiesFor,
   activitySourceLine,
+  activityYear,
   BEST_SENTENCE,
   parseActivities,
   perspectivesArea,
   SCHOOL_ACTIVITIES,
 } from "@/lib/calendar/activities";
+import { STAGES } from "@/lib/domain/enums";
 
 const file = join(
   import.meta.dirname,
@@ -71,6 +73,18 @@ describe("actividades del colegio 2027", () => {
     expect(activitiesFor("global_secondary", [3]).find((a) => a.n === 1)!.area).toBe(
       "Comunicación / Tecnología",
     );
+  });
+
+  it("puts every activity in one theme, for the children whose stage has it", () => {
+    const kids = STAGES.map((stage) => ({ stage }));
+    const all = activityYear(kids).flatMap((t) => t.activities);
+    expect(all.map((a) => a.activity.n).sort((a, b) => a - b)).toEqual(
+      SCHOOL_ACTIVITIES.map((a) => a.n),
+    );
+    for (const { activity, children } of all)
+      expect(children.map((c) => c.stage)).toEqual(activity.stages);
+    // No empty card: Early Years has nothing in Matemática.
+    expect(activityYear([{ stage: "early_years" }]).map((t) => t.key)).not.toContain("matematica");
   });
 
   it("says how often, in plain Spanish", () => {

@@ -1,10 +1,9 @@
 import Link from "next/link";
 
-import { ActivityList, Agenda, Chronicle, MonthView } from "@/components/calendar";
+import { ActivityYear, Agenda, Chronicle, MonthView } from "@/components/calendar";
 import { LiveRefresh } from "@/components/live/LiveRefresh";
 import { BackArrow, EmptyState, Eyebrow, Page } from "@/components/ui";
 import { WeekRail, railEvent, schoolDays } from "@/components/vivo/time";
-import { activitiesFor } from "@/lib/calendar/activities";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { STAGE_ATTR } from "@/lib/domain/enums";
 import type { CalendarEvent } from "@/lib/calendar/types";
@@ -37,17 +36,6 @@ export default async function FamilyCalendarRoute() {
   const children = calendar?.children ?? [];
   const months = calendar && children.length ? await loadFamilyChronicle(actor, calendar, now) : [];
   const names = children.map((c) => c.firstName);
-  const stages = [...new Set(children.map((c) => c.stage))];
-  const groups = stages.map((stage) => {
-    const mine = children.filter((c) => c.stage === stage);
-    return {
-      stage,
-      activities: activitiesFor(
-        stage,
-        mine.flatMap((c) => (c.grade === null ? [] : [c.grade])),
-      ),
-    };
-  });
   const inYear =
     calendar?.first && calendar.last && today >= calendar.first && today <= calendar.last;
 
@@ -119,9 +107,9 @@ export default async function FamilyCalendarRoute() {
                 note={PENDING_NOTE}
               />
             </section>
-            <ActivityList
-              groups={groups}
-              audience="familia"
+            <ActivityYear
+              title="Actividades de 2027"
+              kids={children}
               className="border-t border-line pt-8"
             />
           </>

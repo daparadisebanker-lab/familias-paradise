@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 
 import {
-  ActivityList,
-  ActivityStrip,
+  ActivityYear,
   Agenda,
   DateBlock,
   KindLegend,
@@ -18,9 +17,8 @@ import {
   sourceLine,
   type EventSource,
 } from "@/lib/calendar";
-import { activitiesFor, activitySourceLine } from "@/lib/calendar/activities";
+import { activitySourceLine } from "@/lib/calendar/activities";
 import { pendingSources, schoolCalendar } from "@/lib/calendar/sources";
-import { STAGES } from "@/lib/domain/enums";
 
 import { requireDemo } from "../../guard";
 import {
@@ -110,6 +108,13 @@ const SOURCE_SPECIMENS: { source: EventSource; note: string }[] = [
   },
   { source: { kind: "demo" }, note: "Datos de ejemplo de esta galería" },
 ];
+
+/** Familia Quispe Torres: one child in each stage. */
+const KIDS = [
+  { firstName: "Mateo", stage: "global_secondary" },
+  { firstName: "Valentina", stage: "global_primary" },
+  { firstName: "Thiago", stage: "early_years" },
+] as const;
 
 /**
  * /dev/galeria/calendario: the calendar's pieces in every state, at phone and full width.
@@ -320,36 +325,13 @@ export default function CalendarGallery() {
 
         <Specimen
           id="actividades"
-          name="ActivityList · actividades del colegio, sin fecha"
-          use="El plan de actividades 2027 del colegio: catorce actividades con su área, cada cuánto y sus etapas, y ninguna fecha. Nunca se ponen en un día del calendario: se listan por etapa. Los exámenes de Cambridge English siempre con la frase de BEST English Centre."
+          name="ActivityYear · actividades del colegio, sin fecha"
+          use="El plan de actividades 2027 del colegio: catorce actividades con su área, cada cuánto y sus etapas, y ninguna fecha. Nunca se ponen en un día del calendario: cada una se nombra una sola vez, por tema, y dice para cuál de los hijos es. Los exámenes de Cambridge English siempre con la frase de BEST English Centre."
         >
           <div className="flex flex-col gap-12">
-            <ActivityList
-              audience="familia"
-              headingLevel={3}
-              groups={STAGES.map((stage) => ({ stage, activities: activitiesFor(stage) }))}
-            />
+            <ActivityYear title="Actividades de 2027" kids={KIDS} />
             <PhoneFrame>
-              <Record>En el Inicio de la familia Quispe Torres (tres etapas)</Record>
-              <ActivityStrip
-                groups={[
-                  {
-                    stage: "early_years",
-                    names: ["Thiago"],
-                    activities: activitiesFor("early_years"),
-                  },
-                  {
-                    stage: "global_primary",
-                    names: ["Valentina"],
-                    activities: activitiesFor("global_primary"),
-                  },
-                  {
-                    stage: "global_secondary",
-                    names: ["Mateo"],
-                    activities: activitiesFor("global_secondary"),
-                  },
-                ]}
-              />
+              <ActivityYear title="Actividades de 2027" kids={KIDS} />
             </PhoneFrame>
           </div>
         </Specimen>

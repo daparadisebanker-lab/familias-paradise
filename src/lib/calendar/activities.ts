@@ -143,3 +143,38 @@ export function activitySourceLine(audience: SourceAudience): string {
     ? "Fuente: plan de actividades del colegio 2027"
     : "Fuente: Plan Internacional de Actividades y Proyectos Institucionales 2027";
 }
+
+/**
+ * The year as a family reads it: each activity once, under what it is about, with the children
+ * it is for. The groups are the interface's, for reading; the plan's own areas stay in `area`.
+ */
+const THEMES = [
+  { key: "aula", title: "Más allá del aula", mark: "tut", of: [13, 1, 14] },
+  { key: "ciencia", title: "Ciencia", mark: "cie", of: [8, 6, 7, 9] },
+  { key: "mundo", title: "El mundo", mark: "glo", of: [2, 12, 5] },
+  { key: "ingles", title: "Inglés", mark: "ing", of: [4, 3] },
+  { key: "matematica", title: "Matemática", mark: "mat", of: [10, 11] },
+] as const;
+
+export interface ActivityTheme<C> {
+  key: string;
+  title: string;
+  /** Its drawing (SubjectArt). */
+  mark: string;
+  activities: { activity: SchoolActivity; children: C[] }[];
+}
+
+export function activityYear<C extends { stage: Stage }>(
+  children: readonly C[],
+): ActivityTheme<C>[] {
+  return THEMES.map(({ key, title, mark, of }) => ({
+    key,
+    title,
+    mark,
+    activities: of.flatMap((n) => {
+      const activity = SCHOOL_ACTIVITIES.find((a) => a.n === n);
+      const whose = activity ? children.filter((c) => activity.stages.includes(c.stage)) : [];
+      return activity && whose.length ? [{ activity, children: whose }] : [];
+    }),
+  })).filter((t) => t.activities.length > 0);
+}
