@@ -116,10 +116,14 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **Fields:** period (IV Bimestre, list) · a date for each chart
 - **Cards (count and link):** Citas, pendientes · Mensajes, no leídos · Boletín, no leídos · Actividades, por revisar · Encuestas, pendientes · Comentarios, no leídos
 - **Charts:** «Actividades de la semana» and «Resumen de actividades de la semana», both by realizados, no leídos and pendientes, with zoom and menu controls
-- **Further down (cut off):** «10 últimas entregas», grouped by classroom · «Eventos del mes»
+- **Lower half (second screenshot):**
+  - «10 últimas entregas»: the latest homework handed in, each with the student's photo and full name, classroom, course, activity title, date and time
+  - «Eventos del mes»: empty, with a button «Revisar agenda»
+  - «Cumpleaños del mes»: students' names and birthdays, with a month list
+  - «Asistencia general»: a ring in three colours; no legend visible (cut off)
 - **Right side:** an image carousel that this account can edit
 - **Rules and calculations:** what each count includes, and whether the period filters the cards, to confirm
-- **Owner's notes:** too much noise; the information is not clear; look and use feel outdated. The side bar does not feel premium and should be collapsible. The colour cards communicate little. The right side adds no value. Not a good home page overall.
+- **Owner's notes:** too much noise; the information is not clear; look and use feel outdated. The side bar does not feel premium and should be collapsible. The colour cards communicate little. The right side adds no value. Not a good home page overall. The lower half gives a teacher or coordinator little value: birthdays and lists of students do not belong in this window.
 - **Seen on the screen:** six cards of equal weight in six strong colours, four of them at zero; the one large figure (185 activities to review) does not stand out · «Citas» says 0 pending beside a label saying 1 to confirm · two empty charts of the same data take most of the page · nothing says what to do first
 - **In Paradise:** the teacher's home («La semana») already orders the work by urgency, and `/direccion` shows the school's week. Missing: appointments, surveys, homework to review, a home for the office, a collapsible menu.
 - **Enhancement (proposed):** one home per role, built in the same order:
@@ -130,6 +134,8 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
   - Colour marks the stage or something that needs attention, never decoration.
   - A chart appears only when it answers a question and has data.
   - The carousel goes; its use is covered by announcements (SW-03).
+  - The lower half moves to where it is useful: handed-in work to the homework module, as «por revisar» with the oldest first · events to «Today and the next dates» · attendance to its own page, and on the home only as an exception («falta registrar 4.º B») · birthdays to the tutor's own section page, only the ones of the day or week.
+  - No photos or full lists of students on a home page.
 - **What each role sees first (proposed):** leadership: announcements to approve, sections that need attention, the week's Momentos · coordinator: the stage's pending approvals and sections · teacher: today's attendance, work to review, replies from families · office: requests, family verification, delivery problems
 - **Parameters:** tiles per role · when something counts as late
 - **Who may read and change it:** each person sees only their own work and their role's counts
@@ -147,6 +153,7 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **SW-03** Who approves school-wide announcements when leadership is away? Proposed: one named delegate.
 - **SW-03** Do announcements to a single stage need approval too? Proposed: yes, by that stage's coordinator or leadership.
 - **SW-03** Who publishes them today, and who sees them (families, students, staff)?
+- **SW-04** Is this the home of teachers, of coordinators, or the same for all? The latest submissions span several classrooms and courses.
 - **SW-04** Homework: which stages and grades use it, who hands it in (the student or the family), and in what form (file, photo, text, on paper)?
 - **SW-04** Does homework count towards the grade?
 - **SW-04** Who books «Citas», with whom, and who confirms them?
