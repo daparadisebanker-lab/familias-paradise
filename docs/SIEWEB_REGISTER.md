@@ -133,6 +133,7 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **What each role sees first (proposed):** leadership: announcements to approve, sections that need attention, the week's Momentos · coordinator: the stage's pending approvals and sections · teacher: today's attendance, work to review, replies from families · office: requests, family verification, delivery problems
 - **Parameters:** tiles per role · when something counts as late
 - **Who may read and change it:** each person sees only their own work and their role's counts
+- **Confirmed by the owner (24 Dec 2026):** homework is used in SIEWEB. A full replacement therefore needs a homework module (assign, hand in, review, return), which `BENCHMARK.md` had advised against while SIEWEB stayed. Its scope waits for the homework screens.
 - **Do not carry over:** the carousel, duplicated charts, one colour per card
 - **Questions for the school:** see Open questions, SW-04
 
@@ -146,7 +147,8 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **SW-03** Who approves school-wide announcements when leadership is away? Proposed: one named delegate.
 - **SW-03** Do announcements to a single stage need approval too? Proposed: yes, by that stage's coordinator or leadership.
 - **SW-03** Who publishes them today, and who sees them (families, students, staff)?
-- **SW-04** Do teachers and students really use SIEWEB for homework (activities and submissions)? `BENCHMARK.md` recommends not building it; this screen shows 185 to review.
+- **SW-04** Homework: which stages and grades use it, who hands it in (the student or the family), and in what form (file, photo, text, on paper)?
+- **SW-04** Does homework count towards the grade?
 - **SW-04** Who books «Citas», with whom, and who confirms them?
 - **SW-04** What is «Boletín» here: a newsletter or the report card?
 - **SW-04** Who uses «Encuestas», and for what?
