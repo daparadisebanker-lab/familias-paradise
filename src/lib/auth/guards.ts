@@ -73,5 +73,6 @@ export const AREA_ROLES = {
   coordinacion: ["coordinator"],
   bienestar: ["psychology"],
   silabos: ["teacher", "tutor", "coordinator", "psychology", "leadership"],
+  perfil: ["teacher", "tutor", "coordinator", "leadership", "admin"],
   admin: ["admin"],
 } as const satisfies Record<string, readonly StaffRole[]>;

@@ -128,6 +128,12 @@ export function formatDayMonth(input: DateInput): string {
   return `${p.day}${NBSP}${MONTHS[p.month - 1]}`;
 }
 
+/** "12 de setiembre de 2017": a birth date, or the day a value was given, needs its year. */
+export function formatDate(input: DateInput): string {
+  const p = limaParts(input);
+  return `${p.day} de ${MONTHS_LONG[p.month - 1]} de ${p.year}`;
+}
+
 /** "viernes 28 de mayo" */
 export function formatLongDate(input: DateInput): string {
   const p = limaParts(input);

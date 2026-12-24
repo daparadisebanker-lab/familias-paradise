@@ -685,3 +685,12 @@ The owner's five references ask for an interface that feels alive: colour as the
 - **The school reads the syllabus; the family reads its short version**: the unit in course and what the child will be able to do. How it is assessed stays with the school.
 - **Coordinación** opens on what waits for one person's decision; what is missing comes after it. **Bienestar** opens on what nobody has read, then the open cases; what is already read is folded.
 - **Typed text survives a refused save.** Use `KeptInput` and `KeptTextarea` (`src/components/ui/KeptField.tsx`) in every form with a server action that can answer with an error.
+
+## 18. The student's profile (SW-09 to SW-15)
+
+- **The child first.** The name on the stage's colour, then their life at school, then the people around them. Paperwork is last and only the office sees it.
+- **What a person may not read is not on the page**, and the page does not say that it exists. «Todavía no hay a quién llamar» is said only to someone who reads that part: to anyone else it would be a false alarm.
+- **One row per course, four bimesters side by side** (`CourseRows`). A row opens into the level in words, the teacher's sentence and the evidence. No average, no curve, no other student. On a phone the bimesters stand under the course's name.
+- **Every value says who gave it and when**, with the year (`formatDate`).
+- **One part at a time.** The family corrects one part on its own page; never one long form. «Sigue igual» is one tap.
+- **Beside each part, who reads it**, in one sentence.

@@ -28,13 +28,13 @@ IDs are `SW-01`, `SW-02`… in order of arrival and never reused.
 | SW-06 | Communication | Mensajería (messages) | Staff, students and families (to confirm) | Send and read messages inside the school | built (batch 1) | improve |
 | SW-07 | Aula | Horario (timetable) | Staff (others to confirm) | See the weekly timetable of a classroom | built (batch 1) | improve |
 | SW-08 | Aula | Silabus (syllabus) | Teachers and coordination (to confirm) | Keep each course's syllabus, by classroom and bimester | built (24 Dec 2026) | improve |
-| SW-09 | Aula | Estudiantes (class list) | Tutors and teachers (to confirm) | See a classroom's students and write to them | registered; not built | improve |
-| SW-10 | Aula | Portafolio (portfolio) | Teachers and coordination (to confirm) | Open a student's work by course | registered; not built | improve |
+| SW-09 | Aula | Estudiantes (class list) | Tutors and teachers (to confirm) | See a classroom's students and write to them | built, in the profile (24 Dec 2026) | improve |
+| SW-10 | Aula | Portafolio (portfolio) | Teachers and coordination (to confirm) | Open a student's work by course | built, in the profile (24 Dec 2026) | improve |
 | SW-11 | Publicación | Boletín | Staff who publish | Publish the pop-up of SW-03, with dates | built (batch 1, with SW-03) | merge into SW-03 |
-| SW-12 | Estudiante | Datos (student record) | Office (others to confirm) | Keep a student's personal and medical data | partial (name, birth date, section, guardians) | improve |
-| SW-13 | Estudiante | Datos Familia (family record) | Office (others to confirm) | Keep a family's home, phones and adults | partial (guardians, contacts, households) | merge into the profile (SW-12) |
-| SW-14 | Estudiante | Contactos (contacts) | Students (to confirm) | Find a classmate or a teacher and write to them | partial (families write to teachers, SW-06) | open |
-| SW-15 | Estudiante | Calificaciones (grades) | Staff, students and families (to confirm) | See a student's grades by course and bimester | partial (results by course and bimester, evidence) | improve |
+| SW-12 | Estudiante | Datos (student record) | Office (others to confirm) | Keep a student's personal and medical data | built, without the medical part (24 Dec 2026) | improve |
+| SW-13 | Estudiante | Datos Familia (family record) | Office (others to confirm) | Keep a family's home, phones and adults | built, in the profile (24 Dec 2026) | merge into the profile (SW-12) |
+| SW-14 | Estudiante | Contactos (contacts) | Students (to confirm) | Find a classmate or a teacher and write to them | built, without classmates (24 Dec 2026) | open |
+| SW-15 | Estudiante | Calificaciones (grades) | Staff, students and families (to confirm) | See a student's grades by course and bimester | built, in the profile (24 Dec 2026) | improve |
 | SW-16 | Estudiante | Estado de cuenta (payments) | Families and office (to confirm) | See what a family paid and open each receipt | missing | improve |
 
 ## Menu map
@@ -477,7 +477,18 @@ A record is written once, by one person, in one place. Everyone else reads that 
 
 ### Batch 2 · in registration
 
-SW-08 Syllabus is built, with the Coordinación and Bienestar homes (24 Dec 2026); its open questions run on the proposed defaults until the school confirms them. SW-09, SW-10 and SW-12 to SW-15 are one piece of work, the student's profile, approved by the owner as the next one. SW-11 is covered by SW-03. SW-16 comes after it, once the billing source is known.
+SW-08 Syllabus is built, with the Coordinación and Bienestar homes (24 Dec 2026); its open questions run on the proposed defaults until the school confirms them. SW-09, SW-10 and SW-12 to SW-15 are built as one piece of work, the student's profile (24 Dec 2026), described below. SW-11 is covered by SW-03. SW-16 comes after it, once the billing source is known.
+
+#### The student's profile, as built
+
+- **Where:** staff, `/perfil` (class list) and `/perfil/[studentId]`; the office also `/perfil/[studentId]/[parte]` and `/admin/datos`; families, `/ficha/[studentId]`, from «Cuenta» and from «Hoy» when something is missing.
+- **Four parts, each with its own readers** (`profile_records`, migration 1007; SECURITY_MODEL §3): identity, home, whom to call, who pays. A part accepts only its own fields, so health, religion or socioeconomic data cannot be stored.
+- **The family gives, the office accepts.** A correction waits in «Datos por revisar» while the value before stays in use. The office accepts it or returns it with a note. What stood before stays as history, with who gave it and when. Siblings can be corrected at once and are decided once.
+- **«Sigue igual»:** each school year the family confirms each part with one button.
+- **Whom to call** is an ordered list of one to four people. The tutor, the stage's coordinator and leadership read it, also while the office has not reviewed it yet. A missing one is marked in the class list.
+- **Two homes** of one child never read each other's address or contacts.
+- **Defaults to confirm:** who reads each part; the yearly confirmation; that the person who pays is set by the office and read only by that person; that coordination and leadership do not read grades or attendance here.
+- **Not built:** printing, a photo of the student, a student's own view of the profile, loading the values from admission.
 
 ### Next
 

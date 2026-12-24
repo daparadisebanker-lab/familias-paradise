@@ -200,6 +200,12 @@ async function GuardianAccount({
                   <RecordText>
                     {c.sectionName} · {STAGE_LABEL[c.stage]}
                   </RecordText>
+                  <TextLink
+                    href={`/ficha/${c.id}`}
+                    className="inline-flex min-h-[44px] items-center self-start"
+                  >
+                    La ficha de {c.firstName}: sus datos y a quién llamar
+                  </TextLink>
                   <dl className="m-0 flex flex-col gap-2 text-16">
                     <div>
                       <dt className="inline font-medium">En su hogar: </dt>

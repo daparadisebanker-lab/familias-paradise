@@ -55,6 +55,8 @@ export const DEMO_TABLES = [
   "media_objects",
   "notification_preferences",
   "outbox",
+  "profile_confirmations",
+  "profile_records",
   "psychology_referrals",
   "replies",
   "reply_reminders",

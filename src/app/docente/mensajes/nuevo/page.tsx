@@ -8,9 +8,16 @@ import { loadAddressable } from "@/lib/conversations/store";
 export const metadata = { title: "Escribir a una familia" };
 
 /** SW-06 · the school starts: one verified guardian of a student of the person's sections. */
-export default async function NewMessagePage() {
+export default async function NewMessagePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ familia?: string | string[] }>;
+}) {
   const actor = await requireStaff(AREA_ROLES.docente);
   const families = await loadAddressable(actor);
+  // From a student's profile: already chosen, when it is one of this person's families.
+  const asked = (await searchParams).familia;
+  const chosen = families.find((f) => `${f.studentId}:${f.guardianId}` === asked);
   return (
     <main className={cn("flex flex-col gap-8 pt-8 pb-16 lg:pt-12", STAFF_GUTTER)}>
       <StaffPageHead
@@ -38,6 +45,7 @@ export default async function NewMessagePage() {
             label: `${f.student} · ${f.guardian}`,
             group: f.section,
           }))}
+          selected={chosen ? `${chosen.studentId}:${chosen.guardianId}` : undefined}
           promise="La familia lo encuentra en Familias Paradise. Por ahora no se envía por WhatsApp ni por correo."
         />
       )}

@@ -42,6 +42,7 @@ const DOCENTE: NavItem[] = [
   { href: "/docente/horario", label: "Horario", icon: "resumen", group: "La sección" },
   { href: "/docente/aprendizajes", label: "Aprendizajes", icon: "evidencia", group: "La sección" },
   { href: "/silabos", label: "Sílabos", icon: "silabo", group: "La sección" },
+  { href: "/perfil", label: "Estudiantes", icon: "seccion", group: "La sección" },
   {
     href: "/docente/panel",
     label: "Mi sección",
@@ -52,7 +53,7 @@ const DOCENTE: NavItem[] = [
   {
     href: "/docente/estudiantes",
     label: "Estudiantes que escriben",
-    short: "Estudiantes",
+    short: "Escriben",
     icon: "estudiante",
     group: "La sección",
   },
@@ -61,6 +62,7 @@ const DIRECCION: NavItem[] = [
   { href: "/direccion", label: "Dirección", icon: "tela", group: "El colegio" },
   { href: "/direccion/comunicados", label: "Comunicados", icon: "envio", group: "El colegio" },
   { href: "/silabos", label: "Sílabos", icon: "silabo", group: "El colegio" },
+  { href: "/perfil", label: "Estudiantes", icon: "seccion", group: "El colegio" },
 ];
 
 const under = (group: string, hrefs: readonly string[]): NavItem[] =>
@@ -84,6 +86,7 @@ const COORDINACION: NavItem[] = [
   ]),
   ...under("El colegio", [
     "/direccion",
+    "/perfil",
     "/docente",
     "/docente/agenda",
     "/docente/asistencia",

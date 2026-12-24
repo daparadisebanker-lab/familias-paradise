@@ -6,6 +6,7 @@ import type { TodayLine } from "@/lib/family/today";
 
 const LIVE: Record<TodayLine["kind"], string> = {
   mensaje: "mensaje caso",
+  ficha: "",
   horario: "horario",
   fecha: "evento",
 };

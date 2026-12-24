@@ -9,6 +9,7 @@ import { getRetention } from "@/lib/admin/retention";
 import { listImports } from "@/lib/admin/roster/import";
 import { listTextVersions } from "@/lib/admin/texts";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
+import { loadProposals } from "@/lib/profile/store";
 import { recentDeliveryIssues } from "@/lib/delivery/issues";
 import { requestClock } from "@/lib/request-clock";
 
@@ -21,8 +22,9 @@ export const metadata = { title: staffTitle("Administración") };
 export default async function AdminHome() {
   const actor = await requireStaff(AREA_ROLES.admin);
   const now = (await requestClock()).now();
-  const [links, requests, texts, imports, retention, issues] = await Promise.all([
+  const [links, proposals, requests, texts, imports, retention, issues] = await Promise.all([
     listPendingLinks(actor),
+    loadProposals(actor),
     listRequests(actor, { open: true }),
     listTextVersions(actor),
     listImports(actor),
@@ -39,6 +41,12 @@ export default async function AdminHome() {
       n: links.length,
       what: ["vínculo por verificar", "vínculos por verificar"],
       help: "Un apoderado no ve a su hijo hasta que la oficina confirma el vínculo.",
+    },
+    {
+      href: "/admin/datos",
+      n: proposals.length,
+      what: ["dato de una familia por revisar", "datos de familias por revisar"],
+      help: "Una familia dio o corrigió la casa, el documento o a quién llamar. Lo de antes sigue en uso hasta que usted acepte.",
     },
     {
       href: "/admin/envios",

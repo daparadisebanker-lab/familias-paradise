@@ -6,6 +6,8 @@ import { EVENT_KIND_LABEL } from "@/lib/calendar/types";
 import { loadFamilyConversations } from "@/lib/conversations/store";
 import type { Actor } from "@/lib/db";
 import { formatShortDate, formatTime, limaDateKey, limaParts } from "@/lib/format";
+import { PART_TITLE } from "@/lib/profile/model";
+import { loadFamilyPending } from "@/lib/profile/store";
 import { bellInstant, dayLine } from "@/lib/timetable/model";
 import { loadTimetables } from "@/lib/timetable/store";
 
@@ -18,7 +20,7 @@ import { loadFamilyCalendar } from "./calendar";
  */
 export interface TodayLine {
   id: string;
-  kind: "mensaje" | "horario" | "fecha";
+  kind: "mensaje" | "ficha" | "horario" | "fecha";
   label: string;
   text: string;
   href: string;
@@ -33,9 +35,10 @@ export async function loadToday(
   const today = limaDateKey(now);
   const p = limaParts(now);
   const hour = `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
-  const [talks, calendar] = await Promise.all([
+  const [talks, calendar, files] = await Promise.all([
     loadFamilyConversations(actor),
     loadFamilyCalendar(actor, now),
+    loadFamilyPending(actor),
   ]);
   const children = calendar?.children ?? [];
   const events = calendar?.events ?? [];
@@ -59,6 +62,21 @@ export async function loadToday(
       href: `/comunicacion/${t.id}`,
       waits: true,
     }));
+  // One line for the whole family, opening the first child whose file asks for something:
+  // someone to call comes before anything else.
+  const asks = files.filter((f) => f.parts.length > 0);
+  const first = asks.find((f) => f.missing) ?? asks[0];
+  if (first)
+    lines.push({
+      id: first.studentId,
+      kind: "ficha",
+      label: `La ficha de ${first.firstName}`,
+      text: first.missing
+        ? `Falta: ${PART_TITLE[first.missing].toLowerCase()}`
+        : "Diga si sus datos siguen igual este año",
+      href: `/ficha/${first.studentId}`,
+      waits: true,
+    });
   children.forEach((c) => {
     const t = tables.get(c.sectionId);
     const d = t ? dayLine(t, today, hour, off) : null;

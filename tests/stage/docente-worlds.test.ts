@@ -199,8 +199,8 @@ describe("staff navigation: one hand on a phone, every route reachable", () => {
     }
   });
 
-  it("leadership's short area gets no bottom bar; each team starts at its own home", () => {
-    expect(hasPhoneBar(staffNav("leadership"))).toBe(false);
+  it("leadership has four places, enough for the bottom bar; each team starts at its own home", () => {
+    expect(hasPhoneBar(staffNav("leadership"))).toBe(true);
     const coord = staffNav("coordinator").map((i) => i.href);
     expect(coord[0]).toBe("/coordinacion");
     // Coordination still reaches every page of the teachers' and the school's areas.

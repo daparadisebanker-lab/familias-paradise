@@ -323,9 +323,34 @@ await step("the syllabus and the two homes pass", async () => {
   );
 });
 
+const inClass =
+  (name, more = "") =>
+  async (page) => {
+    await page.goto(`${BASE}/perfil`);
+    const href = await page.locator("[data-class] a", { hasText: name }).getAttribute("href");
+    return `${href}${more}`;
+  };
+const childFile = (more) => async (page) => {
+  await page.goto(`${BASE}/`);
+  return `${await page.locator('[data-line="ficha"] a').getAttribute("href")}${more}`;
+};
+await step("the student's profile and the family's file pass", async () => {
+  const at = "Jueves 10:00";
+  await checkAreas("Prof. Lucía M.", ["/perfil", inClass("Valentina")], { at });
+  await checkAreas(
+    "Rosa Torres",
+    ["", "/emergencia", "/hogar", "/identidad"].map((p) => childFile(p)),
+    { at },
+  );
+});
+
 await step("leadership and office pages pass", async () => {
   await checkAreas("Prof. Teresa N.", ["/direccion"], { skipLink: true });
-  await checkAreas("Karen L.", ["/admin", "/admin/nomina", "/admin/envios"], { skipLink: true });
+  await checkAreas(
+    "Karen L.",
+    ["/admin", "/admin/nomina", "/admin/envios", "/admin/datos", "/perfil"],
+    { skipLink: true },
+  );
 });
 
 await step("student pages pass, with a skip link first", () =>
