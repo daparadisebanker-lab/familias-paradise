@@ -70,7 +70,7 @@ function List({ title, items, now }: { title: string; items: StaffConversation[]
         {items.map((c) => {
           const w = waitingWords(c, now);
           return (
-            <li key={c.id} className="border-t border-line">
+            <li key={c.id} className="border-t border-line first:border-0">
               <Link
                 href={`/docente/mensajes/${c.id}`}
                 prefetch={false}

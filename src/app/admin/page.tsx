@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { Record as RecordText } from "@/components/ui";
+import { ModuleGrid } from "@/components/shell/ModuleGrid";
+import { Record as RecordText, cn } from "@/components/ui";
 import { listPendingLinks } from "@/lib/admin/links";
 import { listRequests } from "@/lib/admin/requests";
 import { getRetention } from "@/lib/admin/retention";
@@ -10,6 +11,7 @@ import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { recentDeliveryIssues } from "@/lib/delivery/issues";
 import { requestClock } from "@/lib/request-clock";
 
+import { ADMIN_NAV } from "./nav";
 import { AdminPage, Line } from "./ui";
 
 export const metadata = { title: "Administración" };
@@ -74,29 +76,32 @@ export default async function AdminHome() {
       lead="La oficina gestiona la nómina, los vínculos y las autorizaciones. No lee los Momentos ni las respuestas de las familias."
     >
       <section aria-label="Pendientes" className="flex flex-col">
-        {items.map((i) => (
-          <Line key={i.href} cols="md:grid-cols-[96px_1fr_auto]">
-            <span
-              className={
-                i.n > 0
-                  ? "font-voice text-48 leading-none font-semibold [font-variant-numeric:lining-nums]"
-                  : "font-voice text-48 leading-none font-semibold text-muted [font-variant-numeric:lining-nums]"
-              }
-            >
-              {i.n}
-            </span>
-            <span className="flex flex-col gap-1">
-              <span className="font-semibold">{i.what[i.n === 1 ? 0 : 1]}</span>
-              <span className="text-14 text-muted">{i.help}</span>
-            </span>
-            <Link
-              href={i.href}
-              className="min-h-[44px] self-start py-3 font-medium underline underline-offset-4 md:self-center"
-            >
-              {i.n > 0 ? "Revisar" : "Ver"}
-            </Link>
-          </Line>
-        ))}
+        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 pb-8 lg:grid-cols-3">
+          {items.map((i) => (
+            <li key={i.href} className="flex min-w-0 last:odd:col-span-2 lg:last:odd:col-span-1">
+              <Link
+                href={i.href}
+                className="flex w-full min-w-0 flex-col gap-2 rounded-panel surface-paper p-4 text-night no-underline underline-offset-4 tablet:p-6"
+              >
+                <span
+                  className={cn(
+                    "text-48 leading-none font-semibold lining-nums",
+                    i.n === 0 && "text-muted",
+                  )}
+                >
+                  {i.n}
+                </span>
+                <span className="leading-[1.3] font-semibold max-tablet:text-14">
+                  {i.what[i.n === 1 ? 0 : 1]}
+                </span>
+                <span className="text-14 text-muted max-tablet:hidden">{i.help}</span>
+                <span className="mt-auto pt-2 text-14 font-medium underline underline-offset-4">
+                  {i.n > 0 ? "Revisar" : "Ver"}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
         <Line cols="md:grid-cols-[96px_1fr_auto]">
           <RecordText>
             {retention.settings.mode === "simulacion" ? "Simulación" : "Activo"}
@@ -121,6 +126,7 @@ export default async function AdminHome() {
           </Link>
         </Line>
       </section>
+      <ModuleGrid items={ADMIN_NAV.slice(1)} />
     </AdminPage>
   );
 }

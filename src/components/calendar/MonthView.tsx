@@ -337,7 +337,7 @@ function DayCellView({
         <span className="flex items-baseline justify-between gap-1">
           <span
             className={cn(
-              "type-record text-12 leading-[1.5] [font-variant-numeric:tabular-nums]",
+              "type-record text-12 leading-[1.5] [font-variant-numeric:lining-nums]",
               cell.isWeekend && !selected ? "text-muted" : "text-night",
               selected && "font-medium underline decoration-2 underline-offset-4",
             )}

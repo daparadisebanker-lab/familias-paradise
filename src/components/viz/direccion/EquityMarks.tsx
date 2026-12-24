@@ -32,7 +32,7 @@ export function EquityMarks({
                 <span className="sr-only"> · {STAGE_LABEL[s.stage]}</span>
               </span>
             </span>
-            <span className="shrink-0 text-14 font-medium tabular-nums">
+            <span className="shrink-0 text-14 font-medium lining-nums">
               {s.without === 0 ? (
                 <span className="text-muted">Ninguno</span>
               ) : (

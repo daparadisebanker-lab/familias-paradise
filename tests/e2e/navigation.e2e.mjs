@@ -108,6 +108,32 @@ await step(
 );
 
 await step(
+  "the family dock is on every page, Cuenta included; the staff do not get it",
+  async () => {
+    const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
+    watchErrors(page, errors);
+    for (const [path, label] of [
+      ["/", "Inicio"],
+      ["/horario", "Horario"],
+      ["/calendario", "Calendario"],
+      ["/comunicacion", "Mensajes"],
+      ["/cuenta", "Cuenta"],
+    ]) {
+      await page.goto(`${BASE}${path}`);
+      const dock = page.locator("[data-family-dock]");
+      assert.equal(await dock.getByRole("link").count(), 5, path);
+      assert.equal(await dock.locator('[aria-current="page"]').innerText(), label);
+    }
+    await ctx.close();
+    const staff = await persona(browser, "Prof. Lucía M.", { viewport: PHONE });
+    assert.ok((await staff.page.locator("[data-module-grid] a").count()) >= 11, "every module");
+    await staff.page.goto(`${BASE}/cuenta`);
+    assert.equal(await staff.page.locator("[data-family-dock]").count(), 0);
+    await staff.ctx.close();
+  },
+);
+
+await step(
   "on a phone the staff nav is a one-handed bottom bar: four jobs and «Más» with the rest",
   async () => {
     const { ctx, page } = await persona(browser, "Prof. Lucía M.", { viewport: PHONE });

@@ -93,7 +93,13 @@ await step(
     await page.goto(`${BASE}/docente/asistencia`);
     await page.locator("h1", { hasText: "Asistencia de hoy, 4.º B" }).waitFor();
     const row = page.locator("li", { hasText: "Valentina Quispe Torres" });
-    await row.getByText("Tarde", { exact: true }).click();
+    assert.match(
+      await page.locator("[data-attendance-key]").innerText(),
+      /P Presente\s+T Tarde\s+FJ Falta justificada\s+F Falta/,
+    );
+    for (const name of ["Presente", "Tarde", "Falta justificada", "Falta"])
+      assert.equal(await row.getByRole("radio", { name, exact: true }).count(), 1, name);
+    await row.getByText("T", { exact: true }).click();
     const started = Date.now();
     await page.getByRole("button", { name: "Guardar asistencia de hoy" }).click();
     await page.getByText("Asistencia guardada · Una novedad.").waitFor();

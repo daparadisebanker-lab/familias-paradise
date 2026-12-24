@@ -107,7 +107,7 @@ export default async function ComunicacionRoute({
             data-conversations
           >
             {talks.map((t) => (
-              <li key={t.id} className="border-t border-line">
+              <li key={t.id} className="border-t border-line first:border-0">
                 <Link
                   href={`/comunicacion/${t.id}`}
                   prefetch={false}

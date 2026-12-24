@@ -4,6 +4,8 @@ import { DemoBar } from "@/components/live/DemoBar";
 import { LiveArea, liveViewOfRequest } from "@/components/live/LiveArea";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 
+import { FamilyNav } from "./_components/FamilyNav";
+
 /**
  * Family area: a signed-in guardian who has completed the consent step (E1-07). Every page
  * and action here also calls requireConsentedGuardian() itself (layouts are cached).
@@ -24,6 +26,7 @@ export default async function FamilyLayout({ children }: { children: ReactNode }
       >
         {children}
       </LiveArea>
+      <FamilyNav />
     </>
   );
 }

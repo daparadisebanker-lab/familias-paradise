@@ -1,3 +1,5 @@
+import { ModuleGrid } from "@/components/shell/ModuleGrid";
+import { staffNav } from "@/components/shell/staff-nav";
 import { JobPanel, StaffPageHead, WorkState } from "@/components/docente/parts";
 import { SectionFrame } from "@/components/docente/SectionFrame";
 import { SectionSwitch } from "@/components/docente/SectionSwitch";
@@ -80,11 +82,15 @@ export default async function TeacherHome({
         >
           <FirstAction item={active[0]} />
         </StaffPageHead>
-        <ul className="m-0 list-none border-b border-line p-0" data-week-work>
+        <ul
+          className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6"
+          data-week-work
+        >
           {items.map((it) => (
             <WorkRow key={it.key} item={it} />
           ))}
         </ul>
+        <ModuleGrid items={staffNav("docente", actor.role).slice(1)} />
       </main>
     );
   }
@@ -133,6 +139,8 @@ export default async function TeacherHome({
           <SectionSwitch sections={data.sections} current={section.id} base="/docente" />
         </StaffPageHead>
         <WeekRail
+          // The agenda under the days repeats the status line above: a phone needs the tiles.
+          className="max-tablet:[&_.fp-v-agenda]:hidden"
           today={data.today}
           nowAt={now.toISOString()}
           nowLabel={formatTime(now)}
@@ -175,6 +183,7 @@ export default async function TeacherHome({
               ))}
             </ul>
           ) : null}
+          <ModuleGrid items={staffNav("docente", actor.role).slice(1)} />
           {rest.length ? (
             <div className="flex flex-col gap-2" data-rest>
               <h2 className="m-0 text-16 font-semibold">

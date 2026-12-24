@@ -80,7 +80,7 @@ Three families, three jobs. This is the typographic signature of the product.
 |---|---|---|---|
 | The human voice | Cormorant Garamond | 500, 600; roman and italic | Names, what the tutor observed, what the child said, the dinner question, page headlines |
 | The interface | Hanken Grotesk | 400, 500, 600 | Buttons, explanations, navigation, body text |
-| The record | Uncut Sans (the interface face) | 500 | Dates, sources, labels, statuses. 12 px, sentence case, tabular figures (`type-record`). No monospace anywhere, no uppercase (owner, 24 Dec 2026) |
+| The record | Uncut Sans (the interface face) | 500 | Dates, sources, labels, statuses. 12 px, sentence case (`type-record`). No monospace anywhere, no uppercase (owner, 24 Dec 2026) |
 
 - Roman serif = something asserted ("Explicó el gráfico…"). Italic serif = something said or asked («¿Qué descubriste?»).
 - Serif never appears on buttons, inputs, table data or numbers in a data table. Large figures in a summary (for example "15") may be serif.
@@ -672,3 +672,6 @@ The owner's five references ask for an interface that feels alive: colour as the
 - **Family and team never share a surface.** In a case, what the family reads is on ground and paper with its own form; «Solo el equipo» is a separate night panel with its own form. Never a visibility switch inside one composer: a wrong click must not be able to send a note home.
 - **One timetable drawing** (`WeekGrid`) for the family, the teacher and the coordinator: a table from 700 px of its container, a list per day under that with today first. Night means today or the hour that is running, nothing else.
 - **«Lo que pasó»** (`Chronicle`) is a scroll by month built from records that already exist; the newest month is open. What a child did is in the human voice; what the school did, in the interface's.
+- **The phone is the same management space** (owner, 24 Dec 2026), not a long column. A home opens on tiles, two by two: the first job across the full width, the others with icon, count and state. `ModuleGrid` shows every module as an icon on the staff homes, read from the same list as the navigation; «Más» opens the same tiles.
+- **The family dock** (`FamilyDock`): Inicio, Horario, Calendario, Mensajes, Cuenta, on every family page and every width. It steps aside for the Momento (`/ventana/*`), which stays a letter.
+- **Initials in dense rows.** Attendance shows P · T · FJ · F with the key once above the list; each control keeps its whole name for a screen reader and on hover.

@@ -210,7 +210,7 @@ async function runScript(n) {
     await mark(doc);
     await mark(fam);
     const row = doc.locator("li", { hasText: "Valentina Quispe Torres" });
-    await row.getByText("Tarde", { exact: true }).click();
+    await row.getByText("T", { exact: true }).click();
     const clicked = Date.now();
     await doc.getByRole("button", { name: "Guardar asistencia de hoy" }).click();
     await doc.getByText(/Asistencia guardada/).waitFor();

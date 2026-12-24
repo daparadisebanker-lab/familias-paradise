@@ -233,18 +233,15 @@ export function StaffNav({
               Cerrar
             </button>
           </div>
-          <ul className="m-0 list-none px-6 pt-2 pb-4">
-            {rest.map((n, i) => (
-              <li key={n.href} className="border-t border-line first:border-t-0">
-                {n.group && n.group !== rest[i - 1]?.group ? (
-                  <p className="m-0 pt-4 type-record text-12 font-medium text-muted">{n.group}</p>
-                ) : null}
+          <ul className="m-0 grid list-none grid-cols-3 gap-2 px-4 pt-2 pb-4">
+            {rest.map((n) => (
+              <li key={n.href} className="flex min-w-0">
                 <Link
                   href={n.href}
                   aria-current={n.href === current ? "page" : undefined}
                   className={cn(
-                    "flex min-h-[56px] items-center gap-4 text-16 font-medium",
-                    n.href === current && "underline decoration-2 underline-offset-[6px]",
+                    "flex min-h-[88px] w-full min-w-0 flex-col items-center justify-center gap-2 rounded-block bg-ground px-1 py-3 text-center text-12 leading-[1.2] font-medium no-underline",
+                    n.href === current && "bg-night! text-on-night",
                   )}
                 >
                   {n.icon ? (
@@ -252,7 +249,7 @@ export function StaffNav({
                   ) : (
                     <span aria-hidden="true" className="w-6" />
                   )}
-                  {n.label}
+                  <span className="max-w-full">{n.short ?? n.label}</span>
                 </Link>
               </li>
             ))}

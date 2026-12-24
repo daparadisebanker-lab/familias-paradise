@@ -96,7 +96,7 @@ export function WritingSurface({
           <p
             id="moment-count"
             className={cn(
-              "m-0 type-record text-12 [font-variant-numeric:tabular-nums]",
+              "m-0 type-record text-12 [font-variant-numeric:lining-nums]",
               over ? "text-danger" : "text-muted",
             )}
           >
@@ -180,7 +180,7 @@ export function WritingSurface({
         <p
           id="question-count"
           className={cn(
-            "m-0 type-record text-12 [font-variant-numeric:tabular-nums]",
+            "m-0 type-record text-12 [font-variant-numeric:lining-nums]",
             questionOver ? "text-danger" : "text-muted",
           )}
         >

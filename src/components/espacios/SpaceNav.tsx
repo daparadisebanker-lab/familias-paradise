@@ -110,7 +110,6 @@ export function SpacesNav({
           world ? "fp-muted" : "text-muted",
         )}
       >
-        <span aria-hidden="true" className="block h-px w-[20px] shrink-0 bg-current" />
         Espacios de {child.firstName}
       </h2>
       <ul

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ModuleGrid } from "@/components/shell/ModuleGrid";
+import { staffNav } from "@/components/shell/staff-nav";
 import { StaffPageHead } from "@/components/docente/parts";
 import {
   Bars,
@@ -107,7 +109,7 @@ function MeasureRow({ label, value, source }: { label: string; value: ReactNode;
         <div>{label}</div>
         <Record>{source}</Record>
       </div>
-      <div className="text-20 font-semibold [font-variant-numeric:tabular-nums] tablet:text-right">
+      <div className="text-20 font-semibold [font-variant-numeric:lining-nums] tablet:text-right">
         {value}
       </div>
     </div>
@@ -631,7 +633,7 @@ function EquityNames({ names }: { names: NonNullable<Dashboard["equityNames"]> }
                 <span key={i} className="block h-px w-3 bg-muted" />
               ))}
             </span>
-            <span className="font-medium [font-variant-numeric:tabular-nums]">
+            <span className="font-medium [font-variant-numeric:lining-nums]">
               {n.weeks_without} semanas
             </span>
           </span>
@@ -770,6 +772,7 @@ export default async function Page({
       </StaffPageHead>
 
       <Lead d={d} />
+      <ModuleGrid items={staffNav("direccion", actor.role).slice(1)} />
       <Tela f={f} />
 
       {attention.length > 0 ? (
@@ -804,7 +807,7 @@ export default async function Page({
                     {r.delegated ? " · aprobación delegada" : ""}
                   </Record>
                 </div>
-                <span className="font-medium [font-variant-numeric:tabular-nums] tablet:text-right">
+                <span className="font-medium [font-variant-numeric:lining-nums] tablet:text-right">
                   {r.pending === 0
                     ? "Todo aprobado"
                     : `${r.approved} de ${r.approved + r.pending} aprobados · faltan ${r.pending}`}

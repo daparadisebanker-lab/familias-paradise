@@ -8,11 +8,11 @@ import { markAttendanceAction, type AttendanceState } from "./actions";
 
 type Status = "presente" | "tardanza" | "falta_justificada" | "falta";
 
-const OPTIONS: { value: Status; label: string }[] = [
-  { value: "presente", label: "Presente" },
-  { value: "tardanza", label: "Tarde" },
-  { value: "falta_justificada", label: "Falta justificada" },
-  { value: "falta", label: "Falta" },
+const OPTIONS: { value: Status; label: string; short: string }[] = [
+  { value: "presente", label: "Presente", short: "P" },
+  { value: "tardanza", label: "Tarde", short: "T" },
+  { value: "falta_justificada", label: "Falta justificada", short: "FJ" },
+  { value: "falta", label: "Falta", short: "F" },
 ];
 
 export interface AttendanceRow {
@@ -24,7 +24,7 @@ export interface AttendanceRow {
 /**
  * Today's attendance in one pass: every student starts as «Presente» (or as recorded), the
  * teacher taps only the exceptions and saves once. Native radios, so it works before the
- * page hydrates and with a keyboard; each option is a 44 px target. A chosen exception is
+ * page hydrates and with a keyboard; each option is a 44 px target that shows its initials and says its whole name. A chosen exception is
  * a night block; «Presente» stays quiet so the exceptions stand out down the list.
  */
 export function AttendanceForm({
@@ -43,20 +43,36 @@ export function AttendanceForm({
   return (
     <form action={dispatch} className="flex flex-col gap-6" data-attendance-form>
       <input type="hidden" name="sectionId" value={sectionId} />
+      {/* The key once, above the list; each row then needs only the initials. */}
+      <ul
+        aria-hidden="true"
+        className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-14 text-muted"
+        data-attendance-key
+      >
+        {OPTIONS.map((o) => (
+          <li key={o.value}>
+            <strong className="font-semibold text-night">{o.short}</strong> {o.label}
+          </li>
+        ))}
+      </ul>
       <ol className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6">
         {rows.map((r) => (
           <li key={r.id} className="border-t border-line py-3 first:border-0">
-            <div className="flex flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-center lg:gap-6">
-              <span aria-hidden="true" className="text-16 font-semibold">
+            <div className="flex items-center justify-between gap-3">
+              <span
+                aria-hidden="true"
+                className="min-w-0 leading-[1.25] font-semibold max-tablet:text-14"
+              >
                 {r.name}
               </span>
-              <fieldset className="m-0 grid min-w-0 grid-cols-4 gap-1 rounded-pill border-0 bg-ground p-1">
+              <fieldset className="m-0 flex shrink-0 gap-1 rounded-pill border-0 bg-ground p-1">
                 <legend className="sr-only">{r.name}</legend>
                 {OPTIONS.map((o) => (
                   <label
                     key={o.value}
+                    title={o.label}
                     className={cn(
-                      "flex min-h-[44px] cursor-pointer items-center justify-center rounded-pill px-1 text-center text-14 leading-[1.1] font-medium transition-state has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
+                      "flex size-[44px] cursor-pointer items-center justify-center rounded-pill text-14 leading-none font-semibold transition-state has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 tablet:w-[64px]",
                       o.value === "presente"
                         ? "text-muted has-[:checked]:surface-button has-[:checked]:text-night"
                         : "has-[:checked]:bg-night has-[:checked]:surface-control has-[:checked]:text-on-night",
@@ -69,7 +85,8 @@ export function AttendanceForm({
                       defaultChecked={(r.status ?? "presente") === o.value}
                       className="sr-only"
                     />
-                    {o.label}
+                    <span aria-hidden="true">{o.short}</span>
+                    <span className="sr-only">{o.label}</span>
                   </label>
                 ))}
               </fieldset>

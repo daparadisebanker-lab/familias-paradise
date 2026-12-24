@@ -20,7 +20,7 @@
   }
   .fp-v-greet-title {
     margin: 0;
-    font: 600 var(--t-60) / 0.92 var(--font-voice);
+    font: 600 var(--t-48) / 0.95 var(--font-voice);
     letter-spacing: -0.035em;
     overflow-wrap: anywhere;
   }
@@ -46,7 +46,13 @@
     align-items: baseline;
     gap: var(--s-12);
     max-width: 40ch;
-    font: 500 var(--t-20) / 1.35 var(--font-ui);
+    font: 500 var(--t-16) / 1.4 var(--font-ui);
+  }
+  @media (min-width: 600px) {
+    .fp-v-status {
+      font-size: var(--t-20);
+      line-height: 1.35;
+    }
   }
   /* The status line's mark: a small filled square, the knot of the record, not a light. */
   .fp-v-status::before {
@@ -86,7 +92,7 @@
     gap: var(--s-8);
     font: 600 var(--t-96) / 0.8 var(--font-ui);
     letter-spacing: -0.06em;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
   }
   .fp-v-day-num time {
     display: contents;
@@ -97,7 +103,7 @@
     gap: var(--s-4);
     padding-top: var(--s-4);
     font: 500 var(--t-12) / 1.2 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
   }
   @media (min-width: 1024px) {
@@ -138,11 +144,11 @@
   .fp-v-rail-day b {
     font: 600 var(--t-30) / 1 var(--font-ui);
     letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
   }
   .fp-v-rail-day span {
     font: 500 var(--t-12) / 1.2 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
   }
   .fp-v-rail-day[data-when="pasado"] b {
@@ -213,7 +219,7 @@
   .fp-v-agenda time {
     white-space: nowrap;
     font: 500 var(--t-12) / 1.4 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     color: var(--muted);
   }
@@ -227,7 +233,7 @@
     padding: var(--s-4) var(--s-12);
     border-radius: var(--shape-pill);
     font: 500 var(--t-12) / 1.3 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     color: var(--on-night);
     background: var(--night);
@@ -320,7 +326,7 @@
   }
   .fp-v-ring-centre span {
     font: 500 var(--t-12) / 1.3 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
   }
   .fp-v-ring ol {
@@ -532,14 +538,14 @@
     align-items: baseline;
     gap: var(--s-8);
     font: 500 var(--t-12) / 1.3 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
   }
   .fp-v-meter-words b {
     font: 600 var(--t-24) / 1 var(--font-ui);
     letter-spacing: -0.03em;
     text-transform: none;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
   }
 
   /* ── 15. Initials and their cluster (never a face) ───────────────────────────────── */
@@ -621,7 +627,7 @@
     gap: var(--s-8);
     margin: 0;
     font: 500 var(--t-12) / 1.3 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     color: var(--on-night-muted);
   }
@@ -637,7 +643,7 @@
     letter-spacing: -0.05em;
     text-transform: none;
     color: var(--on-night);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
   }
   .fp-v-tile-note {
     margin: 0;
@@ -716,7 +722,7 @@
     padding: var(--s-4) var(--s-8);
     border-radius: var(--shape-pill);
     font: 500 var(--t-12) / 1.2 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     white-space: nowrap;
     color: var(--night);
@@ -748,7 +754,7 @@
     left: calc(var(--s-64) * -1);
     top: var(--s-12);
     font: 500 var(--t-12) / 1.4 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     color: var(--muted);
   }
@@ -863,7 +869,7 @@
   }
   .fp-v-row-meta {
     font: 500 var(--t-12) / 1.4 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     color: var(--muted);
   }

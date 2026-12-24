@@ -100,7 +100,7 @@
 body { margin: 0; background: var(--ground); color: var(--night); font: 400 var(--t-16)/1.5 var(--font-ui); }
 
 .eyebrow { font: 600 var(--t-14)/1.4 var(--font-ui); color: var(--muted); }
-.record { font: 500 var(--t-12)/1.4 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--muted); }
+.record { font: 500 var(--t-12)/1.4 var(--font-ui); font-variant-numeric: lining-nums; color: var(--muted); }
 .voice-name { font: 600 var(--t-76)/.95 var(--font-voice); letter-spacing: -.03em; margin: 0; }
 .voice-moment { font: 600 var(--t-30)/1.15 var(--font-voice); letter-spacing: -.01em; margin: 0; }
 .voice-question { font: italic 500 var(--t-38)/1.08 var(--font-voice); letter-spacing: -.01em; margin: 0; }

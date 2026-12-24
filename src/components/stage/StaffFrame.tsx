@@ -38,7 +38,7 @@ export function StaffFrame({
   return (
     <StageScope stage={stage} variant="personal" className={cn("flex flex-col", className)}>
       <header className="fp-threshold flex flex-col">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-6 lg:px-8">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 tablet:gap-x-6 tablet:px-6 tablet:py-6 lg:px-8">
           <span className="fp-plate flex shrink-0 items-center justify-center rounded-block p-1">
             <StageLogo stage={stage} height={44} />
           </span>

@@ -78,7 +78,7 @@ export function CountOf({
       </span>
     );
   return (
-    <span {...rest} className={cn(tabular && "[font-variant-numeric:tabular-nums]", className)}>
+    <span {...rest} className={cn(tabular && "[font-variant-numeric:lining-nums]", className)}>
       {n}
       <span className={wholeClassName ?? "font-medium text-muted"}> de {of}</span>
     </span>

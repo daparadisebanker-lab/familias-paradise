@@ -162,7 +162,7 @@
 @utility type-record {
   font-family: var(--font-ui);
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
   letter-spacing: 0;
 }
 @utility surface-paper {
@@ -404,7 +404,7 @@
     top: var(--y);
     translate: 0 -50%;
     font: 500 var(--t-12) / 1 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     white-space: nowrap;
     color: var(--muted);
@@ -511,7 +511,7 @@
     left: 50%;
     translate: -50% 0;
     font: 500 var(--t-12) / 1 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     white-space: nowrap;
     color: var(--night);
@@ -528,7 +528,7 @@
     writing-mode: vertical-rl;
     rotate: 180deg;
     font: 500 var(--t-12) / 1 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     white-space: nowrap;
     color: var(--muted);
@@ -542,7 +542,7 @@
     display: flex;
     align-items: flex-end;
     font: 500 var(--t-12) / 1 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     white-space: nowrap;
     color: var(--muted);
@@ -593,7 +593,7 @@
     writing-mode: vertical-rl;
     rotate: 180deg;
     font: 500 var(--t-12) / 1 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     white-space: nowrap;
     color: var(--muted);
@@ -688,7 +688,7 @@
     white-space: nowrap;
     overflow: visible;
     font: 500 var(--t-12) / 1.5 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     color: var(--muted);
   }
@@ -776,7 +776,7 @@
     writing-mode: vertical-rl;
     rotate: 180deg;
     font: 500 var(--t-12) / 1 var(--font-ui);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
     letter-spacing: 0;
     white-space: nowrap;
     color: var(--muted);
