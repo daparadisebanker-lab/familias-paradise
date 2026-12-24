@@ -327,9 +327,9 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 | Religion | yes, required | not collected |
 
 - **Enhancement (proposed):** the family writes it once, in admission. When the child is admitted, the office reviews and confirms it into the student's record; each year the family confirms or corrects it, and the office accepts the change. Every value shows who gave it and when.
-- **Profile (proposed), for SW-09 and SW-12:** who the child is and their section first; then family and contacts, school life (attendance, courses, Momentos, timetable) and, only for those allowed, health and administration.
-- **Who may read it (proposed):** the tutor and teachers, no document numbers, addresses or payment data; the office, identity, family and administration; health needs its own rule; the family, their own child. Nobody learns from this page that a Bienestar case exists.
-- **Do not carry over:** religion; the socioeconomic answers and score, which belong to admission; the derived full name; one long form with a single save button; a list of students as the way in.
+- **Profile (proposed), for SW-09 and SW-12:** who the child is and their section first; then family and contacts, school life (attendance, courses, Momentos, timetable) and, only for those allowed, administration.
+- **Who may read it (proposed):** the tutor and teachers, no document numbers, addresses or payment data; the office, identity, family and administration; the family, their own child. Nobody learns from this page that a Bienestar case exists.
+- **Do not carry over:** medical data (owner, 24 Dec 2026); religion; the socioeconomic answers and score, which belong to admission; the derived full name; one long form with a single save button; a list of students as the way in.
 - **Blocked by:** BACKLOG L-01 to L-05 for any real data. Fictional data until then.
 - **Questions for the school:** see Open questions, SW-12
 
@@ -389,6 +389,10 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 - **Blocked by:** legal L-01 to L-05, and a way to read the billing data.
 - **Questions for the school:** see Open questions, SW-16
 
+### Not carried over (owner, 24 Dec 2026)
+
+These entries of «Estudiante» will not be built: the «Médico» tab of Datos (SW-12), Atención médica, Registro Peso talla and Becas. The student's profile has no health part and stores no medical data. The emergency contact (SW-13) stays: it is a person to call, not health data.
+
 ## Open questions
 
 - **SW-01** What does the gear icon open?
@@ -421,7 +425,6 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 - **SW-08** Do families see it today? Proposed: yes, the published version, in a shorter reading.
 - **SW-08** What does «Imprimir reporte» print?
 - **SW-10** What is inside a course, and do families see it?
-- **SW-12** What does the «Médico» tab hold, who fills it in and who reads it? Counsel must confirm the rule for health data.
 - **SW-12** Does anything official require the religion field?
 - **SW-12** Is «Responsable de matrícula» ever a different person from the payment responsible?
 - **SW-12** Is the D. L. N.° 1476 entry still used?
