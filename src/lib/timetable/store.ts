@@ -99,6 +99,66 @@ export async function loadTimetable(
   return withActor(actor, (tx) => read(tx, sectionId, { on: limaDateKey(now) }));
 }
 
+/**
+ * The timetables in force for several sections, by section id: one reading for a family with
+ * several children (Inicio's «Hoy» is refreshed live, so it must not read per child).
+ */
+export async function loadTimetables(
+  actor: Actor,
+  sectionIds: readonly string[],
+  now: Date,
+): Promise<Map<string, Timetable>> {
+  const ids = [...new Set(sectionIds)];
+  if (ids.length === 0) return new Map();
+  return withActor(actor, async (tx) => {
+    const tables = await tx.query<{
+      id: string;
+      section_id: string;
+      starts_on: string;
+      is_example: boolean;
+    }>(
+      `select distinct on (section_id) id, section_id, starts_on::text as starts_on, is_example
+         from public.timetables t
+        where section_id = any($1::uuid[]) and status = 'publicado' and t.starts_on <= $2::date
+        order by section_id, t.starts_on desc, published_at desc`,
+      [ids, limaDateKey(now)],
+    );
+    if (tables.length === 0) return new Map();
+    const periods = await tx.query<PeriodRow & { section_id: string }>(
+      `select s.id as section_id, p.position, p.kind, p.label, p.starts_at::text as starts_at,
+              p.ends_at::text as ends_at
+         from public.bell_periods p join public.sections s
+           on s.stage = p.stage and s.school_year = p.school_year
+        where s.id = any($1::uuid[]) order by p.position`,
+      [tables.map((t) => t.section_id)],
+    );
+    const blocks = await tx.query<BlockRow & { timetable_id: string }>(
+      `select b.timetable_id, b.weekday, b.position, b.subject_id,
+              coalesce(c.name, b.activity) as title, b.teacher_staff_id,
+              t.display_name as teacher, b.room
+         from public.timetable_blocks b
+         left join public.curriculum_subjects c on c.id = b.subject_id
+         left join public.staff t on t.id = b.teacher_staff_id
+        where b.timetable_id = any($1::uuid[]) order by b.weekday, b.position`,
+      [tables.map((t) => t.id)],
+    );
+    return new Map(
+      tables.map((t) => [
+        t.section_id,
+        {
+          id: t.id,
+          sectionId: t.section_id,
+          startsOn: t.starts_on,
+          draft: false,
+          example: t.is_example,
+          periods: periods.filter((x) => x.section_id === t.section_id).map(toPeriod),
+          blocks: blocks.filter((x) => x.timetable_id === t.id).map(toBlock),
+        },
+      ]),
+    );
+  });
+}
+
 /** One hour of a teacher's own week, across every section and stage they teach in. */
 export interface TeacherHour {
   weekday: number;

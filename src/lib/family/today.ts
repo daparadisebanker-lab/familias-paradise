@@ -7,7 +7,7 @@ import { loadFamilyConversations } from "@/lib/conversations/store";
 import type { Actor } from "@/lib/db";
 import { formatShortDate, formatTime, limaDateKey, limaParts } from "@/lib/format";
 import { bellInstant, dayLine } from "@/lib/timetable/model";
-import { loadTimetable } from "@/lib/timetable/store";
+import { loadTimetables } from "@/lib/timetable/store";
 
 import { loadFamilyCalendar } from "./calendar";
 
@@ -41,7 +41,11 @@ export async function loadToday(
   const events = calendar?.events ?? [];
   const off = (day: string) =>
     events.some((e) => e.kind === "feriado" && e.date <= day && lastDay(e) >= day);
-  const tables = await Promise.all(children.map((c) => loadTimetable(actor, c.sectionId, now)));
+  const tables = await loadTimetables(
+    actor,
+    children.map((c) => c.sectionId),
+    now,
+  );
   const at = (day: string, h: string) => formatTime(bellInstant(day, h));
 
   const lines: TodayLine[] = talks
@@ -55,8 +59,8 @@ export async function loadToday(
       href: `/comunicacion/${t.id}`,
       waits: true,
     }));
-  children.forEach((c, i) => {
-    const t = tables[i];
+  children.forEach((c) => {
+    const t = tables.get(c.sectionId);
     const d = t ? dayLine(t, today, hour, off) : null;
     if (!d) return;
     const text =

@@ -7,7 +7,6 @@ import {
   mergeSources,
   momentoEvents,
   type CalendarEvent,
-  type CalendarViewer,
 } from "@/lib/calendar";
 import { schoolCalendar } from "@/lib/calendar/sources";
 import { withActor, type Actor } from "@/lib/db";
@@ -101,26 +100,19 @@ export async function loadFamilyCalendar(actor: Actor, now: Date): Promise<Famil
 
   const documents = schoolCalendar();
   const momentos = momentoEvents(weeks);
-  // What each child receives, from every source; then one list for the family.
-  const perChild = await Promise.all(
-    kids.map(async (child) => {
-      const viewer: CalendarViewer = {
-        stage: child.stage,
-        grade: child.grade,
-        sectionId: child.sectionId,
-        sectionName: child.sectionName,
-      };
-      const registered = await loadEvents(actor, {
-        from,
-        sectionId: child.sectionId,
-        limit: 500,
-      });
-      return {
-        child,
-        events: forViewer(mergeSources(documents, registered, momentos), viewer),
-      };
+  // Read once for the family: the database returns only what reaches one of the children,
+  // and forViewer decides below which child each date is for.
+  const registered = kids.length ? await loadEvents(actor, { from, limit: 1500 }) : [];
+  const all = mergeSources(documents, registered, momentos);
+  const perChild = kids.map((child) => ({
+    child,
+    events: forViewer(all, {
+      stage: child.stage,
+      grade: child.grade,
+      sectionId: child.sectionId,
+      sectionName: child.sectionName,
     }),
-  );
+  }));
 
   const whose = new Map<string, string[]>();
   for (const { child, events } of perChild)
