@@ -92,6 +92,44 @@ const NOTICES: readonly {
     body: "En el patio de Early Years, de 9:00 a 11:00 a. m.",
     starts_on: "2027-06-11",
   },
+  // A second thing on the same day, for the staff agenda's «Coinciden el mismo día».
+  {
+    section: "3.º A",
+    kind: "actividad",
+    title: "Muestra de proyectos de Ciencia y Tecnología",
+    body: "Cada grupo presenta su experimento en el laboratorio.",
+    starts_on: "2027-06-11",
+  },
+  // What already happened, so «Lo que pasó» has a year behind it.
+  {
+    section: "4.º B",
+    kind: "actividad",
+    title: "Tarde de lectura en la biblioteca",
+    body: "El aula leyó en voz alta y cada estudiante eligió un libro para llevar a casa.",
+    starts_on: "2027-04-22",
+  },
+  {
+    section: "3.º A",
+    kind: "actividad",
+    title: "Salida de estudio a la quinta escolar",
+    body: "La sección midió el terreno y anotó qué se siembra en cada parte.",
+    starts_on: "2027-04-29",
+  },
+  {
+    section: "Sala de 4 años",
+    kind: "actividad",
+    title: "Día de los juguetes de casa",
+    body: "Cada niño contó la historia de un juguete a su grupo.",
+    starts_on: "2027-05-07",
+  },
+  {
+    section: "4.º B",
+    kind: "evaluacion",
+    title: "Exposición de Personal Social",
+    body: "Los equipos presentaron el mapa de su barrio.",
+    starts_on: "2027-05-18",
+    ends_on: "2027-05-19",
+  },
 ];
 
 /** The fixed content of this module, for the seed fingerprint (src/seed/version.ts). */

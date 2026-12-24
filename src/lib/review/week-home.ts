@@ -4,9 +4,11 @@ import { loadSectionDay } from "@/lib/academics/attendance";
 import { bimesterOfWeek, type Bimester } from "@/lib/academics/bimesters";
 import { loadEvents, type CalendarEvent } from "@/lib/academics/events";
 import type { DayKind } from "@/lib/academics/school-days";
+import { loadStaffConversations } from "@/lib/conversations/store";
 import { withActor, type Actor } from "@/lib/db";
 import { limaDateKey } from "@/lib/format";
 import { loadInbox } from "@/lib/replies/inbox";
+import { promiseState } from "@/lib/replies/promise";
 
 import { loadTelar, stateCounts, weekState, type TelarData, type TelarState } from "./figures";
 import { loadPanel } from "./panel";
@@ -50,6 +52,8 @@ export interface WeekHomeData {
     lastAt: string | null;
   } | null;
   replies: { waiting: number; overdue: number; dueSoon: number; talks: number };
+  /** Conversations (SW-06): families waiting for the school, and reviews asked of this person. */
+  messages: { waiting: number; overdue: number; dueSoon: number; reviews: number };
   /** Students two weeks or more without a Momento (tutor only: app.equity_gaps). */
   gaps: { studentId: string; name: string; weeksWithout: number }[];
   learning: {
@@ -68,10 +72,11 @@ export async function loadWeekHome(
 ): Promise<WeekHomeData> {
   const { now } = options;
   const today = limaDateKey(now);
-  const [telar, inbox, schedule] = await Promise.all([
+  const [telar, inbox, schedule, talks] = await Promise.all([
     loadTelar(actor, { sectionId: options.sectionId ?? null, now }),
     loadInbox(actor, now),
     withActor(actor, (tx) => reviewWeek(tx, now)),
+    loadStaffConversations(actor),
   ]);
   const section = telar?.section ?? null;
   const replies = {
@@ -79,6 +84,14 @@ export async function loadWeekHome(
     overdue: inbox.waiting.filter((r) => r.promise.kind === "overdue").length,
     dueSoon: inbox.waiting.filter((r) => r.promise.kind === "due_soon").length,
     talks: inbox.conversations.waiting.length,
+  };
+  const owed = talks.filter((c) => c.open && !c.review && c.waitingOn === "colegio");
+  const promises = owed.map((c) => promiseState(c.waitingSince!, false, now).kind);
+  const messages = {
+    waiting: owed.length,
+    overdue: promises.filter((k) => k === "overdue").length,
+    dueSoon: promises.filter((k) => k === "due_soon").length,
+    reviews: talks.filter((c) => c.open && c.review).length,
   };
   const base: WeekHomeData = {
     now: now.toISOString(),
@@ -103,6 +116,7 @@ export async function loadWeekHome(
     delivered: 0,
     attendance: null,
     replies,
+    messages,
     gaps: [],
     learning: null,
     next: null,

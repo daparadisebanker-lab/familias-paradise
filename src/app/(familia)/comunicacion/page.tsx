@@ -4,10 +4,15 @@ import { notFound } from "next/navigation";
 import { DateBlock } from "@/components/calendar/DateBlock";
 import { SpaceFrame, SpaceSection } from "@/components/espacios";
 import { ReachBlock } from "@/components/espacios/Reach";
-import { Record } from "@/components/ui";
+import { ButtonLink, Record } from "@/components/ui";
+import { Pill } from "@/components/vivo";
+import { KIND_LABEL } from "@/lib/announcements/model";
+import { loadReceivedAnnouncements } from "@/lib/announcements/store";
 import { eventSourceLine } from "@/lib/calendar/events";
 import type { CalendarEvent } from "@/lib/calendar/types";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
+import { familyWaitingWords, TOPICS } from "@/lib/conversations/model";
+import { loadFamilyConversations } from "@/lib/conversations/store";
 import { capitalise, tutorRoleLine } from "@/lib/family/addressing";
 import { loadSpaceChildren } from "@/lib/family/spaces";
 import { dayMonth, loadConversation, type ThreadTurn } from "@/lib/family/spaces/comunicacion";
@@ -21,7 +26,8 @@ const SHOWN = 6;
 
 /**
  * Comunicación (owner's brief §3): the family's conversation with the tutor, one thread per
- * child, not a feed. Each Momento the school sent, the family's reply and whether the tutor
+ * child, not a feed. First the conversations the family can start (SW-06), then the school's
+ * announcements (SW-03). Each Momento the school sent, the family's reply and whether the tutor
  * read it, a request to talk and whether it was attended; then the notices that reach the
  * child's section, and how the school reaches the family (WhatsApp and phone). Everything is
  * read as the guardian: a family sees its own replies only.
@@ -40,6 +46,10 @@ export default async function ComunicacionRoute({
   const c = await loadConversation(actor, chosen.id, now);
   if (!c) notFound();
   const { child } = c;
+  const [talks, announcements] = await Promise.all([
+    loadFamilyConversations(actor, child.id),
+    loadReceivedAnnouncements(actor, now),
+  ]);
   const name = child.firstName;
   const tutor = tutorRoleLine(child.tutorTitle);
   const latest = c.turns[0] ?? null;
@@ -71,9 +81,88 @@ export default async function ComunicacionRoute({
         "Datos de ejemplo: estudiantes y registros ficticios",
       ]}
       bar={`${child.schoolYear} · ${formatSection(child.sectionName)}`}
-      live={["respuesta", "ventana_entregada", "evento"]}
+      live={["mensaje", "caso", "respuesta", "ventana_entregada", "evento", "comunicado"]}
       offsetMs={clockOffsetMs(now)}
     >
+      <SpaceSection
+        id="conversaciones"
+        title="Sus conversaciones con el colegio"
+        liveKinds="mensaje caso"
+        liveStudent={child.id}
+        lede={
+          <p className="m-0">
+            Escriba cuando lo necesite: le llega a {tutor}, y el colegio responde antes de 24 horas.
+          </p>
+        }
+      >
+        <ButtonLink
+          href={`/comunicacion/nueva?hijo=${child.id}`}
+          className="self-start tablet:w-auto"
+        >
+          Escribir al colegio
+        </ButtonLink>
+        {talks.length ? (
+          <ul className="m-0 list-none border-b border-line p-0" data-conversations>
+            {talks.map((t) => (
+              <li key={t.id} className="border-t border-line">
+                <Link
+                  href={`/comunicacion/${t.id}`}
+                  prefetch={false}
+                  data-conversation={t.id}
+                  className="flex flex-col items-start gap-2 py-4 no-underline transition-state hover:bg-paper"
+                >
+                  <span className="font-voice text-24 leading-[1.15] font-semibold">
+                    {t.subject}
+                  </span>
+                  <Pill tone={t.open && t.waitingOn === "familia" ? "night" : "paper"}>
+                    {t.open ? familyWaitingWords(t) : "Cerrada"}
+                  </Pill>
+                  <Record>
+                    {TOPICS[t.topic]} · {formatShortDate(t.lastAt)}
+                  </Record>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </SpaceSection>
+
+      {announcements.length ? (
+        <SpaceSection
+          id="comunicados"
+          title="Comunicados del colegio"
+          liveKinds="comunicado"
+          lede={<p className="m-0">Para todas las familias o para la etapa de sus hijos.</p>}
+        >
+          <ul className="m-0 list-none border-b border-line p-0" data-announcements>
+            {announcements.map((a) => (
+              <li
+                key={a.id}
+                className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 border-t border-line py-4"
+              >
+                <DateBlock date={a.from} size="sm" surface="paper" even />
+                <div className="flex min-w-0 flex-col gap-1">
+                  <Record>{KIND_LABEL[a.kind]}</Record>
+                  <p className="m-0 font-semibold">{a.title}</p>
+                  <p className="m-0 max-w-[60ch] text-14 whitespace-pre-line text-muted">
+                    {a.body}
+                  </p>
+                  {a.actionHref && a.actionLabel ? (
+                    <Link
+                      href={a.actionHref}
+                      prefetch={false}
+                      className="inline-flex min-h-[44px] items-center self-start font-medium underline underline-offset-4"
+                    >
+                      {a.actionLabel}
+                    </Link>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </SpaceSection>
+      ) : null}
+
       <SpaceSection
         id="hilo"
         title="Los Momentos y sus respuestas"
@@ -125,7 +214,7 @@ export default async function ComunicacionRoute({
 
       <ReachBlock
         eyebrow="Cómo hablar con el colegio"
-        title={`Escriba a ${tutor} desde el Momento, o al colegio por WhatsApp`}
+        title="Aquí, desde un Momento, o por WhatsApp si es urgente"
         action={
           latest
             ? { href: `/ventana/${latest.id}/responder`, label: "Responder el último Momento" }

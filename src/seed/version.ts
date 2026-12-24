@@ -6,10 +6,10 @@
  * demo flags are set, clears the demo data and loads the new seed. A test fingerprints the
  * seed's content (SEED_FINGERPRINT below), so a content change without a bump fails CI.
  */
-export const SEED_VERSION = "2027.5";
+export const SEED_VERSION = "2027.6";
 
 /**
  * seedFingerprint() of the content SEED_VERSION names. When a test reports a new fingerprint,
  * bump SEED_VERSION and paste the new value here, in the same commit.
  */
-export const SEED_FINGERPRINT = "749cede5f41530e19212f0265287bbc44b69f455d98909e2fafb92cd29945ce7";
+export const SEED_FINGERPRINT = "4ed44b4ad9e4ac391d02ee273b9980f200347b3349548786164fd9c65a329587";

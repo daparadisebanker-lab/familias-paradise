@@ -2,20 +2,26 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { ActivityStrip } from "@/components/calendar";
+import { markAnnouncementSeenAction } from "@/components/comunicados/actions";
+import { AnnouncementPopUp } from "@/components/comunicados/AnnouncementPopUp";
 import { DoorPage, StageDoors } from "@/components/stage";
 import { Eyebrow, Page, PageFooter, TextLink, TopBar } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { STAGE_ATTR } from "@/lib/domain/enums";
 import { Greeting, MessageCard, NextMomentoDay } from "@/components/vivo";
+import { loadPopUp } from "@/lib/announcements/store";
 import { gradeOfSection } from "@/lib/calendar";
 import { activitiesFor } from "@/lib/calendar/activities";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { buildDoors, loadDoorFacts } from "@/lib/family/doors";
 import { loadFamilyYears } from "@/lib/family/figures";
+import { loadToday } from "@/lib/family/today";
 import { loadHome, type HomeChild } from "@/lib/family/queries";
 import { formatArrival } from "@/lib/family/week";
 import { formatShortDate, formatWeekLabel, limaParts, numberWord } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
+
+import { Today } from "./Today";
 
 import { StateScreen } from "../_components/StateScreen";
 
@@ -26,7 +32,7 @@ export const metadata = { title: "Inicio" };
  * every family. The event is the doors, one per child: each opens that child's stage world
  * (/espacios/[id]), says one live line from a real record with its date and source, this
  * week's Momento (and a second, smaller target that opens it) and the stage's own lead figure.
- * Above them only the greeting (the «vivo» kit's oversized one, with one status line); below them, quietly, the dinner questions of the week, when
+ * Above them only «Hoy» (what waits for this family, each child's hour, the next date) and the greeting (the «vivo» kit's oversized one, with one status line); below them, quietly, the dinner questions of the week, when
  * the next Momento arrives (a giant day numeral), the family calendar and the school's activities
  * of the year for each child's stage (no dates). With one child the door is one wide panel.
  * Nothing on this page is styled by a world except inside each door's own scope.
@@ -46,9 +52,11 @@ export default async function FamilyHome({
   if (hijo.success && children.some((c) => c.student.id === hijo.data))
     redirect(`/espacios/${hijo.data}`);
   const ids = children.map((c) => c.student.id);
-  const [years, facts] = await Promise.all([
+  const [years, facts, today, popUp] = await Promise.all([
     loadFamilyYears(actor, ids, now),
     loadDoorFacts(actor, children, now),
+    loadToday(actor, now),
+    loadPopUp(actor, now),
   ]);
   const doors = buildDoors(children, facts, years, now);
 
@@ -96,6 +104,8 @@ export default async function FamilyHome({
               name={home.guardianName}
               status={summary(children)}
             />
+
+            <Today lines={today} className="pt-8" />
 
             <section aria-label={doorsLabel(children)} className="pt-8 lg:pt-12" data-doors>
               <StageDoors doors={doors} />
@@ -174,6 +184,9 @@ export default async function FamilyHome({
             </div>
 
             <ActivityStrip groups={activityGroups} className="pt-16 lg:pt-24" />
+            <div data-live-kinds="comunicado">
+              <AnnouncementPopUp announcement={popUp} seen={markAnnouncementSeenAction} />
+            </div>
           </main>
         )}
         <div className="-mx-6">

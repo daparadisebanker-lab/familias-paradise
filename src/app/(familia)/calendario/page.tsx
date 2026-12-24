@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ActivityList, Agenda, MonthView } from "@/components/calendar";
+import { ActivityList, Agenda, Chronicle, MonthView } from "@/components/calendar";
 import { LiveRefresh } from "@/components/live/LiveRefresh";
 import { BackArrow, EmptyState, Eyebrow, Page } from "@/components/ui";
 import { WeekRail, railEvent, schoolDays } from "@/components/vivo/time";
@@ -9,6 +9,7 @@ import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { STAGE_ATTR } from "@/lib/domain/enums";
 import type { CalendarEvent } from "@/lib/calendar/types";
 import { loadFamilyCalendar } from "@/lib/family/calendar";
+import { loadFamilyChronicle } from "@/lib/family/chronicle";
 import { formatTime, limaDateKey, tieShortWords } from "@/lib/format";
 import { clockOffsetMs } from "@/lib/live/offset";
 import { requestClock } from "@/lib/request-clock";
@@ -20,7 +21,8 @@ const PENDING_NOTE =
   "Las fechas del colegio (bimestres, informes, conferencias, evaluaciones, feriados y el día de cada actividad) aparecerán aquí, cada una con su fuente, cuando el colegio las cargue.";
 
 /**
- * v2 §4 and §6 step 4 · the family calendar: «Lo que viene», the month with its marked days
+ * v2 §4 and §6 step 4 · the family calendar: «Lo que viene», «Lo que pasó» (SW-05: the
+ * Momentos that arrived, the dates that passed and the announcements, month by month), the month with its marked days
  * (MonthView) and the school's activities of the year, which have no dates yet. Every date
  * is one of the children's (their sections' notices, the school's dates for their stage or
  * grade, the weekly Momento) and carries its source in the family's words (never the name of
@@ -33,6 +35,7 @@ export default async function FamilyCalendarRoute() {
   const today = limaDateKey(now);
   const calendar = await loadFamilyCalendar(actor, now);
   const children = calendar?.children ?? [];
+  const months = calendar && children.length ? await loadFamilyChronicle(actor, calendar, now) : [];
   const names = children.map((c) => c.firstName);
   const stages = [...new Set(children.map((c) => c.stage))];
   const groups = stages.map((stage) => {
@@ -98,6 +101,11 @@ export default async function FamilyCalendarRoute() {
             <div data-live-kinds="evento">
               <Agenda audience="familia" events={calendar.events} now={now} />
             </div>
+            <Chronicle
+              months={months}
+              empty="Aquí se irá guardando lo que pase en el año: cada Momento y cada fecha del colegio."
+              liveKinds="ventana_entregada comunicado"
+            />
             <section data-family-calendar className="border-t border-line pt-8">
               <MonthView
                 audience="familia"

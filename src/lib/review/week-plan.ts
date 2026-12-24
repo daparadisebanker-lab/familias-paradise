@@ -29,6 +29,7 @@ export type WorkKey =
   | "captura"
   | "controles"
   | "revision"
+  | "mensajes"
   | "respuestas"
   | "aprendizajes"
   | "avisos"
@@ -50,6 +51,8 @@ export interface WorkItem {
   priority: number;
   /** The week's whole count for this job, drawn as a meter («15 de 18 con momento»). */
   progress?: { done: number; of: number; label: string };
+  /** The words of the button that does it, when it is the first job. */
+  action: string;
   /** Short names the line speaks of (who is still missing), drawn as initials. */
   people?: string[];
 }
@@ -60,6 +63,7 @@ const WEEK_ORDER: WorkKey[] = [
   "captura",
   "controles",
   "revision",
+  "mensajes",
   "respuestas",
   "aprendizajes",
   "avisos",
@@ -70,7 +74,7 @@ const WEEK_ORDER: WorkKey[] = [
 
 export function planWeek(d: WeekHomeData): WorkItem[] {
   const now = new Date(d.now);
-  const items: WorkItem[] = [];
+  const items: Omit<WorkItem, "action">[] = [];
   const section = d.section;
   const q = section ? `?seccion=${section.id}` : "";
   const tutor = section?.role === "tutor" || section?.role === "delegate";
@@ -289,6 +293,40 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
     }
   }
 
+  // ── Conversations: the 24-hour promise, and a review a colleague asked for ─────────
+  {
+    const m = d.messages;
+    const n = m.waiting + m.reviews;
+    items.push({
+      key: "mensajes",
+      icon: "comunicacion",
+      title: "Mensajes",
+      line:
+        n === 0
+          ? "Nadie espera su respuesta."
+          : `${[
+              m.waiting > 0
+                ? `${m.waiting === 1 ? "una familia espera" : `${numberWord(m.waiting)} familias esperan`} su respuesta`
+                : null,
+              m.reviews > 0
+                ? `${m.reviews === 1 ? "le piden una revisión" : `le piden ${numberWord(m.reviews)} revisiones`}`
+                : null,
+            ]
+              .filter(Boolean)
+              .join("; ")
+              .replace(/^./, (c) => c.toUpperCase())}.`,
+      state:
+        n === 0
+          ? { kind: "al_dia", words: "Al día" }
+          : m.overdue > 0
+            ? { kind: "pendiente", words: "Pasó las 24 horas" }
+            : { kind: "pendiente", words: m.dueSoon > 0 ? "Vence hoy" : "Por responder" },
+      href: "/docente/mensajes",
+      meet: { icon: "comunicacion", words: "La familia lo lee en Comunicación" },
+      priority: n === 0 ? 85 : m.overdue > 0 ? 5 : m.dueSoon > 0 ? 17 : 40,
+    });
+  }
+
   // ── The families' replies ───────────────────────────────────────────────────────────
   {
     const r = d.replies;
@@ -433,9 +471,33 @@ export function planWeek(d: WeekHomeData): WorkItem[] {
     }
   }
 
-  return items.sort(
-    (a, b) => a.priority - b.priority || WEEK_ORDER.indexOf(a.key) - WEEK_ORDER.indexOf(b.key),
-  );
+  return items
+    .sort(
+      (a, b) => a.priority - b.priority || WEEK_ORDER.indexOf(a.key) - WEEK_ORDER.indexOf(b.key),
+    )
+    .map((i) => ({ ...i, action: ACTION[i.key] }));
+}
+
+const ACTION: Record<WorkKey, string> = {
+  asistencia: "Registrar la asistencia",
+  captura: "Capturar un momento",
+  controles: "Ver los borradores",
+  revision: "Revisar y aprobar",
+  mensajes: "Responder los mensajes",
+  respuestas: "Leer las respuestas",
+  aprendizajes: "Registrar una evidencia",
+  avisos: "Ver las fechas",
+  telar: "Mirar el telar",
+  ascend: "Abrir Paradise Ascend",
+  estudiantes: "Ver el código de la clase",
+};
+
+/** What asks for something now (a panel each), and the rest of the week in one line each. */
+export function splitWork(items: readonly WorkItem[]): { active: WorkItem[]; rest: WorkItem[] } {
+  return {
+    active: items.filter((i) => i.state.kind === "pendiente"),
+    rest: items.filter((i) => i.state.kind !== "pendiente"),
+  };
 }
 
 /** The page's headline: the first job, said plainly («Lo primero hoy: la asistencia.»). */
@@ -451,6 +513,7 @@ export function headline(items: readonly WorkItem[]): string {
     respuestas: "las respuestas de las familias",
     aprendizajes: "las evidencias",
     avisos: "el próximo aviso",
+    mensajes: "responder los mensajes",
     telar: "mirar el telar",
     ascend: "Paradise Ascend",
     estudiantes: "los estudiantes que escriben",

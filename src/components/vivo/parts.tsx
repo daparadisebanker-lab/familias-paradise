@@ -224,9 +224,13 @@ export function Meter({
   );
 }
 
-/** «Renata C.» → «RC». Never a photo: fictional students are shown by their initials. */
+/** «Renata C.» → «RC», «Prof. Lucía M.» → «LM». Never a photo: fictional students are shown by their initials. */
 export function initialsOf(name: string): string {
-  const parts = name.replace(/\./g, "").split(/\s+/).filter(Boolean);
+  const parts = name
+    .replace(/^(Prof|Ps|Miss)\.?\s+/, "")
+    .replace(/\./g, "")
+    .split(/\s+/)
+    .filter(Boolean);
   return parts
     .slice(0, 2)
     .map((p) => p[0]!.toUpperCase())

@@ -4,6 +4,7 @@
  * /dev/galeria/calendario shows every state.
  */
 export { Agenda } from "./Agenda";
+export { Chronicle } from "./Chronicle";
 export {
   DateBlock,
   type DateBlockProps,
