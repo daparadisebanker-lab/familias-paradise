@@ -78,6 +78,11 @@ Measured, each setting built and run through the whole browser suite:
 - **Typeface: Montserrat.** The imagotype's logotype is Montserrat (DESIGN_GUIDE §2, Wordmark, records the evidence), so the wordmark is set in it. «Familias» is Regular, untracked; «Paradise» is Bold, +7/1000 em, both fitted to the imagotype. A first pass in Uncut Sans (Medium / Bold) was replaced. The font files live in `scripts/brand/fonts/` and are never served. The minimum sizes went up one step (stacked 22 px, horizontal 11 px), because Montserrat Regular is lighter.
 - **Night lockup in white.** `familias-con-imagotipo-noche` uses the official white imagotype unchanged, with white words and hairline. Token cream beside the mark's white read as a second colour.
 
+## Staff Paradise (24 Dec 2026)
+
+- **Two names, one brand.** The owner asked for the team's side to be «Staff Paradise» with a subtitle per team. One app, one sign-in and one database stay as they are; the name, mark, icon and subtitle change with the person's role.
+- **Code e-mail.** Its subject says «Paradise», because one template serves both portals.
+
 ## «Momento de la semana» (11 Dec 2026)
 
 - **The weekly piece is renamed «Momento de la semana»** in every family, student and staff text, message and doc (owner's brief; rule, agreement and the two names not chosen in DESIGN_GUIDE §6, «El nombre»). The entries above quote the copy of their day («ventana», «Ver las … ventanas», the preheader in 16); today the same places say «Momento», «Ver los … Momentos», «El Momento de esta semana de {nombres} ya está listo.».

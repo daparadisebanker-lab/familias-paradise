@@ -147,7 +147,8 @@ describe("source rules", () => {
 
   it("no hard-coded colours in screens and components", () => {
     // The manifest and the viewport theme colour need a literal; they equal --ground.
-    const allowed = new Set(["src/app/manifest.ts", "src/app/layout.tsx"]);
+    const allowed = new Set(["src/app/manifest.ts",
+"src/app/staff.webmanifest/route.ts", "src/app/layout.tsx"]);
     const offenders = files
       .filter((f) => !allowed.has(f))
       .filter((f) => /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|\brgba?\(/.test(read(f)));

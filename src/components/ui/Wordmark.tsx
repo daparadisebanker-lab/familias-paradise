@@ -15,10 +15,11 @@ export interface WordmarkProps {
 export function WordmarkArt({
   art,
   form,
+  label = "Familias Paradise",
   height,
   decorative = false,
   className,
-}: WordmarkProps & { art: Art; form: string; height: number }) {
+}: WordmarkProps & { art: Art; form: string; label?: string; height: number }) {
   const width = Math.round((art.width / art.height) * height * 10) / 10;
   return (
     <svg
@@ -30,9 +31,7 @@ export function WordmarkArt({
       focusable="false"
       data-wordmark={form}
       className={cn("block shrink-0", className)}
-      {...(decorative
-        ? { "aria-hidden": true }
-        : { role: "img", "aria-label": "Familias Paradise" })}
+      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
     >
       {art.paths.map((d, line) => (
         <path key={line} d={d} />

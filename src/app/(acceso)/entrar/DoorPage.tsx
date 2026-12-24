@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { TextLink } from "@/components/ui";
+import { StaffMark, TextLink } from "@/components/ui";
 import type { DoorKey } from "@/lib/auth/door";
 import { getActor, homeFor } from "@/lib/auth/guards";
 
@@ -33,6 +33,7 @@ export async function SignInDoor({ door }: { door: DoorKey }) {
   const d = DOOR[door];
   return (
     <Door
+      left={door === "colegio" ? <StaffMark /> : undefined}
       right={d.right}
       logo={d.logo}
       record="Sin contraseñas · el código vence en diez minutos"

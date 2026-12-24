@@ -1,10 +1,12 @@
-"""Build the «Familias Paradise» wordmark set from the font files (DESIGN_GUIDE §2, Wordmark).
+"""Build the «Familias Paradise» and «Staff Paradise» wordmark sets (DESIGN_GUIDE §2, Wordmark).
 
 The text is converted to outlines here, once, so no artwork depends on a font being
 installed. Writes:
 
 - public/brand/familias/familias-{horizontal,apilado,con-imagotipo,icono}-{crema,noche}.svg
 - public/icon.svg and public/icon-maskable.svg (the app icon, night)
+- the same for the school's team: public/brand/staff/staff-*.svg, public/staff-icon.svg and
+  staff-icon-maskable.svg, src/components/ui/wordmark-staff.ts (stacked only)
 - src/components/ui/wordmark-{stacked,horizontal}.ts (the outlines <Wordmark> and
   <WordmarkLine> draw inline)
 
@@ -45,14 +47,13 @@ from fontTools.svgLib.path import parse_path
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[2]
-BRAND = ROOT / "public/brand/familias"
+BRAND = ROOT / "public/brand"
 PUBLIC = ROOT / "public"
 TS_DIR = ROOT / "src/components/ui"
 
 # Design tokens (design/tokens.css): --night, --ground (= --on-night).
 NIGHT = "#28282B"
 CREAM = "#F1ECE0"
-TITLE = "Familias Paradise"
 
 # The official imagotype (public/brand/paradise-imagotipo.svg), measured from its paths in
 # its own units: the cap height of «Paradise», the baselines of «International» and
@@ -182,16 +183,16 @@ def stacked(first: Line, second: Line) -> Art:
     return Art([p1, p2], width, height, cap_top=-top - CAP, baseline=LEADING - top)
 
 
-def svg_file(art: Art, ink: str) -> str:
+def svg_file(art: Art, ink: str, title: str) -> str:
     paths = "".join(f'<path d="{d}"/>' for d in art.paths)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {art.width} {art.height}" '
-        f'role="img" aria-labelledby="t"><title id="t">{TITLE}</title>'
+        f'role="img" aria-labelledby="t"><title id="t">{title}</title>'
         f'<g fill="{ink}">{paths}</g></svg>\n'
     )
 
 
-def icon_file(art: Art, ground: str, ink: str, *, maskable: bool, size: int = 512) -> str:
+def icon_file(art: Art, ground: str, ink: str, title: str, *, maskable: bool, size: int = 512) -> str:
     share = MASKABLE_WIDTH if maskable else ICON_WIDTH
     s = size * share / art.width
     w, h = art.width * s, art.height * s
@@ -205,7 +206,7 @@ def icon_file(art: Art, ground: str, ink: str, *, maskable: bool, size: int = 51
     rect = f'<rect width="{size}" height="{size}"' + (f' rx="{radius}"' if radius else "") + f' fill="{ground}"/>'
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" role="img" '
-        f'aria-labelledby="t"><title id="t">{TITLE}</title>{rect}<g fill="{ink}">{paths}</g></svg>\n'
+        f'aria-labelledby="t"><title id="t">{title}</title>{rect}<g fill="{ink}">{paths}</g></svg>\n'
     )
 
 
@@ -221,7 +222,7 @@ def ink_bounds(paths: list[str]) -> tuple[float, float, float, float]:
     return pen.bounds
 
 
-def with_imagotype(st: Art, imagotype: list[str], mark_ink: str, word_ink: str) -> str:
+def with_imagotype(st: Art, imagotype: list[str], mark_ink: str, word_ink: str, title: str) -> str:
     """The official imagotype, a hairline, then the stacked wordmark («beside»).
 
     The imagotype is not redrawn or recoloured: its path data and fill are copied from the
@@ -246,7 +247,7 @@ def with_imagotype(st: Art, imagotype: list[str], mark_ink: str, word_ink: str) 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{math.floor(x0)} {math.floor(y0)} '
         f'{math.ceil(right) - math.floor(x0)} {math.ceil(y1) - math.floor(y0)}" '
-        f'role="img" aria-labelledby="t"><title id="t">{TITLE} · Paradise International College</title>'
+        f'role="img" aria-labelledby="t"><title id="t">{title} · Paradise International College</title>'
         f'<g fill="{mark_ink}">{official}</g><g fill="{word_ink}">{rule}{words}</g></svg>\n'
     )
 
@@ -270,43 +271,57 @@ def main() -> None:
     args = parser.parse_args()
     first_file, second_file = (args.font_dir / f for f in args.faces)
 
-    first = set_line(first_file, "Familias", args.tracking[0])
-    second = set_line(second_file, "Paradise", args.tracking[1])
-    # Word space of the lighter face, measured between the inks: the side bearings of «s»
-    # and «P» plus the space glyph.
+    build("familias", "Familias", first_file, second_file, args.tracking)
+    build("staff", "Staff", first_file, second_file, args.tracking)
+
+
+def build(slug: str, word: str, first_file: Path, second_file: Path, tracking) -> None:
+    """One product's whole set: «{word}» over, or beside, «Paradise»."""
+    title = f"{word} Paradise"
+    first = set_line(first_file, word, tracking[0])
+    second = set_line(second_file, "Paradise", tracking[1])
+    # Word space of the lighter face, measured between the inks: the side bearings of the
+    # first word's last letter and of «P», plus the space glyph.
     font, _ = load(first_file)
     space = font["hmtx"]["space"][0] * 1000 / font["head"].unitsPerEm
     gs = font.getGlyphSet()
-    s_bounds = BoundsPen(gs)
-    gs["s"].draw(s_bounds)
-    s_rsb = font["hmtx"]["s"][0] - s_bounds.bounds[2]
+    last = word[-1]
+    bounds = BoundsPen(gs)
+    gs[last].draw(bounds)
+    rsb = font["hmtx"][last][0] - bounds.bounds[2]
     font2, _ = load(second_file)
     p_lsb = font2["hmtx"]["P"][1]
-    h = horizontal(first, second, space + s_rsb + p_lsb)
+    h = horizontal(first, second, space + rsb + p_lsb)
     st = stacked(first, second)
 
-    BRAND.mkdir(parents=True, exist_ok=True)
+    out = BRAND / slug
+    out.mkdir(parents=True, exist_ok=True)
     for surface, ink, ground in (("crema", NIGHT, CREAM), ("noche", CREAM, NIGHT)):
-        (BRAND / f"familias-horizontal-{surface}.svg").write_text(svg_file(h, ink))
-        (BRAND / f"familias-apilado-{surface}.svg").write_text(svg_file(st, ink))
-        (BRAND / f"familias-icono-{surface}.svg").write_text(icon_file(st, ground, ink, maskable=False))
-    (PUBLIC / "icon.svg").write_text(icon_file(st, NIGHT, CREAM, maskable=False))
-    (PUBLIC / "icon-maskable.svg").write_text(icon_file(st, NIGHT, CREAM, maskable=True))
+        (out / f"{slug}-horizontal-{surface}.svg").write_text(svg_file(h, ink, title))
+        (out / f"{slug}-apilado-{surface}.svg").write_text(svg_file(st, ink, title))
+        icon = icon_file(st, ground, ink, title, maskable=False)
+        (out / f"{slug}-icono-{surface}.svg").write_text(icon)
+    prefix = "" if slug == "familias" else f"{slug}-"
+    (PUBLIC / f"{prefix}icon.svg").write_text(icon_file(st, NIGHT, CREAM, title, maskable=False))
+    (PUBLIC / f"{prefix}icon-maskable.svg").write_text(icon_file(st, NIGHT, CREAM, title, maskable=True))
     # On night the official white imagotype, unchanged; the wordmark and hairline beside it
     # are white too (cream next to the mark's white reads as a second, warmer colour).
     for surface, source, mark_ink, word_ink in (
         ("crema", IMAGOTYPE_FILE, NIGHT, NIGHT),
         ("noche", IMAGOTYPE_WHITE_FILE, WHITE, LOCKUP_NIGHT_WORDS),
     ):
-        lockup = with_imagotype(st, imagotype_paths(source), mark_ink, word_ink)
-        (BRAND / f"familias-con-imagotipo-{surface}.svg").write_text(lockup)
-    (TS_DIR / "wordmark-stacked.ts").write_text(
-        ts_module("WORDMARK_STACKED", st, "«Familias» over «Paradise»")
-    )
-    (TS_DIR / "wordmark-horizontal.ts").write_text(
-        ts_module("WORDMARK_HORIZONTAL", h, "«Familias Paradise» on one line")
-    )
-    print(f"horizontal {h.width}×{h.height}, stacked {st.width}×{st.height} (font units)")
+        lockup = with_imagotype(st, imagotype_paths(source), mark_ink, word_ink, title)
+        (out / f"{slug}-con-imagotipo-{surface}.svg").write_text(lockup)
+    if slug == "staff":
+        (TS_DIR / "wordmark-staff.ts").write_text(ts_module("WORDMARK_STAFF", st, "«Staff» over «Paradise»"))
+    else:
+        (TS_DIR / "wordmark-stacked.ts").write_text(
+            ts_module("WORDMARK_STACKED", st, "«Familias» over «Paradise»")
+        )
+        (TS_DIR / "wordmark-horizontal.ts").write_text(
+            ts_module("WORDMARK_HORIZONTAL", h, "«Familias Paradise» on one line")
+        )
+    print(f"{slug}: horizontal {h.width}×{h.height}, stacked {st.width}×{st.height} (font units)")
 
 
 if __name__ == "__main__":

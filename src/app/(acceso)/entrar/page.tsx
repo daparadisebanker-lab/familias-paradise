@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -6,25 +7,32 @@ import { Eyebrow, Page, PageFooter, TopBar } from "@/components/ui";
 import { ArrowCircle } from "@/components/vivo";
 import { DOOR_COOKIE, parseDoor } from "@/lib/auth/door";
 import { getActor, homeFor } from "@/lib/auth/guards";
+import { STAFF_METADATA, staffTitle } from "@/lib/brand";
 
 import { LogoPanel } from "../LogoPanel";
 import { SignInDoor, StudentLine } from "./DoorPage";
 
 import "./doors.css";
 
-export const metadata = { title: "Entrar" };
+/** A device that remembers the team's door shows the team's name and icon too. */
+export async function generateMetadata(): Promise<Metadata> {
+  const door = parseDoor((await cookies()).get(DOOR_COOKIE)?.value);
+  return door === "colegio"
+    ? { ...STAFF_METADATA, title: staffTitle("Entrar") }
+    : { title: "Entrar" };
+}
 
 const DOORS = [
   {
     href: "/entrar/familias",
-    title: "Familias y estudiantes",
-    line: "El Momento, el calendario y los mensajes.",
+    title: "Familias Paradise",
+    line: "Familias y estudiantes.",
     tone: "night",
   },
   {
     href: "/entrar/colegio",
-    title: "Equipo del colegio",
-    line: "Docentes, coordinación, dirección y oficina.",
+    title: "Staff Paradise",
+    line: "Docentes, coordinación, bienestar, dirección y administración.",
     tone: "paper",
   },
 ] as const;
@@ -41,10 +49,14 @@ export default async function SignInPage() {
   if (remembered) return <SignInDoor door={remembered} />;
   return (
     <Page width="page">
-      <TopBar right="Tacna" className="px-0" />
+      {/* Neither product's mark: this page is the door to both. */}
+      <TopBar
+        left={<Eyebrow as="p">Paradise International College</Eyebrow>}
+        right="Tacna"
+        className="px-0"
+      />
       <main className="flex flex-1 flex-col gap-8 pt-6 pb-12 lg:gap-12 lg:pt-12">
         <div className="flex flex-col gap-4">
-          <Eyebrow>Paradise International College</Eyebrow>
           <h1 className="m-0 font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance lg:text-76">
             ¿Quién entra?
           </h1>

@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { Button, Eyebrow, FlagBlock, Record as RecordText, TextLink } from "@/components/ui";
-import { getActor, type GuardianActor } from "@/lib/auth/guards";
+import {
+  Button,
+  Eyebrow,
+  FlagBlock,
+  Record as RecordText,
+  StaffMark,
+  TextLink,
+} from "@/components/ui";
+import { getActor, homeFor, type GuardianActor, type StaffActor } from "@/lib/auth/guards";
+import { STAFF_METADATA, STAFF_TEAM, staffTitle } from "@/lib/brand";
 import { getAccountSummary } from "@/lib/consent/account";
 import { CONSENT_STEP_PATH } from "@/lib/consent/guard";
 import { getConsentOverview } from "@/lib/consent/service";
@@ -12,7 +21,12 @@ import { requestClock } from "@/lib/request-clock";
 import { savePreferencesAction, signOut, signOutEverywhere } from "./actions";
 import { AccountScreen, field, formatDate, Notice, Row, Section } from "./parts";
 
-export const metadata = { title: "Cuenta y privacidad" };
+export async function generateMetadata(): Promise<Metadata> {
+  const actor = await getActor();
+  return actor.kind === "staff"
+    ? { ...STAFF_METADATA, title: staffTitle("Cuenta") }
+    : { title: "Cuenta y privacidad" };
+}
 
 const DONE: Record<string, string> = {
   autorizaciones: "Guardamos sus autorizaciones. Rigen desde ahora.",
@@ -82,7 +96,8 @@ export default async function AccountPage({
 }) {
   const actor = await getActor();
   if (actor.kind === "anonymous") redirect("/entrar");
-  if (actor.kind !== "guardian") return <StaffAccount />;
+  if (actor.kind !== "guardian")
+    return <StaffAccount staff={actor.kind === "staff" ? actor : null} />;
   const params = await searchParams;
   return (
     <GuardianAccount
@@ -440,9 +455,17 @@ async function GuardianAccount({
   );
 }
 
-function StaffAccount() {
+/** Staff and students: the session only. A staff member sees their own portal's mark. */
+function StaffAccount({ staff }: { staff: StaffActor | null }) {
+  const mark = staff
+    ? {
+        left: <StaffMark team={STAFF_TEAM[staff.role]} decorative />,
+        home: homeFor(staff),
+        homeLabel: `Staff Paradise · ${STAFF_TEAM[staff.role]} · Inicio`,
+      }
+    : {};
   return (
-    <AccountScreen right="Cuenta">
+    <AccountScreen right="Cuenta" {...mark}>
       <main className="flex flex-col gap-4 pt-8 pb-12 tablet:max-w-[560px] lg:pt-12">
         <Eyebrow as="p">Cuenta</Eyebrow>
         <h1 className="m-0 font-voice text-48 leading-[1.05] font-semibold tracking-[-0.02em]">

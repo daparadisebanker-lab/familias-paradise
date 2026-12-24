@@ -77,7 +77,7 @@ One per screen, copied from this template.
 - **Owner's notes:** the branding is outdated. Wants the new brand, a more interactive display, and an entry that asks who is entering: one side for staff (leadership, coordinators, teachers), one for users (parents, students).
 - **In Paradise:** `/entrar` signs in families and staff with a one-time code, no password; `/clase` signs in Global Secondary students with their tutor's code; each person lands on their role's home (`homeFor`). Missing: the choice of who is entering, and a staff entry of its own.
 - **Enhancement (proposed):**
-  - `/entrar` opens with two doors: «Familias y estudiantes» and «Equipo del colegio».
+  - `/entrar` opens with two doors: «Familias Paradise» (families and students) and «Staff Paradise» (the school's team).
   - The first door offers «Soy madre, padre o apoderado» and «Soy estudiante». The second is one staff page; the account's role decides whether it opens Dirección, Coordinación, Docentes or Oficina.
   - No photos (owner, 24 Dec 2026): the families' door is the white logo on black, the team's the black logo on white. That inversion is the main difference.
   - The device remembers the last door, never the person.

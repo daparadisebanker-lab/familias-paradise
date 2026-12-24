@@ -44,40 +44,21 @@ export function Imagotype() {
   );
 }
 
-/**
- * The bar's left: the «Familias Paradise» wordmark, then the staff area's name after a
- * middle dot when there is one («Familias Paradise · Docentes»). Name for assistive
- * technology: «Familias Paradise» (the area's text follows it).
- */
-function BarMark({ area, decorative }: { area?: string; decorative?: boolean }) {
-  return (
-    <span className="flex items-baseline gap-3">
-      <Wordmark decorative={decorative} />
-      {area ? (
-        <span className="text-16 leading-none font-semibold tracking-[-0.01em]">
-          <span aria-hidden="true">· </span>
-          {area}
-        </span>
-      ) : null}
-    </span>
-  );
-}
-
 /** 56 px bar: the wordmark left, the week in small record type right. */
 export function TopBar({
   right,
   left,
-  area,
   home,
+  homeLabel = "Familias Paradise · Inicio",
   className,
 }: {
   right?: ReactNode;
-  /** Replaces the wordmark (the doors show the school's imagotype instead). */
+  /** Replaces the wordmark: the school's imagotype (doors), «Staff Paradise» (the team). */
   left?: ReactNode;
-  /** Staff area shown after the wordmark («Docentes», «Dirección»). */
-  area?: string;
   /** When set, the wordmark links back to this home (the family area's Inicio). */
   home?: string;
+  /** The home link's name, when `left` shows another mark. */
+  homeLabel?: string;
   className?: string;
 }) {
   // `cn` joins classes without merging them, so a caller's own horizontal padding (`px-0`
@@ -95,13 +76,13 @@ export function TopBar({
         <Link
           href={home}
           prefetch={false}
-          aria-label="Familias Paradise · Inicio"
+          aria-label={homeLabel}
           className="flex min-h-[44px] items-center no-underline"
         >
-          {left ?? <BarMark area={area} decorative />}
+          {left ?? <Wordmark decorative />}
         </Link>
       ) : (
-        <div className="flex min-w-0 items-center">{left ?? <BarMark area={area} />}</div>
+        <div className="flex min-w-0 items-center">{left ?? <Wordmark />}</div>
       )}
       {right ? <div className="type-record text-12 font-medium text-muted">{right}</div> : null}
     </header>

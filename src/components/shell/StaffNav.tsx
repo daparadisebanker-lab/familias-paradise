@@ -39,12 +39,15 @@ const CENTRE = 2;
  */
 export function StaffNav({
   area,
+  team,
   items,
   slim = false,
   className,
 }: {
   /** The nav's accessible name: the area («Docentes»). */
   area: string;
+  /** The person's team, at the head of the rail («Coordinación»). */
+  team: string;
   items: NavItem[];
   /** The rail starts folded (the cookie, read on the server). */
   slim?: boolean;
@@ -79,7 +82,7 @@ export function StaffNav({
       className="tablet:border-t tablet:border-line"
     >
       <div data-rail-head>
-        <p aria-hidden="true">{area}</p>
+        <p aria-hidden="true">{team}</p>
         <button
           type="button"
           aria-expanded={!folded}

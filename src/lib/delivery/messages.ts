@@ -302,7 +302,7 @@ const NOTE_WHY =
   "Recibe este correo porque la escuela tiene registrada esta dirección. Si no lo esperaba, avise a la oficina de la escuela.";
 
 const NOTE_STAFF =
-  "Recibe este aviso por su trabajo en Familias Paradise. No incluye nombres ni contenido sobre estudiantes.";
+  "Recibe este aviso por su trabajo en Staff Paradise. No incluye nombres ni contenido sobre estudiantes.";
 
 /** "1 estudiante", "3 estudiantes". */
 function count(n: string, one: string, many: string): string {
@@ -352,7 +352,7 @@ const EMAILS: { [K in TemplateName]: (v: Get<K>) => EmailParts } = {
     notes: [NOTE_PERSONAL, NOTE_WHY],
   }),
   codigo_acceso: (v) => ({
-    subject: "Su código para entrar a Familias Paradise",
+    subject: "Su código para entrar a Paradise",
     preheader: `Vence en ${v("minutes")} minutos.`,
     eyebrow: "Código para entrar",
     greeting: "Hola.",
@@ -398,7 +398,7 @@ const EMAILS: { [K in TemplateName]: (v: Get<K>) => EmailParts } = {
         : `Tiene ${n} respuestas de familias por leer.`,
       lines: [
         "La escuela se compromete con las familias a leer cada respuesta en 24 horas.",
-        "El contenido está en Familias Paradise, no en este correo.",
+        "El contenido está en Staff Paradise, no en este correo.",
       ],
       action: { label: one ? "Leer la respuesta" : "Leer las respuestas", url: safeUrl(v("url")) },
       notes: [NOTE_STAFF],

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { ModuleGrid } from "@/components/shell/ModuleGrid";
 import { Record as RecordText, cn } from "@/components/ui";
+import { staffTitle } from "@/lib/brand";
 import { listPendingLinks } from "@/lib/admin/links";
 import { listRequests } from "@/lib/admin/requests";
 import { getRetention } from "@/lib/admin/retention";
@@ -14,7 +15,7 @@ import { requestClock } from "@/lib/request-clock";
 import { ADMIN_NAV } from "./nav";
 import { AdminPage, Line } from "./ui";
 
-export const metadata = { title: "Administración" };
+export const metadata = { title: staffTitle("Administración") };
 
 /** The office's first screen: what is waiting for a person, most urgent first. */
 export default async function AdminHome() {

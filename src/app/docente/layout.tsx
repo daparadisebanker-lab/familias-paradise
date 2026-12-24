@@ -4,7 +4,10 @@ import { DemoBar } from "@/components/live/DemoBar";
 import { liveViewOfRequest } from "@/components/live/LiveArea";
 import { StaffShell } from "@/components/shell/StaffShell";
 import { staffNav } from "@/components/shell/staff-nav";
+import { STAFF_METADATA } from "@/lib/brand";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
+
+export const metadata = STAFF_METADATA;
 
 export default async function TeacherLayout({ children }: { children: ReactNode }) {
   const actor = await requireStaff(AREA_ROLES.docente);

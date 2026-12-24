@@ -6,6 +6,7 @@ import { SectionSwitch } from "@/components/docente/SectionSwitch";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
 import { ButtonLink, EmptyState, cn } from "@/components/ui";
 import { WeekRail, railEvent, type RailEvent } from "@/components/vivo";
+import { staffTitle } from "@/lib/brand";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { formatDateTime, formatLongDate, formatTime, limaDateKey, numberWord } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
@@ -14,7 +15,7 @@ import { headline, planWeek, splitWork, type WorkItem } from "@/lib/review/week-
 
 import Link from "next/link";
 
-export const metadata = { title: "La semana" };
+export const metadata = { title: staffTitle("La semana") };
 
 /**
  * The change kinds the live demo (v2 §6) marks on each job's panel: the records its live

@@ -17,6 +17,7 @@ import { Figure, Loom, SmallMultiples, Steps, TELA_LEGEND } from "@/components/v
 import { CountOf, UnitMarks } from "@/components/viz/direccion/Counts";
 import type { LegendItem } from "@/components/viz";
 import { EquityLegend, EquityMarks, StageTag } from "@/components/viz/direccion/EquityMarks";
+import { staffTitle } from "@/lib/brand";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { STAGE_LABEL, type Stage } from "@/lib/domain/enums";
 import type { DeliveryIssueKind } from "@/lib/delivery/issues";
@@ -46,7 +47,7 @@ import { formatWeekRun } from "@/lib/viz";
 
 import { AscendSection } from "./AscendSection";
 
-export const metadata = { title: "Dirección" };
+export const metadata = { title: staffTitle("Dirección") };
 
 /**
  * E12-02 · G01 as figures (VISUAL_VISION §6, «la tela»). The one thing to understand is how

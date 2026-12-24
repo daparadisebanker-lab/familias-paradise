@@ -102,7 +102,7 @@ export function SignInForm({ door }: { door: DoorKey }) {
   return (
     <div className="flex flex-col gap-8">
       <Heading
-        eyebrow={staff ? "Equipo del colegio" : "Familias Paradise"}
+        eyebrow={staff ? "Staff Paradise" : "Familias Paradise"}
         title="Entrar sin contraseña."
         as="h1"
       >

@@ -85,16 +85,23 @@ export const field =
  */
 export function AccountScreen({
   right,
+  left,
+  home = "/",
+  homeLabel,
   footer,
   children,
 }: {
   right: string;
+  /** The team's mark and home, when a staff member opens «Cuenta». */
+  left?: ReactNode;
+  home?: string;
+  homeLabel?: string;
   footer?: { record?: ReactNode; note?: ReactNode };
   children: ReactNode;
 }) {
   return (
     <Page>
-      <TopBar home="/" right={right} className="px-0" />
+      <TopBar home={home} homeLabel={homeLabel} left={left} right={right} className="px-0" />
       {children}
       {footer ? (
         <div className="[&>footer]:px-0">
