@@ -773,7 +773,7 @@ export default async function Page({
       </StaffPageHead>
 
       <Lead d={d} />
-      <ModuleGrid items={staffNav("direccion", actor.role).slice(1)} />
+      <ModuleGrid items={staffNav(actor.role).slice(1)} />
       <Tela f={f} />
 
       {attention.length > 0 ? (

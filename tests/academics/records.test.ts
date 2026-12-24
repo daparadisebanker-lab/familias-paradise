@@ -143,7 +143,10 @@ describe("learning write and read paths", () => {
     expect(mat.results.map((r) => r.bimester)).toEqual([1]);
     expect(mat.evidence.length).toBeGreaterThan(0);
     expect(mat.evidence.every((e) => e.recordedBy)).toBe(true);
-    expect(mat.unitsNow).toEqual([]);
+    // From the published syllabus (SW-08): the unit of this week, never how it is assessed.
+    expect(mat.unitsNow.length).toBeGreaterThan(0);
+    for (const u of mat.unitsNow)
+      expect(Object.keys(u).sort()).toEqual(["canDo", "source", "title"]);
     expect(
       await loadLearning(db.actors.guardian("milagros_huaman"), S.valentina, TODAY),
     ).toBeNull();

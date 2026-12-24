@@ -20,6 +20,8 @@ export const CHANGE_KINDS = [
   "mensaje",
   "caso",
   "horario",
+  // 1005 (syllabi, SW-08):
+  "silabo",
 ] as const;
 export type ChangeKind = (typeof CHANGE_KINDS)[number];
 
@@ -31,7 +33,7 @@ export interface Change {
    *  windows (ventana_estado, ventana_entregada, ventana_retirada), approvals, replies,
    *  conversation_requests, ascend_records, thread_patterns, announcements (comunicado,
    *  comunicado_interno), conversation_messages (mensaje), conversations (caso),
-   *  timetables (horario), or (demo) the demo student. */
+   *  timetables (horario), syllabus_bimesters (silabo), or (demo) the demo student. */
   entityId: string;
   studentId: string | null;
   sectionId: string | null;

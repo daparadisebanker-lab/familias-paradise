@@ -164,7 +164,7 @@ describe("the host icon inflection", () => {
 });
 
 describe("staff navigation: one hand on a phone, every route reachable", () => {
-  const docente = staffNav("docente", "tutor");
+  const docente = staffNav("tutor");
 
   it("the teacher's area starts at the week", () => {
     expect(docente[0]!.href).toBe("/docente");
@@ -199,10 +199,21 @@ describe("staff navigation: one hand on a phone, every route reachable", () => {
     }
   });
 
-  it("leadership's one-item area gets no bottom bar; coordination gets both areas", () => {
-    expect(hasPhoneBar(staffNav("direccion", "leadership"))).toBe(false);
-    const coord = staffNav("direccion", "coordinator").map((i) => i.href);
-    expect(coord[0]).toBe("/direccion");
-    expect(coord).toContain("/docente/revision");
+  it("leadership's short area gets no bottom bar; each team starts at its own home", () => {
+    expect(hasPhoneBar(staffNav("leadership"))).toBe(false);
+    const coord = staffNav("coordinator").map((i) => i.href);
+    expect(coord[0]).toBe("/coordinacion");
+    // Coordination still reaches every page of the teachers' and the school's areas.
+    for (const { href } of [...docente, ...staffNav("leadership")]) expect(coord).toContain(href);
+    expect(new Set(coord).size).toBe(coord.length);
+    expect(staffNav("psychology")[0]!.href).toBe("/bienestar");
+    for (const role of ["coordinator", "psychology"] as const)
+      for (const i of staffNav(role))
+        expect((i.short ?? i.label).length, i.href).toBeLessThanOrEqual(12);
+  });
+
+  it("nobody but psychology is offered Bienestar", () => {
+    for (const role of ["teacher", "tutor", "coordinator", "leadership"] as const)
+      expect(staffNav(role).map((i) => i.href)).not.toContain("/bienestar");
   });
 });

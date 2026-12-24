@@ -2,18 +2,20 @@ import { ModuleGrid } from "@/components/shell/ModuleGrid";
 import { staffNav } from "@/components/shell/staff-nav";
 import { JobPanel, StaffPageHead, WorkState } from "@/components/docente/parts";
 import { SectionFrame } from "@/components/docente/SectionFrame";
+import { UnitsNow } from "@/components/silabos/UnitsNow";
 import { SectionSwitch } from "@/components/docente/SectionSwitch";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
 import { ButtonLink, EmptyState, cn } from "@/components/ui";
 import { WeekRail, railEvent, type RailEvent } from "@/components/vivo";
 import { staffTitle } from "@/lib/brand";
-import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
+import { AREA_ROLES, homeFor, requireStaff } from "@/lib/auth/guards";
 import { formatDateTime, formatLongDate, formatTime, limaDateKey, numberWord } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 import { loadWeekHome } from "@/lib/review/week-home";
 import { headline, planWeek, splitWork, type WorkItem } from "@/lib/review/week-plan";
 
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export const metadata = { title: staffTitle("La semana") };
 
@@ -50,6 +52,8 @@ export default async function TeacherHome({
   searchParams: Promise<{ seccion?: string | string[] }>;
 }) {
   const actor = await requireStaff(AREA_ROLES.docente);
+  // Psychology has its own home (/bienestar).
+  if (actor.role === "psychology") redirect(homeFor(actor));
   const asked = (await searchParams).seccion;
   const now = (await requestClock()).now();
   const data = await loadWeekHome(actor, {
@@ -72,7 +76,7 @@ export default async function TeacherHome({
   }
 
   if (!section) {
-    // No section (psychology, coordination without one): what families and colleagues ask.
+    // No section (coordination without one): what families and colleagues ask.
     return (
       <main className={MAIN}>
         <StaffPageHead
@@ -91,7 +95,7 @@ export default async function TeacherHome({
             <WorkRow key={it.key} item={it} />
           ))}
         </ul>
-        <ModuleGrid items={staffNav("docente", actor.role).slice(1)} />
+        <ModuleGrid items={staffNav(actor.role).slice(1)} />
       </main>
     );
   }
@@ -184,7 +188,8 @@ export default async function TeacherHome({
               ))}
             </ul>
           ) : null}
-          <ModuleGrid items={staffNav("docente", actor.role).slice(1)} />
+          <ModuleGrid items={staffNav(actor.role).slice(1)} />
+          <UnitsNow actor={actor} sectionId={section.id} now={now} />
           {rest.length ? (
             <div className="flex flex-col gap-2" data-rest>
               <h2 className="m-0 text-16 font-semibold">

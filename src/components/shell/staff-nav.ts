@@ -16,7 +16,7 @@ export interface NavItem {
 
 /**
  * Every staff page, in one place, so no screen is reachable only by typing its URL. Each
- * area's layout passes the person's role; a coordinator also gets the other area they use.
+ * area's layout passes the person's role, and each team has its own menu.
  * The pages themselves still check the role (requireStaff): this list only shows the way.
  *
  * The teacher's items are in the order the week happens (DESIGN_GUIDE «Portal docente»):
@@ -41,6 +41,7 @@ const DOCENTE: NavItem[] = [
   { href: "/docente/agenda", label: "Agenda", icon: "calendario", group: "La sección" },
   { href: "/docente/horario", label: "Horario", icon: "resumen", group: "La sección" },
   { href: "/docente/aprendizajes", label: "Aprendizajes", icon: "evidencia", group: "La sección" },
+  { href: "/silabos", label: "Sílabos", icon: "silabo", group: "La sección" },
   {
     href: "/docente/panel",
     label: "Mi sección",
@@ -59,11 +60,52 @@ const DOCENTE: NavItem[] = [
 const DIRECCION: NavItem[] = [
   { href: "/direccion", label: "Dirección", icon: "tela", group: "El colegio" },
   { href: "/direccion/comunicados", label: "Comunicados", icon: "envio", group: "El colegio" },
+  { href: "/silabos", label: "Sílabos", icon: "silabo", group: "El colegio" },
 ];
 
-export function staffNav(area: "docente" | "direccion", role: StaffRole): NavItem[] {
-  if (area === "docente") return role === "coordinator" ? [...DOCENTE, ...DIRECCION] : DOCENTE;
-  return role === "coordinator" ? [...DIRECCION, ...DOCENTE] : DIRECCION;
+const under = (group: string, hrefs: readonly string[]): NavItem[] =>
+  hrefs.map((href) => ({ ...[...DOCENTE, ...DIRECCION].find((i) => i.href === href)!, group }));
+
+/** Coordination starts at what waits for its review; the teacher's and the school's pages follow. */
+const COORDINACION: NavItem[] = [
+  {
+    href: "/coordinacion",
+    label: "Por revisar",
+    icon: "controles",
+    group: "Coordinación",
+  },
+  ...under("Coordinación", ["/silabos", "/docente/horario", "/docente/revision"]),
+  ...under("Las familias", [
+    "/docente/mensajes",
+    "/docente/respuestas",
+    "/docente/avisos",
+    "/direccion/comunicados",
+  ]),
+  ...under("El colegio", [
+    "/direccion",
+    "/docente",
+    "/docente/agenda",
+    "/docente/asistencia",
+    "/docente/captura",
+    "/docente/aprendizajes",
+    "/docente/panel",
+    "/docente/estudiantes",
+  ]),
+];
+
+/** Psychology has its own space: its cases, and the conversations it was invited to. */
+const BIENESTAR: NavItem[] = [
+  { href: "/bienestar", label: "Bienestar", icon: "bienestar", group: "Bienestar" },
+  ...under("Las familias", ["/docente/mensajes", "/docente/respuestas"]),
+  ...under("El colegio", ["/docente/agenda", "/docente/horario", "/silabos"]),
+];
+
+/** One menu per person, the same on every page they open. */
+export function staffNav(role: StaffRole): NavItem[] {
+  if (role === "leadership") return DIRECCION;
+  if (role === "coordinator") return COORDINACION;
+  if (role === "psychology") return BIENESTAR;
+  return DOCENTE;
 }
 
 /** How many items stand in the phone's bottom bar before «Más». */

@@ -71,4 +71,9 @@ export const RLS_TEST_FILES: Record<string, string> = {
   bell_periods: "tests/rls/administration.test.ts",
   timetables: "tests/rls/administration.test.ts",
   timetable_blocks: "tests/rls/administration.test.ts",
+  syllabi: "tests/rls/syllabi.test.ts",
+  syllabus_bimesters: "tests/rls/syllabi.test.ts",
+  wellbeing_cases: "tests/rls/wellbeing.test.ts",
+  wellbeing_notes: "tests/rls/wellbeing.test.ts",
+  wellbeing_followups: "tests/rls/wellbeing.test.ts",
 };

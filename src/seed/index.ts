@@ -9,6 +9,7 @@ import { planAscend } from "./ascend";
 import { ACADEMIC_SEED_CONTENT, seedAcademics } from "./academics";
 import { ADMINISTRATION_SEED_CONTENT, seedAdministration } from "./administration";
 import { insertRows, withRows } from "./batch";
+import { seedSyllabi, SYLLABI_SEED_CONTENT } from "./syllabi";
 import { at, sendAt, weekFriday, weekStart } from "./calendar";
 import {
   CURRENT_4B,
@@ -120,6 +121,7 @@ export function seedFingerprint(): string {
     ascend: planAscend(SECTIONS),
     academics: ACADEMIC_SEED_CONTENT,
     administration: ADMINISTRATION_SEED_CONTENT,
+    syllabi: SYLLABI_SEED_CONTENT,
     plan: new Seeder({ query: refuse, one: refuse, maybeOne: refuse }).plan(),
   };
   return createHash("sha256").update(JSON.stringify(content)).digest("hex");
@@ -287,6 +289,7 @@ class Seeder {
     await this.ascend();
     await seedAcademics(this.tx);
     await seedAdministration(this.tx, { ...SEED, schoolYear: SCHOOL_YEAR });
+    await seedSyllabi(this.tx, { ...SEED, schoolYear: SCHOOL_YEAR });
     await this.q(
       `insert into public.demo_seed (id, version, seeded_at) values (true, $1, now())
        on conflict (id) do update set version = excluded.version, seeded_at = excluded.seeded_at`,

@@ -4,7 +4,7 @@ import { DemoBar } from "@/components/live/DemoBar";
 import { liveViewOfRequest } from "@/components/live/LiveArea";
 import { StaffShell } from "@/components/shell/StaffShell";
 import { staffNav } from "@/components/shell/staff-nav";
-import { STAFF_METADATA } from "@/lib/brand";
+import { STAFF_METADATA, STAFF_TEAM } from "@/lib/brand";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 
 export const metadata = STAFF_METADATA;
@@ -16,7 +16,12 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
   return (
     <>
       {view === "docente" ? <DemoBar view={view} actor={actor} /> : null}
-      <StaffShell area="Docentes" nav={staffNav("docente", actor.role)} width="full" live={actor}>
+      <StaffShell
+        area={STAFF_TEAM[actor.role]}
+        nav={staffNav(actor.role)}
+        width="full"
+        live={actor}
+      >
         {children}
       </StaffShell>
     </>
