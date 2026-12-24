@@ -58,10 +58,10 @@ export function AttendanceForm({
       <ol className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6">
         {rows.map((r) => (
           <li key={r.id} className="border-t border-line py-3 first:border-0">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <span
                 aria-hidden="true"
-                className="min-w-0 leading-[1.25] font-semibold max-tablet:text-14"
+                className="min-w-[96px] flex-1 leading-[1.25] font-semibold max-tablet:text-14"
               >
                 {r.name}
               </span>
