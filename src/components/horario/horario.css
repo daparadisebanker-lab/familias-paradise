@@ -1,0 +1,112 @@
+/* The week's timetable (SW-07): one drawing for the family, the teacher and the coordinator. */
+.fp-week-table {
+  display: none;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+.fp-week-table th {
+  padding: var(--s-8);
+  text-align: left;
+  vertical-align: top;
+}
+.fp-week-table thead th:first-child {
+  width: 112px;
+}
+.fp-week-table thead th {
+  font-weight: 600;
+}
+.fp-week-table thead th[data-today] {
+  border-radius: var(--shape-pill);
+  padding-inline: var(--s-16);
+  color: var(--on-night);
+  background: var(--night);
+}
+.fp-week-table tbody th {
+  font-weight: 400;
+}
+.fp-week-table td {
+  height: 72px;
+  padding: var(--s-12);
+  border-radius: var(--shape-block);
+  vertical-align: top;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.fp-week-table [data-break] th,
+.fp-week-table [data-break] td {
+  height: auto;
+  padding-block: var(--s-4);
+  color: var(--muted);
+  background: transparent;
+}
+.fp-week-detail {
+  color: var(--muted);
+}
+[data-week-grid] [data-now] {
+  color: var(--on-night);
+  background: var(--night);
+}
+[data-week-grid] [data-now] :is(.fp-week-detail, .text-muted) {
+  color: var(--on-night-muted);
+}
+.fp-week-days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-32);
+}
+.fp-week-days li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: var(--s-12);
+  align-items: baseline;
+  padding: var(--s-12) 0;
+  border-top: 1px solid var(--line);
+}
+.fp-week-days li[data-break] {
+  padding-block: var(--s-8);
+  color: var(--muted);
+}
+.fp-week-days li[data-now] {
+  color: var(--on-night);
+  margin-inline: calc(var(--s-12) * -1);
+  padding-inline: var(--s-12);
+  border-color: transparent;
+  border-radius: var(--shape-block);
+}
+@container (min-width: 700px) {
+  .fp-week-table {
+    display: table;
+  }
+  .fp-week-days {
+    display: none;
+  }
+}
+/* The editor: a whole cell is its link; a clash is said in words and with a heavy edge. */
+.fp-week-cell {
+  display: block;
+  min-height: 48px;
+  color: inherit;
+  text-decoration: none;
+}
+.fp-week-cell:hover {
+  text-decoration: underline;
+}
+.fp-week-table td:has(.fp-week-cell[aria-current]) {
+  outline: 2px solid var(--night);
+}
+.fp-week-cell[data-clash] {
+  padding-left: var(--s-8);
+  border-left: 4px solid var(--danger);
+}
+/* Beside the editor's form the week is narrower: smaller type, so no course name breaks. */
+@container (max-width: 899px) {
+  .fp-week-table td {
+    padding: var(--s-8);
+    font-size: var(--t-14);
+  }
+  .fp-week-table thead th:first-child {
+    width: 96px;
+  }
+}

@@ -225,6 +225,22 @@ describeTable("conversations", () => {
     );
   });
 
+  it("the names on a case are read only by who is in it (app.conversation_heads)", async () => {
+    const heads = async (who: Session) =>
+      (
+        await who.query<{ conversation_id: string }>(
+          "select conversation_id from app.conversation_heads()",
+        )
+      ).map((r) => r.conversation_id);
+    // Psychology was invited to one, and reads its names without reading the student's row.
+    expect(await heads(db.as.staff("mariela"))).toEqual([MANANAS]);
+    expect(await visibleTo(db.as.staff("mariela"), "students", S.camila!)).toBe(0);
+    expect(await heads(db.as.guardian("rosa_torres"))).toEqual([LECTURA]);
+    for (const other of ["diego", "rosa", "teresa", "karen"])
+      expect(await heads(db.as.staff(other))).toEqual([]);
+    expect(await heads(db.as.student("valentina"))).toEqual([]);
+  });
+
   it("a guardian opens one about their own child only, and the tutor is in it from the start", async () => {
     const rosa = db.as.guardian("rosa_torres");
     const id = await open(rosa, S.mateo!, SEED.guardians.rosa_torres!);
