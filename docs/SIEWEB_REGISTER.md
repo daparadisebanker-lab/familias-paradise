@@ -1,6 +1,6 @@
 # SIEWEB screen register
 
-The inventory of the school's current administration system, screen by screen, as the owner shares it. It feeds the implementation plan for Paradise's own system. Started 24 December 2026. Status: collecting screens (6 so far).
+The inventory of the school's current administration system, screen by screen, as the owner shares it. It feeds the implementation plan for Paradise's own system. Started 24 December 2026. Status: collecting screens (7 so far).
 
 SIEWEB stays the official record until the school decides otherwise, module by module (BACKLOG D-01).
 
@@ -26,6 +26,23 @@ IDs are `SW-01`, `SW-02`… in order of arrival and never reused.
 | SW-04 | Intranet | Home (Dashboard) | Staff (roles to confirm) | See what is pending and the week's activity | partial | improve |
 | SW-05 | Intranet | Agenda (calendar) | Staff (roles to confirm) | See dates, bulletins and course contents by month | partial | improve |
 | SW-06 | Communication | Mensajería (messages) | Staff, students and families (to confirm) | Send and read messages inside the school | partial | improve |
+| SW-07 | Aula | Horario (timetable) | Staff (others to confirm) | See the weekly timetable of a classroom | missing | improve |
+
+## Menu map
+
+The module «Intranet», as read from its side menu. «▸» has a submenu not opened yet. The list goes on after Matrícula: at least seven more entries, names unknown.
+
+| Entry | Submenu | Registered |
+|---|---|---|
+| Clase | none visible | SW-02 (Cursos, to confirm) |
+| Inicio | none visible | SW-04 |
+| Agenda | none visible | SW-05 |
+| Mensajería | none visible | SW-06 |
+| Aula | Horario · Silabus · Estudiantes · Informes · Clase Grabada · Reportes · Portafolio | SW-07 (Horario) |
+| Recuperación Pedagógica ▸ | pending | |
+| Publicación ▸ | pending | |
+| Estudiante ▸ | pending | |
+| Matrícula ▸ | pending | |
 
 ## Screen sheets
 
@@ -70,14 +87,14 @@ One per screen, copied from this template.
 
 ### SW-02 · Main frame and Cursos
 
-Seen behind the pop-up (SW-03), so only partly visible. The side menu was collapsed: its labels are unknown and are not guessed here.
+Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels come from a later screenshot (SW-07), which shows only its first part.
 
 - **Path in SIEWEB:** first page after signing in, module «Intranet»
 - **Used by:** the owner's account; what other roles see is to confirm
 - **Purpose:** the frame around every module; its first page lists the courses of a classroom
 - **Fields:** «Seleccionar salón» (list) · school year (2026, list) · module (Intranet, list)
 - **Actions:** menu button · Mensajería · Agenda · Proyectos Académicos · Compromiso 01 · «Reportes de instrumentos» (print) · Ayuda (video or guide, to confirm) · user menu
-- **Side menu:** at least 16 entries, icons only, and it scrolls for more
+- **Side menu:** at least 16 entries; the first nine are known (see «Menu map»). When collapsed it shows icons only.
 - **Rules and calculations:** none visible
 - **Prints or exports:** «Reportes de instrumentos» (assessment instruments, to confirm)
 - **In Paradise:** each role has its own menu and home; the teacher's home opens on the week's work and the section is already chosen. Missing: choosing a past school year, and a page of courses per classroom.
@@ -200,12 +217,36 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **Rules to respect:** counselling and safeguarding matters go to a person, not to a chat. Internal notes state facts, never labels: a family may have the right to request what is stored about its child (legal review, BACKLOG L-01).
 - **Questions for the school:** see Open questions, SW-06
 
+### SW-07 · Horario (timetable)
+
+- **Path in SIEWEB:** Intranet › Aula › Horario
+- **Used by:** seen from the owner's account; whether families and students see it is to confirm
+- **Purpose:** show the weekly timetable of a classroom
+- **Fields:** one list at the top (the classroom, to confirm)
+- **Seen on the screen:** the timetable is an image, a screenshot of a spreadsheet, with part of its dark background left in. Example «Horario 4 años»: Monday to Friday, eleven rows from 8:10 to 2:10, blocks of 10 to 50 minutes, with snack, two breaks, lunch and exit. Courses are told apart by colour only by that sheet's own code.
+- **Actions, rules, prints:** none visible (how an image is uploaded and by whom, to confirm)
+- **Owner's notes:** it is a mess. Teachers upload screenshots of their own Excel sheets, each with its own colours and format, because there is no pattern to follow.
+- **Connects to:** Silabus · Agenda (SW-05) · attendance · homework
+- **In Paradise:** nothing yet. Sections, staff, their sections and the courses of the curriculum exist and are the base for it.
+- **Enhancement (proposed):** the timetable becomes data, entered once, and the system draws it the same way for every classroom.
+  - **A bell schedule per stage** (start, blocks, breaks, exit), so all classrooms of a stage share the same hours.
+  - **Blocks** with a course, a teacher and a room, placed on that grid. The editor warns when a teacher or a room is used twice at the same time, and when a course has fewer or more hours than planned.
+  - **One look:** the course name and one icon per area; the stage gives the colour. No colour codes to learn.
+  - **Views:** a classroom's week · a teacher's own week across classrooms · «Hoy» for a family, by child, with what comes next · one printable page per classroom.
+  - **Changes with a date:** a new version starts on a day and the old one stays as a record; a change for one day (outing, substitution) comes from the calendar.
+  - **It feeds the rest:** the class now on the teacher's home, attendance, and homework due on the next class of that course.
+- **Parameters:** bell schedule per stage · courses and weekly hours per grade · rooms · how long before a change families are told
+- **Who may read and change it (proposed):** one responsible person per stage edits and publishes; teachers read and can ask for a change; families read only their children's
+- **Moving the current ones:** the images cannot be imported reliably. Ask for the original Excel sheets, load them once into the common grid and have each tutor confirm theirs.
+- **Do not carry over:** images as timetables, a colour code per teacher
+- **Questions for the school:** see Open questions, SW-07
+
 ## Open questions
 
 - **SW-01** What does the gear icon open?
 - **SW-01** Do students sign in to SIEWEB themselves, and from which grade? Today only Global Secondary has student accounts in Familias Paradise.
 - **SW-01** Do some staff also have children at the school? They would need to switch between both sides.
-- **SW-02** What are the names of the side menu's entries and of the modules in the «Intranet» list?
+- **SW-02** What are the side menu's entries after Matrícula, and the modules in the «Intranet» list?
 - **SW-02** What are «Proyectos Académicos» and «Compromiso 01», and are they in use?
 - **SW-03** Who approves school-wide announcements when leadership is away? Proposed: one named delegate.
 - **SW-03** Do announcements to a single stage need approval too? Proposed: yes, by that stage's coordinator or leadership.
@@ -223,6 +264,9 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **SW-06** May a course teacher write to a family directly, or also through the tutor? Proposed: directly, with the tutor included automatically.
 - **SW-06** Do families use Mensajería today, or do they use WhatsApp? Can SIEWEB give the number of messages per month?
 - **SW-06** Do students write and receive messages themselves, and may their parents read them?
+- **SW-07** Who should own the timetable of each stage: its coordinator, or the office?
+- **SW-07** Do all classrooms of a stage share the same hours and breaks?
+- **SW-07** Do families and students see the timetable in SIEWEB today?
 
 ## Implementation plan
 
