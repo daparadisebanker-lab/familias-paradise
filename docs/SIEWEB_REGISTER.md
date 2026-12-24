@@ -1,6 +1,6 @@
 # SIEWEB screen register
 
-The inventory of the school's current administration system, screen by screen, as the owner shares it. It feeds the implementation plan for Paradise's own system. Started 24 December 2026. Status: collecting screens (5 so far).
+The inventory of the school's current administration system, screen by screen, as the owner shares it. It feeds the implementation plan for Paradise's own system. Started 24 December 2026. Status: collecting screens (6 so far).
 
 SIEWEB stays the official record until the school decides otherwise, module by module (BACKLOG D-01).
 
@@ -25,6 +25,7 @@ IDs are `SW-01`, `SW-02`… in order of arrival and never reused.
 | SW-03 | Communication | Announcement pop-up | Shown on signing in; who sees it to confirm | Promote or announce something to the community | partial | improve |
 | SW-04 | Intranet | Home (Dashboard) | Staff (roles to confirm) | See what is pending and the week's activity | partial | improve |
 | SW-05 | Intranet | Agenda (calendar) | Staff (roles to confirm) | See dates, bulletins and course contents by month | partial | improve |
+| SW-06 | Communication | Mensajería (messages) | Staff, students and families (to confirm) | Send and read messages inside the school | partial | improve |
 
 ## Screen sheets
 
@@ -170,6 +171,33 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **Rules to respect:** photos follow each family's image consent, and no activity record names a student to other families. Holidays with a religious name appear as «Feriado nacional» (`SCHOOL_CONTENT_RULES.md`); SIEWEB shows them by name.
 - **Questions for the school:** see Open questions, SW-05
 
+### SW-06 · Mensajería (messages)
+
+- **Path in SIEWEB:** Intranet › Mensajería, from the side menu or the top bar
+- **Used by:** staff and students appear as sender and recipients; whether families write here is to confirm
+- **Purpose:** internal mail, laid out like an e-mail program
+- **Fields:** search · filter · recipients, with copies (CC) · subject · body · signature
+- **Folders:** Mis mensajes · Enviados · Papelera · Destacados · Carpetas (own) · Grupos (own) · Configuración
+- **Actions:** Redactar · Responder · Responder a todos · Reenviar · mark, select, full screen, more options
+- **Rules and calculations:** none visible (who may write to whom, read receipts, attachments and deletion to confirm)
+- **Seen on the screen:** the open example is a notice that a student's course is at risk, sent shortly before the final exam. Several typefaces are mixed in one view.
+- **Owner's notes:** too many typefaces. Usage is unknown, probably low because there is no constant loop between parent, teacher and coordinator. Wants something closer to Slack: invite another person to review a case, and leave a note or message that only certain people can see, out of respect and privacy.
+- **Connects to:** SW-04 (Mensajes) · Citas (not yet seen) · grades and homework
+- **In Paradise:** `/comunicacion` gives each family one thread per child with Momentos, replies and «leída»; teachers answer in `/docente/respuestas` with a 24-hour promise; a family can ask to talk. Missing: free conversations, inviting people, internal notes, attachments, groups.
+- **Enhancement (proposed):** conversations about a child, not e-mails.
+  - Each conversation has a child, a topic, its participants and a state: open, waiting for the school, waiting for the family, closed.
+  - **Invite:** staff add a coordinator, another teacher or Psicología. The person who invites chooses whether they see the earlier messages. The family always sees who is in the conversation.
+  - **Internal notes:** a separate staff side of the same case, with its own colour, label and writing box, so a note cannot be sent to the family by mistake. Each note says who can read it: the whole staff team of the case, or named people.
+  - **Requests:** ask a colleague to review something, with a date; it reaches their home (SW-04) until it is done.
+  - **Linked records:** attach a homework, a grade or a date instead of describing it.
+  - **Early notice:** when a course is at risk, the teacher is prompted to write to the family while there is still time to act, with a plan and a follow-up date.
+  - **Loop:** the 24-hour promise applies to every conversation, quiet hours are respected, and a closed case records what was agreed.
+  - Group messages to a section are announcements (SW-03), not a chat between families.
+- **Parameters:** who may start a conversation with whom · reply time · quiet hours · topics · how long messages are kept
+- **Who may read and change it (proposed):** only participants read a conversation; leadership sees counts and late replies, not content, unless invited. Messages are not edited or deleted after sending; a correction is a new message. Internal notes are never readable by families, enforced in the database and tested.
+- **Rules to respect:** counselling and safeguarding matters go to a person, not to a chat. Internal notes state facts, never labels: a family may have the right to request what is stored about its child (legal review, BACKLOG L-01).
+- **Questions for the school:** see Open questions, SW-06
+
 ## Open questions
 
 - **SW-01** What does the gear icon open?
@@ -190,6 +218,9 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **SW-05** What are «Contenidos» in the Agenda: the topics of each course, by date?
 - **SW-05** Who approves an activity's photos before families see them? Proposed: the section's tutor for a section, leadership for the whole school.
 - **SW-05** Does the image consent families sign today cover group photos shown to other families? To settle in the legal review (BACKLOG L-02, D-04).
+- **SW-06** May a parent start a conversation with any of the child's teachers, or does everything begin with the tutor?
+- **SW-06** Do families use Mensajería today, or do they use WhatsApp? Can SIEWEB give the number of messages per month?
+- **SW-06** Do students write and receive messages themselves, and may their parents read them?
 
 ## Implementation plan
 
