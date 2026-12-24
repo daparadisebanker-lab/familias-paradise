@@ -100,8 +100,10 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
   - Shown once per person, one at a time, easy to close. It stays available afterwards in Comunicación.
   - It never covers a child's Momento or a hard-week page, and never appears when the family arrives from the Momento's link.
   - The text is real text, not part of the image, so it can be read on a phone and by a screen reader.
-- **Parameters:** who may publish and to whom · whether approval is needed · how long it can run · the most that may be active at once
-- **Who may read and change it (proposed):** families read what is addressed to them. Leadership, coordination and office publish to the school or a stage; a tutor publishes to their own section, as a notice without a pop-up.
+- **Parameters:** who may publish and to whom · who approves, and their delegate · how long it can run · the most that may be active at once
+- **Who may read and change it (proposed):** families read what is addressed to them. Leadership, coordination and office prepare announcements for the school or a stage; a tutor publishes to their own section, as a notice without a pop-up.
+- **Decided by the owner (24 Dec 2026):** a school-wide announcement needs approval before it is published.
+- **Approval flow (proposed):** draft → awaiting approval → approved → visible on its dates → ended. The approver sees the exact announcement and its audience, and can return it with a comment. Any change after approval needs approval again. Who wrote it and who approved it are recorded.
 - **Design note:** DESIGN_GUIDE has no pop-up pattern today; one needs to be added.
 - **Questions for the school:** see Open questions, SW-03
 
@@ -112,7 +114,8 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **SW-01** Do some staff also have children at the school? They would need to switch between both sides.
 - **SW-02** What are the names of the side menu's entries and of the modules in the «Intranet» list?
 - **SW-02** What are «Proyectos Académicos» and «Compromiso 01», and are they in use?
-- **SW-03** Does a school-wide announcement need someone's approval before it is published?
+- **SW-03** Who approves school-wide announcements, and who covers when that person is away? Proposed: leadership approves, with one named delegate.
+- **SW-03** Do announcements to a single stage need approval too? Proposed: yes, by that stage's coordinator or leadership.
 - **SW-03** Who publishes them today, and who sees them (families, students, staff)?
 
 ## Implementation plan
