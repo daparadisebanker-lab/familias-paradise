@@ -193,8 +193,10 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
   - **Early notice:** when a course is at risk, the teacher is prompted to write to the family while there is still time to act, with a plan and a follow-up date.
   - **Loop:** the 24-hour promise applies to every conversation, quiet hours are respected, and a closed case records what was agreed.
   - Group messages to a section are announcements (SW-03), not a chat between families.
-- **Parameters:** who may start a conversation with whom · reply time · quiet hours · topics · how long messages are kept
+- **Parameters:** tutor's delegate · reply time · quiet hours · topics · how long messages are kept
 - **Who may read and change it (proposed):** only participants read a conversation; leadership sees counts and late replies, not content, unless invited. Messages are not edited or deleted after sending; a correction is a new message. Internal notes are never readable by families, enforced in the database and tested.
+- **Decided by the owner (24 Dec 2026):** a parent starts every conversation with the tutor.
+- **How «tutor first» works (proposed):** the parent chooses the child and the topic, and may name a course; the tutor answers or invites that course's teacher, who then replies in the same conversation. If the tutor is away, their delegate receives it. A conversation past its 24 hours is shown to the stage's coordinator. One separate way in reaches the coordinator directly, for a matter about the tutor or a sensitive one.
 - **Rules to respect:** counselling and safeguarding matters go to a person, not to a chat. Internal notes state facts, never labels: a family may have the right to request what is stored about its child (legal review, BACKLOG L-01).
 - **Questions for the school:** see Open questions, SW-06
 
@@ -218,7 +220,7 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **SW-05** What are «Contenidos» in the Agenda: the topics of each course, by date?
 - **SW-05** Who approves an activity's photos before families see them? Proposed: the section's tutor for a section, leadership for the whole school.
 - **SW-05** Does the image consent families sign today cover group photos shown to other families? To settle in the legal review (BACKLOG L-02, D-04).
-- **SW-06** May a parent start a conversation with any of the child's teachers, or does everything begin with the tutor?
+- **SW-06** May a course teacher write to a family directly, or also through the tutor? Proposed: directly, with the tutor included automatically.
 - **SW-06** Do families use Mensajería today, or do they use WhatsApp? Can SIEWEB give the number of messages per month?
 - **SW-06** Do students write and receive messages themselves, and may their parents read them?
 
