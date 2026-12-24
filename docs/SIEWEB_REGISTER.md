@@ -1,6 +1,6 @@
 # SIEWEB screen register
 
-The inventory of the school's current administration system, screen by screen, as the owner shares it. It feeds the implementation plan for Paradise's own system. Started 24 December 2026. Status: collecting screens (4 so far).
+The inventory of the school's current administration system, screen by screen, as the owner shares it. It feeds the implementation plan for Paradise's own system. Started 24 December 2026. Status: collecting screens (5 so far).
 
 SIEWEB stays the official record until the school decides otherwise, module by module (BACKLOG D-01).
 
@@ -24,6 +24,7 @@ IDs are `SW-01`, `SW-02`… in order of arrival and never reused.
 | SW-02 | Intranet | Main frame and Cursos (first page after signing in) | Staff (roles to confirm) | Reach every module; choose a classroom and see its courses | partial | open |
 | SW-03 | Communication | Announcement pop-up | Shown on signing in; who sees it to confirm | Promote or announce something to the community | partial | improve |
 | SW-04 | Intranet | Home (Dashboard) | Staff (roles to confirm) | See what is pending and the week's activity | partial | improve |
+| SW-05 | Intranet | Agenda (calendar) | Staff (roles to confirm) | See dates, bulletins and course contents by month | partial | improve |
 
 ## Screen sheets
 
@@ -143,6 +144,30 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **Do not carry over:** the carousel, duplicated charts, one colour per card
 - **Questions for the school:** see Open questions, SW-04
 
+### SW-05 · Agenda (calendar)
+
+- **Path in SIEWEB:** Intranet › Agenda, from the side menu's third icon; the top bar also has «Agenda»
+- **Used by:** seen from the owner's account; other roles to confirm
+- **Purpose:** a month of events, bulletins and course contents
+- **Fields:** types, each one expandable: Boletines · Eventos · Contenidos · «Todos los eventos» (Mis Eventos, list) · «Agenda de salón» (Todos, list)
+- **Actions:** previous and next month · «Detalle» (switch) · print · «Revisar citas»
+- **Rules and calculations:** none visible. In the month shown, only three public holidays appear.
+- **Prints or exports:** the calendar (what it includes is to confirm)
+- **Connects to:** SW-04 («Eventos del mes», «Revisar agenda») · Citas (not yet seen)
+- **Owner's notes:** not polished; it feels like a CRM or a report of activities. It could be useful, but the information should also work as a historical record of what has been happening. Wants it better: more scrollable and more engaging.
+- **In Paradise:** the family calendar (`/calendario`) has the week, «Lo que viene», the month with the chosen day and the source of each date. Teachers add dates for their sections in `/docente/avisos`. Missing: a calendar for staff, the past as a record, filters, homework, appointments and printing.
+- **Enhancement (proposed):** one calendar with two directions from «Hoy»:
+  - **Lo que viene:** a continuous scroll by week. Each date says what it is, for whom and what to do (confirm, prepare, read).
+  - **Lo que pasó:** scrolling back gives the school's record. A past activity keeps its notice and can add an approved photo and a line about what happened.
+  - The month becomes a small navigator beside the scroll: choosing a day moves the scroll there.
+  - Few filters: classroom or child, and type. Each person starts with their own.
+  - Empty weeks fold into one line instead of filling the screen.
+  - Coordination and leadership also see clashes, for example several evaluations of one classroom on the same day.
+- **Parameters:** types of date · public holidays of the year · who may publish each type (same approval as SW-03 for the whole school) · how far back families can see
+- **Who may read and change it:** as `school_events` today: families see only their children's dates; tutors add to their own sections; coordination, leadership and office to any audience
+- **Rules to respect:** photos follow each family's image consent, and no activity record names a student to other families. Holidays with a religious name appear as «Feriado nacional» (`SCHOOL_CONTENT_RULES.md`); SIEWEB shows them by name.
+- **Questions for the school:** see Open questions, SW-05
+
 ## Open questions
 
 - **SW-01** What does the gear icon open?
@@ -160,6 +185,8 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu was collap
 - **SW-04** What is «Boletín» here: a newsletter or the report card?
 - **SW-04** Who uses «Encuestas», and for what?
 - **SW-04** Are classrooms officially named «Stage 8 "U"»? Familias Paradise uses names such as «4.º B».
+- **SW-05** What are «Contenidos» in the Agenda: the topics of each course, by date?
+- **SW-05** Should families see photos of past activities in the calendar, or only staff?
 
 ## Implementation plan
 
