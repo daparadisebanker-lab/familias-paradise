@@ -146,7 +146,7 @@ export default async function ProductionPage({ searchParams }: { searchParams: S
             {totals.map((t) => (
               <li key={t.name} className="flex justify-between gap-4 border-t border-line py-2">
                 <span>{t.name}</span>
-                <span className="font-mono text-14">{formatQuantity(t.quantity, t.unit)}</span>
+                <span className="text-16 tabular-nums">{formatQuantity(t.quantity, t.unit)}</span>
               </li>
             ))}
           </ul>

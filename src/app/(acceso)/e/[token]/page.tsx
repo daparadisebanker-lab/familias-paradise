@@ -117,7 +117,7 @@ export default async function AccessLinkPage({ params }: { params: Promise<{ tok
 
 /**
  * The page: the closed window (the product's signature, opened by the press), one serif
- * sentence, one line of help, one action, and the record in mono at the foot.
+ * sentence, one line of help, one action, and the record in small record type at the foot.
  */
 function Screen({
   eyebrow,

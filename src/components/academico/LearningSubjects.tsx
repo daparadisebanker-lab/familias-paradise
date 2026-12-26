@@ -108,7 +108,14 @@ function SubjectSection({
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {s.unitsNow.map((u) => (
               <li key={u.title} className="flex flex-col gap-1">
-                <span className="text-16">{u.title}</span>
+                <span className="text-16 font-semibold">{u.title}</span>
+                {u.canDo.length ? (
+                  <ul className="m-0 flex list-none flex-col gap-1 p-0 text-14">
+                    {u.canDo.map((c) => (
+                      <li key={c}>{c}</li>
+                    ))}
+                  </ul>
+                ) : null}
                 <Record>{u.source}</Record>
               </li>
             ))}
@@ -116,17 +123,13 @@ function SubjectSection({
         ) : (
           <p className="m-0 text-muted">
             {tieShortWords(
-              "La unidad de este bimestre llegará con el sílabo 2027. Mientras tanto, esto es lo que el curso trabajó en este bimestre el año pasado:",
+              s.workedNow.length
+                ? "La unidad de este bimestre aparecerá cuando el colegio publique el sílabo. Mientras tanto, esto es lo que el curso trabajó en este bimestre el año pasado:"
+                : "La unidad de este bimestre aparecerá cuando el colegio publique el sílabo.",
             )}
           </p>
         )}
-        {s.workedNow.length ? (
-          <Worked items={s.workedNow} />
-        ) : s.unitsNow.length ? null : (
-          <p className="m-0 text-14 text-muted">
-            El sitio del colegio no indica un ejemplo de este bimestre.
-          </p>
-        )}
+        {!s.unitsNow.length && s.workedNow.length ? <Worked items={s.workedNow} /> : null}
       </Block>
 
       <Block label="Lo que ya puede hacer">
@@ -294,7 +297,7 @@ function Worked({
   return (
     <ul className="m-0 flex list-none flex-col gap-3 p-0">
       {items.map((w) => (
-        <li key={w.id} className="flex flex-col gap-1 bg-paper p-4">
+        <li key={w.id} className="flex flex-col gap-1 rounded-block surface-paper p-4">
           <span className="font-medium">{w.title}</span>
           {w.why ? <span className="text-14 text-muted">{w.why}</span> : null}
           <Record>Trabajado en 2026{w.when ? ` · ${w.when}` : ""}</Record>

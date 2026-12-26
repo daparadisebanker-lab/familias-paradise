@@ -6,9 +6,7 @@ import { cn } from "@/components/ui";
 import type { Stage } from "@/lib/domain/enums";
 import { formatSection } from "@/lib/format";
 
-import { FrameFoot } from "./parts";
-
-/** How the person stands in the section, for the frame's mono line. */
+/** How the person stands in the section, for the frame's record line. */
 export function sectionRoleWord(role: "tutor" | "delegate" | "teacher" | null | undefined): string {
   return role === "tutor"
     ? "Su tutoría"
@@ -40,7 +38,7 @@ export function SectionFrame({
   /** The section's stored name («4.º B»). */
   section: string;
   role?: "tutor" | "delegate" | "teacher" | null;
-  /** More of the mono line («Semana 13 · Jue 27 may»). */
+  /** More of the record line («Semana 13 · Jue 27 may»). */
   detail?: string;
   counts?: { icon: StageIconName; text: string }[];
   children: ReactNode;
@@ -58,7 +56,6 @@ export function SectionFrame({
       <div data-frame-body className={cn("flex min-w-0 flex-col gap-12 pt-8 pb-12", bodyClassName)}>
         {children}
       </div>
-      <FrameFoot />
     </StaffFrame>
   );
 }

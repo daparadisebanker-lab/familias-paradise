@@ -7,7 +7,7 @@ import { cn } from "../ui/cn";
 
 /** One row of a tally: a `Count` plus an optional note and link. */
 export interface TallyItem extends Count {
-  /** A mono note under the label ("Ciencia y Tecnología"). */
+  /** A record note under the label ("Ciencia y Tecnología"). */
   note?: string;
   /** Where the row leads. */
   href?: string;
@@ -55,12 +55,10 @@ export function Tally({
               <span className="flex min-w-0 flex-col">
                 <span className="text-14 leading-[1.4] font-medium">{it.label}</span>
                 {it.note ? (
-                  <span className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
-                    {it.note}
-                  </span>
+                  <span className="type-record text-12 leading-[1.5] text-muted">{it.note}</span>
                 ) : null}
               </span>
-              <span className="shrink-0 text-16 font-semibold tabular-nums">
+              <span className="shrink-0 text-16 font-semibold">
                 <span aria-hidden="true">{it.n}</span>
                 <span className="sr-only">{countNoun(it.n, unit.one, unit.other)}</span>
               </span>

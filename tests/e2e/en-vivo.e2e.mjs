@@ -210,7 +210,7 @@ async function runScript(n) {
     await mark(doc);
     await mark(fam);
     const row = doc.locator("li", { hasText: "Valentina Quispe Torres" });
-    await row.getByText("Tarde", { exact: true }).click();
+    await row.getByText("T", { exact: true }).click();
     const clicked = Date.now();
     await doc.getByRole("button", { name: "Guardar asistencia de hoy" }).click();
     await doc.getByText(/Asistencia guardada/).waitFor();
@@ -272,7 +272,7 @@ async function runScript(n) {
       await eventually(
         async () => {
           await doc.reload();
-          return /listo/i.test(await row.locator("span.font-mono").last().innerText());
+          return /listo/i.test(await row.locator("span.type-record").last().innerText());
         },
         { timeout: 30_000, what: "the draft to pass the checks" },
       );
@@ -280,7 +280,7 @@ async function runScript(n) {
       if (shots) await sideBySide("2-revision");
       await doc.getByRole("button", { name: "Aprobar este Momento" }).click();
       await eventually(
-        async () => /aprobado/i.test(await row.locator("span.font-mono").last().innerText()),
+        async () => /aprobado/i.test(await row.locator("span.type-record").last().innerText()),
         { timeout: 10_000, what: "approved" },
       );
       await fam.waitForTimeout(VISIBLE_MS);
@@ -550,7 +550,7 @@ if (process.env.EN_VIVO_SKIP_NODEMO !== "1")
       const work = mkdtempSync(join(process.cwd(), ".data", "e2e-nodemo-"));
       const env = { ...process.env };
       for (const k of ["FAMILIAS_DEMO", "FAMILIAS_DEMO_NOW", "FAMILIAS_DEMO_ALLOW_REAL_DATABASE"])
-        delete env[k];
+        env[k] = ""; // Empty, not deleted: `next start` would read a deleted one from .env.local.
       Object.assign(env, {
         NODE_ENV: "production",
         NEXT_TELEMETRY_DISABLED: "1",

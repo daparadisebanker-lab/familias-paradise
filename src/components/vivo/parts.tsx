@@ -86,7 +86,7 @@ export function BigDay({
   );
 }
 
-/** A pill: a state, a time, a count (mono, uppercase). */
+/** A pill: a state, a time, a count. */
 export function Pill({
   children,
   tone = "night",
@@ -224,9 +224,13 @@ export function Meter({
   );
 }
 
-/** «Renata C.» → «RC». Never a photo: fictional students are shown by their initials. */
+/** «Renata C.» → «RC», «Prof. Lucía M.» → «LM». Never a photo: fictional students are shown by their initials. */
 export function initialsOf(name: string): string {
-  const parts = name.replace(/\./g, "").split(/\s+/).filter(Boolean);
+  const parts = name
+    .replace(/^(Prof|Ps|Miss)\.?\s+/, "")
+    .replace(/\./g, "")
+    .split(/\s+/)
+    .filter(Boolean);
   return parts
     .slice(0, 2)
     .map((p) => p[0]!.toUpperCase())
@@ -264,7 +268,7 @@ export function InitialsCluster({
   );
 }
 
-/** 14. A list row that opens into its detail: initials, a name, a mono line, a pill. */
+/** 14. A list row that opens into its detail: initials, a name, a record line, a pill. */
 export function ListRow({
   href,
   name,

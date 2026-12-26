@@ -90,7 +90,7 @@ export default function StageGallery() {
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex flex-col gap-1">
-                        <p className="fp-muted m-0 font-mono text-11 tracking-[0.1em] uppercase">
+                        <p className="fp-muted m-0 type-record text-12">
                           {w.label} · {w.ages}
                         </p>
                         <h3 className="m-0 font-voice text-38 leading-[1.05] font-semibold">
@@ -116,9 +116,7 @@ export default function StageGallery() {
                           key={k}
                           className="flex flex-col gap-1 border-t border-(--world-rule) pt-3"
                         >
-                          <dt className="fp-muted font-mono text-11 tracking-[0.1em] uppercase">
-                            {k}
-                          </dt>
+                          <dt className="fp-muted type-record text-12">{k}</dt>
                           <dd className="m-0 text-14 leading-[1.45]">{v}</dd>
                         </div>
                       ))}

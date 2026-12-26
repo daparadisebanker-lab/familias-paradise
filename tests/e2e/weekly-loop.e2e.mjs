@@ -69,7 +69,7 @@ async function figure(page, label) {
 /** The review list row (desktop) for a student, by short name. */
 const row = (page, shortName) => page.locator('button[id^="row-"]', { hasText: shortName });
 const rowState = async (page, shortName) =>
-  (await row(page, shortName).locator("span.font-mono").last().innerText()).trim().toLowerCase();
+  (await row(page, shortName).locator("span.type-record").last().innerText()).trim().toLowerCase();
 
 async function openReview(page) {
   await page.goto(`${BASE}/docente/revision`);

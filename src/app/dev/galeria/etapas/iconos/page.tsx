@@ -41,7 +41,7 @@ export default function StageIconsGallery() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="font-mono text-11 tracking-[0.08em] text-muted uppercase">
+                <tr className="type-record text-12 text-muted">
                   <th className="py-2 pr-4 font-medium">Nombre</th>
                   {STAGES.map((s) => (
                     <th key={s} className="py-2 pr-4 font-medium" colSpan={2}>

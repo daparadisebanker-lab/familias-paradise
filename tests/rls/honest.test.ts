@@ -377,6 +377,14 @@ it("Honest's staff read no child's school records", async () => {
       "learning_evidence",
       "ascend_records",
       "psychology_referrals",
+      "conversations",
+      "conversation_members",
+      "conversation_messages",
+      "wellbeing_cases",
+      "wellbeing_notes",
+      "wellbeing_followups",
+      "profile_records",
+      "profile_confirmations",
       // The change feed also carries the school calendar, which is about no child.
       "changes where student_id is not null",
     ])

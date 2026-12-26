@@ -7,6 +7,8 @@ import { formatDateTime, formatLongDate } from "@/lib/format";
 import { exportHonest, type HonestExport } from "@/lib/honest/export";
 import { formatSoles } from "@/lib/honest/rules";
 
+import { partLines, PART_TITLE, type Part, type ProfileRecord } from "@/lib/profile/model";
+
 import type { GuardianActor } from "./service";
 
 /**
@@ -61,6 +63,8 @@ export interface DataExport {
     sharedGoals: { question: string; text: string; progress: string }[];
     /** Honest by Paradise: what was ordered, and what the child must not eat. */
     honest: HonestExport;
+    /** The child's file, every version this guardian may read, newest first. */
+    file: { part: Part; status: string; givenAt: string; note: string | null; lines: string[] }[];
   }[];
   pendingLinks: { relationship: string }[];
   consents: {
@@ -182,6 +186,17 @@ async function collect(tx: Tx, actor: GuardianActor, now: Date): Promise<DataExp
     `select student_id, question, text, progress from public.mapa_goals
       where shared_with_family and student_id in (select app.my_student_ids()) order by created_at`,
   );
+  const file = await tx.query<{
+    student_id: string;
+    part: Part;
+    status: string;
+    given_at: Date;
+    note: string | null;
+    data: ProfileRecord["data"] | string;
+  }>(
+    `select student_id, part, status, given_at, note, data from public.profile_records
+      where student_id in (select app.my_student_ids()) order by part, given_at desc`,
+  );
   const decisions = await tx.query<{
     student_id: string;
     kind: ConsentKind;
@@ -273,6 +288,15 @@ async function collect(tx: Tx, actor: GuardianActor, now: Date): Promise<DataExp
         .filter((x) => x.student_id === k.id)
         .map((x) => ({ question: x.question, text: x.text, progress: x.progress })),
       honest: honest(k.id),
+      file: file
+        .filter((r) => r.student_id === k.id)
+        .map((r) => ({
+          part: r.part,
+          status: r.status,
+          givenAt: new Date(r.given_at).toISOString(),
+          note: r.note,
+          lines: partLines(r.part, typeof r.data === "string" ? JSON.parse(r.data) : r.data),
+        })),
     })),
     pendingLinks: pendingLinks.map((p) => ({ relationship: p.relationship })),
     consents: decisions.map((d) => ({
@@ -327,6 +351,14 @@ const DECISION_WORD: Record<string, string> = {
   retirado: "Retiró la autorización",
 };
 
+const FILE_WORD: Record<string, string> = {
+  propuesto: "por aceptar",
+  vigente: "en uso",
+  reemplazado: "anterior",
+  devuelto: "devuelto por la oficina",
+  retirado: "retirado",
+};
+
 /** The same export as plain text a family can read and print (es-PE). */
 export function renderExportText(data: DataExport): string {
   const out: string[] = [];
@@ -365,6 +397,11 @@ export function renderExportText(data: DataExport): string {
       line(
         `También tienen acceso en su hogar: ${k.householdWithAccess.map((h) => `${h.name} (${h.relationship})`).join(", ")}`,
       );
+    for (const r of k.file) {
+      line(`${PART_TITLE[r.part]} (${FILE_WORD[r.status] ?? r.status}, ${when(r.givenAt)}):`);
+      for (const l of r.lines) line(`  ${l}`);
+      if (r.note) line(`  Nota de la oficina: ${r.note}`);
+    }
     for (const goal of k.sharedGoals) line(`Meta compartida (${goal.question}): ${goal.text}`);
     for (const r of k.honest.restrictions)
       line(

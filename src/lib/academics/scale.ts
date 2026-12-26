@@ -2,12 +2,11 @@
  * The grading scale, in one place (v2 §5). Everything that shows or accepts a result reads
  * it from here: the teacher's forms, Aprendizajes, the bimester figure, the seed.
  *
- * The school's scale lives in its Reglamento Interno, which is not in this workspace yet
- * (docs/PENDING_SOURCES.md). Until it arrives the demo uses this example scale, and every
+ * AD · A · B · C is the school's scale in every grade for 2027 (owner, 24 Dec 2026). Every
  * screen that shows it carries `GRADING_SCALE.label` (families and students) or `staffLabel`
- * (staff, who may read the document's name). To adopt the real scale: add it here
- * with a new `id`, point `GRADING_SCALE` at it and set `confirmed: true`. Records keep the
- * scale id they were written with (learning_*.scale_id), so old values keep their meaning.
+ * (staff). To change the scale: add the new one here with its own `id` and point
+ * `GRADING_SCALE` at it. Records keep the scale id they were written with
+ * (learning_*.scale_id), so old values keep their meaning.
  *
  * What this product never does with a scale: rank children, compare them, or average
  * across children. A value describes one child's work in one subject in one bimester.
@@ -38,7 +37,7 @@ export interface GradingScale {
   levels: readonly ScaleLevel[];
 }
 
-/** Example only: four levels described in words, lowest first. */
+/** Before the school confirmed its scale. Kept so older records keep their meaning. */
 export const EXAMPLE_SCALE: GradingScale = {
   id: "ejemplo-4-niveles",
   label: "Escala de ejemplo, pendiente de confirmar con el colegio",
@@ -52,10 +51,16 @@ export const EXAMPLE_SCALE: GradingScale = {
   ],
 };
 
-/** The scale in use. */
-export const GRADING_SCALE: GradingScale = EXAMPLE_SCALE;
+/** The scale in use. The letters are the school's; the sentences are ours, in plain words. */
+export const GRADING_SCALE: GradingScale = {
+  id: "paradise-2027",
+  label: "Escala del colegio",
+  staffLabel: "Escala del colegio",
+  confirmed: true,
+  levels: EXAMPLE_SCALE.levels,
+};
 
-const SCALES: readonly GradingScale[] = [EXAMPLE_SCALE];
+const SCALES: readonly GradingScale[] = [GRADING_SCALE, EXAMPLE_SCALE];
 
 /** The level of a stored value, on the scale it was written with. */
 export function scaleLevel(

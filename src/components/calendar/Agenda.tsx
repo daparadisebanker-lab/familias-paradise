@@ -84,7 +84,7 @@ function AgendaItem({ event, audience }: { event: CalendarEvent; audience: Sourc
         even
       />
       <div className="flex min-w-0 flex-col gap-1">
-        <div className="flex items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+        <div className="flex items-center gap-2 type-record text-12 leading-[1.5] text-muted">
           <KindMark kind={event.kind} />
           {EVENT_KIND_LABEL[event.kind]}
         </div>

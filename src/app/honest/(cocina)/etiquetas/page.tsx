@@ -96,7 +96,7 @@ function Label({ order: o, day }: { order: DayOrder; day: string }) {
         >
           <path d={qr.d} fill="currentColor" />
         </svg>
-        <span className="font-mono text-16">{o.number}</span>
+        <span className="text-16 tabular-nums">{o.number}</span>
       </div>
     </li>
   );

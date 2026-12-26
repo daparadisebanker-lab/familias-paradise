@@ -227,7 +227,7 @@ export function ReviewBoard({
           <div role="list" aria-label="Momentos de la semana" className="border-b border-line">
             <div
               aria-hidden="true"
-              className="hidden gap-3 px-4 pb-3 font-mono text-11 tracking-[0.06em] text-muted uppercase lg:grid"
+              className="hidden gap-3 px-4 pb-3 type-record text-12 text-muted lg:grid"
               style={{ gridTemplateColumns: COLUMNS }}
             >
               <span>Estudiante</span>
@@ -258,14 +258,14 @@ export function ReviewBoard({
                     onClick={() => select(r)}
                     className={cn(
                       "hidden w-full items-center gap-3 border-t border-line px-4 py-4 text-left transition-colors hover:bg-paper lg:grid",
-                      isSel && "bg-paper",
+                      isSel && "rounded-block surface-paper",
                     )}
                     style={{ gridTemplateColumns: COLUMNS }}
                   >
                     <span className="font-semibold">
                       {r.shortName}
                       {r.carried ? (
-                        <span className="block font-mono text-11 font-normal tracking-[0.06em] text-muted uppercase">
+                        <span className="block type-record text-12 font-normal text-muted">
                           Semana {r.weekNumber}
                         </span>
                       ) : null}
@@ -294,7 +294,7 @@ export function ReviewBoard({
                     onClick={() => (wide() ? select(r) : openOnPhone(r))}
                     className={cn(
                       "flex w-full flex-col gap-1 border-t border-line py-4 text-left transition-colors md:px-4 md:hover:bg-paper lg:hidden",
-                      isSel && "md:bg-paper",
+                      isSel && "md:rounded-block md:surface-paper",
                     )}
                   >
                     <span className="flex items-baseline justify-between gap-3">
@@ -319,7 +319,7 @@ export function ReviewBoard({
               );
             })}
           </div>
-          <p className="m-0 hidden items-center gap-3 font-mono text-11 tracking-[0.06em] text-muted uppercase lg:flex">
+          <p className="m-0 hidden items-center gap-3 type-record text-12 text-muted lg:flex">
             <span className="inline-flex items-center gap-2">
               <span aria-hidden="true" className="block size-2 bg-night" /> cumple
             </span>
@@ -362,13 +362,11 @@ export function ReviewBoard({
                 <p className="m-0 text-[15px]">Ningún Momento pasa los tres controles todavía.</p>
               ))
             )}
-            <p className="m-0 hidden font-mono text-11 leading-[1.6] tracking-[0.06em] text-muted uppercase lg:block">
+            <p className="m-0 hidden type-record text-12 leading-[1.6] text-muted lg:block">
               {FOOTNOTE}
             </p>
           </div>
-          <p className="m-0 font-mono text-11 leading-[1.6] tracking-[0.06em] text-muted uppercase lg:hidden">
-            {FOOTNOTE}
-          </p>
+          <p className="m-0 type-record text-12 leading-[1.6] text-muted lg:hidden">{FOOTNOTE}</p>
           {eligible.length > 0 && !bulkMessage ? approvedNote : null}
         </div>
 
@@ -376,12 +374,12 @@ export function ReviewBoard({
         {/* Desktop: a sticky column with its own scroll, so the preview is never cut. */}
         <div
           className={cn(
-            "md:sticky md:top-0 md:max-h-dvh md:overflow-y-auto md:overscroll-contain",
+            "md:sticky md:top-4 md:max-h-[calc(100dvh-32px)] md:overflow-y-auto md:overscroll-contain md:rounded-panel md:surface-paper",
             !phoneDetail && "hidden md:block",
           )}
         >
           {current ? (
-            <div className="md:bg-paper md:p-4 lg:p-6">
+            <div className="md:p-4 lg:p-6">
               <WindowDetail
                 key={`${keyOf(current)}:${current.hash}`}
                 row={current}
@@ -421,7 +419,7 @@ export function ReviewBoard({
   );
 }
 
-/** 12 px stroke arrow (DM Mono has no ↑ ↓ glyphs). */
+/** 12 px stroke arrow. */
 function Arrow({ dir }: { dir: "up" | "down" }) {
   return (
     <svg

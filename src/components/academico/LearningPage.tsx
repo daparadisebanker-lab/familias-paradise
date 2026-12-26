@@ -207,7 +207,7 @@ export function LearningPage({
   );
 }
 
-/** The mono lines that say what is an example, for a frame that holds the title itself. */
+/** The record lines that say what is an example, for a frame that holds the title itself. */
 export function learningRecords(view: LearningView): string[] {
   return [
     "Datos de ejemplo: estudiantes y registros ficticios",

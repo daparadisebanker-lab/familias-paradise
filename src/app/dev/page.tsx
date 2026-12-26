@@ -51,19 +51,26 @@ const STAFF_AREAS: Record<string, Area[]> = {
     { href: "/docente/respuestas", label: "Respuestas" },
     { href: "/docente/panel", label: "Mi sección" },
     { href: "/docente/estudiantes", label: "Estudiantes" },
+    { href: "/silabos", label: "Sílabos" },
   ],
   teacher: [
+    { href: "/silabos", label: "Sílabos" },
     { href: "/docente", label: "La semana" },
     { href: "/docente/captura", label: "Captura" },
   ],
   coordinator: [
+    { href: "/coordinacion", label: "Por revisar" },
+    { href: "/silabos", label: "Sílabos" },
     { href: "/direccion", label: "Dirección" },
     { href: "/docente", label: "La semana" },
     { href: "/docente/revision", label: "Revisión" },
     { href: "/docente/panel", label: "Secciones" },
   ],
   leadership: [{ href: "/direccion", label: "Dirección" }],
-  psychology: [{ href: "/docente/respuestas", label: "Respuestas" }],
+  psychology: [
+    { href: "/bienestar", label: "Bienestar" },
+    { href: "/docente/respuestas", label: "Respuestas" },
+  ],
   admin: [
     { href: "/admin", label: "Pendientes" },
     { href: "/admin/nomina", label: "Nómina" },
@@ -357,7 +364,7 @@ export default async function DevHome({
                 <input
                   type="datetime-local"
                   name="at"
-                  className="min-h-[48px] rounded-block border border-night bg-paper px-3"
+                  className="min-h-[48px] rounded-block border border-edge bg-paper px-3 surface-well"
                 />
               </label>
               <Button type="submit" variant="secondary">

@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { withActor, type Actor, type Tx } from "@/lib/db";
+import { unitsInWeek } from "@/lib/syllabus/model";
 import type { Stage } from "@/lib/domain/enums";
 
 import { bimesterOfWeek, isBimester, type Bimester } from "./bimesters";
@@ -178,8 +179,8 @@ export interface SubjectView {
   fromSyllabus2026: boolean;
   summary: string;
   source: string;
-  /** This bimester's units from the syllabus (empty until the syllabi arrive). */
-  unitsNow: { title: string; source: string }[];
+  /** This week's units of the published syllabus (SW-08), short: never how it is assessed. */
+  unitsNow: { title: string; canDo: string[]; source: string }[];
   /** «Trabajado en 2026» examples placed in this bimester, and in the next one. */
   workedNow: WorkedExample[];
   workedNext: WorkedExample[];
@@ -258,13 +259,25 @@ function intArray(v: number[] | string): number[] {
 }
 
 /** Pure: the per-subject view from the rows (unit tested). */
+/** A unit of a published syllabus, as app.family_syllabus gives it (migration 1005). */
+type UnitRow = {
+  subject_id: string;
+  bimester: number;
+  title: string;
+  from_week: number | null;
+  to_week: number | null;
+  can_do: string[];
+  is_example: boolean;
+};
+
 export function buildSubjects(
   subjects: readonly SubjectRow[],
   statements: readonly StatementRow[],
-  units: readonly { subject_id: string; bimester: number; title: string; source: string }[],
+  units: readonly UnitRow[],
   evidence: readonly EvidenceRow[],
   results: readonly ResultRow[],
   bimester: Bimester,
+  week: number | null = null,
 ): SubjectView[] {
   return subjects.map((s) => {
     const ev: EvidenceView[] = evidence
@@ -311,9 +324,15 @@ export function buildSubjects(
       fromSyllabus2026: s.from_syllabus_2026,
       summary: s.summary,
       source: s.source,
-      unitsNow: units
-        .filter((u) => u.subject_id === s.id && u.bimester === bimester)
-        .map((u) => ({ title: u.title, source: u.source })),
+      unitsNow: unitsInWeek(
+        units.filter((u) => u.subject_id === s.id && u.bimester === bimester),
+        bimester,
+        week ?? 1,
+      ).map((u) => ({
+        title: u.title,
+        canDo: u.can_do,
+        source: u.is_example ? "Sílabo de ejemplo" : "Del sílabo del curso",
+      })),
       workedNow: worked.filter((w) => w.bimesters.includes(bimester)),
       workedNext: bimester < 4 ? worked.filter((w) => w.bimesters.includes(bimester + 1)) : [],
       statements: mine
@@ -391,10 +410,10 @@ export async function loadLearning(
           order by subject_id, kind, position`,
         [ids],
       ),
-      tx.query<{ subject_id: string; bimester: number; title: string; source: string }>(
-        `select subject_id, bimester, title, source from public.curriculum_units
-          where subject_id = any($1::text[]) order by subject_id, bimester, position`,
-        [ids],
+      tx.query<UnitRow>(
+        `select subject_id, bimester, title, from_week, to_week, can_do, is_example
+           from app.family_syllabus($1) order by subject_id, bimester, "position"`,
+        [studentId],
       ),
       tx.query<EvidenceRow>(
         `select e.id, e.subject_id, e.statement_id, e.bimester, e.observed_on::text as observed_on,
@@ -422,7 +441,15 @@ export async function loadLearning(
         schoolYear: st.school_year,
       },
       now,
-      subjects: buildSubjects(subjects, statements, units, evidence, results, now.bimester),
+      subjects: buildSubjects(
+        subjects,
+        statements,
+        units,
+        evidence,
+        results,
+        now.bimester,
+        now.week,
+      ),
       lastRecordedAt: stamps.length ? new Date(Math.max(...stamps)) : null,
     };
   });

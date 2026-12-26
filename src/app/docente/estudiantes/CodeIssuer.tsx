@@ -17,9 +17,7 @@ export function CodeIssuer({ studentId, name }: { studentId: string; name: strin
       {state.status === "issued" ? (
         <div role="status" className="flex flex-col gap-1">
           <span className="sr-only">Código para {name}: </span>
-          <span className="font-mono text-38 leading-none font-medium tracking-[0.12em]">
-            {state.code}
-          </span>
+          <span className="type-record text-38 leading-none font-medium">{state.code}</span>
           <Record>Vence a las {state.until} · sirve una vez</Record>
         </div>
       ) : null}

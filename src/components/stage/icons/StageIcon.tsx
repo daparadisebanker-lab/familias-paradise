@@ -43,6 +43,7 @@ export const STAGE_ICON_LABEL: Record<StageIconName, string> = {
   tela: "Dirección · la tela",
   envio: "Envío del viernes",
   semana: "La semana",
+  silabo: "Sílabos",
 };
 
 /** The icon groups, in gallery order. */
@@ -80,6 +81,7 @@ export const STAGE_ICON_GROUPS: { title: string; names: StageIconName[] }[] = [
       "tela",
       "envio",
       "semana",
+      "silabo",
     ],
   },
 ];

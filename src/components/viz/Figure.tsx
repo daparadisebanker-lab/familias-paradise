@@ -29,7 +29,7 @@ export interface FigureProps {
    * a grade: «De qué han hablado sus once ventanas. No es una calificación.» Required.
    */
   caption: string;
-  /** Source line in mono under the figure ("Momentos entregados · al vie 28 may"). */
+  /** Source line in small record type under the figure ("Momentos entregados · al vie 28 may"). */
   source?: string;
   /** The marks this figure draws, explained under it. */
   legend?: readonly LegendItem[];
@@ -68,7 +68,7 @@ export function Figure({
       data-surface={surface}
       className={cn(
         "fp-figure m-0 flex min-w-0 flex-col gap-4",
-        surface === "paper" && "rounded-panel bg-paper p-6",
+        surface === "paper" && "rounded-panel surface-paper p-6",
         className,
       )}
     >

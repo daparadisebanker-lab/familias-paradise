@@ -4,6 +4,7 @@
  * /dev/galeria/calendario shows every state.
  */
 export { Agenda } from "./Agenda";
+export { Chronicle } from "./Chronicle";
 export {
   DateBlock,
   type DateBlockProps,
@@ -13,4 +14,4 @@ export {
 export { KindLegend, KindMark } from "./KindMark";
 export { MonthView, type MonthViewProps } from "./MonthView";
 export { NextMomento } from "./NextMomento";
-export { ActivityList, ActivityStrip } from "./Activities";
+export { ActivityYear } from "./Activities";

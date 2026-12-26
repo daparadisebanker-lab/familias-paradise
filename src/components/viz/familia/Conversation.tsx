@@ -5,7 +5,7 @@ import { CasaMark, Knot, PresenceMark } from "../marks";
 
 /**
  * «La conversación» (VISUAL_VISION §6): one column per delivered window, in week order. The
- * week number in mono, the knot (the school spoke), under it whether the family opened it
+ * week number in small record type, the knot (the school spoke), under it whether the family opened it
  * and, last, the casa mark when this guardian replied. Columns wrap, each one complete, so
  * a whole year holds at 320 px. Decorative: the Figure around it carries the words and a
  * hidden table with the same facts. Server component.
@@ -27,9 +27,7 @@ export function Conversation({
     >
       {weeks.map((w) => (
         <li key={w.id} className="flex flex-col items-center gap-2">
-          <span className="font-mono text-11 leading-4 tracking-[0.06em] text-muted tabular-nums">
-            {w.week}
-          </span>
+          <span className="type-record text-12 leading-4 text-muted">{w.week}</span>
           <span className="flex h-3 items-center">
             <Knot variant={w.hard ? "dificil" : "ventana"} />
           </span>

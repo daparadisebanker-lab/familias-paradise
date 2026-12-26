@@ -85,7 +85,7 @@ export function ChildWordsCapture({
           />
           <p
             id={`${id}-count`}
-            className={cn("m-0 font-mono text-12", over ? "text-danger" : "text-muted")}
+            className={cn("m-0 type-record text-12", over ? "text-danger" : "text-muted")}
           >
             {length} de {LIMIT}
           </p>

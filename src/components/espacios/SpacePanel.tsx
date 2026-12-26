@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import { StageIcon } from "@/components/stage/icons/StageIcon";
-import { StageStep } from "@/components/stage/StageScope";
 import type { Stage } from "@/lib/domain/enums";
 
 import {
@@ -25,7 +24,7 @@ import { SOFT_INK, SpaceFigure } from "./SpaceFigures";
  *   where the sentence comes from and when (record)
  *
  * The surface is paper, night or the child's stage tint (SPACE_SURFACE: a three-step
- * rhythm, so no two panels that touch share one). No shadow, no border, no gradient; 2 px
+ * rhythm, so no two panels that touch share one). Raised by light, no border; 2 px
  * radius. Hover underlines the name; focus is the global 2 px night ring, outside the panel.
  * The stage tint carries night text only (muted is under 4.5:1 on a tint).
  */
@@ -86,10 +85,7 @@ export function SpacePanel({
       </p>
       <p
         data-space-source
-        className={cn(
-          "m-0 font-mono text-11 leading-[1.5] tracking-[0.06em] uppercase",
-          SOFT_INK[surface],
-        )}
+        className={cn("m-0 type-record text-12 leading-[1.5]", SOFT_INK[surface])}
       >
         {panel.source}
       </p>
@@ -111,7 +107,7 @@ export function SpaceState({
     <span
       data-state-kind={kind}
       className={cn(
-        "inline-flex items-center gap-2 font-mono text-11 leading-[1.5] font-medium tracking-[0.06em] uppercase",
+        "inline-flex items-center gap-2 type-record text-12 leading-[1.5] font-medium",
         kind === "sin_registros" && SOFT_INK[surface],
       )}
     >
@@ -230,27 +226,22 @@ export function WorldSpacePanel({
   panel,
   stage,
   tone,
-  step = false,
   index = 0,
   className,
 }: {
   panel: SpacePanelData;
   stage: Stage;
   tone?: "alt";
-  step?: boolean;
   index?: number;
   className?: string;
 }) {
   const surface = worldSurface(stage, tone === "alt");
   const size = WORLD_ICON_SIZE[stage];
-  const icon =
-    stage === "global_primary" ? (
-      <span className="fp-tile flex size-12 shrink-0 items-center justify-center rounded-block">
-        <StageIcon name={panel.key} stage={stage} size={size} />
-      </span>
-    ) : (
-      <StageIcon name={panel.key} stage={stage} size={size} />
-    );
+  const icon = (
+    <span className="fp-tile flex size-12 shrink-0 items-center justify-center rounded-block">
+      <StageIcon name={panel.key} stage={stage} size={Math.min(size, 32)} />
+    </span>
+  );
   return (
     <section
       data-space={panel.key}
@@ -259,7 +250,6 @@ export function WorldSpacePanel({
       aria-labelledby={`espacio-${panel.key}`}
       className={cn(
         "fp-panel fp-enter @container flex min-w-0 flex-col gap-4 p-(--world-pad)",
-        step && "pb-[calc(var(--world-pad)+var(--world-step-h))]",
         className,
       )}
       style={{ "--i": index } as CSSProperties}
@@ -279,13 +269,9 @@ export function WorldSpacePanel({
       <p data-space-sentence className="fp-panel-line mt-auto">
         {panel.sentence}
       </p>
-      <p
-        data-space-source
-        className="fp-muted m-0 font-mono text-11 leading-[1.5] tracking-[0.06em] uppercase"
-      >
+      <p data-space-source className="fp-muted m-0 type-record text-12 leading-[1.5]">
         {panel.source}
       </p>
-      {step ? <StageStep /> : null}
     </section>
   );
 }

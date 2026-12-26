@@ -92,7 +92,7 @@ export function HardWeekForm({
     <div className="flex flex-col gap-6">
       <form
         aria-label={`Semana difícil de ${row.firstName}`}
-        className="flex flex-col gap-4 bg-paper p-6"
+        className="flex flex-col gap-4 rounded-panel surface-paper p-6"
         onSubmit={(e) => {
           e.preventDefault();
           start(async () => {
@@ -148,10 +148,7 @@ export function HardWeekForm({
           onChange={set("propuesta")}
         />
         <div className="flex flex-col gap-2">
-          <label
-            htmlFor={`${ids}-g`}
-            className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase"
-          >
+          <label htmlFor={`${ids}-g`} className="type-record text-12 font-medium text-muted">
             Su meta en el Mapa Personal
           </label>
           {row.goals.length > 0 ? (
@@ -159,7 +156,7 @@ export function HardWeekForm({
               id={`${ids}-g`}
               value={f.goalId}
               onChange={(e) => set("goalId")(e.target.value)}
-              className="min-h-[48px] w-full rounded-block border border-line bg-ground px-4 text-16 text-night"
+              className="min-h-[48px] w-full rounded-block border border-edge bg-ground px-4 text-16 text-night surface-well"
             >
               <option value="">Sin vincular a una meta</option>
               {row.goals.map((g) => (

@@ -11,7 +11,7 @@ export type StageAttr = "early-years" | "global-primary" | "global-secondary";
 /**
  * What a school week is on the axis.
  * - `lectiva`: a school week up to and including today (it has, or could have had, a window).
- * - `feriado`: a week without a cycle (drawn as a break with a mono label).
+ * - `feriado`: a week without a cycle (drawn as a break with a record label).
  * - `por_venir`: a week after today (a dotted hairline, never knots).
  */
 export type WeekState = "lectiva" | "feriado" | "por_venir";

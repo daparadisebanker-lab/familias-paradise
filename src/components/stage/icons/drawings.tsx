@@ -549,6 +549,19 @@ const semana: Drawing = (k) => (
   </>
 );
 
+/** Sílabos: the course on one page, its four bimesters down the margin, this one filled. */
+const silabo: Drawing = (k) => (
+  <>
+    {k.rect(4, 3, 16, 18)}
+    {[7, 10.4, 13.8, 17.2].map((y, i) => (
+      <g key={y}>
+        {i === 1 ? k.knot(8, y, 3) : k.dot(8, y, 0.9)}
+        {k.path(`M11.5 ${y}H${i === 3 ? 14 : 16.5}`)}
+      </g>
+    ))}
+  </>
+);
+
 export const DRAWINGS = {
   // The eight spaces
   bienestar,
@@ -582,6 +595,7 @@ export const DRAWINGS = {
   envio,
   // The teacher's home
   semana,
+  silabo,
 } satisfies Record<string, Drawing>;
 
 export type StageIconName = keyof typeof DRAWINGS;

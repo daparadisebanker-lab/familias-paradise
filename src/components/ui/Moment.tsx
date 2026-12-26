@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { Eyebrow, Record } from "./Eyebrow";
 
-/** Divider, who says it (sans 14/500) on the left, when (mono) on the right. */
+/** Divider, who says it (sans 14/500) on the left, when (record) on the right. */
 export function SignatureRow({ who, when }: { who: ReactNode; when: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3">

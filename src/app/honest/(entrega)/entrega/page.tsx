@@ -200,7 +200,7 @@ function Quiet({ orders }: { orders: DayOrder[] }) {
     <ul className="m-0 list-none p-0">
       {orders.map((o) => (
         <li key={o.id} className="flex flex-wrap gap-x-4 border-t border-line py-2 text-14">
-          <span className="font-mono">{o.number}</span>
+          <span className="tabular-nums">{o.number}</span>
           <span className="flex-1">
             {o.student}, {formatSection(o.section)}
           </span>

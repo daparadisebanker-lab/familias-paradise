@@ -81,7 +81,7 @@ export function SchoolPhoto({
       </div>
       {caption ? (
         <figcaption className="flex flex-col gap-1">
-          <span className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-balance text-muted uppercase">
+          <span className="type-record text-12 leading-[1.5] text-balance text-muted">
             Foto del colegio · {photo.caption}
           </span>
           {remark ? (

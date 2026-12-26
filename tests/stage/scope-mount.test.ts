@@ -45,7 +45,7 @@ const HOST = `<!doctype html><html lang="es"><head><style>${read("design/tokens.
 <style>
   body { margin: 0; background: var(--ground); color: var(--night); font: 16px/1.5 var(--font-ui); }
   header.bar { display: flex; height: 56px; align-items: center; padding: 0 24px; }
-  .eyebrow { font: 500 11px/1.4 var(--font-mono); letter-spacing: .1em; color: var(--muted); }
+  .eyebrow { font: 600 14px/1.4 var(--font-ui); color: var(--muted); }
   h1 { font: 600 48px/1 var(--font-voice); margin: 0; }
   a { color: inherit; text-decoration: underline; }
   button { min-height: 48px; border: 1px solid var(--night); background: transparent; }
@@ -199,7 +199,7 @@ describe("StageScope mounts and unmounts with no residue on the host", () => {
         personal: "rgb(241, 236, 224)",
       },
       global_primary: {
-        familia: "rgb(250, 247, 239)",
+        familia: "rgb(253, 251, 246)",
         puerta: "rgba(0, 0, 0, 0)",
         personal: "rgb(241, 236, 224)",
       },

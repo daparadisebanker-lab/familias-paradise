@@ -41,7 +41,9 @@ export function homeFor(actor: Actor): string {
     case "staff":
       if (actor.role === "admin") return "/admin";
       if (HONEST_HOME[actor.role]) return HONEST_HOME[actor.role]!;
-      if (actor.role === "leadership" || actor.role === "coordinator") return "/direccion";
+      if (actor.role === "leadership") return "/direccion";
+      if (actor.role === "coordinator") return "/coordinacion";
+      if (actor.role === "psychology") return "/bienestar";
       // The teacher's home: the week's work, most urgent first (src/app/docente/page.tsx).
       return "/docente";
     default:
@@ -76,6 +78,10 @@ export async function requireStaff(roles: readonly StaffRole[]): Promise<StaffAc
 export const AREA_ROLES = {
   docente: ["teacher", "tutor", "coordinator", "psychology"],
   direccion: ["coordinator", "leadership"],
+  coordinacion: ["coordinator"],
+  bienestar: ["psychology"],
+  silabos: ["teacher", "tutor", "coordinator", "psychology", "leadership"],
+  perfil: ["teacher", "tutor", "coordinator", "leadership", "admin"],
   admin: ["admin"],
   // Honest by Paradise (docs/HONEST.md). `honest` is the whole area; the others, its parts.
   honest: ["honest_manager", "kitchen", "distribution"],

@@ -235,7 +235,7 @@ export function WindowDetail({
       {editing && editable ? (
         <form
           aria-label={`Editar el Momento de ${row.firstName}`}
-          className="flex flex-col gap-4 bg-paper p-6"
+          className="flex flex-col gap-4 rounded-panel surface-paper p-6"
           onSubmit={(e) => {
             e.preventDefault();
             act(
@@ -368,7 +368,7 @@ export function WindowDetail({
       {/* E9-02: the Global Primary child's own sentence and their agreement to share it,
           recorded with the child. Saving re-runs the checks like an edit. */}
       {editable && !editing && row.stageVariant === "global_primary" ? (
-        <details className="bg-paper p-6 text-[15px]">
+        <details className="rounded-panel surface-paper p-6 text-[15px]">
           <summary className="flex min-h-[44px] cursor-pointer items-center font-medium underline underline-offset-4">
             {row.childWords
               ? `En sus palabras · ${row.firstName}`
@@ -499,10 +499,7 @@ export function WindowDetail({
           <p className="m-0 text-14">
             Esta semana su familia no recibirá Momento. El motivo queda en el registro.
           </p>
-          <label
-            htmlFor={`${ids}-reason`}
-            className="font-mono text-11 font-medium tracking-[0.1em] uppercase"
-          >
+          <label htmlFor={`${ids}-reason`} className="type-record text-12 font-medium">
             Motivo
           </label>
           <textarea
@@ -514,7 +511,7 @@ export function WindowDetail({
             rows={2}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full rounded-block border border-line bg-paper px-4 py-3 text-16 text-night"
+            className="w-full rounded-block border border-edge bg-paper px-4 py-3 text-16 text-night surface-well"
           />
           <div className="flex flex-wrap gap-3">
             <BlockAction type="submit" disabled={pending || reason.trim().length < 5}>
@@ -629,7 +626,7 @@ function EmptyWindow({
       <div className="flex flex-wrap gap-3">
         <Link
           href={`/docente/captura?estudiante=${row.studentId}`}
-          className="flex min-h-[48px] items-center justify-center rounded-pill border border-night px-6 text-[15px] font-medium transition-colors hover:bg-paper"
+          className="flex min-h-[48px] items-center justify-center rounded-pill surface-button px-6 text-[15px] font-medium transition-colors hover:bg-paper"
         >
           Grabar un momento
         </Link>

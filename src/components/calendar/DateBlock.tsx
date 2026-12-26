@@ -4,9 +4,9 @@ import { limaParts } from "@/lib/format";
 import { cn } from "../ui/cn";
 
 /**
- * The date block: a leaf of a desk calendar. A band with the month in mono, then the day in
- * the large serif, then (optionally) the weekday and one short label in mono ("4:00 p. m.").
- * Three sizes and three surfaces (paper, night, the stage tint); 2 px radius, no shadow, no
+ * The date block: a leaf of a desk calendar. A band with the month, then the day in
+ * the large serif, then (optionally) the weekday and one short label ("4:00 p. m.").
+ * Three sizes and three surfaces (paper, night, the stage tint); soft corners and a control shadow, no
  * border: the band and the leaf are told apart by surface alone. The visible parts are
  * hidden from screen readers, which hear the whole date once («viernes 28 de mayo de 2027»).
  * Server component; a date is a plain Lima day, "YYYY-MM-DD".
@@ -42,7 +42,11 @@ const SIZE: Record<DateBlockSize, { leaf: string; band: string; day: string; bod
 const EVEN: Record<DateBlockSize, string> = { sm: "min-w-16", md: "min-w-24", lg: "min-w-[128px]" };
 
 const SURFACE: Record<DateBlockSurface, { leaf: string; band: string; small: string }> = {
-  paper: { leaf: "bg-paper text-night", band: "bg-night text-on-night", small: "text-muted" },
+  paper: {
+    leaf: "bg-paper text-night shadow-(--shadow-control)",
+    band: "bg-night text-on-night",
+    small: "text-muted",
+  },
   night: {
     leaf: "bg-night text-on-night",
     band: "bg-night-soft text-on-night-muted",
@@ -66,7 +70,7 @@ export interface DateBlockProps {
   surface?: DateBlockSurface;
   /** Show the weekday under the day ("vie"; for a range, the first and last: "lun–vie"). */
   weekday?: boolean;
-  /** One short line under the day, mono ("4:00 p. m.", "Hoy"). Read aloud after the date. */
+  /** One short line under the day ("4:00 p. m.", "Hoy"). Read aloud after the date. */
   label?: string;
   /** Show the year in the band ("may 2027"), for dates outside the current school year. */
   year?: boolean;
@@ -105,7 +109,7 @@ export function DateBlock({
       data-size={size}
       data-surface={surface}
       className={cn(
-        "inline-flex shrink-0 flex-col overflow-hidden rounded-block text-center align-top",
+        "inline-flex shrink-0 flex-col self-start overflow-hidden rounded-block text-center align-top",
         even ? EVEN[size] : s.leaf,
         t.leaf,
         className,
@@ -115,7 +119,7 @@ export function DateBlock({
       <span
         aria-hidden="true"
         className={cn(
-          "block font-mono font-medium tracking-[0.1em] whitespace-nowrap uppercase",
+          "block type-record font-medium whitespace-nowrap first-letter:uppercase",
           s.band,
           t.band,
         )}
@@ -137,7 +141,7 @@ export function DateBlock({
           <span
             aria-hidden="true"
             className={cn(
-              "block font-mono text-11 leading-[1.5] tracking-[0.1em] whitespace-nowrap uppercase",
+              "block type-record text-12 leading-[1.5] whitespace-nowrap first-letter:uppercase",
               t.small,
             )}
           >
@@ -147,7 +151,7 @@ export function DateBlock({
         {label ? (
           <span
             className={cn(
-              "block font-mono text-11 leading-[1.5] tracking-[0.06em] whitespace-nowrap uppercase",
+              "block type-record text-12 leading-[1.5] whitespace-nowrap first-letter:uppercase",
               t.small,
             )}
           >

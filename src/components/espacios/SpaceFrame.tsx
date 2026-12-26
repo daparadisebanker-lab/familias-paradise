@@ -53,7 +53,7 @@ export function SpaceFrame({
   lede?: ReactNode;
   /** Mono lines under the lede: examples, sources, the last record. */
   records?: string[];
-  /** The mono line at the right of the bar (year, section). */
+  /** The record line at the right of the bar (year, section). */
   bar?: string;
   /** Change kinds that refresh this page (none: the page does not change on its own). */
   live?: readonly ChangeKind[];
@@ -135,15 +135,13 @@ export function SpaceFrame({
           Inicio
         </Link>
         {bar ? (
-          <div className="truncate font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase">
-            {bar}
-          </div>
+          <div className="truncate type-record text-12 font-medium text-muted">{bar}</div>
         ) : null}
       </header>
       <main className="flex flex-1 flex-col pt-2 pb-16" data-space-page={space}>
         <div
           data-space-intro
-          className="-mx-6 flex flex-col gap-4 bg-paper px-6 pt-8 pb-8 text-night tablet:mx-0 tablet:rounded-panel tablet:px-8 lg:px-12 lg:pt-12 lg:pb-12 print:mx-0 print:bg-transparent print:px-0 print:pt-0"
+          className="-mx-6 flex flex-col gap-4 surface-paper px-6 pt-8 pb-8 text-night max-tablet:rounded-b-panel tablet:mx-0 tablet:rounded-panel tablet:px-8 lg:px-12 lg:pt-12 lg:pb-12 print:mx-0 print:bg-transparent print:px-0 print:pt-0"
         >
           <Eyebrow>{eyebrow}</Eyebrow>
           <h1 className="m-0 max-w-[18ch] font-voice text-48 leading-[1] font-semibold tracking-[-0.02em] text-balance break-words lg:text-60">
@@ -255,7 +253,7 @@ export function SpacePageSkeleton() {
         className="fp-delayed flex flex-1 flex-col pt-2 pb-16"
         data-skeleton
       >
-        <div className="-mx-6 flex flex-col gap-4 bg-paper px-6 pt-8 pb-8 tablet:mx-0 tablet:rounded-panel tablet:px-8 lg:px-12 lg:pt-12 lg:pb-12">
+        <div className="-mx-6 flex flex-col gap-4 surface-paper px-6 pt-8 pb-8 max-tablet:rounded-b-panel tablet:mx-0 tablet:rounded-panel tablet:px-8 lg:px-12 lg:pt-12 lg:pb-12">
           <span className="block h-3 w-1/3 max-w-[240px] rounded-pill bg-line" />
           <span className="block h-12 w-4/5 max-w-[560px] rounded-block bg-line lg:h-16" />
           <span className="block h-4 w-3/5 max-w-[480px] rounded-pill bg-line" />

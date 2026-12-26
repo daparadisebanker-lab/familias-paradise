@@ -127,7 +127,7 @@ function Records({
             />
           </span>
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="font-mono text-11 leading-[16px] tracking-[0.06em] text-muted uppercase">
+            <span className="type-record text-12 leading-[16px] text-muted">
               {kindWord(r, audience, name)} · {formatRecordDate(r.on)}
               {r.route ? ` · ${ASCEND_ROUTE_LABEL[r.route]}` : null}
             </span>
@@ -170,7 +170,7 @@ function StepWords({
     >
       <span
         className={cn(
-          "font-mono text-11 leading-[16px] tracking-[0.06em] uppercase",
+          "type-record text-12 leading-[16px]",
           c.state === "siguiente" ? "font-medium text-night" : "text-muted",
         )}
       >
@@ -263,7 +263,7 @@ function Horizontal({ path, anchor }: { path: PathData; anchor: string }) {
         {/* The lanes' names. */}
         <div aria-hidden="true" className="relative" style={{ height: H.height }}>
           <span
-            className="absolute right-3 -translate-y-1/2 text-right font-mono text-11 leading-[16px] tracking-[0.06em] text-muted uppercase"
+            className="absolute right-3 -translate-y-1/2 text-right type-record text-12 leading-[16px] text-muted"
             style={{ top: H.trunk }}
           >
             Camino
@@ -272,7 +272,7 @@ function Horizontal({ path, anchor }: { path: PathData; anchor: string }) {
             ? ASCEND_ROUTES.map((r, l) => (
                 <span
                   key={r}
-                  className="absolute right-3 max-w-[96px] -translate-y-1/2 text-right font-mono text-11 leading-[14px] tracking-[0.06em] text-muted uppercase"
+                  className="absolute right-3 max-w-[96px] -translate-y-1/2 text-right type-record text-12 leading-[14px] text-muted"
                   style={{ top: laneY(l) }}
                 >
                   {ASCEND_ROUTE_LABEL[r]}
@@ -365,7 +365,7 @@ function Horizontal({ path, anchor }: { path: PathData; anchor: string }) {
           >
             <span
               className={cn(
-                "absolute -top-1 font-mono text-11 leading-[16px] font-medium tracking-[0.06em] whitespace-nowrap text-night uppercase",
+                "absolute -top-1 type-record text-12 leading-[16px] font-medium whitespace-nowrap text-night",
                 hoy >= cols - 1 ? "right-2" : "left-2",
               )}
             >
@@ -404,7 +404,7 @@ function Horizontal({ path, anchor }: { path: PathData; anchor: string }) {
               <span
                 key={c.step.key}
                 className={cn(
-                  "text-center font-mono text-11 leading-[16px] tracking-[0.06em]",
+                  "text-center type-record text-12 leading-[16px]",
                   c.state === "siguiente" ? "font-medium text-night" : "text-muted",
                 )}
               >
@@ -420,7 +420,7 @@ function Horizontal({ path, anchor }: { path: PathData; anchor: string }) {
               <span
                 key={s.stage}
                 className={cn(
-                  "flex flex-col border-t px-1 pt-1 font-mono text-11 leading-[15px] tracking-[0.06em] uppercase",
+                  "flex flex-col border-t px-1 pt-1 type-record text-12 leading-[15px]",
                   s.state === "actual" ? "border-night text-night" : "border-line text-muted",
                 )}
                 style={{ gridColumn: `${s.from + 1} / ${s.to + 2}` }}
@@ -459,7 +459,7 @@ function Words({
     >
       {path.stages.map((s) => (
         <li key={s.stage} className="flex min-w-0 flex-col gap-6 border-t border-night pt-3">
-          <h3 className="m-0 font-mono text-11 leading-[16px] font-medium tracking-[0.1em] text-muted uppercase">
+          <h3 className="m-0 type-record text-12 leading-[16px] font-medium text-muted">
             {ASCEND_STAGE_GRADES[s.stage]} · {ASCEND_STAGE_LABEL[s.stage]}
           </h3>
           <ol className="m-0 flex list-none flex-col gap-6 p-0">
@@ -563,7 +563,7 @@ function Vertical({
           </Gutter>
           <span
             className={cn(
-              "flex items-end border-b pb-2 font-mono text-11 leading-[16px] tracking-[0.1em] uppercase",
+              "flex items-end border-b pb-2 type-record text-12 leading-[16px]",
               stage.state === "actual"
                 ? "border-night font-medium text-night"
                 : "border-line text-muted",
@@ -647,7 +647,7 @@ function Vertical({
               : null}
             <line x1="0" x2={V.width} y1="50%" y2="50%" className="stroke-night" strokeWidth={1} />
           </Gutter>
-          <span className="flex items-center font-mono text-11 leading-[16px] font-medium tracking-[0.06em] text-night uppercase">
+          <span className="flex items-center type-record text-12 leading-[16px] font-medium text-night">
             Hoy
           </span>
         </li>,
@@ -659,7 +659,7 @@ function Vertical({
         <Gutter>
           <line x1="0" x2={V.width} y1="50%" y2="50%" className="stroke-night" strokeWidth={1} />
         </Gutter>
-        <span className="flex items-center font-mono text-11 leading-[16px] font-medium tracking-[0.06em] text-night uppercase">
+        <span className="flex items-center type-record text-12 leading-[16px] font-medium text-night">
           Hoy
         </span>
       </li>,
@@ -699,8 +699,7 @@ export function AscendLegend({ path, className }: { path: PathData; className?: 
     path.columns.some(
       (c) => c.trunk.marks.includes(m) || ASCEND_ROUTES.some((r) => c.lanes[r].marks.includes(m)),
     );
-  const item =
-    "flex min-h-[16px] items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase";
+  const item = "flex min-h-[16px] items-center gap-2 type-record text-12 leading-[1.5] text-muted";
   const line = (cls: string, w: number, dash?: string) => (
     <svg aria-hidden="true" focusable="false" width="24" height="12" className="block shrink-0">
       <line x1="0" y1="6" x2="24" y2="6" className={cls} strokeWidth={w} strokeDasharray={dash} />

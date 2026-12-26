@@ -1,19 +1,23 @@
+import { ModuleGrid } from "@/components/shell/ModuleGrid";
+import { staffNav } from "@/components/shell/staff-nav";
 import { JobPanel, StaffPageHead, WorkState } from "@/components/docente/parts";
 import { SectionFrame } from "@/components/docente/SectionFrame";
+import { UnitsNow } from "@/components/silabos/UnitsNow";
 import { SectionSwitch } from "@/components/docente/SectionSwitch";
 import { STAFF_GUTTER } from "@/components/shell/StaffShell";
-import { StageIcon } from "@/components/stage/icons/StageIcon";
-import { EmptyState, cn } from "@/components/ui";
+import { ButtonLink, EmptyState, cn } from "@/components/ui";
 import { WeekRail, railEvent, type RailEvent } from "@/components/vivo";
-import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
+import { staffTitle } from "@/lib/brand";
+import { AREA_ROLES, homeFor, requireStaff } from "@/lib/auth/guards";
 import { formatDateTime, formatLongDate, formatTime, limaDateKey, numberWord } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 import { loadWeekHome } from "@/lib/review/week-home";
-import { headline, planWeek } from "@/lib/review/week-plan";
+import { headline, planWeek, splitWork, type WorkItem } from "@/lib/review/week-plan";
 
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "La semana" };
+export const metadata = { title: staffTitle("La semana") };
 
 /**
  * The change kinds the live demo (v2 §6) marks on each job's panel: the records its live
@@ -26,6 +30,7 @@ const JOB_LIVE: Record<string, string> = {
   revision: "ventana_estado ventana_aprobada ventana_entregada",
   respuestas: "respuesta conversacion",
   aprendizajes: "evidencia resultado",
+  mensajes: "mensaje caso",
   avisos: "evento",
   telar: "ventana_entregada",
   ascend: "ascend",
@@ -47,6 +52,8 @@ export default async function TeacherHome({
   searchParams: Promise<{ seccion?: string | string[] }>;
 }) {
   const actor = await requireStaff(AREA_ROLES.docente);
+  // Psychology has its own home (/bienestar).
+  if (actor.role === "psychology") redirect(homeFor(actor));
   const asked = (await searchParams).seccion;
   const now = (await requestClock()).now();
   const data = await loadWeekHome(actor, {
@@ -54,6 +61,7 @@ export default async function TeacherHome({
     now,
   });
   const items = planWeek(data);
+  const { active, rest } = splitWork(items);
   const section = data.section;
   const eyebrow = `${data.week ? `Semana ${data.week.number} · ` : ""}${formatDateTime(now)}`;
 
@@ -68,28 +76,26 @@ export default async function TeacherHome({
   }
 
   if (!section) {
-    // No section (psychology, coordination without one): the families' replies only.
-    const replies = items.find((i) => i.key === "respuestas")!;
+    // No section (coordination without one): what families and colleagues ask.
     return (
       <main className={MAIN}>
         <StaffPageHead
           icon="semana"
           eyebrow={eyebrow}
           title={headline(items)}
-          lead="No tiene una sección a su cargo. Aquí ve lo que le espera de las familias."
-        />
-        <Link
-          href={replies.href}
-          data-live-kinds="respuesta conversacion"
-          className="flex min-h-[160px] max-w-[560px] flex-col gap-3 rounded-panel bg-paper p-6 text-night no-underline transition-state hover:bg-line"
+          lead="No tiene una sección a su cargo. Aquí ve lo que le espera de las familias y del equipo."
         >
-          <span className="flex items-start justify-between gap-4">
-            <StageIcon name="respuestas" stage="host" size={24} />
-            <WorkState kind={replies.state.kind}>{replies.state.words}</WorkState>
-          </span>
-          <span className="text-16 font-semibold underline-offset-4">{replies.title}</span>
-          <span className="font-voice text-24 leading-[1.2] font-semibold">{replies.line}</span>
-        </Link>
+          <FirstAction item={active[0]} />
+        </StaffPageHead>
+        <ul
+          className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6"
+          data-week-work
+        >
+          {items.map((it) => (
+            <WorkRow key={it.key} item={it} />
+          ))}
+        </ul>
+        <ModuleGrid items={staffNav(actor.role).slice(1)} />
       </main>
     );
   }
@@ -131,13 +137,15 @@ export default async function TeacherHome({
               <span className="fp-v-status text-night" data-week-status>
                 {weekStatus(data.week, now)}
               </span>
-              <span>Su semana en el orden en que pasa, lo más urgente primero.</span>
             </span>
           }
         >
+          <FirstAction item={active[0]} />
           <SectionSwitch sections={data.sections} current={section.id} base="/docente" />
         </StaffPageHead>
         <WeekRail
+          // The agenda under the days repeats the status line above: a phone needs the tiles.
+          className="max-tablet:[&_.fp-v-agenda]:hidden"
           today={data.today}
           nowAt={now.toISOString()}
           nowLabel={formatTime(now)}
@@ -154,33 +162,80 @@ export default async function TeacherHome({
         counts={counts}
         bodyClassName="gap-6"
       >
-        <section aria-labelledby="trabajo" className="flex flex-col gap-4">
+        <section aria-labelledby="trabajo" className="flex flex-col gap-6" data-week-work>
           <h2 id="trabajo" className="sr-only">
             El trabajo de la semana, lo más urgente primero
           </h2>
-          <ul className="fp-work" data-week-work>
-            {items.map((it, i) => (
-              <JobPanel
-                key={it.key}
-                dataKey={it.key}
-                liveKinds={JOB_LIVE[it.key]}
-                stage={section.stage}
-                icon={it.icon}
-                title={it.title}
-                line={it.line}
-                state={it.state}
-                href={it.href}
-                meet={it.meet}
-                progress={it.progress}
-                people={it.people}
-                lead={i === 0}
-                index={i}
-              />
-            ))}
-          </ul>
+          {active.length ? (
+            <ul className="fp-work">
+              {active.map((it, i) => (
+                <JobPanel
+                  key={it.key}
+                  dataKey={it.key}
+                  liveKinds={JOB_LIVE[it.key]}
+                  stage={section.stage}
+                  icon={it.icon}
+                  title={it.title}
+                  line={it.line}
+                  state={it.state}
+                  href={it.href}
+                  meet={it.meet}
+                  progress={it.progress}
+                  people={it.people}
+                  lead={i === 0}
+                  index={i}
+                />
+              ))}
+            </ul>
+          ) : null}
+          <ModuleGrid items={staffNav(actor.role).slice(1)} />
+          <UnitsNow actor={actor} sectionId={section.id} now={now} />
+          {rest.length ? (
+            <div className="flex flex-col gap-2" data-rest>
+              <h2 className="m-0 text-16 font-semibold">
+                {active.length ? "También esta semana" : "Esta semana"}
+              </h2>
+              <ul className="m-0 list-none rounded-panel surface-paper px-4 py-1 tablet:px-6">
+                {rest.map((it) => (
+                  <WorkRow key={it.key} item={it} />
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </section>
       </SectionFrame>
     </main>
+  );
+}
+
+/** The first job as the page's one primary action. */
+function FirstAction({ item }: { item: WorkItem | undefined }) {
+  if (!item) return null;
+  return (
+    <ButtonLink href={item.href} className="self-start tablet:w-auto" data-first-action={item.key}>
+      {item.action}
+    </ButtonLink>
+  );
+}
+
+/** A job in one line: its name, what it says and its state. */
+function WorkRow({ item }: { item: WorkItem }) {
+  return (
+    <li
+      data-job={item.key}
+      data-live-kinds={JOB_LIVE[item.key]}
+      className="border-t border-line first:border-0"
+    >
+      <Link
+        href={item.href}
+        prefetch={false}
+        className="flex min-h-[56px] flex-wrap items-center gap-x-4 gap-y-1 py-3 text-night no-underline underline-offset-4 hover:underline"
+      >
+        <span className="font-semibold">{item.title}</span>
+        <span className="min-w-0 flex-1 basis-[240px] text-14">{item.line}</span>
+        <WorkState kind={item.state.kind}>{item.state.words}</WorkState>
+      </Link>
+    </li>
   );
 }
 

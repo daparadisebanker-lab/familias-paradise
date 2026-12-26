@@ -14,6 +14,7 @@ export { BigFigure, CheckSquare, FlagBlock, ListRow, StatusLabel } from "./Staff
 export { EmptyState, ErrorState, LoadingState, NoDataState } from "./States";
 export { WindowHero } from "./WindowHero";
 export { Wordmark } from "./Wordmark";
+export { StaffMark, WordmarkStaff } from "./WordmarkStaff";
 export { OPENED_WINDOWS_COOKIE, wasOpenedThisSession } from "./window-cookie";
 export { BackArrow, MicIcon } from "./Icons";
 export { Page, Panes, Stack, type Space } from "./Layout";

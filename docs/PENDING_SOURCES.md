@@ -111,7 +111,7 @@ Output: `content/curriculum/*.json`, every item with its `source`.
 | What | Needed for | Where it would come from | Now |
 |---|---|---|---|
 | Units per bimester, 2027 | «Ahora · II bimestre» and «Lo que viene» per subject | Sílabos 2027 | `curriculum_units` is empty; the page says the unit arrives with the 2027 syllabus and shows the 2026 examples of that bimester |
-| The grading scale | Evidence values, bimester results, «La forma del año» | Reglamento Interno | Example scale (C, B, A, AD) in `src/lib/academics/scale.ts`, labelled «Escala de ejemplo, pendiente de confirmar con el colegio» on every family and student screen (owner's decision 4) and «…con el Reglamento Interno» on staff screens |
+| The grading scale (confirmed 24 Dec 2026) | Evidence values, bimester results, «La forma del año» | Owner | AD · A · B · C in `src/lib/academics/scale.ts`; the sentence that explains each level is ours, for the school to review |
 | Bimester boundaries, 2027 | Which bimester a date belongs to | School calendar 2027 (Plan Anual de Trabajo) | Example weeks 1–10, 11–20, 21–30, 31–40 in `src/lib/academics/bimesters.ts`, labelled «Bimestres de ejemplo» (staff: «…pendientes del Plan Anual de Trabajo») |
 | Attendance rules | What counts as «tardanza» and «falta justificada», who records (tutor or first-hour teacher), by what time | Reglamento Interno | Any teacher of the section may record the day; no cut-off time; the four values only |
 | Early Years English hours | The «horas a la semana» line in Early Years | `english.json` has no figure for Early Years | Not shown |
@@ -125,8 +125,7 @@ not shown in Aprendizajes.
 
 ### Questions for Muaaz
 
-1. Which scale does the Reglamento Interno use for each stage (letters, words, numbers), and
-   does Early Years use one at all?
+1. ~~Which grading scale is used?~~ AD · A · B · C in every grade for 2027 (owner, 24 Dec 2026).
 2. The 2027 bimester dates, once the calendar is approved.
 3. Who records attendance each morning, and until what time a late arrival is «tardanza».
 4. Early Years English hours per week.

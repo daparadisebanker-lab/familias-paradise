@@ -155,12 +155,12 @@ export function OrderNumber({ order, role }: { order: DayOrder; role: StaffRole 
     <Link
       href={`/honest/pedidos/${order.id}`}
       prefetch={false}
-      className="-my-3 py-3 font-mono text-14 underline underline-offset-4"
+      className="-my-3 py-3 text-16 tabular-nums underline underline-offset-4"
     >
       {order.number}
     </Link>
   ) : (
-    <span className="font-mono text-14">{order.number}</span>
+    <span className="text-16 tabular-nums">{order.number}</span>
   );
 }
 

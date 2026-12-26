@@ -38,7 +38,7 @@ export function AscendNext({
           <p className="m-0 font-voice text-30 leading-[1.15] font-semibold tracking-[-0.01em]">
             {next.step.title}
           </p>
-          <p className="m-0 font-mono text-11 leading-[16px] tracking-[0.06em] text-muted uppercase">
+          <p className="m-0 type-record text-12 leading-[16px] text-muted">
             Paso {next.step.position} de {path.columns.length} · {gradeWord(next.step.grade)} de
             secundaria
           </p>
@@ -106,7 +106,7 @@ export function AscendRoutes({
                       <DecisionMark />
                     </span>
                     <span className="flex flex-col gap-1">
-                      <span className="font-mono text-11 leading-[16px] tracking-[0.06em] text-muted uppercase">
+                      <span className="type-record text-12 leading-[16px] text-muted">
                         {audience === "estudiante" ? "Su decisión" : `Decisión de ${who}`} ·{" "}
                         {formatRecordDate(d.on)}
                       </span>
@@ -158,7 +158,7 @@ export function AscendQuestions({
                 <QuestionMark />
               </span>
               <span className="flex flex-col gap-1">
-                <span className="font-mono text-11 leading-[16px] tracking-[0.06em] text-muted uppercase">
+                <span className="type-record text-12 leading-[16px] text-muted">
                   {formatRecordDate(q.on)}
                   {q.route ? ` · ${ASCEND_ROUTE_LABEL[q.route]}` : null}
                 </span>

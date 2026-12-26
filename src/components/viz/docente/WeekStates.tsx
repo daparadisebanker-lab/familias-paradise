@@ -42,7 +42,7 @@ export function WeekStates({
             </span>
             <span
               aria-hidden="true"
-              className="flex items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase"
+              className="flex items-center gap-2 type-record text-12 leading-[1.5] text-muted"
             >
               <StateMark state={s} />
               {STATE_LABEL[s]}

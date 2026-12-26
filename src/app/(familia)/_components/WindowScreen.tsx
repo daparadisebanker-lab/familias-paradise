@@ -256,7 +256,7 @@ export function WindowScreen({
         strip={strip}
         left={
           <>
-            <header className="flex flex-col gap-4 bg-stage px-6 pt-12 pb-8 text-night md:mx-6">
+            <header className="flex flex-col gap-4 bg-stage bg-(image:--material-tint) px-6 pt-12 pb-8 text-night md:mx-6">
               <Eyebrow tone="inherit">
                 {studentWrote ? writesThisWeek(a) : "Momento de la semana"}
               </Eyebrow>
@@ -265,7 +265,7 @@ export function WindowScreen({
                 <h1 className="m-0 font-voice text-76 leading-[0.95] font-semibold tracking-[-0.03em] break-words">
                   {view.student.firstName}
                 </h1>
-                <div className="font-mono text-12 tracking-[0.06em] uppercase">
+                <div className="type-record text-12">
                   {stageLabel}
                   {view.age !== null ? ` · ${view.age}\u00a0años` : ""}
                 </div>
@@ -298,7 +298,7 @@ export function WindowScreen({
               </Moment>
             )}
             {view.tutorLine ? (
-              <section className="mx-6 mt-12 flex flex-col gap-3 bg-paper p-6">
+              <section className="mx-6 mt-12 flex flex-col gap-3 rounded-panel surface-paper p-6">
                 <Eyebrow as="h2">Una línea de {tutorRoleLine(a.tutorTitle)}</Eyebrow>
                 <p className="m-0 font-voice text-24 leading-[1.2] font-semibold">
                   {view.tutorLine}
@@ -529,7 +529,7 @@ function Confirmation({ title, children }: { title: string; children: ReactNode 
 /** The guardian's own replies to this window (never anyone else's). */
 function MyReplies({ view, a }: { view: WindowView; a: Addressing }) {
   return (
-    <section className="mx-6 mt-12 flex flex-col gap-3 bg-paper p-6">
+    <section className="mx-6 mt-12 flex flex-col gap-3 rounded-panel surface-paper p-6">
       <Eyebrow as="h2">
         {view.myReplies.length > 1
           ? `Sus ${numberWord(view.myReplies.length)} respuestas`

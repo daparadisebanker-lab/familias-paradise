@@ -93,10 +93,8 @@ export function SmallMultiples({
               <span className="text-14 leading-[1.4] font-medium">{s.label}</span>
               {now !== null && now !== undefined && ci >= 0 ? (
                 <span className="flex shrink-0 items-baseline gap-2">
-                  <span className="font-mono text-11 tracking-[0.06em] text-muted uppercase">
-                    {weeks[ci]!.label}
-                  </span>
-                  <span className="text-16 font-semibold tabular-nums">
+                  <span className="type-record text-12 text-muted">{weeks[ci]!.label}</span>
+                  <span className="text-16 font-semibold">
                     {now}
                     {whole !== null && whole !== undefined && whole > 0 ? (
                       <span className="text-14 font-medium text-muted"> de {whole}</span>
@@ -144,7 +142,7 @@ export function SmallMultiples({
           w.tick ? (
             <span
               key={w.number}
-              className="absolute top-0 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase"
+              className="absolute top-0 type-record text-12 leading-[1.5] text-muted"
               style={{ left: `${((i / cols) * 100).toFixed(3)}%` }}
             >
               {w.tick}

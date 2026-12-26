@@ -293,7 +293,7 @@ export function ReplyRecorder({
             <h2 ref={heading} tabIndex={-1} className="sr-only">
               Grabando
             </h2>
-            <div className="font-mono text-48 font-medium tracking-[-0.02em]" aria-hidden="true">
+            <div className="type-record text-48 font-medium tracking-[-0.02em]" aria-hidden="true">
               {fmt(seconds)}
             </div>
             <div className="sr-only">Máximo {MAX_SECONDS} segundos.</div>
@@ -320,7 +320,7 @@ export function ReplyRecorder({
 
         {(step === "review" || step === "sending") && mode === "voz" && audio ? (
           <div className="flex flex-col gap-4">
-            <section className="flex flex-col gap-3 bg-paper p-6">
+            <section className="flex flex-col gap-3 rounded-panel surface-paper p-6">
               <h2 ref={heading} tabIndex={-1} className="m-0">
                 <Record>Lo que usted grabó · {fmt(audio.seconds)}</Record>
               </h2>
@@ -363,7 +363,7 @@ export function ReplyRecorder({
               rows={6}
               onChange={(e) => setText(e.target.value)}
               aria-describedby="respuesta-ayuda"
-              className="w-full rounded-block border border-muted bg-paper p-4 text-16 leading-[1.5] text-night"
+              className="w-full rounded-block border border-edge bg-paper p-4 text-16 leading-[1.5] text-night surface-well"
             />
             <Record className="text-right">
               <span id="respuesta-ayuda">
@@ -397,7 +397,7 @@ export function ReplyRecorder({
 
         {(step === "review" || step === "sending") && mode === "texto" ? (
           <div className="flex flex-col gap-4">
-            <section className="flex flex-col gap-3 bg-paper p-6">
+            <section className="flex flex-col gap-3 rounded-panel surface-paper p-6">
               <h2 ref={heading} tabIndex={-1} className="m-0">
                 <Record>Lo que usted escribió</Record>
               </h2>

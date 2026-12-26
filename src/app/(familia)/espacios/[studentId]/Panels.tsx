@@ -22,17 +22,12 @@ const SPACE_LIVE: Partial<Record<SpaceKey, string>> = {
 /**
  * The world's second surface, in its own rhythm: Early Years' full jade on the wide first
  * panel and the fourth, Global Primary's ground on every third module, Global Secondary all
- * night (its panels open under a yellow hairline instead).
+ * night (its icons sit on yellow tiles).
  */
 export function worldTone(stage: Stage, i: number): "alt" | undefined {
   if (stage === "early_years") return i === 0 || i === 3 ? "alt" : undefined;
   if (stage === "global_primary") return i % 3 === 2 ? "alt" : undefined;
   return undefined;
-}
-
-/** Where the stage mark's step is cut: the first panel; in Global Secondary, the fourth. */
-function hasStep(stage: Stage, i: number): boolean {
-  return stage === "global_secondary" ? i === 3 : i === 0;
 }
 
 /**
@@ -80,7 +75,6 @@ function SpacesList({
             panel={p}
             stage={child.stage}
             tone={worldTone(child.stage, i)}
-            step={hasStep(child.stage, i)}
             index={i + 2}
           />
         </li>

@@ -31,7 +31,7 @@ export function NightBlock({
   return (
     <section
       data-print="night"
-      className="mt-12 flex flex-col gap-3 bg-night px-6 py-12 text-on-night"
+      className="mt-12 flex flex-col gap-3 surface-night px-6 py-12 text-on-night"
     >
       <Eyebrow as="h2" tone="on-night">
         {eyebrow}

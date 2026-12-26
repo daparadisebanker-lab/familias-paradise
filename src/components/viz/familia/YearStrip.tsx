@@ -9,7 +9,7 @@ import { YearThread } from "../YearThread";
 /**
  * The year at a glance for the family screens (VISUAL_VISION §6): the mini hilo as one link
  * to the year thread, an optional mark under the week being read ("where this week sits in
- * the year") and a mono line that says it in words. Server component; the strip itself is
+ * the year") and a record line that says it in words. Server component; the strip itself is
  * the foundation's `YearThread size="mini"`.
  */
 export function YearStrip({
@@ -33,7 +33,7 @@ export function YearStrip({
   label: string;
   /** A week to point at under the strip, with its words ("Este Momento"). */
   mark?: { week: number; label: string } | null;
-  /** A mono line under the strip (what it shows, in words). */
+  /** A record line under the strip (what it shows, in words). */
   caption?: ReactNode;
   /** Draw the thread once on load (default true). The window page keeps its one animation. */
   animate?: boolean;
@@ -72,7 +72,7 @@ export function YearStrip({
           />
           <span
             className={cn(
-              "absolute top-3 font-mono text-11 leading-none font-medium tracking-[0.06em] whitespace-nowrap text-night uppercase",
+              "absolute top-3 type-record text-12 leading-none font-medium whitespace-nowrap text-night",
               frac < 0.2 ? "-translate-x-1" : frac > 0.8 ? "-translate-x-full" : "-translate-x-1/2",
             )}
             style={

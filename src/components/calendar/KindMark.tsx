@@ -120,7 +120,7 @@ export function KindMark({
   );
 }
 
-/** The kinds a calendar draws, each with its mark and name, as a list (mono 11 px). */
+/** The kinds a calendar draws, each with its mark and name, as a list (record 11 px). */
 export function KindLegend({
   kinds,
   today = false,
@@ -143,14 +143,14 @@ export function KindLegend({
       {kinds.map((k) => (
         <li
           key={k}
-          className="flex min-h-[16px] items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase"
+          className="flex min-h-[16px] items-center gap-2 type-record text-12 leading-[1.5] text-muted"
         >
           <KindMark kind={k} />
           {EVENT_KIND_LABEL[k]}
         </li>
       ))}
       {today ? (
-        <li className="flex min-h-[16px] items-center gap-2 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+        <li className="flex min-h-[16px] items-center gap-2 type-record text-12 leading-[1.5] text-muted">
           <span aria-hidden="true" className="flex size-3 shrink-0 items-start">
             <span className="block h-[2px] w-full bg-night" />
           </span>

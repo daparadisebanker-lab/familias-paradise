@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ModuleGrid } from "@/components/shell/ModuleGrid";
+import { staffNav } from "@/components/shell/staff-nav";
 import { StaffPageHead } from "@/components/docente/parts";
 import {
   Bars,
@@ -15,6 +17,7 @@ import { Figure, Loom, SmallMultiples, Steps, TELA_LEGEND } from "@/components/v
 import { CountOf, UnitMarks } from "@/components/viz/direccion/Counts";
 import type { LegendItem } from "@/components/viz";
 import { EquityLegend, EquityMarks, StageTag } from "@/components/viz/direccion/EquityMarks";
+import { staffTitle } from "@/lib/brand";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { STAGE_LABEL, type Stage } from "@/lib/domain/enums";
 import type { DeliveryIssueKind } from "@/lib/delivery/issues";
@@ -44,7 +47,7 @@ import { formatWeekRun } from "@/lib/viz";
 
 import { AscendSection } from "./AscendSection";
 
-export const metadata = { title: "Dirección" };
+export const metadata = { title: staffTitle("Dirección") };
 
 /**
  * E12-02 · G01 as figures (VISUAL_VISION §6, «la tela»). The one thing to understand is how
@@ -107,7 +110,7 @@ function MeasureRow({ label, value, source }: { label: string; value: ReactNode;
         <div>{label}</div>
         <Record>{source}</Record>
       </div>
-      <div className="text-20 font-semibold [font-variant-numeric:tabular-nums] tablet:text-right">
+      <div className="text-20 font-semibold [font-variant-numeric:lining-nums] tablet:text-right">
         {value}
       </div>
     </div>
@@ -361,9 +364,7 @@ function SectionHead({ r }: { r: SectionRow }) {
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <StageTag stage={stageAttr(r.stage)} />
       {formatSection(r.section_name)}
-      <span className="font-mono text-11 tracking-[0.06em] text-muted uppercase">
-        {STAGE_LABEL[r.stage]}
-      </span>
+      <span className="type-record text-12 text-muted">{STAGE_LABEL[r.stage]}</span>
     </span>
   );
 }
@@ -395,7 +396,7 @@ function SectionList({ d }: { d: Dashboard }) {
     <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4 tablet:grid-cols-4">
       {cols.map((col) => (
         <div key={col.key} className="flex min-w-0 flex-col justify-between gap-1">
-          <dt className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+          <dt className="type-record text-12 leading-[1.5] text-muted">
             {col.title}
             <span className="block normal-case">{col.whole}</span>
           </dt>
@@ -448,7 +449,7 @@ function SectionTable({ d }: { d: Dashboard }) {
           Cada sección en la {formatWeekLabel(d.week)}: cuántos y de cuántos, en números enteros.
         </caption>
         <thead>
-          <tr className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+          <tr className="type-record text-12 leading-[1.5] text-muted">
             <th scope="col" className="py-3 pr-6 align-bottom font-medium">
               Sección
             </th>
@@ -573,7 +574,7 @@ function TrendTable({ d }: { d: Dashboard }) {
           Las últimas semanas, de la más reciente a la más antigua, en números enteros.
         </caption>
         <thead>
-          <tr className="font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase">
+          <tr className="type-record text-12 leading-[1.5] text-muted">
             <th scope="col" className="py-3 pr-6 align-bottom font-medium">
               Semana
             </th>
@@ -633,7 +634,7 @@ function EquityNames({ names }: { names: NonNullable<Dashboard["equityNames"]> }
                 <span key={i} className="block h-px w-3 bg-muted" />
               ))}
             </span>
-            <span className="font-medium [font-variant-numeric:tabular-nums]">
+            <span className="font-medium [font-variant-numeric:lining-nums]">
               {n.weeks_without} semanas
             </span>
           </span>
@@ -772,6 +773,7 @@ export default async function Page({
       </StaffPageHead>
 
       <Lead d={d} />
+      <ModuleGrid items={staffNav(actor.role).slice(1)} />
       <Tela f={f} />
 
       {attention.length > 0 ? (
@@ -806,7 +808,7 @@ export default async function Page({
                     {r.delegated ? " · aprobación delegada" : ""}
                   </Record>
                 </div>
-                <span className="font-medium [font-variant-numeric:tabular-nums] tablet:text-right">
+                <span className="font-medium [font-variant-numeric:lining-nums] tablet:text-right">
                   {r.pending === 0
                     ? "Todo aprobado"
                     : `${r.approved} de ${r.approved + r.pending} aprobados · faltan ${r.pending}`}

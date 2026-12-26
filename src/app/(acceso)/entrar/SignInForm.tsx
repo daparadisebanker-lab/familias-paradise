@@ -4,10 +4,12 @@ import { useActionState } from "react";
 
 import { Button, Eyebrow } from "@/components/ui";
 
+import type { DoorKey } from "@/lib/auth/door";
+
 import { confirmCode, requestCode, resendCode, type SignInState } from "./actions";
 
 const input =
-  "min-h-[56px] w-full rounded-block border border-night bg-paper px-4 text-20 text-night placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 aria-[invalid=true]:border-danger";
+  "min-h-[56px] w-full rounded-block border border-edge bg-paper surface-well px-4 text-20 text-night placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 aria-[invalid=true]:border-danger";
 
 const OFFLINE = "No hay conexión en este momento. Revise su señal e intente otra vez.";
 
@@ -15,7 +17,8 @@ const OFFLINE = "No hay conexión en este momento. Revise su señal e intente ot
  * E1-04: sign in with a one-time code by WhatsApp or e-mail. Two steps, one primary action
  * each. Server actions answer the same for unknown addresses (no account enumeration).
  */
-export function SignInForm() {
+export function SignInForm({ door }: { door: DoorKey }) {
+  const staff = door === "colegio";
   const [state, dispatch, pending] = useActionState<SignInState, FormData>(
     async (prev, form) => {
       const intent = String(form.get("intent") ?? "");
@@ -45,10 +48,8 @@ export function SignInForm() {
           title={state.channel === "whatsapp" ? "Revise su WhatsApp." : "Revise su correo."}
         >
           Le enviamos un código de seis dígitos a{" "}
-          <span className="font-mono text-14 tracking-[0.06em] whitespace-nowrap">
-            {state.hint}
-          </span>
-          . Vence en diez minutos.
+          <span className="type-record text-14 whitespace-nowrap">{state.hint}</span>. Vence en diez
+          minutos.
         </Heading>
         <form action={dispatch} className="flex flex-col gap-4" noValidate>
           {state.spent ? null : (
@@ -67,7 +68,7 @@ export function SignInForm() {
                 autoFocus
                 aria-invalid={Boolean(state.error)}
                 aria-describedby={state.error ? "code-error" : "code-help"}
-                className={`${input} font-mono tracking-[0.3em]`}
+                className={`${input} type-record`}
               />
             </>
           )}
@@ -100,13 +101,19 @@ export function SignInForm() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Heading eyebrow="Familias Paradise" title="Entrar sin contraseña." as="h1">
-        Escriba el celular o el correo que la escuela tiene registrado. Le enviaremos un código de
-        seis dígitos.
+      <Heading
+        eyebrow={staff ? "Staff Paradise" : "Familias Paradise"}
+        title="Entrar sin contraseña."
+        as="h1"
+      >
+        {staff
+          ? "Escriba su correo del colegio. Le enviaremos un código de seis dígitos."
+          : "Escriba el celular o el correo que la escuela tiene registrado. Le enviaremos un código de seis dígitos."}
       </Heading>
       <form action={dispatch} className="flex flex-col gap-4" noValidate>
+        <input type="hidden" name="puerta" value={door} />
         <label htmlFor="identifier" className="text-14 font-medium">
-          Celular o correo
+          {staff ? "Correo del colegio" : "Celular o correo"}
         </label>
         <input
           id="identifier"
@@ -122,7 +129,11 @@ export function SignInForm() {
           className={input}
         />
         <Message id="identifier-error" error={state.error}>
-          <span id="identifier-help">Por ejemplo: 987 654 321 o nombre@correo.com</span>
+          <span id="identifier-help">
+            {staff
+              ? "El que la oficina registró para usted."
+              : "Por ejemplo: 987 654 321 o nombre@correo.com"}
+          </span>
         </Message>
         <Button type="submit" name="intent" value="request" disabled={pending}>
           {pending ? "Enviando" : "Enviarme un código"}

@@ -178,7 +178,7 @@ await step("distribution finds an order by its number and hands it over", async 
   assert.ok(!/Evita:|alergen/i.test(await page.locator("main").innerText()), "health data shown");
   await shot(page, "entrega-1-lista");
   await noOverflow(page);
-  number = (await page.locator("main .font-mono.text-14").first().innerText()).trim();
+  number = (await page.locator("main .tabular-nums.text-16").first().innerText()).trim();
   await page.getByLabel("Número, nombre o sección").fill(number);
   await page.getByRole("button", { name: "Buscar" }).click();
   await page.getByRole("region", { name: `Pedido ${number}` }).waitFor();

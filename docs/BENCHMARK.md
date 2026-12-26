@@ -6,7 +6,7 @@ Owner's brief §7. Written 11 Dec 2026. Tables in Spanish (Peru) for leadership;
 
 1. Baseline the demo must show to be credible: per-subject progress with the school's scale (Aprendizajes), today's attendance, a calendar of dated events, a family↔tutor message thread, a term report (Resumen del bimestre), a year portfolio (El hilo), and a family sign-in that sees only its own child.
 2. All eight platforms document a gradebook and some family access (Google Classroom only by e-mail summary, without grades); leadership will expect both. Show them plainly.
-3. Do not build an assignments LMS. No Paradise doc plans online submission; show "evidence entered for a subject → Aprendizajes" instead, and say tasks stay in SIEWEB today.
+3. Do not build an assignments LMS. No Paradise doc plans online submission; show "evidence entered for a subject → Aprendizajes" instead, and say tasks stay in SIEWEB today. **Under review since 24 Dec 2026:** the owner confirmed homework is used in SIEWEB and wants to replace SIEWEB (`SIEWEB_REGISTER.md`, SW-04).
 4. Never show a ranking, a class average or one child next to another: SIEWEB's Histórico reports «orden de mérito»; Paradise does not.
 5. Live difference 1, tutor approval: the teacher captures → draft with checks → tutor approves → it arrives. Show the family screen staying unchanged until approval.
 6. Live difference 2, facts with a date and a source: open any row the family sees and show who recorded it, when, and from what (syllabus unit, Mapa Personal goal, attendance record).

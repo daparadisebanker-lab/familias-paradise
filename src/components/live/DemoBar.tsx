@@ -70,10 +70,7 @@ export async function DemoBar({ view, actor }: { view: LiveView; actor: Actor })
           </span>
         </summary>
         <div className="flex flex-col gap-4 border-t border-line pt-3 pb-4">
-          <p
-            data-demo-clock
-            className="m-0 font-mono text-11 leading-[1.5] tracking-[0.06em] text-muted uppercase"
-          >
+          <p data-demo-clock className="m-0 type-record text-12 leading-[1.5] text-muted">
             Hora de la demo: {formatDateTime(now)}
           </p>
           {switchTo ? (
@@ -111,7 +108,7 @@ export async function DemoBar({ view, actor }: { view: LiveView; actor: Actor })
               <select
                 name="estudiante"
                 defaultValue={student?.id}
-                className="min-h-[48px] max-w-full rounded-block border border-night bg-ground px-3"
+                className="min-h-[48px] max-w-full rounded-block border border-edge bg-ground px-3 surface-well"
               >
                 {liveStudents().map((s) => (
                   <option key={s.id} value={s.id}>

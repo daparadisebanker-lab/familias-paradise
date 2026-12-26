@@ -16,7 +16,7 @@ interface StateProps {
 }
 
 /**
- * The four states every screen needs (DESIGN_GUIDE §9), in the product voice: a mono
+ * The four states every screen needs (DESIGN_GUIDE §9), in the product voice: a record
  * eyebrow, one serif sentence, one line of help, at most one action.
  */
 function StateBlock({

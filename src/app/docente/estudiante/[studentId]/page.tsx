@@ -111,7 +111,7 @@ function WindowItem({ w }: { w: YearWindow }) {
       {w.replies.length > 0 ? (
         <ul className="m-0 flex list-none flex-col gap-3 p-0 pt-1">
           {w.replies.map((r) => (
-            <li key={r.id} className="flex flex-col gap-1 bg-paper p-4">
+            <li key={r.id} className="flex flex-col gap-1 rounded-block surface-paper p-4">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <CasaMark />
                 <Record>

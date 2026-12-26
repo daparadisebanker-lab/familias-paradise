@@ -116,14 +116,13 @@ describe("curriculum content", () => {
 });
 
 describe("grading scale and bimesters", () => {
-  it("the scale in use is the labelled example until the Reglamento Interno confirms one", () => {
-    expect(GRADING_SCALE).toBe(EXAMPLE_SCALE);
-    expect(GRADING_SCALE.confirmed).toBe(false);
+  it("the scale in use is the school's: AD, A, B, C in every grade (owner, 24 Dec 2026)", () => {
+    expect(GRADING_SCALE.levels.map((l) => l.value)).toEqual(["C", "B", "A", "AD"]);
+    expect(GRADING_SCALE.confirmed).toBe(true);
+    // Records written before keep their own scale.
+    expect(scaleLevel(EXAMPLE_SCALE.id, "B")?.scale).toBe(EXAMPLE_SCALE);
     // Families and students never read the document's name (owner's decision 4); staff may.
-    expect(GRADING_SCALE.label).toBe("Escala de ejemplo, pendiente de confirmar con el colegio");
-    expect(GRADING_SCALE.staffLabel).toBe(
-      "Escala de ejemplo, pendiente de confirmar con el Reglamento Interno",
-    );
+    expect(GRADING_SCALE.label).toBe("Escala del colegio");
     expect(scaleLevel(GRADING_SCALE.id, "A")).toMatchObject({ step: 3, of: 4 });
     expect(scaleLevel("otra-escala", "A")).toBeNull();
     expect(isScaleValue("AD")).toBe(true);

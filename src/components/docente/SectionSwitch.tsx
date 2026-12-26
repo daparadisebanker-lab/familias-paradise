@@ -51,7 +51,7 @@ export function SectionSwitch({
   if (sections.length < 2) return null;
   return (
     <nav aria-label="Secciones" data-section-switch className={cn("pt-2", className)}>
-      <ul className="m-0 inline-flex max-w-full list-none flex-wrap gap-1 rounded-panel bg-paper p-1">
+      <ul className="m-0 inline-flex max-w-full list-none flex-wrap gap-1 rounded-panel surface-paper p-1">
         {sections.map((s) => {
           const here = s.id === current;
           return (
@@ -79,7 +79,7 @@ export function SectionSwitch({
                   </span>
                   <span
                     className={cn(
-                      "font-mono text-11 leading-[1.4] tracking-[0.06em] uppercase",
+                      "type-record text-12 leading-[1.4]",
                       here ? "text-on-night-muted" : "text-muted",
                     )}
                   >

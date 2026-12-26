@@ -150,7 +150,7 @@ await step(
 );
 
 await step(
-  "Inicio lists the school's activities for each child's stage, undated, with a generic source",
+  "Inicio names each school activity once, says whose it is, undated, with a generic source",
   async () => {
     const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
     await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
@@ -162,13 +162,15 @@ await step(
       return a && b ? a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING : 0;
     });
     assert.ok(order, "the activities sit under «Próximo Momento»");
-    const stages = await strip
-      .locator("[data-activities-stage]")
-      .evaluateAll((els) => els.map((el) => el.dataset.activitiesStage));
-    // Valentina (Global Primary), Mateo (Global Secondary), Thiago (Early Years).
-    assert.deepEqual(stages.sort(), ["early_years", "global_primary", "global_secondary"]);
+    const named = await strip
+      .locator("[data-activity]")
+      .evaluateAll((els) => els.map((el) => el.dataset.activity));
+    assert.equal(new Set(named).size, named.length, "no activity is named twice");
+    // Thiago (Early Years) sits no exams; the talent show is his alone.
+    assert.doesNotMatch(await strip.locator('[data-activity="3"]').innerText(), /Thiago/);
+    assert.doesNotMatch(await strip.locator('[data-activity="14"]').innerText(), /Mateo|Valentina/);
     const text = (await strip.innerText()).replace(/ /g, " ");
-    assert.match(text, /Radio Online Escolar \(un día a la semana\)/);
+    assert.match(text, /Radio Online Escolar\s+Un día a la semana/);
     assert.match(
       text,
       /a través de BEST English Centre \(PE030\), nuestro Centro Examinador Autorizado de Cambridge English/,

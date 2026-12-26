@@ -39,7 +39,7 @@ export function Section({
   );
 }
 
-/** Divider on top, a label in mono, content in sans. */
+/** Divider on top, a label in small record type, content in sans. */
 export function Row({
   label,
   children,
@@ -77,24 +77,31 @@ export function Notice({ children, tone = "ok" }: { children: ReactNode; tone?: 
 }
 
 export const field =
-  "min-h-[48px] w-full rounded-block border border-night bg-paper px-4 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
+  "min-h-[48px] w-full rounded-block border border-edge bg-paper surface-well px-4 text-16 text-night focus-visible:outline-2 focus-visible:outline-offset-2";
 
 /**
  * The account pages at every width: the page margins (24 · 32 · 48 px, up to 1200 px), the
- * bar back to Inicio, the content, and the mono footer. Phone: one column as before.
+ * bar back to Inicio, the content, and the record footer. Phone: one column as before.
  */
 export function AccountScreen({
   right,
+  left,
+  home = "/",
+  homeLabel,
   footer,
   children,
 }: {
   right: string;
+  /** The team's mark and home, when a staff member opens «Cuenta». */
+  left?: ReactNode;
+  home?: string;
+  homeLabel?: string;
   footer?: { record?: ReactNode; note?: ReactNode };
   children: ReactNode;
 }) {
   return (
     <Page>
-      <TopBar home="/" right={right} className="px-0" />
+      <TopBar home={home} homeLabel={homeLabel} left={left} right={right} className="px-0" />
       {children}
       {footer ? (
         <div className="[&>footer]:px-0">

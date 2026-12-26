@@ -27,13 +27,11 @@ export function IconSheet({ stages = STAGES }: { stages?: readonly Stage[] }) {
             <h3 className="m-0 font-voice text-30 leading-[1.1] font-semibold">
               {STAGE_WORLDS[stage].label}
             </h3>
-            <p className="fp-muted m-0 font-mono text-11 tracking-[0.08em] uppercase">
-              {inflection(stage)}
-            </p>
+            <p className="fp-muted m-0 type-record text-12">{inflection(stage)}</p>
           </div>
           {STAGE_ICON_GROUPS.map((g) => (
             <div key={g.title} className="flex flex-col gap-3">
-              <p className="fp-muted m-0 font-mono text-11 tracking-[0.1em] uppercase">{g.title}</p>
+              <p className="fp-muted m-0 type-record text-12">{g.title}</p>
               <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-4 p-0 tablet:grid-cols-4 lg:grid-cols-6">
                 {g.names.map((name) => (
                   <li key={name} className="flex min-w-0 flex-col gap-2">

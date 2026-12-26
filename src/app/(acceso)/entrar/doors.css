@@ -1,0 +1,32 @@
+/*
+ * /entrar's two panels (SW-01). The whole panel is the link's target; it lifts a little under
+ * the pointer.
+ */
+.fp-door {
+  position: relative;
+}
+.fp-door-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--shape-panel);
+}
+.fp-door-link:focus-visible {
+  outline: none;
+}
+.fp-door-link:focus-visible::after {
+  outline: 2px solid var(--night);
+  outline-offset: 4px;
+}
+.fp-door:hover .font-voice {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.fp-door:hover [data-logo-panel] {
+  box-shadow: var(--shadow-float);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fp-door [data-logo-panel] {
+    transition: box-shadow 200ms var(--ease);
+  }
+}

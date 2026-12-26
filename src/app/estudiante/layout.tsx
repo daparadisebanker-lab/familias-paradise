@@ -37,7 +37,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
         <div className="fp-threshold" data-print="hide">
           <div className="mx-auto flex w-full max-w-(--container-page) flex-col gap-4 px-6 pt-4 pb-6 tablet:px-8 lg:px-12 lg:pt-6">
             <div className="flex items-center justify-between gap-4">
-              <p className="m-0 font-mono text-12 leading-[1.4] font-medium tracking-[0.08em] uppercase">
+              <p className="m-0 type-record text-12 leading-[1.4] font-medium">
                 Global Secondary · Su espacio
               </p>
               <span className="fp-plate flex shrink-0 items-center justify-center rounded-block p-[6px]">

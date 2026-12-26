@@ -3,11 +3,11 @@
 export const familiasTheme = {
   colors: {
     ground: '#F1ECE0',
-    paper: '#FAF7EF',
+    paper: '#FDFBF6',
     night: { DEFAULT: '#28282B', soft: '#3A3A3E' },
     muted: '#5A5D61',
     'on-night-muted': '#DAD6CB',
-    line: '#D8D3C5',
+    line: '#DFD9CB',
     alert: { bg: '#FBE9C8', ink: '#4A2F00' },
     danger: '#A82A2F',
     ey: { DEFAULT: '#75BC9C', tint: '#A9D6C1', deep: '#1F4A38' },
@@ -18,7 +18,6 @@ export const familiasTheme = {
   fontFamily: {
     voice: ['var(--font-voice)', 'Georgia', 'serif'],
     ui: ['var(--font-ui)', 'system-ui', 'sans-serif'],
-    mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
   },
   fontSize: {
     11: '11px', 12: '12px', 14: '14px', 16: '16px', 20: '20px', 24: '24px',

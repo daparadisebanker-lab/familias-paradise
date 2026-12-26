@@ -41,7 +41,7 @@ function Row({
   const body: ReactNode = (
     <>
       <span className="flex min-w-0 flex-col gap-2">
-        <span className="font-mono text-11 leading-[1.5] tracking-[0.06em] uppercase">{name}</span>
+        <span className="type-record text-12 leading-[1.5]">{name}</span>
         {units ? (
           n > 0 ? (
             <span aria-hidden="true" className="flex flex-wrap gap-1">
@@ -85,7 +85,7 @@ function Row({
 
 /**
  * The four questions of the Programa de Desarrollo Personal Paradise with how many windows
- * spoke of each: the question in mono, one small knot per window, the count in the serif.
+ * spoke of each: the question in small record type, one small knot per window, the count in the serif.
  * A count of records, never a score; caption it so (e.g. «De qué han hablado sus once
  * Momentos. No es una calificación.»). Server component.
  */

@@ -111,6 +111,32 @@ await step(
 );
 
 await step(
+  "the family dock is on every page, Cuenta included; the staff do not get it",
+  async () => {
+    const { ctx, page } = await persona(browser, "Rosa Torres", { viewport: PHONE });
+    watchErrors(page, errors);
+    for (const [path, label] of [
+      ["/", "Inicio"],
+      ["/horario", "Horario"],
+      ["/calendario", "Calendario"],
+      ["/comunicacion", "Mensajes"],
+      ["/cuenta", "Cuenta"],
+    ]) {
+      await page.goto(`${BASE}${path}`);
+      const dock = page.locator("[data-family-dock]");
+      assert.equal(await dock.getByRole("link").count(), 5, path);
+      assert.equal(await dock.locator('[aria-current="page"]').innerText(), label);
+    }
+    await ctx.close();
+    const staff = await persona(browser, "Prof. Lucía M.", { viewport: PHONE });
+    assert.ok((await staff.page.locator("[data-module-grid] a").count()) >= 11, "every module");
+    await staff.page.goto(`${BASE}/cuenta`);
+    assert.equal(await staff.page.locator("[data-family-dock]").count(), 0);
+    await staff.ctx.close();
+  },
+);
+
+await step(
   "on a phone the staff nav is a one-handed bottom bar: four jobs and «Más» with the rest",
   async () => {
     const { ctx, page } = await persona(browser, "Prof. Lucía M.", { viewport: PHONE });
@@ -152,6 +178,9 @@ await step(
       "/docente/respuestas",
       "/docente/aprendizajes",
       "/docente/avisos",
+      "/docente/mensajes",
+      "/docente/agenda",
+      "/docente/horario",
       "/docente/panel",
       "/docente/estudiantes",
       "/cuenta",
@@ -189,6 +218,9 @@ await step("no teacher screen scrolls sideways, from 320 to 1440 px", async () =
       "/docente/captura",
       "/docente/aprendizajes",
       "/docente/avisos",
+      "/docente/mensajes",
+      "/docente/agenda",
+      "/docente/horario",
       "/docente/panel",
     ]) {
       await page.goto(`${BASE}${path}`);
@@ -204,7 +236,7 @@ await step("no teacher screen scrolls sideways, from 320 to 1440 px", async () =
 
 await step("a coordinator's nav joins the review area and the leadership area", async () => {
   const { ctx, page } = await persona(browser, "Prof. Rosa C.", { viewport: DESKTOP });
-  await page.goto(`${BASE}/direccion`);
+  await page.goto(`${BASE}/coordinacion`);
   await page.getByRole("link", { name: "Revisión del viernes" }).first().waitFor();
   await page.goto(`${BASE}/docente/revision`);
   await page.getByRole("link", { name: "Dirección" }).first().waitFor();
@@ -249,19 +281,14 @@ await step("/entrar points Global Secondary students to /clase", async () => {
 await step(
   "school photos: «Foto del colegio», optimised, never loaded on a phone hilo",
   async () => {
-    // Doors: a campus photo in the window from 600 px, served by the image optimizer.
+    // The sign-in pages carry the school's logo, never a photo.
     const ctx = await browser.newContext({ viewport: DESKTOP });
     const page = await ctx.newPage();
-    for (const path of ["/entrar", "/clase"]) {
+    for (const path of ["/entrar", "/entrar/familias", "/entrar/colegio", "/clase"]) {
       await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
-      const photo = page.locator("figure[data-school-photo]");
-      assert.equal(await photo.count(), 1, `${path}: one school photo`);
-      assert.match(await photo.locator("figcaption").innerText(), /^Foto del colegio · /i, path);
-      const img = photo.locator("img");
-      assert.ok((await img.getAttribute("alt"))?.length, `${path}: alt text`);
-      const loaded = await img.evaluate((el) => ({ w: el.naturalWidth, src: el.currentSrc }));
-      assert.ok(loaded.w > 0, `${path}: the photo loaded`);
-      assert.match(loaded.src, /\/_next\/image\?url=%2Fphotos%2Fweb%2F/, `${path}: optimised`);
+      assert.equal(await page.locator("figure[data-school-photo]").count(), 0, path);
+      const logo = page.locator("[data-logo-panel] img").first();
+      assert.ok(await logo.evaluate((el) => el.naturalWidth > 0), `${path}: the logo loaded`);
     }
     await ctx.close();
     // The hilo: the stage photo heads the figures' column from 600 px; a phone never

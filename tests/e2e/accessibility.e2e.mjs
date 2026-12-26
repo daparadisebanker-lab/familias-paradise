@@ -215,6 +215,33 @@ await step("teacher pages pass, with a skip link first", () =>
   ),
 );
 
+/** The first link `sel` finds on `from`. */
+const linkOn = (from, sel) => async (page) => {
+  await page.goto(`${BASE}${from}`);
+  return page.locator(sel).first().getAttribute("href");
+};
+
+await step("the administration pages pass: family, teacher, coordinator, leadership", async () => {
+  await checkAreas("Rosa Torres", [
+    "/horario",
+    "/comunicacion/nueva",
+    linkOn("/", "[data-line=mensaje] a"),
+  ]);
+  await checkAreas(
+    "Prof. Lucía M.",
+    [
+      "/docente/mensajes",
+      "/docente/mensajes/nuevo",
+      linkOn("/docente/mensajes", "[data-conversation]"),
+      "/docente/agenda",
+      "/docente/horario",
+      linkOn("/docente/horario", "[data-timetable-sections] a"),
+    ],
+    { skipLink: true },
+  );
+  await checkAreas("Prof. Teresa N.", ["/direccion/comunicados"], { skipLink: true });
+});
+
 /** The first student of the section's telar: the year of one student, opened. */
 const firstStudent = async (page) => {
   await page.goto(`${BASE}/docente/panel`);
@@ -265,18 +292,64 @@ await step("coordination passes in both areas", () =>
 );
 
 await step("empty staff states have their h1 and readable text on night", () =>
-  checkAreas(
-    "Ps. Mariela G.",
-    ["/docente", "/docente/captura", "/docente/revision", "/docente/panel"],
-    { skipLink: true },
-  ),
+  checkAreas("Ps. Mariela G.", ["/docente/captura", "/docente/revision", "/docente/panel"], {
+    skipLink: true,
+  }),
 );
+
+await step("the syllabus and the two homes pass", async () => {
+  await checkAreas(
+    "Prof. Lucía M.",
+    [
+      "/silabos",
+      "/silabos/global_primary-4-mat",
+      "/silabos/global_primary-4-mat/editar?b=3",
+      "/silabos/global_primary-4-mat/pegar?b=4",
+    ],
+    { at: "Jueves 10:00" },
+  );
+  await checkAreas("Prof. Rosa C.", ["/coordinacion", "/silabos/global_primary-4-cie?b=2"], {
+    at: "Jueves 10:00",
+  });
+  await checkAreas(
+    "Ps. Mariela G.",
+    [
+      "/bienestar",
+      async (page) => {
+        await page.goto(`${BASE}/bienestar`);
+        return page.locator("[data-cases] a").first().getAttribute("href");
+      },
+    ],
+    { at: "Jueves 10:00" },
+  );
+});
+
+const inClass =
+  (name, more = "") =>
+  async (page) => {
+    await page.goto(`${BASE}/perfil`);
+    const href = await page.locator("[data-class] a", { hasText: name }).getAttribute("href");
+    return `${href}${more}`;
+  };
+const childFile = (more) => async (page) => {
+  await page.goto(`${BASE}/`);
+  return `${await page.locator('[data-line="ficha"] a').getAttribute("href")}${more}`;
+};
+await step("the student's profile and the family's file pass", async () => {
+  const at = "Jueves 10:00";
+  await checkAreas("Prof. Lucía M.", ["/perfil", inClass("Valentina")], { at });
+  await checkAreas(
+    "Rosa Torres",
+    ["", "/emergencia", "/hogar", "/identidad"].map((p) => childFile(p)),
+    { at },
+  );
+});
 
 await step("leadership and office pages pass", async () => {
   await checkAreas("Prof. Teresa N.", ["/direccion"], { skipLink: true });
   await checkAreas(
     "Karen L.",
-    ["/admin", "/admin/nomina", "/admin/envios", "/admin/restricciones"],
+    ["/admin", "/admin/nomina", "/admin/envios", "/admin/datos", "/perfil", "/admin/restricciones"],
     { skipLink: true },
   );
 });
@@ -308,7 +381,7 @@ await step("sign-in pages pass", async () => {
   const ctx = await browser.newContext({ viewport: PHONE, ...MOTION });
   const page = await ctx.newPage();
   const problems = [];
-  for (const path of ["/entrar", "/clase"]) {
+  for (const path of ["/entrar", "/entrar/familias", "/entrar/colegio", "/clase"]) {
     await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
     for (const p of await audit(page)) problems.push(`${path}: ${p}`);
     problems.push(...(await reflows({}, path)));

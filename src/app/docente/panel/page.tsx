@@ -552,17 +552,14 @@ function Delegation({ data }: { data: PanelData }) {
           <input type="hidden" name="sectionId" value={section.id} />
           <input type="hidden" name="weekId" value={data.week.id} />
           <div className="flex flex-1 flex-col gap-2">
-            <label
-              htmlFor="delegateId"
-              className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase"
-            >
+            <label htmlFor="delegateId" className="type-record text-12 font-medium text-muted">
               Coordinación
             </label>
             <select
               id="delegateId"
               name="delegateId"
               required
-              className="min-h-[48px] w-full rounded-block border border-line bg-paper px-4 text-16 text-night"
+              className="min-h-[48px] w-full rounded-block border border-edge bg-paper px-4 text-16 text-night surface-well"
             >
               {data.coordinators.map((c) => (
                 <option key={c.id} value={c.id}>

@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- static brand SVGs shown as files, no optimiser */
-import { Record, TopBar, Wordmark } from "@/components/ui";
+import { Record, StaffMark, TopBar, Wordmark } from "@/components/ui";
 import { WordmarkLine } from "@/components/ui/WordmarkLine";
 
 /** Cap height of «Paradise» in the stacked wordmark at 56 px: the clear space (24 px). */
@@ -49,7 +49,7 @@ export function WordmarkSheet() {
           <TopBar right="Sem 13 · 24–28 may" />
         </div>
         <div className="bg-night text-on-night">
-          <TopBar area="Docentes" />
+          <TopBar left={<StaffMark team="Coordinación" />} />
         </div>
       </div>
 

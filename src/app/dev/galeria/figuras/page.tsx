@@ -42,7 +42,7 @@ import {
 
 export const metadata = { title: "Galería de figuras" };
 
-/** One specimen: the component's name in mono, what it is for, the figure. */
+/** One specimen: the component's name in small record type, what it is for, the figure. */
 function Specimen({
   id,
   name,
@@ -63,9 +63,7 @@ function Specimen({
       className="flex min-w-0 flex-col gap-6 border-t border-night pt-4"
     >
       <div className="flex flex-col gap-1">
-        <h2 className="m-0 font-mono text-11 leading-[1.5] font-medium tracking-[0.06em] uppercase">
-          {name}
-        </h2>
+        <h2 className="m-0 type-record text-12 leading-[1.5] font-medium">{name}</h2>
         <p className="m-0 max-w-[68ch] text-14 text-muted">{use}</p>
       </div>
       {children}

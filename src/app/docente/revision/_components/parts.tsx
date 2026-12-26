@@ -53,16 +53,11 @@ const STATE: Record<ReviewState, { text: string; className: string }> = {
   entregada: { text: "Entregado", className: "text-muted" },
 };
 
-/** Review state in mono, coloured as DESIGN_GUIDE §3 (jade passes, red-deep needs review). */
+/** Review state in small record type, coloured as DESIGN_GUIDE §3 (jade passes, red-deep needs review). */
 export function StateLabel({ state }: { state: ReviewState }) {
   const s = STATE[state];
   return (
-    <span
-      className={cn(
-        "font-mono text-11 font-medium tracking-[0.06em] uppercase transition-colors",
-        s.className,
-      )}
-    >
+    <span className={cn("type-record text-12 font-medium transition-colors", s.className)}>
       {s.text}
     </span>
   );
@@ -93,16 +88,13 @@ export function CountedField({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <label
-          htmlFor={id}
-          className="font-mono text-11 font-medium tracking-[0.1em] text-muted uppercase"
-        >
+        <label htmlFor={id} className="type-record text-12 font-medium text-muted">
           {label}
         </label>
         <span
           id={`${id}-count`}
           className={cn(
-            "shrink-0 font-mono text-11 tracking-[0.06em] whitespace-nowrap",
+            "shrink-0 type-record text-12 whitespace-nowrap",
             over ? "font-medium text-gp-deep" : "text-muted",
           )}
         >

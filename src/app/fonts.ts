@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { typeface } from "./typeface";
 
 /**
- * The three voices of the product (DESIGN_GUIDE §2). Latin subsets are vendored in
+ * The two voices of the product (DESIGN_GUIDE §2). Latin subsets are vendored in
  * ./fonts (from @fontsource, OFL 1.1) so builds never depend on the network. They are cut
  * down further by scripts/fonts/subset.py: Latin-1, general punctuation, € ™ − ↑ ↓, and
  * only the OpenType features in use (kern, liga, calt, lnum, tnum, pnum, frac, locl, ccmp).
@@ -73,24 +73,11 @@ export const ordinals = localFont({
   ],
 });
 
-export const mono = localFont({
-  variable: "--font-dm-mono",
-  display: "swap",
-  preload: false,
-  fallback: ["ui-monospace", "monospace"],
-  src: [
-    { path: "./fonts/dm-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/dm-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
-  ],
-});
-
 /**
  * Class names for <html>: every family's CSS variable. Declaring a face costs only its
  * @font-face rule; the browser downloads the files of the families the page actually uses.
  */
-export const fontVariables = [voice, ui, uncut, ordinals, mono]
-  .map((font) => font.variable)
-  .join(" ");
+export const fontVariables = [voice, ui, uncut, ordinals].map((font) => font.variable).join(" ");
 
 /** Attributes for <html> that point --font-interface at the configured face (globals.css). */
 export const typefaceAttributes = {

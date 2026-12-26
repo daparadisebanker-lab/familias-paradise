@@ -32,7 +32,7 @@ These block work downstream. Each has a recommendation so the build is not stall
 | D-13 | Honest: menu, combination rules and prices | Approve the list of dishes, recipes with allergens, what a lunch includes and the two prices. The app has fictional examples. | E16 |
 | D-14 | Honest: closing time, cancellation and refunds | 5:00 p. m. of the school day before; full refund before it, none after. | E16 |
 | D-15 | Honest: payment gateway and receipts | Choose the provider (Yape and cards) and who issues the receipt. Until then families pay at Caja and the manager records it. | E16-07 |
-| D-16 | Honest: allergy protocol | Who confirms a declaration, whether a medical document is asked for, what the kitchen does about traces. | E16, L-09 |
+| D-16 | Honest: allergy protocol | Who confirms a declaration, whether a medical document is asked for, what the kitchen does about traces. The owner decided on 24 Dec 2026 that the student's profile keeps no medical data (SIEWEB_REGISTER SW-12); allergens for meals are the one exception built here and need the owner's explicit yes. | E16, L-09 |
 | D-17 | Honest: hand-over | Where and when snacks and lunches are handed over, and whether there are reserve plates. | E16 |
 | D-18 | Honest: names «Honest School» and «Honest Restaurant», plans and balances | Keep «Honest by Paradise» and single orders until there is real demand. | E16-09, E16-11 |
 

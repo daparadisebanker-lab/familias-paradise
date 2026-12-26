@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { ActivityList } from "@/components/calendar/Activities";
+import { ActivityYear } from "@/components/calendar/Activities";
 import { Agenda } from "@/components/calendar/Agenda";
 import { SpaceFrame, SpaceSection } from "@/components/espacios";
 import { Record } from "@/components/ui";
@@ -84,11 +84,7 @@ export default async function ComunidadRoute({
           </p>
         }
       >
-        <ActivityList
-          groups={[{ stage: child.stage, activities: c.activities }]}
-          audience="familia"
-          headingLevel={3}
-        />
+        <ActivityYear kids={[child]} />
       </SpaceSection>
 
       <SpaceSection

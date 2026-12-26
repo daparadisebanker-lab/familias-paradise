@@ -97,7 +97,7 @@ function MomentoEyebrow({ view, stage }: { view: ChildWorldView; stage: Stage })
   const w = view.child.window!;
   const current = view.child.thisWeek.kind === "entregada";
   return (
-    <p className="m-0 flex items-center gap-2 font-mono text-11 leading-[1.4] tracking-[0.1em] uppercase">
+    <p className="m-0 flex items-center gap-2 type-record text-12 leading-[1.4]">
       <StageIcon name="momento" stage={stage} size={20} className="shrink-0" />
       {current ? "Momento de esta semana" : "Último Momento"} · {formatThreadLabel(w.week)}
     </p>
@@ -149,7 +149,7 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
         className="fp-panel fp-enter flex flex-col gap-4 p-(--world-pad)"
         style={enterIndex(1)}
       >
-        <p className="m-0 flex items-center gap-2 font-mono text-11 tracking-[0.1em] uppercase">
+        <p className="m-0 flex items-center gap-2 type-record text-12">
           <StageIcon name="momento" stage={stage} size={20} />
           Momento de la semana
         </p>
@@ -185,7 +185,7 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
         >
           {words?.child ? (
             <div className="flex flex-col gap-3">
-              <p className="fp-muted m-0 font-mono text-11 tracking-[0.1em] uppercase">En su voz</p>
+              <p className="fp-muted m-0 type-record text-12">En su voz</p>
               <p className="hang-quote m-0 font-voice text-30 leading-[1.15] font-medium italic">
                 «{words.child}»
               </p>
@@ -197,9 +197,7 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
               words?.child && "border-t border-(--world-rule) pt-4",
             )}
           >
-            <p className="fp-muted m-0 font-mono text-11 tracking-[0.1em] uppercase">
-              Para la casa
-            </p>
+            <p className="fp-muted m-0 type-record text-12">Para la casa</p>
             <p className="m-0 font-voice text-24 leading-[1.2] font-semibold">
               {task ? w.question : `«${w.question}»`}
             </p>
@@ -232,7 +230,7 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
           data-tone="alt"
           style={enterIndex(2)}
         >
-          <p className="fp-muted m-0 font-mono text-11 tracking-[0.1em] uppercase">Su frase</p>
+          <p className="fp-muted m-0 type-record text-12">Su frase</p>
           {words?.child ? (
             <p className="hang-quote m-0 font-voice text-24 leading-[1.2] font-medium italic">
               «{words.child}»
@@ -281,9 +279,7 @@ function MomentoBlock({ view }: { view: ChildWorldView }) {
         <OpenMomento view={view} />
       </div>
       <div className="fp-enter flex flex-col gap-3 border-t border-gs pt-6" style={enterIndex(2)}>
-        <p className="fp-muted m-0 font-mono text-11 tracking-[0.1em] uppercase">
-          Una pregunta, no un interrogatorio
-        </p>
+        <p className="fp-muted m-0 type-record text-12">Una pregunta, no un interrogatorio</p>
         <p className="hang-quote m-0 font-voice text-30 leading-[1.15] font-medium italic">
           «{w.question}»
         </p>
@@ -329,7 +325,7 @@ function YearAndCalendar({ view, now }: { view: ChildWorldView; now: Date }) {
         El año y el calendario de {name}
       </h2>
       <div className="flex min-w-0 flex-col gap-4">
-        <p className="m-0 flex items-center gap-2 font-mono text-11 tracking-[0.1em] text-muted uppercase">
+        <p className="m-0 flex items-center gap-2 type-record text-12 text-muted">
           <StageIcon name="hilo" stage={stage} size={20} className="text-night" />
           El hilo de {name}
         </p>
@@ -356,7 +352,7 @@ function YearAndCalendar({ view, now }: { view: ChildWorldView; now: Date }) {
         ) : null}
       </div>
       <div className="flex min-w-0 flex-col gap-6">
-        <p className="m-0 flex items-center gap-2 font-mono text-11 tracking-[0.1em] text-muted uppercase">
+        <p className="m-0 flex items-center gap-2 type-record text-12 text-muted">
           <StageIcon name="calendario" stage={stage} size={20} className="text-night" />
           Calendario de {name}
         </p>
