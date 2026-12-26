@@ -42,7 +42,9 @@ export default async function LunchDayPage({
       stage={child.stage}
       back={{ href: `/almuerzos/${child.id}`, label: `La comida de ${child.firstName}` }}
       eyebrow={
-        menu.open ? `Pida hasta el ${formatDateTime(menu.closesAt)}` : "Los pedidos ya cerraron"
+        menu.open
+          ? `Pida hasta el ${formatDateTime(menu.closesAt).toLowerCase()}`
+          : "Los pedidos ya cerraron"
       }
       title={sentence(formatLongDate(menu.day))}
       lead={

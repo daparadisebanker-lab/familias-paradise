@@ -167,7 +167,9 @@ function DayRow({ menu, orders, href }: { menu: FamilyMenu; orders: FamilyOrder[
             <span className="text-14 text-danger">Tiene un alérgeno restringido. Revíselo.</span>
           ) : null}
           <Record tone="inherit">
-            {menu.open ? `Pida hasta el ${formatDateTime(menu.closesAt)}` : "Pedidos cerrados"}
+            {menu.open
+              ? `Pida hasta el ${formatDateTime(menu.closesAt).toLowerCase()}`
+              : "Pedidos cerrados"}
           </Record>
         </span>
         <span className="shrink-0 text-[15px] font-medium underline underline-offset-4">
