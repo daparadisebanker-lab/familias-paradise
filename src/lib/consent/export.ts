@@ -4,6 +4,8 @@ import type { ConsentKind } from "@/lib/domain/enums";
 import { STAGE_LABEL, type Stage } from "@/lib/domain/enums";
 import { readNotificationPreferences } from "@/lib/delivery/preferences";
 import { formatDateTime, formatLongDate } from "@/lib/format";
+import { exportHonest, type HonestExport } from "@/lib/honest/export";
+import { formatSoles } from "@/lib/honest/rules";
 
 import type { GuardianActor } from "./service";
 
@@ -57,6 +59,8 @@ export interface DataExport {
       openedAt: string | null;
     }[];
     sharedGoals: { question: string; text: string; progress: string }[];
+    /** Honest by Paradise: what was ordered, and what the child must not eat. */
+    honest: HonestExport;
   }[];
   pendingLinks: { relationship: string }[];
   consents: {
@@ -205,6 +209,7 @@ async function collect(tx: Tx, actor: GuardianActor, now: Date): Promise<DataExp
       where r.guardian_id = $1 order by r.created_at`,
     [actor.id],
   );
+  const honest = await exportHonest(tx);
   const prefs = await readNotificationPreferences(tx, actor.id);
   const requests = await tx.query<{
     kind: string;
@@ -267,6 +272,7 @@ async function collect(tx: Tx, actor: GuardianActor, now: Date): Promise<DataExp
       sharedGoals: goals
         .filter((x) => x.student_id === k.id)
         .map((x) => ({ question: x.question, text: x.text, progress: x.progress })),
+      honest: honest(k.id),
     })),
     pendingLinks: pendingLinks.map((p) => ({ relationship: p.relationship })),
     consents: decisions.map((d) => ({
@@ -360,6 +366,15 @@ export function renderExportText(data: DataExport): string {
         `También tienen acceso en su hogar: ${k.householdWithAccess.map((h) => `${h.name} (${h.relationship})`).join(", ")}`,
       );
     for (const goal of k.sharedGoals) line(`Meta compartida (${goal.question}): ${goal.text}`);
+    for (const r of k.honest.restrictions)
+      line(
+        `Alergias y restricciones declaradas el ${when(r.declaredAt)}: ${r.allergens.join(", ") || "ninguna"}${r.note ? `. ${r.note}` : ""} (${r.status})`,
+      );
+    line(`Pedidos de comida: ${k.honest.orders.length}`);
+    for (const o of k.honest.orders)
+      line(
+        `  ${formatLongDate(o.day)} · ${o.meal} · ${o.dishes.join(", ")} · ${formatSoles(o.totalCents)} · ${o.status}`,
+      );
     line(`Momentos entregados: ${k.windows.length}`);
     for (const w of k.windows) {
       line();

@@ -7,6 +7,10 @@ export const STAFF_ROLES = [
   "psychology",
   "leadership",
   "admin",
+  // Honest by Paradise (docs/HONEST.md): menus and money, the kitchen, the hand-over.
+  "honest_manager",
+  "kitchen",
+  "distribution",
 ] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 

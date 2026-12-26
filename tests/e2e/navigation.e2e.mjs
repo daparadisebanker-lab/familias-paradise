@@ -65,7 +65,10 @@ await step("/dev deep-links every persona to each of its areas", async () => {
       const landed = new URL(r.url()).pathname;
       assert.equal(r.status(), 200, `${f.name} → ${area}: ${r.status()}`);
       assert.ok(
-        landed === area || (f.kind === "guardian" && landed === "/cuenta/autorizaciones"),
+        landed === area ||
+          (f.kind === "guardian" && landed === "/cuenta/autorizaciones") ||
+          // The meals open on the family's first child.
+          (area === "/almuerzos" && /^\/almuerzos\/[0-9a-f-]{36}$/.test(landed)),
         `${f.name} → ${area} landed on ${landed}`,
       );
       await c.close();

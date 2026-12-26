@@ -35,6 +35,17 @@ describe("download my data (E1-08)", () => {
     expect(text).not.toMatch(/!/);
   });
 
+  it("holds what the children ordered and must not eat (Honest)", async () => {
+    const data = await exportMyData(guardian("rosa_torres"), db.clock.now());
+    const valentina = data.children.find((c) => c.firstName === "Valentina")!;
+    expect(valentina.honest.restrictions.map((r) => r.allergens)).toEqual([["Sésamo"]]);
+    const { n } = await db.as
+      .guardian("rosa_torres")
+      .one<{ n: number }>("select count(*)::int as n from public.honest_orders");
+    expect(data.children.reduce((sum, c) => sum + c.honest.orders.length, 0)).toBe(n);
+    expect(renderExportText(data)).toContain("Alergias y restricciones declaradas");
+  });
+
   it("never contains another family's data: names, contacts, windows or replies", async () => {
     const data = await exportMyData(guardian("rosa_torres"), db.clock.now());
     const json = JSON.stringify(data);

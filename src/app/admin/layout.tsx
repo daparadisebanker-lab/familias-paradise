@@ -14,6 +14,7 @@ const NAV: NavItem[] = [
   { href: "/admin/calendario", label: "Calendario", icon: "calendario" },
   { href: "/admin/importar", label: "Importar", icon: "evidencia" },
   { href: "/admin/textos", label: "Autorizaciones", icon: "revision" },
+  { href: "/admin/restricciones", label: "Restricciones", icon: "bienestar" },
   { href: "/admin/solicitudes", label: "Solicitudes", icon: "comunicacion" },
   { href: "/admin/registro", label: "Registro", icon: "hilo" },
   { href: "/admin/anio", label: "Año escolar", icon: "resumen" },

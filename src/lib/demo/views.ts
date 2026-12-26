@@ -57,6 +57,8 @@ export function viewOfRequest(pathname: string, search = ""): LiveView | null {
   if (pathname === "/docente" || pathname.startsWith("/docente/")) return "docente";
   // Students sign in only in Global Secondary; the live demo has no student view.
   if (pathname === "/estudiante" || pathname.startsWith("/estudiante/")) return null;
+  // Neither the school's office nor Honest's staff has a view: they keep the browser's session.
+  if (pathname === "/honest" || pathname.startsWith("/honest/")) return null;
   // Access pages keep the browser's own session.
   if (/^\/(entrar|e|clase|offline)(\/|$)/.test(pathname)) return null;
   return "familia";

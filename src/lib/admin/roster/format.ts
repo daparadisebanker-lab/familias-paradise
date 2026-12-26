@@ -327,6 +327,9 @@ const ROLE_ALIASES: Record<string, StaffRole> = {
   psicologia: "psychology",
   direccion: "leadership",
   oficina: "admin",
+  honest: "honest_manager",
+  cocina: "kitchen",
+  distribucion: "distribution",
 };
 
 function validDate(v: string): boolean {

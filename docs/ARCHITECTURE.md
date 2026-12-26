@@ -67,6 +67,7 @@ One owner per area; touching another area's files means a heads-up to its owner.
 | Student | E9 | `/estudiante` | `src/lib/student/` | `student_submissions`, `mapa_goals` |
 | Account and admin | E1-03, E1-07…E1-10, E12 | `/cuenta`, `/admin` | `src/lib/admin/`, `src/lib/consent/` | `consents`, roster tables, `weeks`, `week_markers` |
 | Paradise Ascend | Global Secondary path | `/estudiante/ascend`, `/ascend/[studentId]` (family; linked from a section on `/hilo/[studentId]`), `/docente/ascend` (+ a section on `/docente/estudiante/[studentId]`), a section on `/direccion` | `src/lib/ascend/`, `src/components/ascend/`, `src/components/viz/ascend/` | schema 0010: `ascend_steps` (the path, reference data), `ascend_records` (append-only), `app.ascend_counts`, `app.ascend_tutored_student_ids` |
+| Honest by Paradise | E16 | `/almuerzos/*` (family), `/honest/*` (its staff), `/admin/restricciones` | `src/lib/honest/` | schema 1000–1002: the twelve `honest_*` tables; orders, payments and restrictions only through `app.honest_*` functions (`docs/HONEST.md`) |
 | Leadership | E12, E14 | `/direccion` | `src/lib/insights/` | none (reads via the 0800 functions, `app.review_late_sections` and `app.delivery_issue_counts`) |
 | Assistant | E10 | later | later | later |
 
@@ -108,6 +109,7 @@ Files are `NNNN_area_description.sql`. The local runner (`src/lib/db/internal/mi
 | 0700–0799 | Student (E9) |
 | 0800–0899 | Leadership and insights (E12, E14) |
 | 0900–0999 | Assistant (E10) |
+| 1000–1099 | Honest by Paradise (E16) |
 
 Within your range, number sequentially. **Ordering caveat:** ranges keep branches from colliding, but `supabase db push` applies files in name order and, once a higher number has been applied to an environment, refuses an older unapplied one unless run with `--include-all`. So: a migration must never depend on another area's *unmerged* migration; if yours does depend on a later range, take the next free number in the higher range or ask the owner. When a deploy reports out-of-order files, `supabase db push --include-all` is the expected fix, after review.
 
@@ -143,11 +145,12 @@ To add a real adapter: implement the interface in the port's file (or a sibling)
 | Area | Path | Guard (in `layout.tsx`) | Who |
 |---|---|---|---|
 | Access | `(acceso)/entrar`, `(acceso)/e/[token]` | none | anyone |
-| Family | `(familia)/(inicio)`, `ventana/[id]`, `ventana/[id]/responder`, `hilo/[studentId]`, `aprendizajes/[studentId]` | `requireConsentedGuardian()` (consent step first) | verified guardians who answered the consent step |
+| Family | `(familia)/(inicio)`, `ventana/[id]`, `ventana/[id]/responder`, `hilo/[studentId]`, `aprendizajes/[studentId]`, `almuerzos/*` | `requireConsentedGuardian()` (consent step first) | verified guardians who answered the consent step |
 | Account | `/cuenta` | `getActor()` signed in | anyone signed in |
 | Teacher | `/docente/*` | `requireStaff(AREA_ROLES.docente)` | teacher, tutor, coordinator, psychology |
 | Leadership | `/direccion` | `requireStaff(AREA_ROLES.direccion)` | coordinator, leadership |
 | Admin | `/admin` | `requireStaff(AREA_ROLES.admin)` | admin |
+| Honest by Paradise | `/honest/*`: groups `(cocina)`, `(entrega)`, `(administracion)`, each with its own guard above its `loading.tsx` | `requireStaff(AREA_ROLES.honestKitchen / honestDelivery / honestManager)` | kitchen, distribution, honest_manager |
 | Student | `/estudiante` | `requireStudent()` | Global Secondary students with an account |
 | Dev | `/dev/*` | `requireDemo()` + proxy | demo mode only |
 
@@ -339,7 +342,7 @@ A preview-only Vercel project (`familias-paradise`, this repository at its root)
   `tests/db/reseed.test.ts` covers the decision, the refusal without flags, that `DEMO_TABLES` plus `audit_log` is exactly the set of tables in `public` (a new table needs a decision there), and a clear-and-reseed on PGlite that leaves another schema, `app.window_transitions` and the audit log as they were. It also compares `seedFingerprint()` (a hash of everything the seed writes) with `SEED_FINGERPRINT`: changing the seed without bumping `SEED_VERSION` fails CI. Bump the version only for a real content change; every bump empties the hosted demo of whatever people did in it.
 
   Two cautions. Preview builds of different branches share the demo database: a build with an older `SEED_VERSION` reseeds back to its own content (the rule is "differs", not "newer"). And 0009 sits below 0100–0800 in name order: `db:hosted` applies it anyway (it applies every unrecorded file), but a `supabase db push` to an environment that already has 0800 needs `--include-all` (§4).
-- **Seed size.** Revision 4 (`2027.4`) adds the academic records (`src/seed/academics.ts`) for every active student of the ten sections, 4.º A included: 9,659 attendance days, 3,619 evidence entries, 1,344 bimester I results, three example notices; the curriculum reference is 112 subjects and 463 statements (`tests/academics/seed.test.ts`). Revision 3 adds 4.º A (Global Secondary, fifteen students: 168 students in ten sections) and Paradise Ascend records for every Global Secondary student, with three hand-written scenarios (`src/seed/ascend.ts`, listed on `/dev`). Revision 2 has nine sections (three per stage), 153 students and a generated year (weeks 1–12) around the hand-written stories; rows are written with multi-row statements (`src/seed/batch.ts`, `jsonb_to_recordset`), so the seed is about 75 statements whatever the size (revision 1 sent one per row, some 3,800), which matters over one pooled connection: through a 30 ms round trip `db:hosted` went from about 115 s to about 11 s.
+- **Seed size.** Revision 5 (`2027.5`) adds Honest by Paradise (`src/seed/honest.ts`): three staff, the catalogue, five menus and orders in every state. Revision 4 (`2027.4`) adds the academic records (`src/seed/academics.ts`) for every active student of the ten sections, 4.º A included: 9,659 attendance days, 3,619 evidence entries, 1,344 bimester I results, three example notices; the curriculum reference is 112 subjects and 463 statements (`tests/academics/seed.test.ts`). Revision 3 adds 4.º A (Global Secondary, fifteen students: 168 students in ten sections) and Paradise Ascend records for every Global Secondary student, with three hand-written scenarios (`src/seed/ascend.ts`, listed on `/dev`). Revision 2 has nine sections (three per stage), 153 students and a generated year (weeks 1–12) around the hand-written stories; rows are written with multi-row statements (`src/seed/batch.ts`, `jsonb_to_recordset`), so the seed is about 75 statements whatever the size (revision 1 sent one per row, some 3,800), which matters over one pooled connection: through a 30 ms round trip `db:hosted` went from about 115 s to about 11 s.
 - **Roles.** `familias_migrator` (login, BYPASSRLS, member of `authenticated` for the `auth` schema; `create` on the database, on `public` and on `supabase_migrations`) owns the schema, as 0001 requires; `postgres` is a member so the dashboard can manage it. `familias_app` (login, NOINHERIT, member of `anon`, `authenticated`, `service_role`) is the app's connection; `withActor` and `asSystem` switch to those roles per transaction. Supabase's own `postgres` password cannot be set from SQL, hence the separate owner.
 - **Connections** go through the Supabase pooler (IPv4): session mode (5432) for migrations, transaction mode (6543) for the app (`prepare: false`).
 - **Setting up a project:** run `supabase/local/hosted-roles.sql` once as `postgres` (it creates the two roles and their grants), then deploy.

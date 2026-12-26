@@ -29,6 +29,12 @@ These block work downstream. Each has a recommendation so the build is not stall
 | D-10 | Retention | Keep Momentos for the student's time at the school plus one year; audio of captures deleted after 90 days; families can request deletion. | E1, L-04 |
 | D-11 | Brand typeface | Licence Uncut Sans for web, or keep Hanken Grotesk. | E0 |
 | D-12 | Budget and owner | Name one product owner at the school and a monthly ceiling for messaging, transcription and AI costs. | E14 |
+| D-13 | Honest: menu, combination rules and prices | Approve the list of dishes, recipes with allergens, what a lunch includes and the two prices. The app has fictional examples. | E16 |
+| D-14 | Honest: closing time, cancellation and refunds | 5:00 p. m. of the school day before; full refund before it, none after. | E16 |
+| D-15 | Honest: payment gateway and receipts | Choose the provider (Yape and cards) and who issues the receipt. Until then families pay at Caja and the manager records it. | E16-07 |
+| D-16 | Honest: allergy protocol | Who confirms a declaration, whether a medical document is asked for, what the kitchen does about traces. | E16, L-09 |
+| D-17 | Honest: hand-over | Where and when snacks and lunches are handed over, and whether there are reserve plates. | E16 |
+| D-18 | Honest: names «Honest School» and «Honest Restaurant», plans and balances | Keep «Honest by Paradise» and single orders until there is real demand. | E16-09, E16-11 |
 
 ## B. Legal and safeguarding (before any real family data)
 
@@ -42,6 +48,7 @@ These block work downstream. Each has a recommendation so the build is not stall
 | L-06 | AI use notice for families and staff | P1 | Plain statement: drafts are assisted, a tutor approves everything, the assistant answers only from school records. |
 | L-07 | Incident response plan | P1 | Who does what in the first 48 hours. |
 | L-08 | WhatsApp Business policy check | P1 | Template category and approval; confirm the school-specific assistant is within Meta's rules for AI on the platform before building E10 on WhatsApp. |
+| L-09 | Allergies are health data (sensitive under Ley N.° 29733) | P0 | Counsel approves the notice a guardian accepts (`RESTRICTION_NOTICE_VERSION`, a draft today), who reads it and how long it is kept. Also the consumer and food-safety rules for selling meals at school. |
 
 ## C. Build epics
 
@@ -251,6 +258,22 @@ All are wireframed (F01–F10) and need hi-fi design to the guide before build. 
 | E15-08 | Hi-fi for the nine remaining family views and the assistant | P2 |
 | E15-09 | Photography direction for teachers (framing, light, only the child or the work) | P1 |
 | E15-10 | Swap to Uncut Sans if licensed (D-11) | P3 |
+
+### E16 · Honest by Paradise (`docs/HONEST.md`)
+
+| ID | Item | Type | P | Status |
+|---|---|---|---|---|
+| E16-01 | Catalogue, versioned recipes, daily menus | Build | P1 | Built, fictional data |
+| E16-02 | Family orders for each child, one payment for all | Build | P1 | Built, fictional data |
+| E16-03 | Allergen declarations, office review and blocking | Build | P0 | Built, fictional data |
+| E16-04 | Production totals and steps, held orders, substitutions | Build | P1 | Built, fictional data |
+| E16-05 | Labels and hand-over | Build | P1 | Built, fictional data |
+| E16-06 | Payments at Caja and refunds recorded by hand | Build | P1 | Built, fictional data |
+| E16-07 | Payment gateway: provider, webhook, receipts | Build | P0 | Blocked by D-15 |
+| E16-08 | Notices to families: closing soon, paid, cancelled | Build | P1 | Open |
+| E16-09 | Weekly and monthly plans, balances | Build | P2 | Blocked by D-18 |
+| E16-10 | Inventory, purchases and suppliers | Build | P2 | Open |
+| E16-11 | Other sites and the restaurant; reports for leadership | Build | P2 | Blocked by D-18 |
 
 ---
 

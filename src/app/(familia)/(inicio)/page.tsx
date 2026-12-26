@@ -163,14 +163,24 @@ export default async function FamilyHome({
               )}
             >
               {home.nextArrival ? <NextMomentoDay at={home.nextArrival} now={now} /> : null}
-              <TextLink
-                href="/calendario"
-                prefetch={false}
-                className="inline-flex min-h-[44px] items-center self-start tablet:self-end"
-                data-calendar-link
-              >
-                Ver el calendario de la familia
-              </TextLink>
+              <div className="flex flex-col items-start tablet:items-end">
+                <TextLink
+                  href="/almuerzos"
+                  prefetch={false}
+                  className="inline-flex min-h-[44px] items-center"
+                  data-lunch-link
+                >
+                  Pedir almuerzos y refrigerios
+                </TextLink>
+                <TextLink
+                  href="/calendario"
+                  prefetch={false}
+                  className="inline-flex min-h-[44px] items-center"
+                  data-calendar-link
+                >
+                  Ver el calendario de la familia
+                </TextLink>
+              </div>
             </div>
 
             <ActivityStrip groups={activityGroups} className="pt-16 lg:pt-24" />

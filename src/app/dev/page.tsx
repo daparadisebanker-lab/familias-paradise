@@ -26,6 +26,9 @@ const ROLE_LABEL: Record<string, string> = {
   leadership: "Dirección",
   psychology: "Psicología",
   admin: "Oficina",
+  honest_manager: "Honest · administración",
+  kitchen: "Honest · cocina",
+  distribution: "Honest · distribución",
 };
 
 interface Area {
@@ -65,10 +68,21 @@ const STAFF_AREAS: Record<string, Area[]> = {
     { href: "/admin", label: "Pendientes" },
     { href: "/admin/nomina", label: "Nómina" },
     { href: "/admin/envios", label: "Envíos" },
+    { href: "/admin/restricciones", label: "Restricciones" },
   ],
+  honest_manager: [
+    { href: "/honest", label: "Producción" },
+    { href: "/honest/menus", label: "Menús" },
+    { href: "/honest/productos", label: "Productos" },
+    { href: "/honest/pagos", label: "Pagos" },
+    { href: "/honest/entrega", label: "Entrega" },
+  ],
+  kitchen: [{ href: "/honest", label: "Producción" }],
+  distribution: [{ href: "/honest/entrega", label: "Entrega" }],
 };
 const GUARDIAN_AREAS: Area[] = [
   { href: "/", label: "Inicio" },
+  { href: "/almuerzos", label: "Almuerzos" },
   { href: "/cuenta", label: "Cuenta" },
   { href: "/cuenta/autorizaciones", label: "Autorizaciones" },
 ];
