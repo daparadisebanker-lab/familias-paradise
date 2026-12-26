@@ -13,9 +13,17 @@ import { VIEW_COOKIE } from "@/lib/demo/views";
 import { SUBJECT_KINDS } from "@/lib/domain/enums";
 import { JOBS } from "@/lib/jobs";
 import { runJob } from "@/lib/jobs/run";
-import { encodeTimeTravel, requestClock, TIME_TRAVEL_COOKIE } from "@/lib/request-clock";
+import {
+  decodeTimeTravel,
+  demoStart,
+  encodeTimeTravel,
+  requestClock,
+  TIME_TRAVEL_COOKIE,
+} from "@/lib/request-clock";
 
 import { requireDemo } from "./guard";
+
+const TRAVEL_COOKIE_OPTIONS = { httpOnly: true, sameSite: "lax", path: "/" } as const;
 
 const subject = z.object({ kind: z.enum(SUBJECT_KINDS), id: z.uuid() });
 /** Deep link after sign-in: a same-site path only (never "//host" or a scheme). */
@@ -33,9 +41,14 @@ export async function signInAs(form: FormData): Promise<void> {
   requireDemo();
   const s = subject.parse({ kind: form.get("kind"), id: form.get("id") });
   const next = nextPath.parse(form.get("next") ?? undefined);
+  const start = await demoStart();
   let session;
   try {
-    session = await createSession(s, "demo", await requestClock());
+    session = await createSession(
+      s,
+      "demo",
+      decodeTimeTravel(start ?? undefined) ?? (await requestClock()),
+    );
   } catch (error) {
     // The same refusals as a real sign-in (e.g. a guardian whose link is not verified yet):
     // show them on /dev instead of an error page.
@@ -43,8 +56,9 @@ export async function signInAs(form: FormData): Promise<void> {
     throw error;
   }
   await setSessionCookie(session);
-  // A persona chosen here wins over the live demo's view sessions in this browser.
   const jar = await cookies();
+  if (start) jar.set(TIME_TRAVEL_COOKIE, start, TRAVEL_COOKIE_OPTIONS);
+  // A persona chosen here wins over the live demo's view sessions in this browser.
   for (const name of Object.values(VIEW_COOKIE)) jar.delete(name);
   redirect(next ?? homeFor(session.actor));
 }
@@ -86,11 +100,7 @@ export async function travelTo(form: FormData): Promise<void> {
   } else {
     // datetime-local values are Lima wall-clock times.
     const at = z.iso.datetime({ local: true }).parse(raw.length === 16 ? `${raw}:00` : raw);
-    jar.set(TIME_TRAVEL_COOKIE, encodeTimeTravel(`${at}-05:00`), {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-    });
+    jar.set(TIME_TRAVEL_COOKIE, encodeTimeTravel(`${at}-05:00`), TRAVEL_COOKIE_OPTIONS);
   }
   redirect("/dev#reloj");
 }

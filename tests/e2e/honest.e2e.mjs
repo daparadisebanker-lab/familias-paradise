@@ -284,6 +284,24 @@ await step("another family gets a 404; nobody signed out gets in", async () => {
     assert.equal((await fetchAs(page, path)).status, 307, path);
 });
 
+await step("the entry page's tour opens the four places of a meal", async () => {
+  const ctx = await browser.newContext({ viewport: PHONE });
+  const page = await ctx.newPage();
+  for (const [action, path] of [
+    ["Entrar como familia", /\/almuerzos\/[0-9a-f-]{36}$/],
+    ["Entrar como cocina", /\/honest$/],
+    ["Entrar como entrega", /\/honest\/entrega$/],
+    ["Entrar como administración", /\/honest\/menus$/],
+  ]) {
+    await page.goto(`${BASE}/dev`);
+    await page.getByRole("button", { name: action }).click();
+    await page.waitForURL(path);
+  }
+  await page.goto(`${BASE}/dev`);
+  await shot(page, "demo-entrada");
+  await ctx.close();
+});
+
 await step("no page errors", async () => assert.deepEqual(errors, []));
 await browser.close();
 finish();

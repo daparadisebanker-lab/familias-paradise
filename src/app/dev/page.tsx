@@ -6,7 +6,7 @@ import { PHOTOS } from "@/content/photos";
 import { AUTH_ERROR_COPY, type AuthErrorCode } from "@/lib/auth/errors";
 import { asSystem } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
-import { requestClock } from "@/lib/request-clock";
+import { decodeTimeTravel, demoStart, requestClock } from "@/lib/request-clock";
 import { STAFF, FAMILIES, SECTIONS, STUDENT_ACCOUNTS } from "@/seed/data";
 import { allGuardians, SEED } from "@/seed";
 import { ASCEND_SCENARIOS } from "@/seed/ascend";
@@ -117,6 +117,42 @@ function ascendScenarios() {
   });
 }
 
+/** «Honest by Paradise»: the four places of a meal, in order (docs/HONEST.md). */
+const HONEST_TOUR = [
+  {
+    title: "La familia pide y paga",
+    text: "Elija a Mateo y el viernes 28: arme su almuerzo, páguelo con el pago simulado o declare una alergia.",
+    kind: "guardian",
+    id: SEED.guardians.rosa_torres!,
+    next: "/almuerzos",
+    action: "Entrar como familia",
+  },
+  {
+    title: "La cocina prepara",
+    text: "Las porciones y los ingredientes del día, solo de lo pagado, y las etiquetas para imprimir.",
+    kind: "staff",
+    id: SEED.staff.marco!,
+    next: "/honest",
+    action: "Entrar como cocina",
+  },
+  {
+    title: "Se entrega cada pedido",
+    text: "Busque un pedido por su número, nombre o sección y registre la entrega.",
+    kind: "staff",
+    id: SEED.staff.elena!,
+    next: "/honest/entrega",
+    action: "Entrar como entrega",
+  },
+  {
+    title: "La administración organiza",
+    text: "Los menús, las recetas con sus alérgenos, los precios, los pagos y las devoluciones.",
+    kind: "staff",
+    id: SEED.staff.paola!,
+    next: "/honest/menus",
+    action: "Entrar como administración",
+  },
+];
+
 /** A student account's first name and section, from the fictional seed. */
 function studentInfo(key: string): { name: string; detail: string } {
   for (const section of SECTIONS) {
@@ -191,7 +227,8 @@ export default async function DevHome({
     typeof query.no_entra === "string" && Object.hasOwn(AUTH_ERROR_COPY, query.no_entra)
       ? AUTH_ERROR_COPY[query.no_entra as AuthErrorCode]
       : null;
-  const now = (await requestClock()).now();
+  // Before the first sign-in on the hosted demo, say the time the visitor will start at.
+  const now = (decodeTimeTravel((await demoStart()) ?? undefined) ?? (await requestClock())).now();
   const counts = await asSystem("dev.overview", (tx) =>
     tx.one<{ windows: number; outbox: number }>(
       "select (select count(*) from public.windows)::int as windows, (select count(*) from public.outbox)::int as outbox",
@@ -236,6 +273,32 @@ export default async function DevHome({
             eager
           />
         </header>
+
+        <section id="honest" className="flex scroll-mt-6 flex-col gap-4">
+          <Eyebrow as="h2">Honest by Paradise · almuerzos y refrigerios</Eyebrow>
+          <ol className="m-0 grid min-w-0 list-none grid-cols-1 gap-x-8 p-0 tablet:grid-cols-2 lg:grid-cols-4">
+            {HONEST_TOUR.map((t, i) => (
+              <li key={t.next} className="flex min-w-0 border-t border-line pt-3 pb-6">
+                <form action={signInAs} className="flex min-w-0 flex-1 flex-col gap-3">
+                  <input type="hidden" name="kind" value={t.kind} />
+                  <input type="hidden" name="id" value={t.id} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="text-16 leading-[1.3] font-semibold">
+                      {i + 1}. {t.title}
+                    </span>
+                    <span className="text-14 text-muted">{t.text}</span>
+                  </div>
+                  <Button type="submit" name="next" value={t.next} variant="secondary">
+                    {t.action}
+                  </Button>
+                </form>
+              </li>
+            ))}
+          </ol>
+          <p className="m-0 text-14 text-muted">
+            Para cambiar de persona, vuelva a esta página. El pago es simulado: no se cobra dinero.
+          </p>
+        </section>
 
         <div id="personas" className="flex flex-col gap-12 lg:gap-16">
           <section className="flex flex-col gap-4">
