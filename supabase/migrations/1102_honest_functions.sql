@@ -1,4 +1,4 @@
--- 1002 · Honest by Paradise: every write on orders, payments and restrictions.
+-- 1102 · Honest by Paradise: every write on orders, payments and restrictions.
 --
 -- Each function checks who is asking, locks what it changes and enforces the rule in the
 -- same transaction. The error codes are mapped to Spanish in src/lib/honest/errors.ts.

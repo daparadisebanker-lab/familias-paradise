@@ -1,4 +1,4 @@
--- 1001 · Honest by Paradise: snacks and lunches ordered ahead (docs/HONEST.md).
+-- 1101 · Honest by Paradise: snacks and lunches ordered ahead (docs/HONEST.md).
 --
 -- The school's people data (students, guardians, sections) stays in its own tables: Honest
 -- only refers to their ids and never copies them. Honest owns what is below.
@@ -9,7 +9,7 @@
 --   orders      honest_orders, honest_order_lines, honest_order_events
 --   money       honest_payments, honest_payment_orders (whole céntimos, never decimals)
 --
--- Orders, payments and restrictions change only through the functions in 1002; signed-in
+-- Orders, payments and restrictions change only through the functions in 1102; signed-in
 -- roles hold no insert, update or delete on them. `p_now` is the app's clock (the demo clock
 -- in demo mode), as in the rest of the schema.
 
@@ -183,7 +183,7 @@ create trigger honest_menu_items_guard before insert or update or delete on publ
 -- ── Allergens and restrictions ───────────────────────────────────────────────────────
 -- Each row is one full statement by a guardian. It protects from the moment it is declared;
 -- the school confirms it afterwards. Asking for fewer allergens changes nothing until the
--- school confirms (app.honest_student_allergens, 1002).
+-- school confirms (app.honest_student_allergens, 1102).
 create table public.honest_restrictions (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references public.students (id),
@@ -511,7 +511,7 @@ create policy honest_payments_select on public.honest_payments for select to aut
 create policy honest_payment_orders_select on public.honest_payment_orders for select to authenticated
   using (payment_id in (select p.id from public.honest_payments p));
 
--- Internal: called by triggers, checks and the functions of 1002 only.
+-- Internal: called by triggers, checks and the functions of 1102 only.
 revoke all on function app.honest_is_system() from public;
 revoke all on function app.honest_next_statuses(text) from public;
 grant execute on function app.honest_known_allergens() to authenticated, service_role;

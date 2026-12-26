@@ -1,6 +1,6 @@
 import { errorCode } from "@/lib/log";
 
-/** Database refusals (1001–1002) in the words the person reads. */
+/** Database refusals (1101–1102) in the words the person reads. */
 const COPY: Record<string, string> = {
   honest_orders_closed: "Los pedidos para ese día ya cerraron.",
   honest_menu_not_open: "Ese menú no está publicado.",

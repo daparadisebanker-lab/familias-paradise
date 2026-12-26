@@ -1,6 +1,6 @@
 /**
  * Honest by Paradise: names and rules shared by the server and the browser. The database
- * decides (supabase/migrations/1001–1002); this file only names things and lets a form say
+ * decides (supabase/migrations/1101–1102); this file only names things and lets a form say
  * what is missing before it is sent. tests/honest/rules.test.ts compares the two.
  */
 export const PRODUCT_KINDS = [

@@ -4,7 +4,7 @@ import { DENIED, expectRefused, freshDb, SEED, type TestDb } from "../helpers/db
 import { describeTable } from "../helpers/rls";
 
 /**
- * Honest by Paradise (migrations 1000–1002): who reads what, and that orders, payments and
+ * Honest by Paradise (migrations 1100–1102): who reads what, and that orders, payments and
  * restrictions are written only by the functions. Behaviour: tests/honest/flow.test.ts.
  * Staff: paola (manager), marco (kitchen), elena (distribution), karen (school office).
  */

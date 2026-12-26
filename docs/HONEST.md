@@ -27,7 +27,7 @@ The school's people data is the master and stays in its own tables; Honest refer
 - **Labels** carry the first name and an initial, the section, the number, the dishes and a code that opens the hand-over screen. No surname and no health data.
 - **Recipes are versioned.** Publishing a new one never rewrites past orders.
 
-Code: `src/lib/honest`, `src/app/honest`, `src/app/(familia)/almuerzos`, migrations 1000–1002, seed `src/seed/honest.ts`. Access: SECURITY_MODEL §3 and §4. Tests: `tests/honest`, `tests/rls/honest.test.ts`, `tests/e2e/honest.e2e.mjs`.
+Code: `src/lib/honest`, `src/app/honest`, `src/app/(familia)/almuerzos`, migrations 1100–1102, seed `src/seed/honest.ts`. Access: SECURITY_MODEL §3 and §4. Tests: `tests/honest`, `tests/rls/honest.test.ts`, `tests/e2e/honest.e2e.mjs`.
 
 ## 3. Defaults that wait for the school (BACKLOG D-13 to D-18)
 

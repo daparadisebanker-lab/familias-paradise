@@ -67,7 +67,7 @@ One owner per area; touching another area's files means a heads-up to its owner.
 | Student | E9 | `/estudiante` | `src/lib/student/` | `student_submissions`, `mapa_goals` |
 | Account and admin | E1-03, E1-07…E1-10, E12 | `/cuenta`, `/admin` | `src/lib/admin/`, `src/lib/consent/` | `consents`, roster tables, `weeks`, `week_markers` |
 | Paradise Ascend | Global Secondary path | `/estudiante/ascend`, `/ascend/[studentId]` (family; linked from a section on `/hilo/[studentId]`), `/docente/ascend` (+ a section on `/docente/estudiante/[studentId]`), a section on `/direccion` | `src/lib/ascend/`, `src/components/ascend/`, `src/components/viz/ascend/` | schema 0010: `ascend_steps` (the path, reference data), `ascend_records` (append-only), `app.ascend_counts`, `app.ascend_tutored_student_ids` |
-| Honest by Paradise | E16 | `/almuerzos/*` (family), `/honest/*` (its staff), `/admin/restricciones` | `src/lib/honest/` | schema 1000–1002: the twelve `honest_*` tables; orders, payments and restrictions only through `app.honest_*` functions (`docs/HONEST.md`) |
+| Honest by Paradise | E16 | `/almuerzos/*` (family), `/honest/*` (its staff), `/admin/restricciones` | `src/lib/honest/` | schema 1100–1102: the twelve `honest_*` tables; orders, payments and restrictions only through `app.honest_*` functions (`docs/HONEST.md`) |
 | Leadership | E12, E14 | `/direccion` | `src/lib/insights/` | none (reads via the 0800 functions, `app.review_late_sections` and `app.delivery_issue_counts`) |
 | Assistant | E10 | later | later | later |
 
@@ -109,7 +109,7 @@ Files are `NNNN_area_description.sql`. The local runner (`src/lib/db/internal/mi
 | 0700–0799 | Student (E9) |
 | 0800–0899 | Leadership and insights (E12, E14) |
 | 0900–0999 | Assistant (E10) |
-| 1000–1099 | Honest by Paradise (E16) |
+| 1100–1199 | Honest by Paradise (E16) |
 
 Within your range, number sequentially. **Ordering caveat:** ranges keep branches from colliding, but `supabase db push` applies files in name order and, once a higher number has been applied to an environment, refuses an older unapplied one unless run with `--include-all`. So: a migration must never depend on another area's *unmerged* migration; if yours does depend on a later range, take the next free number in the higher range or ask the owner. When a deploy reports out-of-order files, `supabase db push --include-all` is the expected fix, after review.
 

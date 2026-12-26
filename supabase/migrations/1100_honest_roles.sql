@@ -1,7 +1,7 @@
--- 1000 · Honest by Paradise: staff roles for the school food service.
+-- 1100 · Honest by Paradise: staff roles for the school food service.
 --
 -- On their own: Postgres does not let a new enum value be used in the transaction that adds
--- it, and every migration file runs in one transaction. 1001 uses them.
+-- it, and every migration file runs in one transaction. 1101 uses them.
 --
 --   honest_manager  menus, products, recipes, payments, exceptions (administración Honest)
 --   kitchen         production of the day (cocina)
