@@ -29,7 +29,7 @@ These block work downstream. Each has a recommendation so the build is not stall
 | D-10 | Retention | Keep Momentos for the student's time at the school plus one year; audio of captures deleted after 90 days; families can request deletion. | E1, L-04 |
 | D-11 | Brand typeface | Licence Uncut Sans for web, or keep Hanken Grotesk. | E0 |
 | D-12 | Budget and owner | Name one product owner at the school and a monthly ceiling for messaging, transcription and AI costs. | E14 |
-| D-13 | Honest: menu, combination rules and prices | Approve the list of dishes, recipes with allergens, what a lunch includes and the two prices. The app has fictional examples. | E16 |
+| D-13 | Honest: menu, combination rules and prices | The dishes are those of document N.º 04 (27 Dec 2026). Still to approve: quantities and allergens of each recipe, how many sides a lunch takes (two in the app), the signature dishes and the two prices. | E16 |
 | D-14 | Honest: closing time, cancellation and refunds | 5:00 p. m. of the school day before; full refund before it, none after. | E16 |
 | D-15 | Honest: payment gateway and receipts | Choose the provider (Yape and cards) and who issues the receipt. Until then families pay at Caja and the manager records it. | E16-07 |
 | D-16 | Honest: allergy protocol | Who confirms a declaration, whether a medical document is asked for, what the kitchen does about traces. The owner decided on 24 Dec 2026 that the student's profile keeps no medical data (SIEWEB_REGISTER SW-12); allergens for meals are the one exception built here and need the owner's explicit yes. | E16, L-09 |
@@ -271,7 +271,9 @@ All are wireframed (F01–F10) and need hi-fi design to the guide before build. 
 | E16-06 | Payments at Caja and refunds recorded by hand | Build | P1 | Built, fictional data |
 | E16-07 | Payment gateway: provider, webhook, receipts | Build | P0 | Blocked by D-15 |
 | E16-08 | Notices to families: closing soon, paid, cancelled | Build | P1 | Open |
-| E16-09 | Weekly and monthly plans, balances | Build | P2 | Blocked by D-18 |
+| E16-09 | Monthly plans, balances | Build | P2 | Blocked by D-18 |
+| E16-12 | Recipe approval in six steps; signature dishes; ordering several days at once | Build | P1 | Built, fictional data |
+| E16-13 | Own roles for the nutritionist, the chef and management, so each signs their step | Build | P1 | Open: who holds each role |
 | E16-10 | Inventory, purchases and suppliers | Build | P2 | Open |
 | E16-11 | Other sites and the restaurant; reports for leadership | Build | P2 | Blocked by D-18 |
 

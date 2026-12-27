@@ -25,6 +25,12 @@ const NAV: (NavItem & { roles: readonly StaffRole[] })[] = [
   },
   { href: "/honest/menus", label: "Menús", icon: "calendario", roles: AREA_ROLES.honestManager },
   {
+    href: "/honest/platos-de-autor",
+    label: "Platos de autor",
+    icon: "telar",
+    roles: AREA_ROLES.honestManager,
+  },
+  {
     href: "/honest/productos",
     label: "Productos",
     icon: "borrador",

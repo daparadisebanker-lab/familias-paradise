@@ -8,7 +8,9 @@ import {
   loadLunchChildren,
   loadLunchDay,
   loadLunchHome,
+  loadLunchWeek,
   placeOrders,
+  placeWeek,
   settleDemoPayment,
   startPayment,
 } from "@/lib/honest/family";
@@ -18,6 +20,7 @@ import {
   countDishes,
   createMenu,
   loadCatalogue,
+  loadCombos,
   loadDayOrders,
   loadIngredientTotals,
   loadMenu,
@@ -25,8 +28,10 @@ import {
   loadPayments,
   loadRestrictions,
   publishRecipe,
+  recordStep,
   refundOrder,
   reviewRestriction,
+  saveCombo,
   saveIngredient,
   saveMenuItems,
   setSoldOut,
@@ -46,7 +51,7 @@ const elena = () => db.actors.staff("elena");
 const now = () => db.clock.now();
 const S = SEED.students as Record<string, string>;
 
-const LUNCH = ["Quinua", "Pollo a la plancha", "Brócoli"];
+const LUNCH = ["Quinua blanca", "Pollo a la plancha con hierbas", "Brócoli al vapor"];
 
 async function day(student: string, date = FRIDAY) {
   return (await loadLunchDay(rosa(), S[student]!, date, now()))!;
@@ -85,6 +90,17 @@ async function placeAndPay(student: string, ref: string, lunch = LUNCH) {
   await settle(p, o.totalCents, ref);
   return o;
 }
+/** Records a recipe's sign-offs from `from` to the sixth. */
+async function approve(recipe: string, from = 1) {
+  for (let step = from; step <= 6; step++)
+    await recordStep(
+      paola(),
+      { recipe, step, note: "", cost: step === 3 ? "3.80" : "", portions: step === 3 ? "20" : "" },
+      now(),
+    );
+}
+const product = async (name: string) =>
+  (await loadCatalogue(paola())).products.find((p) => p.name === name)!;
 const kitchen = async () => loadDayOrders(marco(), (await day("mateo")).menu.id);
 
 describe("Honest", () => {
@@ -117,10 +133,16 @@ describe("Honest", () => {
   });
 
   it("refuses an incomplete lunch, a dish of another menu and a sold-out dish", async () => {
-    await expectRefused(place("mateo", ["Quinua", "Brócoli"]), /honest_choice_invalid: proteina/);
-    await expectRefused(place("mateo", [...LUNCH, "Lentejas"]), /honest_choice_invalid: proteina/);
+    await expectRefused(
+      place("mateo", ["Quinua blanca", "Brócoli al vapor"]),
+      /honest_choice_invalid: proteina/,
+    );
+    await expectRefused(
+      place("mateo", [...LUNCH, "Lentejas guisadas"]),
+      /honest_choice_invalid: proteina/,
+    );
     const d = await day("mateo");
-    const res = (await loadCatalogue(paola())).products.find((p) => p.name === "Carne de res")!;
+    const res = (await loadCatalogue(paola())).products.find((p) => p.name === "Res a la plancha")!;
     await expectRefused(
       placeOrders(
         rosa(),
@@ -129,7 +151,12 @@ describe("Honest", () => {
       ),
       /honest_product_unavailable/,
     );
-    await setSoldOut(paola(), d.menu.id, d.products.find((p) => p.name === "Quinua")!.id, true);
+    await setSoldOut(
+      paola(),
+      d.menu.id,
+      d.products.find((p) => p.name === "Quinua blanca")!.id,
+      true,
+    );
     await expectRefused(place("mateo"), /honest_product_unavailable/);
   });
 
@@ -194,7 +221,7 @@ describe("Honest", () => {
     const before = await kitchen();
     const o = await placeAndPay("mateo", "OP-1");
     const cat = await loadCatalogue(paola());
-    const quinua = cat.products.find((p) => p.name === "Quinua")!;
+    const quinua = cat.products.find((p) => p.name === "Quinua blanca")!;
     // The recipe changes after the order.
     await publishRecipe(
       paola(),
@@ -204,14 +231,15 @@ describe("Honest", () => {
       },
       now(),
     );
+    await approve((await product("Quinua blanca")).recipeId!);
     const after = await kitchen();
     expect(after.filter((k) => k.id === o.id)).toHaveLength(1);
     const n = (list: typeof after) =>
-      countDishes(list).find((d) => d.name === "Quinua")?.portions ?? 0;
+      countDishes(list).find((d) => d.name === "Quinua blanca")?.portions ?? 0;
     expect(n(after)).toBe(n(before) + 1);
     const totals = await loadIngredientTotals(marco(), [o.id]);
-    expect(totals.find((t) => t.name === "Quinua")).toEqual({
-      name: "Quinua",
+    expect(totals.find((t) => t.name === "Quinua blanca")).toEqual({
+      name: "Quinua blanca",
       unit: "g",
       quantity: 60,
     });
@@ -270,6 +298,141 @@ describe("Honest", () => {
     await expectRefused(loadDayOrders(rosa(), menu.id), /forbidden/);
   });
 
+  it("a recipe reaches the menu only after its six steps, in order", async () => {
+    const input = {
+      day: "2027-06-03",
+      closeDay: "2027-06-02",
+      closeTime: "17:00",
+      lunch: "14",
+      snack: "6",
+      lunchLimit: "",
+      snackLimit: "",
+    };
+    const id = await createMenu(paola(), input, now());
+    const { items } = (await loadMenu(paola(), id))!;
+    const tofu = await product("Tofu marinado");
+    expect([tofu.steps.length, tofu.inForce]).toEqual([3, null]);
+    const dishes = [...items.keys(), tofu.id];
+    await expectRefused(saveMenuItems(paola(), id, dishes, true), /honest_product_without_recipe/);
+    const step = (n: number, who = paola()) =>
+      recordStep(who, { recipe: tofu.recipeId!, step: n, note: "", cost: "", portions: "" }, now());
+    await expectRefused(step(4, marco()), /forbidden/);
+    await expectRefused(step(6), /honest_recipe_step_order/);
+    await expectRefused(step(3), /honest_recipe_cost_required/);
+    await approve(tofu.recipeId!, 4);
+    await expectRefused(step(6), /honest_recipe_step_order/);
+    await saveMenuItems(paola(), id, dishes, true);
+  });
+
+  it("a new version changes nothing until it is approved, then its allergens count", async () => {
+    const quinua = await product("Quinua blanca");
+    const sesame = (await loadCatalogue(paola())).ingredients.find((i) => i.name === "Sésamo")!;
+    await publishRecipe(
+      paola(),
+      { product: quinua.id, items: [{ ingredient_id: sesame.id, quantity: 5 }] },
+      now(),
+    );
+    await place("valentina"); // avoids sesame: the recipe in force has none
+    await approve((await product("Quinua blanca")).recipeId!);
+    expect((await day("valentina")).orders[0]).toMatchObject({ conflict: true, canPay: false });
+  });
+
+  it("a lunch takes two sides, never three", async () => {
+    const two = [...LUNCH, "Palta fresca molida", "Choclo"];
+    expect((await place("mateo", two)).orders[0]!.lines).toHaveLength(5);
+    await expectRefused(
+      place("mateo", [...two, "Aceitunas de Tacna"]),
+      /honest_choice_invalid: acompanamiento/,
+    );
+  });
+
+  it("the demo's menus have the offer of document N.º 04", async () => {
+    for (const d of ["2027-05-27", FRIDAY, "2027-05-31", "2027-06-01", "2027-06-02"]) {
+      const { products, combos } = await day("mateo", d);
+      const n = (k: string) => products.filter((p) => p.kind === k).length;
+      expect([d, n("base"), n("salsa"), n("bebida"), n("refrigerio")]).toEqual([d, 4, 3, 2, 4]);
+      const between = (k: string, low: number, high: number) => {
+        expect(n(k), `${d} ${k}`).toBeGreaterThanOrEqual(low);
+        expect(n(k), `${d} ${k}`).toBeLessThanOrEqual(high);
+      };
+      between("proteina", 3, 4);
+      between("verdura", 4, 6);
+      between("acompanamiento", 3, 4);
+      expect(combos.length, d).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  describe("signature dishes and the week", () => {
+    const week = (student: string) => loadLunchWeek(rosa(), S[student]!, now());
+
+    it("a week is ordered at once, or not at all", async () => {
+      const days = await week("mateo");
+      expect(days.map((d) => d.menu.day)).toEqual([
+        FRIDAY,
+        "2027-05-31",
+        "2027-06-01",
+        "2027-06-02",
+      ]);
+      const pick = days.map((d) => ({
+        menuId: d.menu.id,
+        combo: d.combos[0]!.id,
+        snack: null as string | null,
+      }));
+      pick[0]!.snack = days[0]!.products.find((p) => p.name === "Yogur con frutas")!.id;
+      // One day fails: a combination of another day's menu.
+      const bad = pick.map((p) => ({ ...p }));
+      bad[3]!.combo = days[2]!.combos.find((c) => c.name === "Plato oriental")!.id;
+      const send = (d: typeof pick) => placeWeek(rosa(), { studentId: S.mateo!, days: d }, now());
+      await expectRefused(send(bad), /honest_product_unavailable/);
+      expect((await week("mateo")).flatMap((d) => d.orders)).toEqual([]);
+      await send(pick);
+      const placed = (await week("mateo")).flatMap((d) => d.orders);
+      expect(placed.map((o) => o.totalCents).sort((a, b) => a - b)).toEqual([
+        600, 1400, 1400, 1400, 1400,
+      ]);
+    });
+
+    it("a combination with the child's allergen is refused", async () => {
+      const day = (await week("valentina")).find((d) => d.menu.day === "2027-05-31")!;
+      const combo = day.combos.find((c) => c.name === "Plato mediterráneo")!; // hummus: sesame
+      await expectRefused(
+        placeWeek(
+          rosa(),
+          {
+            studentId: S.valentina!,
+            days: [{ menuId: day.menu.id, combo: combo.id, snack: null }],
+          },
+          now(),
+        ),
+        /honest_allergen_conflict/,
+      );
+    });
+
+    it("families see one when it is reviewed and complete; only the manager writes it", async () => {
+      const combo = (await loadCombos(paola())).find((c) => c.name === "Plato Honest")!;
+      const names = async () => (await day("mateo")).combos.map((c) => c.name);
+      expect(await names()).toContain("Plato Honest");
+      const input = { ...combo, description: "", reviewed: false };
+      await expectRefused(saveCombo(marco(), input, now()), /forbidden/);
+      await expectRefused(
+        saveCombo(paola(), { ...input, products: combo.products.slice(0, 1) }, now()),
+        /honest_choice_invalid/,
+      );
+      await saveCombo(paola(), input, now());
+      expect(await names()).not.toContain("Plato Honest");
+      await saveCombo(paola(), { ...input, reviewed: true }, now());
+      expect(await names()).toContain("Plato Honest");
+      const d = await day("mateo");
+      await setSoldOut(
+        paola(),
+        d.menu.id,
+        d.products.find((p) => p.name === "Brócoli al vapor")!.id,
+        true,
+      );
+      expect(await names()).not.toContain("Plato Honest");
+    });
+  });
+
   describe("allergens", () => {
     const declare = (student: string, allergens: ("sesamo" | "leche" | "gluten")[]) =>
       declareRestriction(
@@ -280,16 +443,16 @@ describe("Honest", () => {
 
     it("a dish with a restricted allergen is refused", async () => {
       expect((await day("valentina")).avoid).toEqual(["sesamo"]);
-      await expectRefused(place("valentina", [...LUNCH, "Hummus"]), /honest_allergen_conflict/);
+      await expectRefused(
+        place("valentina", [...LUNCH, "Hummus casero"]),
+        /honest_allergen_conflict/,
+      );
       await place("valentina");
     });
 
     it("a new restriction protects at once; asking for fewer waits for the school", async () => {
       await declare("mateo", ["leche"]);
-      await expectRefused(
-        place("mateo", [...LUNCH, "Yogur y hierbas"]),
-        /honest_allergen_conflict/,
-      );
+      await expectRefused(place("mateo", [...LUNCH, "Yogurt & Herbs"]), /honest_allergen_conflict/);
       await declare("valentina", []);
       expect((await day("valentina")).avoid).toEqual(["sesamo"]);
       const karen = db.actors.staff("karen");
@@ -305,7 +468,7 @@ describe("Honest", () => {
     });
 
     it("one declared after ordering stops the order until a dish is changed", async () => {
-      const withYogurt = [...LUNCH, "Yogur y hierbas"];
+      const withYogurt = [...LUNCH, "Yogurt & Herbs"];
       const paid = await placeAndPay("mateo", "OP-1", withYogurt);
       const unpaid = (await place("thiago", withYogurt)).orders[0]!;
       const p = await startPayment(rosa(), [unpaid.id], now());
@@ -325,7 +488,7 @@ describe("Honest", () => {
 
       const line = (await loadOrder(paola(), paid.id))!.lines.find((l) => l.kind === "salsa")!.id;
       const sauce = (n: string) => products.find((x) => x.name === n)!.id;
-      const swap = { line, product: sauce("Salsa de palta"), reason: "Restricción" };
+      const swap = { line, product: sauce("Honest Green"), reason: "Restricción" };
       await expectRefused(substituteLine(marco(), swap, now()), /forbidden/);
       await substituteLine(paola(), swap, now());
       expect((await startProduction(marco(), menu.id, now())).started).toBe(1);
@@ -334,10 +497,12 @@ describe("Honest", () => {
 
     it("an ingredient that gains an allergen stops the orders that carry it", async () => {
       await place("valentina");
-      const quinua = (await loadCatalogue(paola())).ingredients.find((i) => i.name === "Quinua")!;
+      const quinua = (await loadCatalogue(paola())).ingredients.find(
+        (i) => i.name === "Quinua blanca",
+      )!;
       await saveIngredient(paola(), {
         id: quinua.id,
-        name: "Quinua",
+        name: "Quinua blanca",
         unit: "g",
         allergens: ["sesamo"],
       });

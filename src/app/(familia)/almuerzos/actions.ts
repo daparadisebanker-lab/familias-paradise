@@ -12,9 +12,11 @@ import {
   declareRestriction,
   orderInput,
   placeOrders,
+  placeWeek,
   restrictionInput,
   settleDemoPayment,
   startPayment,
+  weekInput,
 } from "@/lib/honest/family";
 import { log } from "@/lib/log";
 import { requestClock } from "@/lib/request-clock";
@@ -55,6 +57,20 @@ export async function placeOrderAction(_: LunchState, form: FormData): Promise<L
       snack: all(form, "refrigerio"),
     });
     await placeOrders(actor, d, now);
+    return `/almuerzos/${d.studentId}#pagar`;
+  });
+}
+
+export async function placeWeekAction(_: LunchState, form: FormData): Promise<LunchState> {
+  return run("honest.week_failed", async (actor, now) => {
+    const pick = (key: string) => String(form.get(key) ?? "") || null;
+    const d = weekInput.parse({
+      studentId: form.get("studentId"),
+      days: all(form, "menu")
+        .map((id) => ({ menuId: id, combo: pick(`autor:${id}`), snack: pick(`refrigerio:${id}`) }))
+        .filter((x) => x.combo || x.snack),
+    });
+    await placeWeek(actor, d, now);
     return `/almuerzos/${d.studentId}#pagar`;
   });
 }

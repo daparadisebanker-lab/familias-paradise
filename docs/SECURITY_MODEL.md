@@ -104,12 +104,14 @@ R = read, I = insert, U = update, D = delete. "—" = nothing (no rows or permis
 | profile_confirmations (1007) | R with the record it confirms; I own, on a value in use | — | R with the record | same | — | same | R |
 | changes (0023; change feed: kind, ids, time, never content) | R: a change whose underlying row the guardian may read | R: same rule | R: same rule; `ventana_estado` for section students | same | same | — (reads none: no row it may read) | — (same rule) |
 
-Honest by Paradise (1101; staff roles `honest_manager`, `kitchen`, `distribution`, which read none of the students' records above). Teachers, tutors, coordinators, psychology, leadership and students read none of these tables. "Function" = written only by an `app.honest_*` function (1102) that checks the caller again.
+Honest by Paradise (1101, 1103; staff roles `honest_manager`, `kitchen`, `distribution`, which read none of the students' records above). Teachers, tutors, coordinators, psychology, leadership and students read none of these tables. "Function" = written only by an `app.honest_*` function (1102) that checks the caller again.
 
 | Table | Guardian | Office (admin) | Honest manager | Kitchen | Distribution |
 |---|---|---|---|---|---|
 | honest_ingredients, honest_products | — (a published menu's dishes, ingredients and allergens via `app.honest_menu_products`) | — | R I U | R | — |
 | honest_recipes, honest_recipe_items | — | — | R; function | R | — |
+| honest_recipe_steps | — | — | R; function: record the next step | R | — |
+| honest_combos, honest_combo_items | — (reviewed ones of a published menu via `app.honest_menu_combos`) | — | R; function: save | R | — |
 | honest_menus | R: published | — | R I U (own name) | R | R |
 | honest_menu_items | — (via the function) | — | R I U; D: draft only. On a published menu a dish is added or marked «agotado», never removed | R | R |
 | honest_restrictions (health data) | R: kids'; function: declare | R; function: confirm or refuse | — (the day's orders carry what to avoid, via `app.honest_day_orders`) | — (same) | — |

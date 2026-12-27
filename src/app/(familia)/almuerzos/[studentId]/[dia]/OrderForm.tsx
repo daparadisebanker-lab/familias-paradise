@@ -33,7 +33,7 @@ const HINT: Partial<Record<ProductKind, string>> = {
   base: "Elija una",
   proteina: "Elija una",
   verdura: "Elija de una a tres",
-  acompanamiento: "Opcional",
+  acompanamiento: "Opcional, hasta dos",
   salsa: "Opcional",
   bebida: "Opcional",
   refrigerio: "Elija uno",
@@ -49,11 +49,13 @@ export function OrderForm({
   menuId,
   meals,
   products,
+  combos,
 }: {
   studentId: string;
   menuId: string;
   meals: { meal: Meal; cents: number }[];
   products: Choice[];
+  combos: { id: string; name: string; description: string | null; products: string[] }[];
 }) {
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const pick = (p: Choice, on: boolean) => {
@@ -84,6 +86,59 @@ export function OrderForm({
             {MEAL_LABEL[meal]}
             <span className="text-16 font-medium">{formatSoles(cents)}</span>
           </h2>
+          {meal === "almuerzo" && combos.length > 0 ? (
+            <div role="group" aria-label="Platos de autor">
+              <h3 className="m-0 flex items-baseline justify-between gap-4 pb-2 text-16 font-semibold">
+                Platos de autor
+                <span className="text-14 font-normal text-muted">O arme el suyo abajo</span>
+              </h3>
+              <ul className="m-0 list-none border-b border-line p-0">
+                {combos.map((c) => {
+                  const blocked = products.find((p) => c.products.includes(p.id) && p.blocked);
+                  const lunch = products
+                    .filter((p) => p.kind !== "refrigerio" && chosen.includes(p.id))
+                    .map((p) => p.id);
+                  const on =
+                    lunch.length === c.products.length &&
+                    c.products.every((id) => lunch.includes(id));
+                  return (
+                    <li key={c.id} className="border-t border-line">
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        disabled={Boolean(blocked)}
+                        onClick={() =>
+                          setChosen([
+                            ...chosen.filter((id) => !lunch.includes(id)),
+                            ...(on ? [] : c.products),
+                          ])
+                        }
+                        className={cn(
+                          "flex min-h-[56px] w-full items-center justify-between gap-4 px-2 py-3 text-left",
+                          blocked ? "cursor-not-allowed" : "cursor-pointer",
+                          on && "bg-paper",
+                        )}
+                      >
+                        <span className="flex min-w-0 flex-col">
+                          <span className={cn("font-medium", blocked && "text-muted")}>
+                            {c.name}
+                          </span>
+                          <span className="text-14 text-muted">
+                            {blocked ? `${blocked.name}: ${blocked.blocked}` : c.description}
+                          </span>
+                        </span>
+                        {blocked ? null : (
+                          <span className="shrink-0 text-[15px] font-medium underline underline-offset-4">
+                            {on ? "Elegido" : "Elegir"}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
           {(meal === "almuerzo" ? LUNCH_KINDS : (["refrigerio"] as const)).map((kind) => {
             const options = products.filter((p) => p.kind === kind);
             if (options.length === 0) return null;

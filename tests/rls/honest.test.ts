@@ -4,7 +4,7 @@ import { DENIED, expectRefused, freshDb, SEED, type TestDb } from "../helpers/db
 import { describeTable } from "../helpers/rls";
 
 /**
- * Honest by Paradise (migrations 1100–1102): who reads what, and that orders, payments and
+ * Honest by Paradise (migrations 1100–1103): who reads what, and that orders, payments and
  * restrictions are written only by the functions. Behaviour: tests/honest/flow.test.ts.
  * Staff: paola (manager), marco (kitchen), elena (distribution), karen (school office).
  */
@@ -26,7 +26,7 @@ async function order(db: TestDb, guardian: string, student: string): Promise<str
     "select product_id, name from app.honest_menu_products($1)",
     [menu.id],
   );
-  const ids = ["Quinua", "Pollo a la plancha", "Brócoli"].map(
+  const ids = ["Quinua blanca", "Pollo a la plancha con hierbas", "Brócoli al vapor"].map(
     (n) => p.find((x) => x.name === n)!.product_id,
   );
   const row = await g.one<{ id: string }>(
@@ -128,6 +128,55 @@ describeTable("honest_recipe_items", () => {
     await expectRefused(db.system((tx) => tx.query("delete from public.honest_recipe_items")));
   });
 });
+
+describeTable("honest_recipe_steps", () => {
+  catalogue("honest_recipe_steps");
+  it("is written only by its function, by the manager, and never changed", async () => {
+    const recipe = await db.as
+      .staff("paola")
+      .one<{ id: string }>("select id from public.honest_recipes limit 1");
+    const step = "select app.honest_record_step($1, 1, '', null, null, now())";
+    for (const who of [
+      db.as.staff("marco"),
+      db.as.staff("karen"),
+      db.as.guardian("rosa_torres"),
+      db.as.student("mateo"),
+    ])
+      await expectRefused(who.query(step, [recipe.id]), /forbidden/);
+    await expectRefused(db.as.anon().query(step, [recipe.id]), DENIED);
+    await expectRefused(
+      db.as.staff("paola").query("update public.honest_recipe_steps set note = 'x'"),
+      DENIED,
+    );
+    await expectRefused(
+      db.system((tx) => tx.query("delete from public.honest_recipe_steps")),
+      /append/,
+    );
+  });
+});
+
+const comboTable = (table: "honest_combos" | "honest_combo_items") => {
+  catalogue(table);
+  it("is written only by its function, by the manager", async () => {
+    await expectRefused(db.as.staff("paola").query(`delete from public.${table}`), DENIED);
+    const save = "select app.honest_save_combo(null, 'Prueba', '', '{}', true, now())";
+    await expectRefused(db.as.staff("marco").query(save), /forbidden/);
+    await expectRefused(db.as.guardian("rosa_torres").query(save), /forbidden/);
+    await expectRefused(db.as.anon().query(save), DENIED);
+  });
+  it("a family reads reviewed ones of a published menu, by the function", async () => {
+    const g = db.as.guardian("rosa_torres");
+    const menu = await g.one<{ id: string }>(
+      "select id from public.honest_menus where day = '2027-05-28'",
+    );
+    const read = "select * from app.honest_menu_combos($1)";
+    expect((await g.query(read, [menu.id])).length).toBeGreaterThan(0);
+    for (const who of [db.as.staff("lucia"), db.as.student("mateo")])
+      expect(await who.query(read, [menu.id])).toEqual([]);
+  });
+};
+describeTable("honest_combos", () => comboTable("honest_combos"));
+describeTable("honest_combo_items", () => comboTable("honest_combo_items"));
 
 describeTable("honest_menus", () => {
   it("a family reads published menus only; teachers and students none", async () => {

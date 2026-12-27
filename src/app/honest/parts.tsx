@@ -38,8 +38,11 @@ const OK: Record<string, string> = {
   publicado: "Menú publicado. Las familias ya pueden pedir.",
   agotado: "Marcado como agotado. Los pedidos ya hechos no cambian.",
   disponible: "Disponible otra vez.",
-  producto: "Producto creado. Falta su receta.",
-  receta: "Receta publicada. Los pedidos ya hechos conservan la anterior.",
+  producto: "Producto creado. Falta su receta y la aprobación.",
+  receta: "Versión guardada. Entra a la carta cuando complete los seis pasos.",
+  paso: "Paso registrado.",
+  en_carta: "Receta aprobada. Ya puede estar en un menú.",
+  autor: "Plato de autor guardado.",
   ingrediente: "Ingrediente guardado.",
   guardado: "Guardado.",
 };

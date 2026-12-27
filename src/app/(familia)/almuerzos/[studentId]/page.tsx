@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Record, TextLink, cn } from "@/components/ui";
+import { ButtonLink, Record, TextLink, cn } from "@/components/ui";
 import { requireConsentedGuardian } from "@/lib/consent/guard";
 import { formatDateTime, formatSection, formatShortDate } from "@/lib/format";
 import {
@@ -82,6 +82,17 @@ export default async function LunchHomePage({
             ))}
           </ul>
         )}
+        {home.menus.filter((m) => m.open && !home.orders.some((o) => o.menuId === m.id)).length >
+        1 ? (
+          <ButtonLink
+            href={`/almuerzos/${child.id}/semana`}
+            prefetch={false}
+            variant="secondary"
+            className="mt-6"
+          >
+            Pedir varios días a la vez
+          </ButtonLink>
+        ) : null}
       </Section>
 
       {home.payable.length > 0 ? (

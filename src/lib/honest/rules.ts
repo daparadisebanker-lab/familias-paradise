@@ -1,6 +1,6 @@
 /**
  * Honest by Paradise: names and rules shared by the server and the browser. The database
- * decides (supabase/migrations/1101–1102); this file only names things and lets a form say
+ * decides (supabase/migrations/1101–1103); this file only names things and lets a form say
  * what is missing before it is sent. tests/honest/rules.test.ts compares the two.
  */
 export const PRODUCT_KINDS = [
@@ -20,7 +20,7 @@ export const KIND_LABEL: Record<ProductKind, string> = {
   base: "Base",
   proteina: "Proteína",
   verdura: "Verduras",
-  acompanamiento: "Acompañamiento",
+  acompanamiento: "Acompañamientos",
   salsa: "Salsa",
   bebida: "Bebida",
   refrigerio: "Refrigerio",
@@ -31,11 +31,37 @@ export const CHOICES: Record<ProductKind, { min: number; max: number }> = {
   base: { min: 1, max: 1 },
   proteina: { min: 1, max: 1 },
   verdura: { min: 1, max: 3 },
-  acompanamiento: { min: 0, max: 1 },
+  acompanamiento: { min: 0, max: 2 },
   salsa: { min: 0, max: 1 },
   bebida: { min: 0, max: 1 },
   refrigerio: { min: 1, max: 1 },
 };
+
+/** How many dishes of each kind a day offers (project document N.º 04, §2): a guide, not a rule. */
+export const DAILY_OFFER: Record<ProductKind, string> = {
+  base: "3 a 4",
+  proteina: "2 de origen animal y 1 a 2 vegetales u otras",
+  verdura: "4 a 6",
+  acompanamiento: "3 a 4",
+  salsa: "3",
+  bebida: "2",
+  refrigerio: "4 a 6",
+};
+
+/**
+ * A recipe's way to the menu: six sign-offs in this order (app.honest_record_step), then the
+ * kitchen makes it. Only a version with all six is offered.
+ */
+export const RECIPE_STEPS = [
+  { who: "Nutricionista", what: "Establece los criterios nutricionales" },
+  { who: "Chef", what: "Desarrolla la receta, el sabor y la presentación" },
+  { who: "Administración", what: "Calcula el costo y el rendimiento" },
+  { who: "Equipo gastronómico", what: "Realiza pruebas y degustaciones" },
+  { who: "Nutricionista", what: "Valida la composición final" },
+  { who: "Gerencia", what: "Aprueba la incorporación a la carta" },
+] as const;
+export const COST_STEP = 3;
+
 export const MEALS = ["almuerzo", "refrigerio"] as const;
 /** One order is one meal of one day. */
 export type Meal = (typeof MEALS)[number];
@@ -145,7 +171,9 @@ export function missingChoice(meal: Meal, chosen: readonly ProductKind[]): strin
     if (n > CHOICES[k].max)
       return k === "verdura"
         ? "Elija hasta tres verduras."
-        : `Elija una sola opción de ${KIND_LABEL[k].toLowerCase()}.`;
+        : k === "acompanamiento"
+          ? "Elija hasta dos acompañamientos."
+          : `Elija una sola opción de ${KIND_LABEL[k].toLowerCase()}.`;
   }
   return null;
 }

@@ -3,7 +3,13 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { formatDateTime, formatShortDate } from "@/lib/format";
-import { KIND_LABEL, PRODUCT_KINDS, allergenList, formatSoles } from "@/lib/honest/rules";
+import {
+  DAILY_OFFER,
+  KIND_LABEL,
+  PRODUCT_KINDS,
+  allergenList,
+  formatSoles,
+} from "@/lib/honest/rules";
 import { loadCatalogue, loadMenu } from "@/lib/honest/staff";
 
 import { saveMenuAction, soldOutAction } from "../../../actions";
@@ -35,7 +41,9 @@ export default async function MenuPage({
   const groups = PRODUCT_KINDS.map((kind) => ({
     kind,
     list: products.filter(
-      (p) => p.kind === kind && (menu.published ? items.has(p.id) : p.active || items.has(p.id)),
+      (p) =>
+        p.kind === kind &&
+        (menu.published ? items.has(p.id) : (p.active && p.inForce) || items.has(p.id)),
     ),
   }));
   const prices = [
@@ -88,7 +96,12 @@ export default async function MenuPage({
           <input type="hidden" name="menu" value={menu.id} />
           {groups.map(({ kind, list }) => (
             <fieldset key={kind} className="m-0 min-w-0 border-0 p-0">
-              <legend className="p-0 pb-3 text-16 font-semibold">{KIND_LABEL[kind]}</legend>
+              <legend className="p-0 pb-3 text-16 font-semibold">
+                {KIND_LABEL[kind]}{" "}
+                <span className="text-14 font-normal text-muted">
+                  · Oferta diaria propuesta: {DAILY_OFFER[kind]}
+                </span>
+              </legend>
               {list.length === 0 ? <Empty>No hay productos de este tipo.</Empty> : null}
               <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
                 {list.map((p) => (
@@ -104,7 +117,9 @@ export default async function MenuPage({
                       className="size-6 shrink-0 accent-night"
                     />
                     <span className="flex-1">{p.name}</span>
-                    <Mono>{p.version === 0 ? "Sin receta" : allergenList(p.allergens)}</Mono>
+                    <Mono>
+                      {p.inForce ? allergenList(p.inForce.allergens) : "Receta sin aprobar"}
+                    </Mono>
                   </label>
                 ))}
               </div>

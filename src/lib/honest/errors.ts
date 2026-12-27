@@ -1,6 +1,6 @@
 import { errorCode } from "@/lib/log";
 
-/** Database refusals (1101–1102) in the words the person reads. */
+/** Database refusals (1101–1103) in the words the person reads. */
 const COPY: Record<string, string> = {
   honest_orders_closed: "Los pedidos para ese día ya cerraron.",
   honest_menu_not_open: "Ese menú no está publicado.",
@@ -22,9 +22,12 @@ const COPY: Record<string, string> = {
   honest_menu_closes_late: "El cierre debe ser antes de que termine el día del menú.",
   honest_menu_incomplete:
     "Faltan platos: el almuerzo necesita base, proteína y verdura; el refrigerio, al menos uno.",
-  honest_product_without_recipe: "Hay un plato sin receta. Sin ella no conocemos sus alérgenos.",
+  honest_product_without_recipe:
+    "Hay un plato sin receta aprobada. Quítelo del menú o complete su aprobación.",
   honest_menu_published: "El menú ya está publicado: puede marcar platos agotados, no quitarlos.",
   honest_recipe_empty: "La receta necesita al menos un ingrediente.",
+  honest_recipe_step_order: "Ese paso ya se registró o falta uno anterior.",
+  honest_recipe_cost_required: "Escriba el costo por porción y cuántas porciones rinde.",
   honest_invalid_transition: "El pedido cambió mientras tanto. Vuelva a cargar la página.",
   forbidden: "Su rol no permite hacer eso.",
   "23505": "Ya existe un registro con ese dato.",

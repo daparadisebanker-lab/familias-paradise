@@ -417,10 +417,23 @@ export interface Product {
   name: string;
   description: string | null;
   active: boolean;
-  /** The recipe in force (0: none yet). */
+  /** The newest version written (0: none yet), its sign-offs and what they recorded. */
   version: number;
+  recipeId: string | null;
+  steps: RecipeStep[];
+  /** What families are offered: the newest approved version. Null: not on any menu yet. */
+  inForce: { version: number; allergens: string[] } | null;
   recipe: { ingredientId: string; name: string; unit: string; quantity: number }[];
   allergens: string[];
+}
+
+export interface RecipeStep {
+  step: number;
+  note: string | null;
+  costCents: number | null;
+  portions: number | null;
+  by: string | null;
+  at: Date;
 }
 
 export async function loadCatalogue(
@@ -437,14 +450,38 @@ export async function loadCatalogue(
       description: string | null;
       active: boolean;
       version: number | null;
+      recipe_id: string | null;
       items: { i: string; q: number }[] | null;
+      steps:
+        | {
+            step: number;
+            note: string | null;
+            cost: number | null;
+            portions: number | null;
+            by: string | null;
+            at: string;
+          }[]
+        | null;
+      in_force: number | null;
+      in_force_items: string[] | null;
     }>(
-      `select p.id, p.kind, p.name, p.description, p.active, r.version,
+      `select p.id, p.kind, p.name, p.description, p.active, r.version, r.id as recipe_id,
+              f.version as in_force,
+              (select jsonb_agg(x.ingredient_id) from public.honest_recipe_items x
+                where x.recipe_id = f.id) as in_force_items,
+              (select jsonb_agg(jsonb_build_object('step', t.step, 'note', t.note,
+                        'cost', t.cost_cents, 'portions', t.portions, 'by', s.display_name,
+                        'at', t.recorded_at) order by t.step)
+                 from public.honest_recipe_steps t left join public.staff s on s.id = t.recorded_by
+                where t.recipe_id = r.id) as steps,
               (select jsonb_agg(jsonb_build_object('i', x.ingredient_id, 'q', x.quantity))
                  from public.honest_recipe_items x where x.recipe_id = r.id) as items
          from public.honest_products p
          left join lateral (select id, version from public.honest_recipes
                              where product_id = p.id order by version desc limit 1) r on true
+         left join lateral (select v.id, v.version from public.honest_recipes v
+                             join public.honest_recipe_steps t on t.recipe_id = v.id and t.step = 6
+                            where v.product_id = p.id order by v.version desc limit 1) f on true
         order by p.name`,
     );
     const byId = new Map(ingredients.map((i) => [i.id, i]));
@@ -464,6 +501,23 @@ export async function loadCatalogue(
           description: p.description,
           active: p.active,
           version: p.version ?? 0,
+          recipeId: p.recipe_id,
+          steps: (p.steps ?? []).map((t) => ({
+            step: t.step,
+            note: t.note,
+            costCents: t.cost,
+            portions: t.portions,
+            by: t.by,
+            at: new Date(t.at),
+          })),
+          inForce: p.in_force
+            ? {
+                version: p.in_force,
+                allergens: ALLERGENS.filter((a) =>
+                  (p.in_force_items ?? []).some((i) => byId.get(i)?.allergens.includes(a)),
+                ),
+              }
+            : null,
           recipe: recipe.sort((a, b) => a.name.localeCompare(b.name, "es")),
           allergens: ALLERGENS.filter((a) =>
             recipe.some((r) => byId.get(r.ingredientId)!.allergens.includes(a)),
@@ -539,6 +593,70 @@ export async function publishRecipe(actor: Actor, input: z.infer<typeof recipeIn
     tx.query("select app.honest_publish_recipe($1, $2::jsonb, $3)", [
       d.product,
       JSON.stringify(d.items),
+      now.toISOString(),
+    ]),
+  );
+}
+
+export const stepInput = z.object({
+  recipe: z.uuid(),
+  step: z.coerce.number().int().min(1).max(6),
+  note: z.string().trim().max(200),
+  cost: z.string().transform((v) => parseSoles(v)),
+  portions: z.string().transform((v) => (/^\d{1,4}$/.test(v) ? Number(v) : null)),
+});
+/** One sign-off of the recipe's process; the sixth puts that version in force. */
+export async function recordStep(actor: Actor, input: z.input<typeof stepInput>, now: Date) {
+  const d = stepInput.parse(input);
+  await withActor(actor, (tx) =>
+    tx.query("select app.honest_record_step($1, $2, $3, $4, $5, $6)", [
+      d.recipe,
+      d.step,
+      d.note,
+      d.cost,
+      d.portions,
+      now.toISOString(),
+    ]),
+  );
+}
+
+// ── Signature dishes (the manager) ──────────────────────────────────────────────────
+
+export interface StaffCombo {
+  id: string;
+  name: string;
+  description: string | null;
+  reviewed: boolean;
+  products: string[];
+}
+
+export async function loadCombos(actor: Actor): Promise<StaffCombo[]> {
+  return withActor(actor, (tx) =>
+    tx.query<StaffCombo & Raw>(
+      `select c.id, c.name, c.description, c.reviewed,
+              (select array_agg(i.product_id) from public.honest_combo_items i
+                where i.combo_id = c.id) as products
+         from public.honest_combos c order by c.name`,
+    ),
+  );
+}
+
+export const comboInput = z.object({
+  id: z.uuid().nullable(),
+  name,
+  description: z.string().trim().max(160),
+  products: z.array(z.uuid()).max(12),
+  reviewed: z.boolean(),
+});
+export async function saveCombo(actor: Actor, input: z.infer<typeof comboInput>, now: Date) {
+  const d = comboInput.parse(input);
+  await withActor(actor, (tx) =>
+    tx.query("select app.honest_save_combo($1, $2, $3, $4::uuid[], $5, $6)", [
+      d.id,
+      d.name,
+      d.description,
+      d.products,
+      d.reviewed,
       now.toISOString(),
     ]),
   );

@@ -82,7 +82,7 @@ await step("Mateo's lunch and snack are chosen and kept", async () => {
   await page.getByRole("button", { name: "Elija una proteína" }).waitFor();
   await check(page, /^Pollo a la plancha/).check();
   await check(page, /^Brócoli/).check();
-  await check(page, /^Tomate/).check();
+  await check(page, /^Ensalada de tomate y pepino/).check();
   await check(page, /^Limonada/).check();
   await check(page, /^Yogur con frutas/).check();
   await shot(page, "familia-2-menu");
@@ -255,9 +255,60 @@ await step("an order in conflict is apart; the manager changes the dish", async 
   assert.equal(await page.getByRole("region", { name: "Detenidos por alérgenos" }).count(), 0);
   await go(page, "/honest/productos");
   await page.getByRole("link", { name: /^Hummus/ }).click();
-  await page.getByRole("button", { name: "Publicar receta" }).waitFor();
+  await page.getByRole("button", { name: "Guardar como nueva versión" }).waitFor();
   await shot(page, "admin-7-receta");
   await noOverflow(page);
+});
+
+await step("a dish in development gets its last steps and enters the menu", async () => {
+  const { page } = manager;
+  await go(page, "/honest/productos");
+  await page.getByRole("link", { name: /^Hamburguesas caseras de lentejas/ }).click();
+  await page.getByText("Todavía no puede estar en un menú.").waitFor();
+  await shot(page, "admin-8-camino");
+  await page.getByRole("button", { name: /^Registrar paso 6/ }).click();
+  await page.getByText("Receta aprobada. Ya puede estar en un menú.").waitFor();
+  await go(page, "/honest/platos-de-autor");
+  await page.locator("summary", { hasText: "Plato andino" }).click();
+  await shot(page, "admin-9-autor");
+  await noOverflow(page);
+  await page.getByRole("button", { name: "Guardar Plato andino" }).click();
+  await page.getByText("Plato de autor guardado.").waitFor();
+});
+
+await step("a family orders several days at once, and a signature dish on one", async () => {
+  const { page } = family;
+  await go(page, mateo);
+  await page.getByRole("link", { name: "Thiago" }).click();
+  await page.getByRole("heading", { name: "La comida de Thiago" }).waitFor();
+  const thiago = new URL(page.url()).pathname;
+  await go(page, `${thiago}/2027-05-28`);
+  await page.getByRole("button", { name: /^Plato de la costa/ }).click();
+  await page.getByRole("button", { name: /Guardar pedido · S\/\s14\.00/ }).waitFor();
+  assert.ok(await check(page, /^Pescado al limón/).isChecked());
+  await shot(page, "familia-6-autor");
+  await noOverflow(page);
+  await go(page, thiago);
+  await page.getByRole("link", { name: "Pedir varios días a la vez" }).click();
+  const days = page.locator("[data-week-day]");
+  await days.first().waitFor();
+  assert.ok((await days.count()) >= 4);
+  await days
+    .nth(0)
+    .getByRole("radio", { name: /^Plato Honest/ })
+    .check();
+  await days
+    .nth(1)
+    .getByRole("radio", { name: /^Plato andino/ })
+    .check();
+  await days
+    .nth(1)
+    .getByRole("radio", { name: /^Wrap de verduras/ })
+    .check();
+  await shot(page, "familia-7-semana");
+  await noOverflow(page);
+  await page.getByRole("button", { name: /Guardar pedidos · S\/\s34\.00/ }).click();
+  await page.getByRole("button", { name: /Pagar S\/\s34\.00/ }).waitFor();
 });
 
 const office = await persona(browser, "Karen L.", { viewport: DESKTOP, ...scale });

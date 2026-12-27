@@ -37,7 +37,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       icon="borrador"
       eyebrow="Productos"
       title="Platos e ingredientes"
-      lead="Los alérgenos se marcan en cada ingrediente. Cada plato lleva los de su receta."
+      lead="Los alérgenos se marcan en cada ingrediente. Cada plato lleva los de su receta y entra a la carta cuando se aprueba."
     >
       <Notice q={q} />
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -60,7 +60,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                           ? "Sin receta"
                           : !p.active
                             ? "Retirado"
-                            : allergenList(p.allergens)}
+                            : p.inForce
+                              ? allergenList(p.inForce.allergens)
+                              : `En desarrollo · ${p.steps.length} de 6`}
                       </Mono>
                     </Link>
                   </li>

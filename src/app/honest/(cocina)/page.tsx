@@ -1,5 +1,6 @@
 import { Button, ButtonLink } from "@/components/ui";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
+import { STAGES, STAGE_LABEL } from "@/lib/domain/enums";
 import { formatDateTime, formatSection, formatShortDate } from "@/lib/format";
 import {
   KIND_LABEL,
@@ -56,6 +57,7 @@ export default async function ProductionPage({ searchParams }: { searchParams: S
   const closed = now >= menu.changesCloseAt && now >= menu.closesAt;
   const waiting = shift.day.filter((o) => o.status === "confirmado" && !isHeld(o)).length;
   const back = shiftHref("/honest", shift);
+  const special = orders.filter((o) => o.allergens?.length || o.notes?.length);
   const count = (s: OrderStatus) => orders.filter((o) => o.status === s).length;
 
   return (
@@ -121,6 +123,33 @@ export default async function ProductionPage({ searchParams }: { searchParams: S
           {count("preparado")} · Listos {count("listo")} · Entregados {count("entregado")}
         </Mono>
       </p>
+
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+        <Block title="Por nivel">
+          <ul className="m-0 list-none p-0" data-levels>
+            {STAGES.map((s) => (
+              <li key={s} className="flex items-baseline gap-4 border-t border-line py-2">
+                <span className="w-[56px] font-voice text-24 leading-none font-semibold">
+                  {orders.filter((o) => o.stage === s).length}
+                </span>
+                <span>{STAGE_LABEL[s]}</span>
+              </li>
+            ))}
+          </ul>
+        </Block>
+        <Block title="Pedidos especiales" count={special.length}>
+          {special.length === 0 ? <Empty>Ninguno evita alérgenos en este turno.</Empty> : null}
+          <ul className="m-0 list-none p-0" data-special>
+            {special.map((o) => (
+              <li key={o.id} className="border-t border-line py-2">
+                <OrderNumber order={o} role={actor.role} /> · {o.student},{" "}
+                {formatSection(o.section)}. Evita:{" "}
+                {allergenList(o.allergens ?? []).toLowerCase() || "vea la nota de la familia"}.
+              </li>
+            ))}
+          </ul>
+        </Block>
+      </div>
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
         <Block title="Porciones por plato">

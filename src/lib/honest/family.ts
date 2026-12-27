@@ -198,9 +198,48 @@ export interface MenuProduct {
   ingredients: string[];
 }
 
+/** A signature dish («plato de autor») that can be ordered whole from a menu. */
+export interface Combo {
+  id: string;
+  name: string;
+  description: string | null;
+  products: string[];
+}
+
+async function menuOffer(
+  tx: Tx,
+  menuId: string,
+): Promise<{ products: MenuProduct[]; combos: Combo[] }> {
+  const products = await tx.query<{
+    product_id: string;
+    kind: ProductKind;
+    name: string;
+    description: string | null;
+    sold_out: boolean;
+    allergens: string[];
+    ingredients: string[];
+  }>("select * from app.honest_menu_products($1)", [menuId]);
+  return {
+    products: products.map((p) => ({
+      id: p.product_id,
+      kind: p.kind,
+      name: p.name,
+      description: p.description,
+      soldOut: p.sold_out,
+      allergens: p.allergens,
+      ingredients: p.ingredients,
+    })),
+    combos: await tx.query<Combo & Record<string, unknown>>(
+      "select combo_id as id, name, description, products from app.honest_menu_combos($1)",
+      [menuId],
+    ),
+  };
+}
+
 export interface LunchDay {
   menu: FamilyMenu;
   products: MenuProduct[];
+  combos: Combo[];
   /** Live orders for the day, at most one per meal. */
   orders: FamilyOrder[];
   /** What the child is protected from now. */
@@ -220,29 +259,39 @@ export async function loadLunchDay(
       [day],
     );
     if (!menu) return null;
-    const products = await tx.query<{
-      product_id: string;
-      kind: ProductKind;
-      name: string;
-      description: string | null;
-      sold_out: boolean;
-      allergens: string[];
-      ingredients: string[];
-    }>("select * from app.honest_menu_products($1)", [menu.id]);
     return {
       menu: menuOf(menu, now),
-      products: products.map((p) => ({
-        id: p.product_id,
-        kind: p.kind,
-        name: p.name,
-        description: p.description,
-        soldOut: p.sold_out,
-        allergens: p.allergens,
-        ingredients: p.ingredients,
-      })),
+      ...(await menuOffer(tx, menu.id)),
       orders: await orders(tx, [studentId], now, `o.menu_id = $2 and ${LIVE}`, [menu.id]),
       avoid: (await restrictionState(tx, studentId)).avoid,
     };
+  });
+}
+
+/** The open days ahead, to order a whole week at once. */
+export async function loadLunchWeek(
+  actor: Actor,
+  studentId: string,
+  now: Date,
+): Promise<LunchDay[]> {
+  return withActor(actor, async (tx) => {
+    const menus = await tx.query<Parameters<typeof menuOf>[0] & Record<string, unknown>>(
+      `${MENU} where status = 'publicado' and orders_close_at > $1 order by day limit 5`,
+      [now.toISOString()],
+    );
+    const avoid = (await restrictionState(tx, studentId)).avoid;
+    const live = await orders(tx, [studentId], now, `o.menu_id = any ($2::uuid[]) and ${LIVE}`, [
+      menus.map((m) => m.id),
+    ]);
+    const days: LunchDay[] = [];
+    for (const m of menus)
+      days.push({
+        menu: menuOf(m, now),
+        ...(await menuOffer(tx, m.id)),
+        orders: live.filter((o) => o.menuId === m.id),
+        avoid,
+      });
+    return days;
   });
 }
 
@@ -338,6 +387,45 @@ export async function placeOrders(
         products,
         now.toISOString(),
       ]);
+  });
+}
+
+export const weekInput = z.object({
+  studentId: z.uuid(),
+  days: z
+    .array(z.object({ menuId: z.uuid(), combo: z.uuid().nullable(), snack: z.uuid().nullable() }))
+    .min(1)
+    .max(5),
+});
+
+/** A signature dish, a snack or both for several days: every order is placed or none is. */
+export async function placeWeek(
+  actor: Actor,
+  input: z.infer<typeof weekInput>,
+  now: Date,
+): Promise<void> {
+  const d = weekInput.parse(input);
+  await withActor(actor, async (tx) => {
+    for (const day of d.days) {
+      const meals: string[][] = [];
+      if (day.combo) {
+        // The dishes come from the menu, never from the form.
+        const combo = await tx.maybeOne<{ products: string[] }>(
+          "select products from app.honest_menu_combos($1) where combo_id = $2",
+          [day.menuId, day.combo],
+        );
+        if (!combo) throw new Error("honest_product_unavailable");
+        meals.push(combo.products);
+      }
+      if (day.snack) meals.push([day.snack]);
+      for (const products of meals)
+        await tx.query("select app.honest_place_order($1, $2, $3::uuid[], $4)", [
+          d.studentId,
+          day.menuId,
+          products,
+          now.toISOString(),
+        ]);
+    }
   });
 }
 

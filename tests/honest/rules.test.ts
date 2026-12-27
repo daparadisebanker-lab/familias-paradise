@@ -36,6 +36,10 @@ describe("Honest rules", () => {
     expect(missingChoice("almuerzo", ["base"])).toBe("Elija una proteína.");
     expect(missingChoice("almuerzo", ["base", "proteina"])).toBe("Elija al menos una verdura.");
     expect(missingChoice("almuerzo", ["base", "proteina", "verdura", "salsa"])).toBeNull();
+    const side = "acompanamiento" as const;
+    const lunch = ["base", "proteina", "verdura", side, side] as const;
+    expect(missingChoice("almuerzo", lunch)).toBeNull();
+    expect(missingChoice("almuerzo", [...lunch, side])).toBe("Elija hasta dos acompañamientos.");
     expect(missingChoice("refrigerio", ["refrigerio"])).toBeNull();
   });
 

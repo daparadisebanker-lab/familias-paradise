@@ -16,7 +16,7 @@ import { requestClock } from "@/lib/request-clock";
 
 import { ActionForm } from "../../ActionForm";
 import { cancelOrderAction } from "../../actions";
-import { LunchPage, Section } from "../../parts";
+import { LunchPage, Section, choiceOf } from "../../parts";
 import { OrderForm } from "./OrderForm";
 
 export const metadata = { title: "Menú del día" };
@@ -61,20 +61,8 @@ export default async function LunchDayPage({
           studentId={child.id}
           menuId={menu.id}
           meals={free.map((m) => ({ meal: m, cents: price[m]! }))}
-          products={day.products.map((p) => ({
-            id: p.id,
-            kind: p.kind,
-            name: p.name,
-            description: p.description,
-            // A dish of one ingredient by the same name needs no list.
-            ingredients: p.ingredients.join() === p.name ? "" : p.ingredients.join(", "),
-            blocked: p.soldOut
-              ? "Agotado"
-              : p.allergens.some((a) => day.avoid.includes(a))
-                ? `Contiene ${allergenList(p.allergens.filter((a) => day.avoid.includes(a))).toLowerCase()}`
-                : null,
-            contains: allergenList(p.allergens).toLowerCase(),
-          }))}
+          products={day.products.map((p) => choiceOf(p, day.avoid))}
+          combos={free.includes("almuerzo") ? day.combos : []}
         />
       ) : null}
       {!menu.open && orders.length === 0 ? (

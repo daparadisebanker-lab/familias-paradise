@@ -15,8 +15,10 @@ import {
   createProduct,
   ingredientInput,
   productInput,
+  recordStep,
   publishRecipe,
   refundOrder,
+  saveCombo,
   saveIngredient,
   saveMenuItems,
   setProductActive,
@@ -202,6 +204,43 @@ export async function publishRecipeAction(form: FormData) {
     });
     await publishRecipe(actor, { product: id, items }, now);
     return { ok: "receta" };
+  });
+}
+
+export async function recordStepAction(form: FormData) {
+  const actor = await requireStaff(AREA_ROLES.honestManager);
+  return run(`/honest/productos/${str(form, "producto")}`, async (now) => {
+    const step = str(form, "paso");
+    await recordStep(
+      actor,
+      {
+        recipe: str(form, "receta"),
+        step,
+        note: str(form, "nota"),
+        cost: str(form, "costo"),
+        portions: str(form, "rinde"),
+      },
+      now,
+    );
+    return { ok: step === "6" ? "en_carta" : "paso" };
+  });
+}
+
+export async function saveComboAction(form: FormData) {
+  const actor = await requireStaff(AREA_ROLES.honestManager);
+  return run("/honest/platos-de-autor", async (now) => {
+    await saveCombo(
+      actor,
+      {
+        id: str(form, "id") || null,
+        name: str(form, "nombre"),
+        description: str(form, "descripcion"),
+        products: all(form, "producto").filter(Boolean),
+        reviewed: str(form, "evaluado") === "si",
+      },
+      now,
+    );
+    return { ok: "autor" };
   });
 }
 
