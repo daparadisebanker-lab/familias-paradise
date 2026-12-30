@@ -20,6 +20,8 @@ const OK: Record<string, string> = {
   solicitud: "Solicitud actualizada.",
   retencion: "Plazo de conservación guardado.",
   importado: "Importación aplicada.",
+  restriccion_si: "Restricción confirmada. Los pedidos se revisan con ella.",
+  restriccion_no: "Declaración rechazada. La familia ve el motivo.",
   descartado: "Simulación descartada. No se escribió nada.",
 };
 const ERROR: Record<string, string> = {
@@ -35,6 +37,8 @@ const ERROR: Record<string, string> = {
   import_blocked: "Hay errores o conflictos. Corríjalos en los archivos y vuelva a simular.",
   import_empty: "No llegó ningún archivo con datos.",
   csv: "No pudimos leer un archivo. Revise que sea CSV con la primera fila de títulos.",
+  honest_restriction_not_pending: "Esa declaración ya fue revisada.",
+  honest_reason_required: "Escriba el motivo: la familia lo lee.",
   datos: "Revise los datos del formulario.",
   guardar: "No pudimos guardar el cambio. Intente de nuevo.",
 };

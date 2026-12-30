@@ -20,6 +20,8 @@ import { updateRetention } from "@/lib/admin/retention";
 import { ROSTER_FILES, type RosterFile } from "@/lib/admin/roster/format";
 import { applyImport, discardImport, dryRunImport, ImportError } from "@/lib/admin/roster/import";
 import { publishTextVersion, TextError } from "@/lib/admin/texts";
+import { honestErrorCode } from "@/lib/honest/errors";
+import { reviewRestriction } from "@/lib/honest/staff";
 import { log } from "@/lib/log";
 import { requestClock } from "@/lib/request-clock";
 
@@ -49,6 +51,8 @@ function codeOf(error: unknown): string {
   )
     return error.code;
   if (error instanceof z.ZodError) return "datos";
+  const own = honestErrorCode(error);
+  if (own === "honest_restriction_not_pending" || own === "honest_reason_required") return own;
   if (error instanceof Error && error.message.startsWith("self_lockout")) return "self_lockout";
   log.error("admin.action.failed", error);
   return "guardar";
@@ -263,5 +267,14 @@ export async function setPronounAction(form: FormData) {
       studentId: str(form, "estudiante"),
       pronoun: str(form, "pronombre") || null,
     }),
+  );
+}
+
+// Food restrictions (Honest, docs/HONEST.md)
+export async function reviewRestrictionAction(form: FormData) {
+  const actor = await requireStaff(AREA_ROLES.admin);
+  const confirm = str(form, "decision") === "confirmar";
+  return run("/admin/restricciones", confirm ? "restriccion_si" : "restriccion_no", (now) =>
+    reviewRestriction(actor, { id: str(form, "id"), confirm, note: str(form, "motivo") }, now),
   );
 }

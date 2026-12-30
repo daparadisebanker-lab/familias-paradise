@@ -88,6 +88,28 @@ export const STAFF: StaffSeed[] = [
     role: "admin",
     email: "oficina@docentes.example.com",
   },
+  // Honest by Paradise (src/seed/honest.ts).
+  {
+    key: "paola",
+    displayName: "Paola P.",
+    fullName: "Paola Palza Rejas",
+    role: "honest_manager",
+    email: "paola.palza@honest.example.com",
+  },
+  {
+    key: "marco",
+    displayName: "Marco A.",
+    fullName: "Marco Alanoca Vera",
+    role: "kitchen",
+    email: "marco.alanoca@honest.example.com",
+  },
+  {
+    key: "elena",
+    displayName: "Elena S.",
+    fullName: "Elena Siles Osco",
+    role: "distribution",
+    email: "elena.siles@honest.example.com",
+  },
 ];
 
 // ── Sections and students ────────────────────────────────────────────────────────────

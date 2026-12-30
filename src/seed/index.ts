@@ -9,6 +9,7 @@ import { planAscend } from "./ascend";
 import { ACADEMIC_SEED_CONTENT, seedAcademics } from "./academics";
 import { ADMINISTRATION_SEED_CONTENT, seedAdministration } from "./administration";
 import { insertRows, withRows } from "./batch";
+import { HONEST_SEED_CONTENT, seedHonest } from "./honest";
 import { planProfiles, seedProfiles } from "./profiles";
 import { ADMISSION_VISITS, seedAdmission } from "./admission";
 import { seedSyllabi, SYLLABI_SEED_CONTENT } from "./syllabi";
@@ -122,6 +123,7 @@ export function seedFingerprint(): string {
     submission: MATEO_SUBMISSION,
     ascend: planAscend(SECTIONS),
     academics: ACADEMIC_SEED_CONTENT,
+    honest: HONEST_SEED_CONTENT,
     administration: ADMINISTRATION_SEED_CONTENT,
     syllabi: SYLLABI_SEED_CONTENT,
     admission: ADMISSION_VISITS,
@@ -292,6 +294,7 @@ class Seeder {
     await this.familyWindow();
     await this.ascend();
     await seedAcademics(this.tx);
+    await seedHonest(this.tx);
     await seedAdministration(this.tx, { ...SEED, schoolYear: SCHOOL_YEAR });
     await seedSyllabi(this.tx, { ...SEED, schoolYear: SCHOOL_YEAR });
     await seedAdmission(this.tx, SEED);

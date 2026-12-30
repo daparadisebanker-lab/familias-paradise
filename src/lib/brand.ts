@@ -18,6 +18,9 @@ export const STAFF_TEAM: Record<StaffRole, string> = {
   psychology: "Bienestar",
   leadership: "Dirección",
   admin: "Administración",
+  honest_manager: "Honest",
+  kitchen: "Honest · Cocina",
+  distribution: "Honest · Entrega",
 };
 
 /**

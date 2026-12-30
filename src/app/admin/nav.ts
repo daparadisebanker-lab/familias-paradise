@@ -14,6 +14,12 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/envios", label: "Envíos", icon: "envio", group: "Las familias" },
   { href: "/admision", label: "Admisión", icon: "futuro", group: "Las familias" },
   { href: "/admin/comunicados", label: "Comunicados", icon: "aviso", group: "Las familias" },
+  {
+    href: "/admin/restricciones",
+    label: "Restricciones",
+    icon: "bienestar",
+    group: "Las familias",
+  },
   { href: "/admin/solicitudes", label: "Solicitudes", icon: "comunicacion", group: "Las familias" },
   { href: "/admin/textos", label: "Autorizaciones", icon: "revision", group: "Las familias" },
   { href: "/perfil", label: "Estudiantes", icon: "seccion", group: "El colegio" },

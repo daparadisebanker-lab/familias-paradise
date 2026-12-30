@@ -24,6 +24,13 @@ export type GuardianActor = Extract<SignedInActor, { kind: "guardian" }>;
 export type StaffActor = Extract<SignedInActor, { kind: "staff" }>;
 export type StudentActor = Extract<SignedInActor, { kind: "student" }>;
 
+/** Honest by Paradise: each role opens on its own work. */
+const HONEST_HOME: Partial<Record<StaffRole, string>> = {
+  honest_manager: "/honest",
+  kitchen: "/honest",
+  distribution: "/honest/entrega",
+};
+
 /** Where each person lands after signing in. */
 export function homeFor(actor: Actor): string {
   switch (actor.kind) {
@@ -33,6 +40,7 @@ export function homeFor(actor: Actor): string {
       return "/estudiante";
     case "staff":
       if (actor.role === "admin") return "/admin";
+      if (HONEST_HOME[actor.role]) return HONEST_HOME[actor.role]!;
       if (actor.role === "leadership") return "/direccion";
       if (actor.role === "coordinator") return "/coordinacion";
       if (actor.role === "psychology") return "/bienestar";
@@ -76,4 +84,9 @@ export const AREA_ROLES = {
   perfil: ["teacher", "tutor", "coordinator", "leadership", "admin"],
   admision: ["coordinator", "leadership", "admin"],
   admin: ["admin"],
+  // Honest by Paradise (docs/HONEST.md). `honest` is the whole area; the others, its parts.
+  honest: ["honest_manager", "kitchen", "distribution"],
+  honestKitchen: ["honest_manager", "kitchen"],
+  honestDelivery: ["honest_manager", "distribution"],
+  honestManager: ["honest_manager"],
 } as const satisfies Record<string, readonly StaffRole[]>;

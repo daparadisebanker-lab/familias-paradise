@@ -12,7 +12,7 @@ afterAll(() => db.close());
  * The academic seed (src/seed/academics.ts) reads the roster the rest of the seed wrote, so
  * every seeded student gets attendance, evidence and bimester I results, including sections
  * added later (4.º A, seed revision 3). The totals below were derived by running the seed
- * (revision 2027.4); a change to the roster or the calendar changes them on purpose.
+ * (since revision 2027.4); a change to the roster or the calendar changes them on purpose.
  */
 describe("academic seed", () => {
   it("covers every active student of every section", async () => {

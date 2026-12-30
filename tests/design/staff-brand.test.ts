@@ -18,6 +18,9 @@ describe("Staff Paradise", () => {
       psychology: "Bienestar",
       leadership: "Dirección",
       admin: "Administración",
+      honest_manager: "Honest",
+      kitchen: "Honest · Cocina",
+      distribution: "Honest · Entrega",
     });
   });
 

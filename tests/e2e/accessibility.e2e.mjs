@@ -141,6 +141,7 @@ await step("family pages pass (Inicio, a window, the reply, the thread, the acco
     firstLink("/ventana/"),
     async (page) => `${await firstLink("/ventana/")(page)}/responder`,
     firstLink("/hilo/"),
+    "/almuerzos",
     async (page) => (await firstLink("/hilo/")(page)).replace("/hilo/", "/aprendizajes/"),
     "/cuenta",
     "/cuenta/autorizaciones",
@@ -380,9 +381,18 @@ await step("leadership and office pages pass", async () => {
   await checkAreas("Prof. Teresa N.", ["/direccion"], { skipLink: true });
   await checkAreas(
     "Karen L.",
-    ["/admin", "/admin/nomina", "/admin/envios", "/admin/datos", "/perfil"],
+    ["/admin", "/admin/nomina", "/admin/envios", "/admin/datos", "/perfil", "/admin/restricciones"],
     { skipLink: true },
   );
+});
+
+await step("Honest by Paradise passes for its manager and at the hand-over", async () => {
+  await checkAreas(
+    "Paola P.",
+    ["/honest", "/honest/etiquetas", "/honest/pagos", "/honest/menus", "/honest/productos"],
+    { skipLink: true },
+  );
+  await checkAreas("Elena S.", ["/honest/entrega"], { skipLink: true });
 });
 
 await step("student pages pass, with a skip link first", () =>

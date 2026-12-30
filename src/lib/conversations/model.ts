@@ -106,6 +106,9 @@ const ROLE: Record<StaffRole, string> = {
   psychology: "Psicología",
   leadership: "Dirección",
   admin: "Oficina",
+  honest_manager: "Honest",
+  kitchen: "Honest",
+  distribution: "Honest",
 };
 
 export function roleWords(p: Pick<Person, "role" | "tutor">): string {

@@ -35,6 +35,9 @@ const ROLE: Record<StaffRole, string> = {
   psychology: "Psicología",
   leadership: "Dirección",
   admin: "Oficina (administración)",
+  honest_manager: "Honest · administración",
+  kitchen: "Honest · cocina",
+  distribution: "Honest · distribución",
 };
 const SEC_COLS =
   "tablet:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)] lg:items-start";
