@@ -8,9 +8,12 @@ import { listRequests } from "@/lib/admin/requests";
 import { getRetention } from "@/lib/admin/retention";
 import { listImports } from "@/lib/admin/roster/import";
 import { listTextVersions } from "@/lib/admin/texts";
+import { teamStep } from "@/lib/admission/model";
+import { loadInvitations } from "@/lib/admission/store";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { loadProposals } from "@/lib/profile/store";
 import { recentDeliveryIssues } from "@/lib/delivery/issues";
+import { limaDateKey } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 
 import { ADMIN_NAV } from "./nav";
@@ -22,20 +25,35 @@ export const metadata = { title: staffTitle("Administración") };
 export default async function AdminHome() {
   const actor = await requireStaff(AREA_ROLES.admin);
   const now = (await requestClock()).now();
-  const [links, proposals, requests, texts, imports, retention, issues] = await Promise.all([
-    listPendingLinks(actor),
-    loadProposals(actor),
-    listRequests(actor, { open: true }),
-    listTextVersions(actor),
-    listImports(actor),
-    getRetention(actor, now),
-    recentDeliveryIssues(actor, now),
-  ]);
+  const [links, proposals, requests, texts, imports, retention, issues, invitations] =
+    await Promise.all([
+      listPendingLinks(actor),
+      loadProposals(actor),
+      listRequests(actor, { open: true }),
+      listTextVersions(actor),
+      listImports(actor),
+      getRetention(actor, now),
+      recentDeliveryIssues(actor, now),
+      loadInvitations(actor, now),
+    ]);
   const deletions = requests.filter((r) => r.kind === "eliminacion");
   const pendingLegal = texts.filter((t) => t.legalStatus === "pendiente_revision_legal");
   const simulations = imports.filter((i) => i.status === "simulado");
 
+  const today = limaDateKey(now);
+  const admission = invitations.filter((i) => {
+    const step = teamStep(i);
+    if (step === "por_visitar") return limaDateKey(i.visitAt) <= today;
+    return step === "por_escribir" && (!i.moment || i.moment.authorId === actor.id);
+  });
+
   const items = [
+    {
+      href: "/admision",
+      n: admission.length,
+      what: ["familia de admisión por atender", "familias de admisión por atender"],
+      help: "Vino de visita y falta escribirle, o falta registrar si vino.",
+    },
     {
       href: "/admin/vinculos",
       n: links.length,
@@ -82,7 +100,7 @@ export default async function AdminHome() {
       icon="controles"
       eyebrow="Pendientes"
       title="Lo que espera a la oficina."
-      lead="La oficina gestiona la nómina, los vínculos y las autorizaciones. No lee los Momentos ni las respuestas de las familias."
+      lead="La oficina gestiona la nómina, los vínculos y las autorizaciones. No lee los Momentos de los estudiantes ni las respuestas de sus familias."
     >
       <section aria-label="Pendientes" className="flex flex-col">
         <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 pb-8 lg:grid-cols-3">

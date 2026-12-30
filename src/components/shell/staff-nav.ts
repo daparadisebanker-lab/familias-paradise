@@ -61,6 +61,7 @@ const DOCENTE: NavItem[] = [
 const DIRECCION: NavItem[] = [
   { href: "/direccion", label: "Dirección", icon: "tela", group: "El colegio" },
   { href: "/direccion/comunicados", label: "Comunicados", icon: "envio", group: "El colegio" },
+  { href: "/admision", label: "Admisión", icon: "futuro", group: "El colegio" },
   { href: "/silabos", label: "Sílabos", icon: "silabo", group: "El colegio" },
   { href: "/perfil", label: "Estudiantes", icon: "seccion", group: "El colegio" },
 ];
@@ -83,6 +84,7 @@ const COORDINACION: NavItem[] = [
     "/docente/respuestas",
     "/docente/avisos",
     "/direccion/comunicados",
+    "/admision",
   ]),
   ...under("El colegio", [
     "/direccion",

@@ -218,7 +218,7 @@ All are wireframed (F01–F10) and need hi-fi design to the guide before build. 
 
 | ID | Item | Type | P | Design |
 |---|---|---|---|---|
-| E13-01 | Admissions demo with fictional data | Build | P2 | W (I03) |
+| E13-01 | Admissions: the private invitation and the first Momento. Built with fictional data (30 Dec 2026, migration 1008). Open: counsel confirms the consent text and the 90 days (L-02, L-04) before a real family; the visit is typed by the office, not read from the public site; a photo of the visit needs its own consent | Build | P2 | W (I03) |
 | E13-02 | Student-led conference mode | Build | P2 | W (I01) |
 | E13-03 | Campus screen | Build | P3 | W (I04) |
 | E13-04 | Page on the public site explaining the weekly Momento | Content + Build | P2 | N |

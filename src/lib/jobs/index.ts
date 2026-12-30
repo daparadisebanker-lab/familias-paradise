@@ -7,6 +7,7 @@ import { replyReminderKey, sendReplyReminders } from "@/lib/replies/reminders";
 import { reportJobKey, sendLeadershipReport } from "@/lib/insights/report";
 import { getMediaStore } from "@/lib/ports";
 import { runCaptureAudioRetention } from "@/lib/admin/retention";
+import { purgeInvitations } from "@/lib/admission/store";
 import { DRAFTING_JOB, processPending, sweepKey } from "@/lib/drafting/pipeline";
 
 /**
@@ -50,6 +51,12 @@ export const JOBS: Record<string, JobDefinition> = {
   "retencion-audio": {
     key: (clock) => limaDateKey(clock.now()),
     run: (clock) => runCaptureAudioRetention(clock.now(), getMediaStore()),
+  },
+  // Admission: deletes a visiting family's data on the day its page says (90 days after the
+  // visit). Schedule: daily 3:27 a. m. Lima (08:27 UTC), "27 8 * * *" (key: the Lima date).
+  "retencion-admision": {
+    key: (clock) => limaDateKey(clock.now()),
+    run: (clock) => purgeInvitations(clock.now()),
   },
   // E3-02/E3-05: draft every capture waiting, check student-written windows and resolve
   // "revisar" requests the after() hook missed. Owner: drafting workstream.

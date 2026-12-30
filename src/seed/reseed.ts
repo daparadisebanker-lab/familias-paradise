@@ -17,6 +17,8 @@ import { SEED_VERSION } from "./version";
  * `audit_log` is exactly the set of tables in `public`, so a new table needs a decision here.
  */
 export const DEMO_TABLES = [
+  "admission_invitations",
+  "admission_moments",
   "access_links",
   "announcement_views",
   "announcements",

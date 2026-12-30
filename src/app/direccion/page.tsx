@@ -18,6 +18,8 @@ import { CountOf, UnitMarks } from "@/components/viz/direccion/Counts";
 import type { LegendItem } from "@/components/viz";
 import { EquityLegend, EquityMarks, StageTag } from "@/components/viz/direccion/EquityMarks";
 import { staffTitle } from "@/lib/brand";
+import { MessageCard } from "@/components/vivo";
+import { loadInvitations } from "@/lib/admission/store";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { STAGE_LABEL, type Stage } from "@/lib/domain/enums";
 import type { DeliveryIssueKind } from "@/lib/delivery/issues";
@@ -31,6 +33,7 @@ import {
   formatWeekLabel,
   limaInstant,
   NBSP,
+  numberWord,
 } from "@/lib/format";
 import { loadDashboard, type Dashboard } from "@/lib/insights/dashboard";
 import {
@@ -708,7 +711,13 @@ export default async function Page({
       </main>
     );
   }
-  const f = await loadFigures(actor, now, d.schoolYear, weekHref);
+  const [f, invitations] = await Promise.all([
+    loadFigures(actor, now, d.schoolYear, weekHref),
+    loadInvitations(actor, now),
+  ]);
+  const firstMoments = invitations.filter(
+    (i) => i.moment?.status === "en_revision" && i.moment.authorId !== actor.id,
+  ).length;
 
   const delivered = d.deadlinePassed;
   const attention = [
@@ -772,6 +781,18 @@ export default async function Page({
         </nav>
       </StaffPageHead>
 
+      {firstMoments > 0 ? (
+        <MessageCard
+          from="Admisión"
+          tone="night"
+          action={{ href: "/admision", label: "Leer y decidir" }}
+          data-first-moments=""
+        >
+          {firstMoments === 1
+            ? "Una familia que nos visitó espera su primer Momento."
+            : `${numberWord(firstMoments, true)} familias que nos visitaron esperan su primer Momento.`}
+        </MessageCard>
+      ) : null}
       <Lead d={d} />
       <ModuleGrid items={staffNav(actor.role).slice(1)} />
       <Tela f={f} />

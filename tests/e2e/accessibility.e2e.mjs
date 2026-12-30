@@ -323,6 +323,38 @@ await step("the syllabus and the two homes pass", async () => {
   );
 });
 
+/** A visiting family's page, opened with its press (the device then remembers it). */
+const invitation = (child) => async (page) => {
+  await page.goto(`${BASE}/dev`);
+  const href = await page.locator("#visitas a", { hasText: child }).getAttribute("href");
+  await page.goto(`${BASE}${href}`);
+  await page.getByRole("button", { name: "Abrir la invitación" }).click();
+  await page.locator("[data-phase]").waitFor();
+  return href;
+};
+const family = (child) => linkOn("/admision", `[data-family="${child}"]`);
+
+await step("admission passes: the invitation in every state, and the team's pages", async () => {
+  const at = "Jueves 10:00";
+  const closed = async (page) => {
+    await page.goto(`${BASE}/dev`);
+    return page.locator("#visitas a").first().getAttribute("href");
+  };
+  await checkAreas(
+    "Karen L.",
+    [
+      closed,
+      ...["Olivia", "Julián", "Noa", "Maia"].map(invitation),
+      "/invitacion/borrada",
+      "/admision",
+      "/admision/nueva",
+      ...["Olivia", "Noa", "Simón", "Maia"].map(family),
+    ],
+    { at },
+  );
+  await checkAreas("Prof. Teresa N.", ["/direccion", family("Simón")], { at });
+});
+
 const inClass =
   (name, more = "") =>
   async (page) => {

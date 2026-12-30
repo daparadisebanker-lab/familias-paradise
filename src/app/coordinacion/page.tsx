@@ -10,6 +10,7 @@ import { StageIcon, type StageIconName } from "@/components/stage/icons/StageIco
 import { Record, TextLink, cn } from "@/components/ui";
 import { ArrowCircle } from "@/components/vivo";
 import { bimesterName } from "@/lib/academics/bimesters";
+import { loadInvitations } from "@/lib/admission/store";
 import { AREA_ROLES, requireStaff } from "@/lib/auth/guards";
 import { staffTitle } from "@/lib/brand";
 import { STAGE_LABEL } from "@/lib/domain/enums";
@@ -27,9 +28,20 @@ export const metadata = { title: staffTitle("Por revisar") };
 export default async function CoordinationHome() {
   const actor = await requireStaff(AREA_ROLES.coordinacion);
   const now = (await requestClock()).now();
-  const h = await loadCoordinationHome(actor, now);
+  const [h, invitations] = await Promise.all([
+    loadCoordinationHome(actor, now),
+    loadInvitations(actor, now),
+  ]);
+  const moments = invitations.filter(
+    (i) => i.moment?.status === "en_revision" && i.moment.authorId !== actor.id,
+  );
   const n =
-    h.syllabi.length + h.drafts.length + h.reviews.length + h.waiting.length + h.returned.length;
+    moments.length +
+    h.syllabi.length +
+    h.drafts.length +
+    h.reviews.length +
+    h.waiting.length +
+    h.returned.length;
   return (
     <main
       className={cn("flex flex-col gap-8 pt-8 pb-16 lg:pt-12", STAFF_GUTTER)}
@@ -55,6 +67,17 @@ export default async function CoordinationHome() {
               Cuando un docente envíe un sílabo o alguien le pida una revisión, lo verá aquí.
             </p>
           ) : null}
+          <Queue title="Primeros Momentos de admisión" show={moments.length > 0}>
+            {moments.map((i) => (
+              <Row
+                key={i.id}
+                href={`/admision/${i.id}`}
+                icon="futuro"
+                title={i.childName}
+                record={`Familia ${i.familyName} · lo escribió ${i.moment!.author}`}
+              />
+            ))}
+          </Queue>
           <Queue title="Sílabos" show={h.syllabi.length > 0}>
             {h.syllabi.map(({ c, b }) => (
               <Row

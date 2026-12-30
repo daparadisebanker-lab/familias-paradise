@@ -185,6 +185,7 @@ the same schedule in a comment); `tests/lib/job-schedule.test.ts` fails if the t
 | `/api/cron/recordatorio-respuestas` | `7 * * * *` | hourly at :07 | Replies (E7-04). Reminds a tutor of family replies near the 24 h promise. Key: the Lima hour. |
 | `/api/cron/informe-direccion` | `0 12 * * 1` | Mon 7:00 a. m. | Insights (E12-04). Counts-only summary of last week to leadership and coordination. Key: the week. |
 | `/api/cron/retencion-audio` | `17 8 * * *` | daily 3:17 a. m. | Account and admin (D-10). Capture-audio retention; `simulacion` (counts only) until the office records counsel's confirmation and sets `activo`. Key: the Lima date. |
+| `/api/cron/retencion-admision` | `27 8 * * *` | daily 3:27 a. m. | Admission (E13-01). Deletes a visiting family's invitation and first Momento on the day its page announced: 90 days after the visit. Counts only. Key: the Lima date. |
 
 A five-minute schedule needs a Vercel plan that allows it: the Hobby plan limits cron frequency
 to once a day, and the demo project is on Hobby, so the list lives in `crons.json` and

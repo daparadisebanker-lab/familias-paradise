@@ -1,14 +1,16 @@
 import Link from "next/link";
 
-import { Button, Eyebrow, Page, Record } from "@/components/ui";
+import { Button, cn, Eyebrow, Page, Record } from "@/components/ui";
 import { SchoolPhoto } from "@/components/ui/SchoolPhoto";
 import { PHOTOS } from "@/content/photos";
+import { invitationToken } from "@/lib/admission/token";
 import { AUTH_ERROR_COPY, type AuthErrorCode } from "@/lib/auth/errors";
 import { asSystem } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { requestClock } from "@/lib/request-clock";
 import { STAFF, FAMILIES, SECTIONS, STUDENT_ACCOUNTS } from "@/seed/data";
 import { allGuardians, SEED } from "@/seed";
+import { ADMISSION_VISITS, admissionId } from "@/seed/admission";
 import { ASCEND_SCENARIOS } from "@/seed/ascend";
 import { MORE_STAFF } from "@/seed/school";
 
@@ -63,7 +65,10 @@ const STAFF_AREAS: Record<string, Area[]> = {
     { href: "/docente/revision", label: "Revisión" },
     { href: "/docente/panel", label: "Secciones" },
   ],
-  leadership: [{ href: "/direccion", label: "Dirección" }],
+  leadership: [
+    { href: "/direccion", label: "Dirección" },
+    { href: "/admision", label: "Admisión" },
+  ],
   psychology: [
     { href: "/bienestar", label: "Bienestar" },
     { href: "/docente/respuestas", label: "Respuestas" },
@@ -72,6 +77,7 @@ const STAFF_AREAS: Record<string, Area[]> = {
     { href: "/admin", label: "Pendientes" },
     { href: "/admin/nomina", label: "Nómina" },
     { href: "/admin/envios", label: "Envíos" },
+    { href: "/admision", label: "Admisión" },
   ],
 };
 const GUARDIAN_AREAS: Area[] = [
@@ -160,6 +166,7 @@ const JOB_LABEL: Record<string, string> = {
   "recordatorio-respuestas": "Recordatorio de respuestas pendientes",
   "informe-direccion": "Informe del lunes a dirección",
   "retencion-audio": "Retención de audios de captura",
+  "retencion-admision": "Borrar visitas de admisión vencidas",
   "redactar-capturas": "Redactar capturas pendientes",
 };
 
@@ -243,6 +250,32 @@ export default async function DevHome({
                 />
               ))}
             </div>
+          </section>
+
+          <section id="visitas" className="flex flex-col gap-4">
+            <Eyebrow as="h2">Familias que visitan el colegio</Eyebrow>
+            <ul className={cn(group, "m-0 list-none p-0")}>
+              {ADMISSION_VISITS.map((v) => (
+                <li key={v.key} className="flex flex-col gap-1 border-t border-line pt-3 pb-6">
+                  <Link
+                    href={`/invitacion/${invitationToken(admissionId(v.key), 1)}`}
+                    prefetch={false}
+                    className="inline-flex min-h-[44px] items-center font-semibold underline underline-offset-4"
+                  >
+                    La invitación de {v.child}
+                  </Link>
+                  <Record>
+                    {v.moment?.approvedBy
+                      ? "Con su primer Momento"
+                      : v.visited
+                        ? "Ya vino"
+                        : v.words
+                          ? "Visita confirmada"
+                          : "Por confirmar"}
+                  </Record>
+                </li>
+              ))}
+            </ul>
           </section>
 
           {[

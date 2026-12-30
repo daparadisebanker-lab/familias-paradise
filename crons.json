@@ -24,6 +24,10 @@
     {
       "path": "/api/cron/retencion-audio",
       "schedule": "17 8 * * *"
+    },
+    {
+      "path": "/api/cron/retencion-admision",
+      "schedule": "27 8 * * *"
     }
   ]
 }

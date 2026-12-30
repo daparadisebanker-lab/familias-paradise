@@ -76,6 +76,8 @@ export const RLS_TEST_FILES: Record<string, string> = {
   wellbeing_cases: "tests/rls/wellbeing.test.ts",
   wellbeing_notes: "tests/rls/wellbeing.test.ts",
   wellbeing_followups: "tests/rls/wellbeing.test.ts",
+  admission_invitations: "tests/rls/admission.test.ts",
+  admission_moments: "tests/rls/admission.test.ts",
   profile_records: "tests/rls/profile.test.ts",
   profile_confirmations: "tests/rls/profile.test.ts",
 };

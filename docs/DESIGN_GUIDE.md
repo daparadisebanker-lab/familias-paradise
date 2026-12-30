@@ -694,3 +694,13 @@ The owner's five references ask for an interface that feels alive: colour as the
 - **Every value says who gave it and when**, with the year (`formatDate`).
 - **One part at a time.** The family corrects one part on its own page; never one long form. «Sigue igual» is one tap.
 - **Beside each part, who reads it**, in one sentence.
+
+## 19. Admission: the invitation and the first Momento (E13-01)
+
+- **They feel the school before they see a price.** No figure, no offer and no urgency on `/invitacion`. After the Momento there is one step: a conversation. Costs and paperwork stay on the public site, linked once.
+- **The window is the school's, the name is the child's.** `InvitationHero` shows the campus through the panes and the child's name on the stage's tint (small text never sits on the full red, §2). It opens once, after the press.
+- **One question before the visit**, about the child and never about the family: «¿Qué le entusiasma hoy a Olivia?». The person who receives them reads it first.
+- **Consent is its own box, empty, and optional.** It says that the visit is the same without it.
+- **A first Momento is something seen**, never praise, a diagnosis or a promise of a place. Writer, approver and family see the same component (`FirstMoment`).
+- **«El camino»** draws the fourteen grades from the child's own first one. It is a calendar, not a measure: every step a child did not take here is an outline, never a lack.
+- **The team sends the link from its own WhatsApp.** The message names the family, never the child.

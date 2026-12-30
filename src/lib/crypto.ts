@@ -10,6 +10,7 @@ export type KeyPurpose =
   | "session"
   | "auth-code"
   | "access-link"
+  | "admission-link"
   | "destination"
   | "media-url"
   // Live demo view links (src/lib/demo/link.ts); refused outside demo mode.
