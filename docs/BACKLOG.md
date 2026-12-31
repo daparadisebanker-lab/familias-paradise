@@ -35,6 +35,8 @@ These block work downstream. Each has a recommendation so the build is not stall
 | D-16 | Honest: allergy protocol | Who confirms a declaration, whether a medical document is asked for, what the kitchen does about traces. The owner decided on 24 Dec 2026 that the student's profile keeps no medical data (SIEWEB_REGISTER SW-12); allergens for meals are the one exception built here and need the owner's explicit yes. | E16, L-09 |
 | D-17 | Honest: hand-over | Where and when snacks and lunches are handed over, and whether there are reserve plates. | E16 |
 | D-18 | Honest: names «Honest School» and «Honest Restaurant», plans and balances | Keep «Honest by Paradise» and single orders until there is real demand. | E16-09, E16-11 |
+| D-19 | Official receipts: keep today's issuer or issue our own to SUNAT | Build the account first, with the issuer behind a port. Own issue only after the accountant confirms the rules and one month in parallel (`docs/PAYMENTS.md`). | E17-03, E17-04, E16-07 |
+| D-20 | The Momento is an option, not the default (owner, 31 Dec 2026) | A family may receive one or more things from the lived experience of Paradise. Inicio is not rebuilt around the Momento. To settle: the list of things, who chooses, and whether Fridays keep a fixed delivery. | E6, E13-01, Inicio |
 
 ## B. Legal and safeguarding (before any real family data)
 
@@ -276,6 +278,19 @@ All are wireframed (F01–F10) and need hi-fi design to the guide before build. 
 | E16-13 | Own roles for the nutritionist, the chef and management, so each signs their step | Build | P1 | Open: who holds each role |
 | E16-10 | Inventory, purchases and suppliers | Build | P2 | Open |
 | E16-11 | Other sites and the restaurant; reports for leadership | Build | P2 | Blocked by D-18 |
+
+### E17 · Replacing SIEWEB for real (`docs/SIEWEB_REGISTER.md`, `docs/PAYMENTS.md`)
+
+| ID | Item | Type | P | Status |
+|---|---|---|---|---|
+| E17-01 | The family's account: fee plan, charges, payments, what is due | Build | P0 | Open |
+| E17-02 | Receipts behind a port, with a sample issuer | Build | P0 | Open |
+| E17-03 | SUNAT test service: boleta, credit note, daily summary | Build | P0 | Needs a new dependency (ask first) and network access |
+| E17-04 | Official issue in production | Build | P0 | Blocked by D-19, the accountant and L-01 to L-05 |
+| E17-05 | Enrolment for the year (Matrícula): data review, contract, place, first charge | Build | P0 | Waits for the SIEWEB screens |
+| E17-06 | Homework: set, hand in, review | Build | P1 | Open (SW-04 questions) |
+| E17-07 | Report card per bimester, reviewed and printable, from the published levels | Build | P1 | Open (SW-15 questions) |
+| E17-08 | Import from SIEWEB and a comparison report for running both in parallel | Build | P0 | Blocked by D-01 |
 
 ---
 

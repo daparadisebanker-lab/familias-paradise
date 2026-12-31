@@ -380,9 +380,9 @@ Seen behind the pop-up (SW-03), so only partly visible. The side menu's labels c
 - **Seen on the screen:** one row per receipt with document number, date, concept (enrolment, then one monthly fee per month), currency, amount, discount, late charge and total; two icons open the electronic receipt as PDF and as its data file. The receipt names the payer with their document and address, and the student. «Imprimir» and a «⋮» button (contents to confirm).
 - **Problems:** the first question of a family, «¿debo algo?», is in the second tab. Eight columns, two of them usually zero, do not fit a phone.
 - **In Paradise:** nothing. Receipts are issued elsewhere and must stay valid with the tax authority.
-- **Enhancement (proposed):** read only at first.
+- **Enhancement (proposed, revised 31 Dec 2026):**
   - The family's page opens with one sentence: up to date, or what is due and when. Then the year, one line per month, with its receipt. Discount and late charge show only when there is one.
-  - The billing system stays the source; the app reads it and never issues or changes a receipt.
+  - The account is ours and the receipt comes from an issuer behind a port. Whether the school issues its own to SUNAT is decision D-19 (`PAYMENTS.md`).
   - Reminders in plain words, to the person who pays, never through the child.
 - **Who may read it (proposed):** the payment responsible and the office. Not teachers, tutors or students; whether the other parent may is a question for the school.
 - **Do not carry over:** the payer's document and address on screen.
